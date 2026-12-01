@@ -1,0 +1,7 @@
+# Working files that do not need to go online (see README, "Before you publish").
+# The leading slash matters: assets/tools/ must stay in the deployment.
+/art-source
+/Karakter
+/tools
+/.claude
+/README.md
