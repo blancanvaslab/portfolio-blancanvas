@@ -1,0 +1,34 @@
+# Blancanvas project context
+
+Blancanvas is an interactive graphic design portfolio guided by Blan. It uses plain HTML, CSS, and classic browser JavaScript. Keep the existing no-dependency architecture unless the task calls for a change.
+
+## Start here
+
+| File or directory | Purpose |
+| --- | --- |
+| `index.html` | Page sections, metadata, and browser script order |
+| `js/content.js` | Portfolio worlds, story, pricing, and contact data |
+| `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
+| `js/loader.js`, `js/adventure.js`, `js/pricing.js`, `js/contact.js` | Loading, story, order slip, and contact interactions |
+| `css/`, `assets/` | Scene styles and public images, fonts, and animation assets |
+| `tools/serve.mjs` | Local static server at `http://localhost:4173` |
+| `build.mjs`, `vercel.json` | Deployment validation, public output, and Vercel settings |
+| `art-source/`, `Karakter/`, `tools/` | Artwork sources and development tools |
+
+## Branches and deployment
+
+- Check `git status -sb` before starting. Use `develop` for local edits and preserve existing work in the checkout.
+- Run `node tools/serve.mjs` to preview locally. Run `node build.mjs` before pushing. It checks browser JavaScript and local HTML references, then builds `dist/`. Keep generated output out of Git.
+- Push to `develop` for an automatic Vercel Preview. Review the preview, then release through a pull request from `develop` to `main`. A merge to `main` triggers Vercel Production for `www.blancanvas.id`.
+- Commit code changes to `develop`. Production releases are handled through the pull request workflow.
+
+## Editing conventions
+
+- Read the relevant files first. Preserve the script load order, navigation anchors, keyboard interactions, responsive layouts, and reduced-motion behavior when changing related code.
+- Update existing content in `js/content.js`. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
+- Run the local server and smoke-test the affected interaction on desktop and mobile when changing UI behavior. Check browser console errors and asset requests.
+- The deployed site requires no custom environment variables. `PORT` is optional for the local server. Keep credentials out of the repo and browser code. If a future server-side integration requires credentials, document their names and configure values in Vercel by environment.
+
+## Using this context with an agent
+
+Open the repository root in your coding agent. Codex, Cursor, and compatible agents can load this file directly. Claude Code and Gemini CLI have entry files that import it. If your agent cannot read the repository, attach this file and the files relevant to the task.

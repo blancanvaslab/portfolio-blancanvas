@@ -1,7 +1,7 @@
 # Blancanvas
 
 **Blank canvas. Endless possibilities.** A playable graphic design portfolio guided by Blan, the mascot.
-Plain HTML, CSS and JavaScript. No framework and no build step.
+Plain HTML, CSS and JavaScript. Local development needs no dependencies.
 
 ## Run it
 
@@ -15,6 +15,26 @@ The earlier poster maker is no longer on the page; its files (`js/studio.js`,
 `css/studio.css`) are kept in case you want it back.
 
 If macOS asks whether Node may read your Downloads folder, choose **Allow**.
+
+## Develop and release
+
+Use Node.js 22 or later. For an existing clone on `main`, run `git fetch origin` and
+`git switch --track origin/develop` once. Use `git switch develop` when that local branch already exists.
+
+| Branch | Vercel environment | Release path |
+| --- | --- | --- |
+| `develop` | Preview | Push local changes to GitHub and test the Vercel preview URL |
+| `main` | Production | Merge a pull request from `develop` after checking Preview |
+
+Run `node build.mjs` locally before pushing. Vercel runs the same command on each deployment.
+It validates browser JavaScript and local references in `index.html`, then copies the public site to `dist/`.
+Vercel serves that directory. Production is at <https://www.blancanvas.id/>.
+
+The site requires no custom environment variables in Vercel. To choose a different local server port,
+run `PORT=4180 node tools/serve.mjs`.
+
+Shared coding-agent instructions live in `AGENTS.md`. Claude Code uses `CLAUDE.md`, and Gemini CLI
+uses `GEMINI.md`. For ChatGPT or another chat without repo access, attach `AGENTS.md` and any relevant source files.
 
 ## Logo font
 
