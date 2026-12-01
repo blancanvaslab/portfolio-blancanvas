@@ -1,0 +1,84 @@
+/* ================= FOOTER: the bottom of the artboard =================
+   Short and dark: the wordmark and one line, every section laid out along a design ruler,
+   and Blan in the bottom right corner to take you back up. Colours: yellow, white, cream and orange. */
+.footer { --f-ground: #17161a; --f-cream: #fff4dc; --f-white: #fff; --f-yellow: #ffc414; --f-orange: #ff4b2b; --d: clamp(100px, 8vw, 132px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--d) * 1.2); grid-template-areas: "top ." "map up" "mark up"; column-gap: clamp(1rem, 2.4vw, 3rem); padding: clamp(1.8rem, 3.2vw, 3rem) var(--gut) max(1.4rem, env(safe-area-inset-bottom)); overflow: hidden; color: var(--f-cream);
+  /* the artboard's dot grid, lights off */
+  background: radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px, var(--f-ground); }
+.footer :focus-visible { outline: 3px solid var(--f-yellow); outline-offset: 4px; box-shadow: none; }
+
+.foot-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 2rem; padding-bottom: clamp(1.1rem, 2vw, 1.8rem); border-bottom: 1.5px dashed rgb(255 244 220 / .24); }
+.foot-logo { margin: 0; font: 700 clamp(2.4rem, 4vw, 4.4rem)/1.1 var(--logo); letter-spacing: -.045em; color: var(--f-cream); }
+/* the same voice as the welcome line on the homepage */
+.foot-line, .foot-title { margin: 0; font-family: var(--sans); font-weight: 600; font-stretch: 100%; letter-spacing: 0; line-height: 1.3; }
+.foot-line { font-size: clamp(1.25rem, 2.1vw, 2.2rem); color: var(--f-white); text-wrap: balance; }
+.foot-line em { font-style: normal; color: var(--f-yellow); }
+
+/* ---------- what's inside: a ruler with a mark for every section ---------- */
+.foot-map { grid-area: map; min-width: 0; padding-top: clamp(1.1rem, 2vw, 1.8rem); }
+.foot-title { font-size: clamp(1.1rem, 1.5vw, 1.55rem); color: var(--f-yellow); }
+.foot-ruler { position: relative; margin-top: .9rem; }
+.foot-trail { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.foot-trail li { min-width: 0; padding: 0; }
+.foot-trail a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+/* one stretch of ruler: a tall tick, its number, and fine ticks along the bottom edge */
+.stop-num { display: block; height: 46px; padding: 8px 0 0 8px; border-block: 1px solid rgb(255 244 220 / .24); font-weight: 600; font-size: .78rem; line-height: 1.2; color: var(--f-orange); font-variant-numeric: tabular-nums; background:
+  linear-gradient(rgb(255 244 220 / .75) 0 0) left bottom / 1.5px 30px no-repeat,
+  repeating-linear-gradient(90deg, rgb(255 244 220 / .42) 0 1px, transparent 1px 10%) left bottom / 100% 8px no-repeat,
+  rgb(255 244 220 / .035); transition: background-color .2s, color .2s; }
+.stop-name { display: block; padding: .6rem .5rem .2rem 8px; font-weight: 600; font-size: clamp(.82rem, .92vw, 1.05rem); line-height: 1.25; color: var(--f-cream); text-wrap: balance; transition: color .2s, translate .3s var(--spring); }
+.foot-trail a:hover .stop-num, .foot-trail a:focus-visible .stop-num { background-color: rgb(255 196 20 / .14); color: var(--f-yellow); }
+.foot-trail a:hover .stop-name, .foot-trail a:focus-visible .stop-name { color: var(--f-yellow); translate: 0 3px; }
+/* the pointer's position, marked on the ruler as it is on the homepage artboard */
+.foot-cursor { position: absolute; left: var(--mx, 0); top: var(--my, 0); width: 3px; height: 46px; border-radius: 2px; background: var(--f-orange); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.foot-ruler.tracking .foot-cursor { opacity: 1; }
+
+.foot-mark { grid-area: mark; align-self: end; padding-top: clamp(1.7rem, 2.4vw, 2.2rem); font-weight: 500; font-size: .88rem; color: rgb(255 244 220 / .72); }
+
+/* ---------- up, up and away, in the bottom right corner ---------- */
+.upup { grid-area: up; position: relative; align-self: end; justify-self: end; width: var(--d); height: var(--d); margin-bottom: 8px; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; }
+.upup-ring { position: absolute; inset: 0; overflow: hidden; border: 4px solid var(--ink); border-radius: 50%; background: var(--f-yellow); box-shadow: 0 0 0 2px rgb(255 244 220 / .5), 0 10px 0 rgb(0 0 0 / .4); transition: scale .35s var(--spring); }
+/* the same close-up as the corner guide */
+.upup-face { position: absolute; top: 3%; left: -18%; width: 136.4%; height: auto; max-width: none; transition: translate .35s cubic-bezier(.5, 0, .8, .4) .08s; animation: peek 4.5s ease-in-out 1s infinite; }
+@keyframes peek { 0%, 78%, 100% { transform: translateY(0); } 86% { transform: translateY(-5%) rotate(-4deg); } 93% { transform: translateY(1%) rotate(2deg); } }
+/* a wide window, round at the bottom and open at the top: he rises out of the circle but never drops below it */
+.upup-pop { --r: calc(var(--d) / 2 - 4px); position: absolute; left: -30%; right: -30%; bottom: 4px; height: 225%; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% calc(100% - var(--r)), #000 98%, transparent 100%);
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--r)) no-repeat, radial-gradient(circle var(--r) at 50% calc(100% - var(--r)), #000 98%, transparent 100%); }
+.upup-pop img { position: absolute; left: 9.7%; bottom: -1.5%; width: 77.5%; height: auto; max-width: none; translate: 0 104%; transition: translate .3s ease-in; }
+/* his words come out beside the circle, towards the page */
+.upup-word { position: absolute; right: calc(100% + 18px); bottom: -7%; width: max-content; padding: .3rem .8rem; font-size: clamp(1.1rem, 1.3vw, 1.45rem); opacity: 0; scale: .5; rotate: 0deg; transform-origin: 100% 100%; pointer-events: none; transition: opacity .2s, scale .35s var(--spring); }
+.upup-word.bubble::after { left: auto; right: -10px; bottom: 14px; rotate: -45deg; }
+.upup:hover .upup-ring, .upup:focus-visible .upup-ring, .upup.go .upup-ring { scale: 1.05; }
+.upup:hover .upup-face, .upup:focus-visible .upup-face, .upup.go .upup-face { translate: 0 112%; transition: translate .22s ease-in; }
+.upup:hover .upup-pop img, .upup:focus-visible .upup-pop img, .upup.go .upup-pop img { translate: 0 0; transition: translate .55s var(--spring) .12s; }
+.upup:hover .upup-word, .upup:focus-visible .upup-word, .upup.go .upup-word { opacity: 1; scale: 1; transition-delay: .3s; }
+.upup.go .upup-pop img { animation: liftoff .7s ease-in-out .2s infinite alternate; }
+@keyframes liftoff { to { transform: translateY(-5%); } }
+
+/* two shorter rulers when twelve marks would be squeezed */
+@media (max-width: 1250px) {
+  .foot-trail { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: .5rem; }
+}
+/* phones and upright tablets: two columns of upright ruler, the button under them */
+@media (max-width: 760px) {
+  /* the button shares the last row with the watermark, so the footer stays short */
+  .footer { --d: 92px; grid-template-columns: minmax(0, 1fr) var(--d); grid-template-areas: "top top" "map map" "mark up"; }
+  .foot-top { flex-direction: column; align-items: center; text-align: center; }
+  .foot-title { text-align: center; }
+  .foot-trail { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); grid-auto-flow: column; column-gap: .7rem; row-gap: 0; }
+  .foot-trail a { flex-direction: row; align-items: stretch; min-height: 48px; }
+  .stop-num { flex: none; width: 46px; height: auto; padding: 0 0 0 7px; display: flex; align-items: center; border-block: 0; border-inline: 1px solid rgb(255 244 220 / .24); background:
+    linear-gradient(rgb(255 244 220 / .75) 0 0) right top / 30px 1.5px no-repeat,
+    repeating-linear-gradient(180deg, rgb(255 244 220 / .42) 0 1px, transparent 1px 8px) right top / 8px 100% no-repeat,
+    rgb(255 244 220 / .035); }
+  .stop-name { align-self: center; padding: .3rem 0 .3rem .6rem; }
+  .foot-cursor { display: none; }
+  .upup { align-self: center; margin-top: 1.2rem; }
+  .upup-word { right: calc(100% + 12px); bottom: 28%; font-size: 1.2rem; }
+  .foot-mark { align-self: center; padding-top: 1.2rem; font-size: .82rem; }
+}
+@media (max-width: 340px) {
+  .foot-trail { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  .footer { --d: 80px; }
+  .upup-word { width: 5.4em; text-align: center; font-size: 1.05rem; }
+}

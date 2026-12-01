@@ -94,7 +94,7 @@
       menuNote.textContent = note;
       menuImg.classList.remove('swap'); void menuImg.offsetWidth; menuImg.classList.add('swap');
       // The whole menu takes the colour of the place under the pointer.
-      const dark = ['universe', 'creatures', 'hello', 'contact'].includes(s.id);
+      const dark = ['pricing', 'journey', 'blan', 'universe', 'creatures'].includes(s.id);
       menu.style.setProperty('--bg', swatch);
       menu.style.setProperty('--fg', dark ? 'var(--paper)' : 'var(--ink)');
     };
@@ -104,9 +104,24 @@
     const li = el('li', {}, a);
     li.style.setProperty('--i', i);
     menuList.append(li);
-    $('#footMap').append(el('li', {}, el('a', { href: `#${s.id}`, text: name })));
+    $('#footMap').append(el('li', {}, el('a', { href: `#${s.id}` },
+      el('b', { class: 'stop-num', text: pad(i + 1), 'aria-hidden': 'true' }), el('span', { class: 'stop-name', text: name }))));
     return { a, show };
   });
+  // The footer ruler marks where the pointer is, or which section has the keyboard.
+  const ruler = $('.foot-ruler');
+  const mark = (x, y) => {
+    ruler.style.setProperty('--mx', `${x}px`);
+    ruler.style.setProperty('--my', `${y}px`);
+    ruler.classList.add('tracking');
+  };
+  ruler.addEventListener('pointermove', (e) => {
+    const stop = e.target.closest('li');
+    if (stop && e.pointerType === 'mouse') mark(Math.min(e.clientX - ruler.getBoundingClientRect().left, ruler.clientWidth - 3), stop.offsetTop);
+  });
+  ruler.addEventListener('focusin', (e) => { const stop = e.target.closest('li'); if (stop) mark(stop.offsetLeft, stop.offsetTop); });
+  ['pointerleave', 'focusout'].forEach((type) => ruler.addEventListener(type, () => ruler.classList.remove('tracking')));
+
   let at = 0;
   function openMenu() {
     menuLinks.forEach((l, i) => l.a.toggleAttribute('aria-current', i === at));
@@ -137,6 +152,8 @@
     // Each quick link covers every section up to the next one.
     let active = -1;
     quick.forEach((a, k) => { if (i >= scenes.findIndex((s) => `#${s.id}` === a.hash)) active = k; });
+    // The two pages about the designer sit among the work sections, so no link lights up there.
+    if (['blan', 'journey'].includes(scenes[i].id)) active = -1;
     quick.forEach((a, k) => a.toggleAttribute('aria-current', k === active));
   }
   markPlace(0);
@@ -199,7 +216,7 @@
     $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
-    document.body.classList.toggle('on-dark', !!under && ['universe', 'creatures', 'hello', 'contact'].includes(under.id));
+    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'universe', 'creatures'].includes(under.id));
     scrollers.forEach((f) => f());
   }
   const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
@@ -250,9 +267,17 @@
     if (!buddy.hidden) say('You said my name! Sticker weather!');
   });
 
-  $('#rewind').addEventListener('click', () => {
-    window.Blancanvas.wipe?.();
-    scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  // Up, up and away: Blan points the way, then the page follows. Touch screens get a longer look at him.
+  $('#rewind').addEventListener('click', (e) => {
+    const button = e.currentTarget;
+    const wait = calm.matches ? 0 : matchMedia('(hover: none)').matches ? 750 : 260;
+    button.classList.add('go');
+    blip(520, 0.16);
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => {
+      scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+      button.timer = setTimeout(() => button.classList.remove('go'), 1300);
+    }, wait);
   });
 
   window.Blancanvas = { $, $$, el, calm, pick, clamp, blip, confetti, openFile, say, scrollers, requestScroll };

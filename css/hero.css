@@ -1,176 +1,235 @@
-/* ================= 1 · HERO: a living poster =================
-   Layers, back to front: paper, arch, paint, "Blan", tools and snapshots, mascot, "canvas", copy, ribbons. */
-.hero { --big: min(17.5vw, 28svh); --floor: clamp(86px, 13svh, 128px); position: relative; height: 100svh; min-height: 660px; overflow: hidden; isolation: isolate; background:
-  repeating-linear-gradient(0deg, transparent 0 3px, rgb(21 19 26 / .022) 3px 4px),
-  repeating-linear-gradient(90deg, transparent 0 3px, rgb(21 19 26 / .022) 3px 4px), var(--paper); }
+/* ================= 1 · HOME: an artboard with an entrance =================
+   Blan and the door sit in the middle, the greeting is split either side, words and button below.
+   Design-studio details frame it: rulers, a selected text layer, a colour swatch and a client note. */
+.hero { --swing: 42deg; --pick: #2845f0; --bang: #ff4b2b; --door: #ff4b2b; --door-edge: #c92f14; --h: min(100svh - 362px, 33vw, 880px); position: relative; display: flex; flex-direction: column; align-items: center; height: 100svh; min-height: 600px; padding: 100px clamp(1.5rem, 3vw, 4rem) 22px; overflow: hidden; isolation: isolate; background:
+  radial-gradient(62% 58% at 50% 48%, var(--paper) 28%, rgb(255 254 251 / 0) 100%),
+  radial-gradient(circle, rgb(21 19 26 / .17) 1.1px, transparent 1.7px) 0 0 / 26px 26px,
+  var(--paper); }
+/* any way in makes the door swing wider; choosing it opens it fully */
+.hero:has(.door:hover, .hero-go:hover, .hero-go:focus-visible) { --swing: 64deg; }
+#canvas.opening { --swing: 87deg; }
 
-.arch { position: absolute; left: 50%; bottom: 0; width: min(37vw, 70svh); height: calc(100svh - 150px); min-height: 500px; translate: -50% 0; border: 4px solid var(--ink); border-bottom: 0; border-radius: 999px 999px 0 0; background: var(--cobalt); overflow: hidden; box-shadow: 16px 0 0 var(--sun), -16px 0 0 var(--tomato); }
-.arch i { position: absolute; left: 50%; top: 46%; width: 260%; aspect-ratio: 1; translate: -50% -50%; background: repeating-conic-gradient(rgb(255 255 255 / .13) 0 7deg, transparent 7deg 18deg); animation: turn 60s linear infinite; }
-@keyframes turn { to { rotate: 360deg; } }
-body.ready .arch { animation: rise .9s var(--spring) .15s backwards; }
-@keyframes rise { from { translate: -50% 100%; } }
+/* ---------- rulers ---------- */
+.ruler { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; color: rgb(21 19 26 / .55); font: 600 9.5px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.ruler-x { left: 0; right: 0; top: 68px; height: 20px; border-block: 1px solid rgb(21 19 26 / .16); background:
+  repeating-linear-gradient(90deg, rgb(21 19 26 / .3) 0 1px, transparent 1px 10px) left bottom / 100% 4px no-repeat,
+  repeating-linear-gradient(90deg, rgb(21 19 26 / .45) 0 1px, transparent 1px 100px) left bottom / 100% 11px no-repeat, var(--paper); }
+.ruler-y { left: 0; top: 88px; bottom: 0; width: 20px; border-right: 1px solid rgb(21 19 26 / .16); background:
+  repeating-linear-gradient(180deg, rgb(21 19 26 / .3) 0 1px, transparent 1px 10px) right top / 4px 100% no-repeat,
+  repeating-linear-gradient(180deg, rgb(21 19 26 / .45) 0 1px, transparent 1px 100px) right top / 11px 100% no-repeat, var(--paper); }
+.ruler b { position: absolute; font-weight: 600; }
+.ruler-x b { top: 3px; margin-left: 4px; }
+.ruler-y b { left: 2px; margin-top: 4px; writing-mode: vertical-rl; rotate: 180deg; }
+.ruler-mark { position: absolute; background: var(--pick); opacity: 0; transition: opacity .3s; }
+.ruler-x .ruler-mark { top: 0; bottom: 0; left: var(--mx, 0); width: 2px; }
+.ruler-y .ruler-mark { left: 0; right: 0; top: var(--my, 0); height: 2px; }
+.hero.tracking .ruler-mark { opacity: 1; }
 
-#paint { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: pan-y; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M3 37c1-8 4-13 10-13l5 5c0 6-6 9-15 8z' fill='%23ff4b2b' stroke='%2315131a' stroke-width='2'/%3E%3Cpath d='M13 24 33 3c2-2 6 2 4 4L18 29z' fill='%23ffc414' stroke='%2315131a' stroke-width='2'/%3E%3C/svg%3E") 3 37, crosshair; }
+/* ---------- the file name above it all ---------- */
+.hero-chip { position: relative; z-index: 2; display: flex; align-items: center; gap: .55rem; flex: none; margin: 0; padding: .3rem .35rem .3rem .85rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .8rem; font-weight: 700; line-height: 1.4; rotate: -1.4deg; white-space: nowrap; }
+.hero-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--tomato); animation: live 1.2s ease-in-out infinite alternate; }
+.hero-chip span { padding: .05rem .6rem; border-radius: 99px; background: var(--sun); color: var(--ink); }
+@keyframes live { to { opacity: .3; } }
 
-.title { margin: 0; }
-.word { position: absolute; display: flex; white-space: nowrap; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.word-a { left: 2.4vw; top: 74px; z-index: 2; font-weight: 800; font-stretch: 75%; font-size: var(--big); line-height: .9; letter-spacing: -.02em; text-transform: uppercase; }
-.word-b { right: 2.2vw; bottom: calc(var(--floor) - 1svh); z-index: 5; font: 400 min(13vw, 22svh)/1.1 var(--chunk); }
-.ch { display: inline-block; pointer-events: auto; touch-action: pan-y; cursor: grab; color: var(--ink-ch, var(--ink)); -webkit-text-stroke: .045em var(--paper); paint-order: stroke fill; transition: transform .8s var(--spring), color .25s, scale .25s var(--spring); }
-.word-b .ch { color: var(--ink-ch, var(--tomato)); -webkit-text-stroke: .07em var(--ink); text-shadow: .035em .045em 0 var(--ink); }
-.ch:nth-child(even) { rotate: 2deg; }
-.ch:hover { scale: 1.07; }
-.ch.held { cursor: grabbing; transition: color .25s; }
-body.loading .word, body.loading .hero-mascot, body.loading .floater img, body.loading .snap, body.loading .badge, body.loading .hero-copy { visibility: hidden; }
-body.ready .ch { animation: letter-in .9s var(--spring) backwards; animation-delay: calc(var(--i) * 70ms + .45s); }
-body.ready .word-b .ch { animation-delay: calc(var(--i) * 60ms + .75s); }
-@keyframes letter-in { from { translate: 0 -70vh; rotate: -40deg; } }
+/* ---------- middle: word · Blan and the door · word ---------- */
+.hero-mid { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) calc(var(--h) * .86) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: clamp(.5rem, 1.8vw, 2.5rem); width: 100%; min-height: 0; }
+.hello { display: grid; grid-column: 1 / -1; grid-row: 1; grid-template-columns: subgrid; align-items: center; margin: 0; line-height: 1; pointer-events: none; }
+.hello-side { display: flex; min-width: 0; container-type: inline-size; }
+.hello-left { grid-column: 1; grid-row: 1; justify-content: flex-end; translate: 0 calc(var(--h) * -.18); }
+.hello-right { grid-column: 3; grid-row: 1; justify-content: flex-start; translate: 0 calc(var(--h) * .12); }
+.hello .word { display: flex; white-space: nowrap; pointer-events: auto; user-select: none; -webkit-user-select: none; }
+.hello-a { font-size: min(25cqi, 20svh); font-weight: 800; line-height: 1; letter-spacing: -.045em; }
+.hello-b { font: 400 min(17.3cqi, 16svh)/1.34 var(--chunk); color: var(--pick); transition: color .35s; }
+.ch { display: inline-block; touch-action: pan-y; cursor: grab; color: var(--ink-ch, inherit); transition: transform .8s var(--spring), translate .35s var(--spring), rotate .35s var(--spring), color .25s; }
+.ch:hover { translate: 0 -.07em; rotate: -6deg; }
+.ch.held { position: relative; z-index: 3; cursor: grabbing; transition: color .25s; }
+.hello-b .ch:last-child { color: var(--ink-ch, var(--bang)); transform-origin: 50% 85%; }
+/* "Creativity!" is the selected layer */
+.pick { position: relative; display: inline-block; padding: 0 .16em; outline: 2px solid var(--pick); pointer-events: auto; transform: scale(var(--sx, 1), var(--sy, 1)); transition: transform .8s var(--spring), outline-color .35s; }
+.pick.stretching { transition: none; }
+.grip { position: absolute; z-index: 4; width: 14px; height: 14px; border: 2px solid var(--pick); border-radius: 3px; background: var(--paper); translate: -50% -50%; touch-action: none; transition: scale .25s var(--spring); }
+.grip::after { content: ""; position: absolute; inset: -12px; }
+.grip:hover { scale: 1.35; }
+.grip-nw { left: -1px; top: -1px; cursor: nwse-resize; }
+.grip-ne { left: calc(100% + 1px); top: -1px; cursor: nesw-resize; }
+.grip-sw { left: -1px; top: calc(100% + 1px); cursor: nesw-resize; }
+.grip-se { left: calc(100% + 1px); top: calc(100% + 1px); cursor: nwse-resize; }
+.pick-size { position: absolute; left: 50%; top: calc(100% + 9px); padding: .05rem .55rem; border-radius: 6px; background: var(--pick); color: #fff; font: 700 .74rem/1.6 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; translate: -50% 0; transition: background-color .35s; }
 
-/* ---------- floating studio tools ---------- */
-.floater { position: absolute; z-index: 3; width: var(--w); translate: var(--px, 0) var(--py, 0); transition: translate .5s ease-out; pointer-events: none; }
-.floater img { width: 100%; filter: drop-shadow(0 18px 14px rgb(21 19 26 / .25)); animation: bob var(--t, 6s) ease-in-out infinite alternate; }
-body.ready .floater { animation: pop-in .7s var(--spring) backwards; animation-delay: var(--d, 1s); }
-@keyframes pop-in { from { scale: 0; rotate: -90deg; } }
-@keyframes bob { from { translate: 0 -9px; rotate: -7deg; } to { translate: 0 11px; rotate: 8deg; } }
-.f-pencil { --w: min(7vw, 12svh); --d: .9s; left: calc(2.4vw + var(--big) * 1.86); top: 72px; }
-.f-scissors { --w: min(7.4vw, 13svh); --t: 7s; --d: 1.15s; left: 62.5%; top: 47%; }
-.f-brush { --w: min(9vw, 16svh); --t: 5s; --d: 1.05s; left: 30.5%; top: 56%; }
-.f-swatches { --w: min(8vw, 14svh); --t: 8s; --d: 1.25s; right: 1.6vw; top: 86px; }
-.f-tube { --w: min(7vw, 12svh); --t: 6.6s; --d: 1.35s; right: 1.4vw; top: 52%; }
-.f-splat { --w: min(6.5vw, 11svh); --t: 9s; --d: 1.45s; left: 36%; top: 17%; }
+/* ---------- the entrance: every size below follows the door's height, --h ---------- */
+.hero-stage { display: grid; grid-column: 2; grid-row: 1; place-items: center; min-width: 0; min-height: 0; }
+.entrance { position: relative; width: calc(var(--h) * .86); height: var(--h); }
+/* the floor */
+.entrance::after { content: ""; position: absolute; left: -9%; right: -9%; top: 100%; height: 3px; border-radius: 3px; background: var(--ink); }
 
-/* ---------- work snapshots taped to the canvas ---------- */
-.snap { position: absolute; z-index: 3; width: var(--w); padding: 7px 7px 0; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 8px; color: var(--ink); text-decoration: none; text-align: center; box-shadow: 7px 9px 0 rgb(21 19 26 / .85); rotate: var(--r); translate: var(--px, 0) var(--py, 0); transition: translate .5s ease-out, rotate .3s var(--spring), scale .3s var(--spring); }
-.snap::before { content: ""; position: absolute; left: 50%; top: -13px; width: 56%; height: 22px; translate: -50% 0; rotate: -4deg; background: rgb(255 214 120 / .88); }
-.snap img { width: 100%; aspect-ratio: var(--ar, 1); object-fit: cover; border-radius: 3px; }
-.snap span { display: block; font: 1.15rem/1.9 var(--hand); }
-.snap:hover, .snap:focus-visible { rotate: 0deg; scale: 1.09; z-index: 8; }
-body.ready .snap { animation: pop-in .8s var(--spring) backwards; animation-delay: var(--d); }
-.snap-1 { --w: min(10.5vw, 18svh); --r: -7deg; --ar: 2 / 3; --d: 1s; left: 70%; top: 31%; }
-.snap-2 { --w: min(11vw, 19svh); --r: 6deg; --d: 1.15s; right: 3.6vw; top: calc(86px + 11svh); }
-.snap-3 { --w: min(8vw, 14svh); --r: -5deg; --ar: 3 / 4; --d: 1.3s; left: 27%; top: 25%; display: none; }
-
-/* ---------- spinning badge ---------- */
-.badge { position: absolute; z-index: 6; left: calc(50% + min(10vw, 19svh)); top: 80px; width: min(10.5vw, 18svh); min-width: 112px; border-radius: 50%; transition: scale .3s var(--spring); }
-.badge:hover { scale: 1.1; }
-.badge svg { display: block; width: 100%; filter: drop-shadow(5px 6px 0 var(--ink)); }
-.badge circle { fill: var(--sun); stroke: var(--ink); stroke-width: 4; }
-.badge text { font: 800 14.5px var(--sans); letter-spacing: .04em; fill: var(--ink); }
-.badge-spin { transform-origin: 80px 80px; animation: turn 16s linear infinite; }
-.badge-arrow { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.door { position: absolute; right: calc(var(--h) * .025); bottom: 0; width: calc(var(--h) * .56); height: 100%; border-radius: 999px 999px 0 0; box-shadow: 0 0 0 3px var(--ink), 0 0 0 calc(var(--h) * .024) var(--paper), 0 0 0 calc(var(--h) * .024 + 3px) var(--ink); clip-path: inset(-10% -12% 0 -12%); }
+.door-hole { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #f9ecc4; perspective: calc(var(--h) * 2); isolation: isolate; }
+/* a little bigger than the doorway, so it can drift behind the frame */
+.door-view { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; transform-origin: 50% 100%; scale: 1.07; translate: var(--vx, 0) var(--vy, 0); transition: translate .5s ease-out, scale .9s var(--spring); }
+.hero.opening .door-view { scale: 1.16; }
+.door-leaf { position: absolute; inset: 0; display: block; border-radius: inherit; background: var(--door); box-shadow: inset 0 0 0 3px var(--ink), inset calc(var(--h) * -.018) 0 0 3px var(--door-edge); transform-origin: 0 50%; transform: rotateY(var(--swing)); transition: transform .85s var(--spring), background-color .35s; }
+/* two raised panels */
+.door-leaf::before, .door-leaf::after { content: ""; position: absolute; left: 13%; right: 15%; border: 3px solid var(--ink); box-shadow: inset 0 0 0 calc(var(--h) * .008) rgb(255 255 255 / .22); }
+.door-leaf::before { top: 7%; height: 41%; border-radius: 999px 999px 14px 14px; }
+.door-leaf::after { top: 66%; bottom: 7%; border-radius: 14px; }
+.door-knob { position: absolute; z-index: 1; right: 8%; top: 54%; width: 11%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; background: var(--sun); box-shadow: inset -4px -5px 0 rgb(0 0 0 / .14); }
+/* warm light falling out of the gap, wider as the door opens */
+.door-light { position: absolute; right: calc(var(--h) * .025); top: calc(100% + 3px); width: calc(var(--h) * .56); height: calc(var(--h) * .035); background: linear-gradient(rgb(255 196 20 / .55), rgb(255 196 20 / 0)); clip-path: polygon(70% 0, 100% 0, 108% 100%, 66% 100%); pointer-events: none; transition: clip-path .85s var(--spring); }
+.hero:has(.door:hover, .hero-go:hover, .hero-go:focus-visible) .door-light { clip-path: polygon(43% 0, 100% 0, 114% 100%, 32% 100%); }
+#canvas.opening .door-light { clip-path: polygon(14% 0, 100% 0, 122% 100%, -6% 100%); }
 
 /* ---------- mascot ---------- */
-.hero-mascot { position: absolute; left: 50%; bottom: calc(var(--floor) - 1.5svh); z-index: 4; height: min(calc(100svh - var(--floor) - 66px), 66vw); aspect-ratio: 941 / 1672; translate: -48% 0; pointer-events: none; }
-.mascot-stack { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; pointer-events: auto; transform-origin: 50% 100%; transform: translateX(var(--shift, 0)) rotate(var(--lean, 0deg)); transition: transform .5s ease-out; }
-body.ready .mascot-stack { animation: arrive 1s var(--spring) .5s backwards; }
-.mascot-stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; filter: drop-shadow(0 18px 16px rgb(0 0 0 / .32)); }
+.hero-mascot { position: absolute; left: 0; bottom: calc(var(--h) * -.028); z-index: 2; height: calc(var(--h) * .95); aspect-ratio: 941 / 1672; pointer-events: none; }
+.mascot-stack { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; pointer-events: auto; transform-origin: 50% 100%; transform: translateX(var(--shift, 0)) rotate(var(--lean, 0deg)); transition: transform .5s ease-out, translate .35s var(--spring); }
+.mascot-stack:hover { translate: 0 -6px; }
+.mascot-stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; filter: drop-shadow(0 16px 14px rgb(0 0 0 / .28)); }
 .mascot-stack .m-blink { filter: none; }
+/* the "come in" pose is wider, with its feet where the standing pose keeps them */
+.mascot-stack[data-pose="invite"] .m-base { width: 109.9%; max-width: none; object-position: left bottom; transform-origin: 45% 100%; }
 @keyframes breathe { 50% { scale: 1.004 1.011; } }
-@keyframes arrive { from { translate: 0 110%; } }
-.bubble-hero { position: absolute; left: 76%; top: 24%; z-index: 2; width: max-content; max-width: 200px; pointer-events: auto; }
-.bubble-hero::after { left: -10px; bottom: 18px; rotate: 135deg; }
+.bubble-hero { position: absolute; left: 74%; top: 16%; z-index: 2; width: max-content; max-width: min(220px, max(130px, calc(var(--h) * .34))); font-size: clamp(.95rem, calc(var(--h) * .036), 1.45rem); transition: translate .35s var(--spring); }
+.bubble-hero::after { left: -10px; bottom: 16px; rotate: 135deg; }
+/* a raised hand needs the spot the bubble normally uses */
+.hero-mascot:has([data-pose^="wave"]) .bubble-hero { translate: calc(var(--h) * .06) calc(var(--h) * -.11); }
 
-/* ---------- words ---------- */
-.hero-copy { position: absolute; left: 2.6vw; top: calc(74px + var(--big) * .9 + 1.2svh); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(.5rem, 1.6svh, 1rem); width: min(29vw, 460px); pointer-events: none; }
-@media (min-width: 1181px) { .hero-copy { width: 27vw; } }
-.hero-copy > * { pointer-events: auto; }
-body.ready .hero-copy { animation: slide-in .8s var(--spring) .9s backwards; }
-@keyframes slide-in { from { translate: -110% 0; } }
-.tagline { font-weight: 800; font-size: min(2.3vw, 3.8svh); line-height: 1.15; }
-.tagline em { display: inline-block; font: 400 1.02em/1.5 var(--chunk); color: var(--ink); background: var(--sun); padding: 0 .45em; rotate: -2deg; border: 2.5px solid var(--ink); border-radius: .35em; }
-.intro { max-width: 38ch; font-weight: 500; font-size: clamp(.86rem, min(1.15vw, 2.1svh), 1.1rem); background: rgb(255 254 251 / .9); border-radius: 10px; padding: .2rem .3rem; }
-.hero-cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+/* ---------- words and button ---------- */
+.hero-foot { position: relative; z-index: 2; display: flex; flex: none; flex-direction: column; align-items: center; gap: clamp(.6rem, 1.9svh, 1.2rem); margin-top: clamp(1rem, 3.4svh, 2.2rem); text-align: center; }
+.hero-body { max-width: 44ch; font-size: clamp(1rem, min(1.2vw, 2.4svh), 1.4rem); font-weight: 500; line-height: 1.5; text-wrap: balance; }
+.hero .hero-go { gap: 1.1rem; min-height: 58px; padding: .45rem .5rem .45rem 1.7rem; border-radius: 99px; font-size: clamp(1.02rem, min(1.15vw, 2.4svh), 1.25rem); }
+.hero .hero-go i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sun); color: var(--ink); font-style: normal; font-size: 1.3rem; line-height: 1; transition: rotate .35s var(--spring); }
+.hero .hero-go:hover i, .hero .hero-go:focus-visible i { rotate: -45deg; }
+
+/* ---------- two things taped to the artboard ---------- */
+.swatch { position: absolute; z-index: 3; right: clamp(1.2rem, 3.6vw, 5rem); top: 124px; display: flex; flex-direction: column; width: clamp(126px, 10.4vw, 200px); padding: .5rem .5rem .6rem; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; line-height: 1.3; box-shadow: 7px 9px 0 rgb(21 19 26 / .1); rotate: 6deg; transition: rotate .35s var(--spring), translate .35s var(--spring); }
+.swatch::before { content: ""; position: absolute; left: 50%; top: -14px; width: 46%; height: 22px; translate: -50% 0; rotate: -5deg; background: rgb(255 196 20 / .72); }
+.swatch:hover, .swatch:focus-visible { rotate: 1deg; translate: 0 -5px; }
+.swatch-chip { display: block; width: 100%; aspect-ratio: 1.45; margin-bottom: .45rem; border-radius: 8px; background: var(--pick); transition: background-color .35s; }
+.swatch b { padding-inline: .2rem; font-size: clamp(.82rem, .95vw, 1.1rem); font-weight: 800; }
+.swatch small { padding-inline: .2rem; font-size: clamp(.66rem, .72vw, .85rem); color: rgb(21 19 26 / .66); }
+.note { position: absolute; z-index: 3; left: clamp(2rem, 4vw, 5.5rem); bottom: clamp(30px, 10svh, 130px); width: clamp(166px, 14vw, 270px); padding: 1.35rem 1.05rem .9rem; border: 0; border-radius: 3px 3px 20px 3px; background: #ffe680; color: var(--ink); font-family: var(--hand); text-align: left; box-shadow: 0 18px 26px -18px rgb(21 19 26 / .6), 0 2px 4px rgb(21 19 26 / .1); rotate: -5deg; transition: rotate .35s var(--spring), translate .35s var(--spring); }
+.note:hover, .note:focus-visible { rotate: -1deg; translate: 0 -5px; }
+.note-pin { position: absolute; left: 50%; top: -8px; width: 18px; height: 18px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--tomato); translate: -50% 0; box-shadow: 0 4px 5px rgb(21 19 26 / .3); }
+.note q { display: block; font-size: clamp(1.15rem, 1.35vw, 1.75rem); line-height: 1.2; }
+.note cite { display: block; margin-top: .55rem; font-size: clamp(.9rem, .95vw, 1.15rem); font-style: normal; opacity: .72; }
+.note cite::before { content: "— "; }
+.note.flip { animation: note-flip .55s var(--spring); }
+@keyframes note-flip { 0% { rotate: 7deg; scale: .88; } }
+
+/* ---------- arriving: letters drop in, Blan steps up, the door creaks open ---------- */
+body.loading .hero > :not(.rulers) { visibility: hidden; }
+body.ready .ch { animation: letter-in .9s var(--spring) backwards; animation-delay: calc(var(--i) * 55ms + .25s); }
+body.ready .hello-b .ch { animation-delay: calc(var(--i) * 55ms + .55s); }
+body.ready .hello-b .ch:last-child { animation: letter-in .9s var(--spring) calc(var(--i) * 55ms + .55s) backwards, wiggle 5.5s ease-in-out 3.5s infinite; }
+/* invisible while waiting above, so letters never sit on top of the menu bar */
+@keyframes letter-in { from { translate: 0 -40vh; rotate: -30deg; opacity: 0; } }
+@keyframes wiggle { 0%, 80%, 100% { rotate: 0deg; } 84% { rotate: 16deg; } 88% { rotate: -11deg; } 92% { rotate: 6deg; } 96% { rotate: -2deg; } }
+body.ready .pick { animation: select-in .5s ease 1.65s backwards; }
+@keyframes select-in { from { outline-color: transparent; } }
+body.ready .grip, body.ready .pick-size { animation: pop-in .5s var(--spring) 1.7s backwards; }
+@keyframes pop-in { from { scale: 0; opacity: 0; } }
+body.ready .hero-chip { animation: hero-rise .7s var(--spring) .15s backwards; }
+body.ready .hero-body { animation: hero-rise .7s var(--spring) .85s backwards; }
+body.ready .hero-go { animation: hero-rise .7s var(--spring) 1s backwards; }
+@keyframes hero-rise { from { translate: 0 26px; opacity: 0; } }
+body.ready .entrance { animation: hero-rise .8s var(--spring) .2s backwards; }
+body.ready .hero-mascot { animation: hero-rise .8s var(--spring) .65s backwards; }
+body.ready .swatch { animation: stick-on .6s var(--spring) 1.9s backwards; }
+body.ready .note { animation: stick-on .6s var(--spring) 2.1s backwards; }
+@keyframes stick-on { from { scale: 1.5; opacity: 0; } }
+/* now and then the door nudges open, as if someone inside is saying hello */
+body.ready .door-leaf { animation: door-wake 1.1s var(--spring) 1.1s backwards, door-nudge 7s ease-in-out 5s infinite; }
+body.ready .bubble-hero { animation: pop .5s var(--spring) 1.7s backwards; }
+body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
+@keyframes door-wake { from { transform: rotateY(0deg); } }
+@keyframes door-nudge { 0%, 78%, 100% { rotate: y 0deg; } 86% { rotate: y 11deg; } 93% { rotate: y -2deg; } }
+
+/* shared with other scenes */
+@keyframes turn { to { rotate: 360deg; } }
 .btn { display: inline-flex; align-items: center; min-height: 46px; padding: .35rem 1.2rem; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper); color: var(--ink); font-weight: 750; font-size: .95rem; text-decoration: none; box-shadow: 5px 5px 0 var(--ink); transition: translate .2s var(--spring), box-shadow .2s; }
 .btn:hover { translate: -2px -3px; box-shadow: 8px 9px 0 var(--ink); }
 .btn:active { translate: 4px 4px; box-shadow: 1px 1px 0 var(--ink); }
 .btn-ink { background: var(--ink); color: var(--paper); box-shadow: 5px 5px 0 var(--tomato); }
 .btn-ink:hover { box-shadow: 8px 9px 0 var(--tomato); }
-
-/* ---------- paint tray ---------- */
-.tools { position: absolute; left: 2.6vw; bottom: calc(var(--floor) - 1svh); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; width: min(30vw, 440px); min-width: 330px; padding: .45rem .7rem .65rem; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 22px; box-shadow: 6px 6px 0 var(--ink); }
-.tools-hint { width: 100%; font-size: 1.05rem; }
-.pots { display: flex; gap: .35rem; margin-right: auto; }
-.pot { width: 34px; height: 36px; padding: 0; border: 2.5px solid var(--ink); border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%; background: var(--c); transition: translate .2s var(--spring), rotate .2s var(--spring); }
-.pot:hover { translate: 0 -4px; rotate: -10deg; }
-.pot[aria-pressed="true"] { translate: 0 -4px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
-.tools .pill { min-height: 38px; padding-inline: .8rem; font-size: .85rem; }
-.meter { flex: 1; min-width: 80px; height: 12px; border: 2px solid var(--ink); border-radius: 9px; overflow: hidden; }
-.meter b { display: block; height: 100%; background: linear-gradient(90deg, var(--cobalt), var(--pink), var(--sun)); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
-.meter-label { font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-
-/* ---------- crossing ribbons ---------- */
-.ribbons { position: absolute; left: -3vw; right: -3vw; bottom: 0; z-index: 7; height: var(--floor); pointer-events: none; }
-.ribbon { position: absolute; left: 0; right: 0; overflow: hidden; border-block: 3px solid var(--ink); }
-.ribbon p { display: inline-block; white-space: nowrap; font: 400 clamp(.95rem, 2.3svh, 1.4rem)/1.75 var(--chunk); animation: marquee 30s linear infinite; }
-.ribbon-a { bottom: 47%; rotate: -.8deg; background: var(--sun); color: var(--ink); }
-.ribbon-b { bottom: 5%; rotate: .7deg; background: var(--ink); color: var(--paper); }
-/* the hero closes with its ribbons, so the next scene needs no torn edge */
+/* the scene after the entrance needs no torn edge */
 .meet::before { display: none; }
-.ribbon-b p { animation-direction: reverse; animation-duration: 36s; }
-@keyframes marquee { to { translate: -50% 0; } }
 
-/* Narrower laptops and tablets: fewer ornaments, copy gets the room it needs. */
-@media (min-width: 761px) and (max-width: 1180px) {
-  .hero { --big: min(17vw, 24svh); }
-  .arch { left: 57%; width: min(40vw, 62svh); }
-  .hero-mascot { left: 57%; }
-  .badge { left: calc(57% + 11vw); }
-  .hero-copy { width: 34vw; }
-  .tagline { font-size: min(3vw, 3.4svh); }
-  .f-brush, .f-splat, .snap-1 { display: none; }
-  .f-scissors { left: 72%; top: 42%; }
-  .bubble-hero { left: -34%; top: 12%; }
-  .bubble-hero::after { left: auto; right: -10px; rotate: -45deg; }
-}
-/* upright tablets: the arch shrinks to frame the mascot instead of towering over it */
-@media (min-width: 761px) and (max-width: 1180px) and (orientation: portrait) {
-  .arch { left: 67%; width: 46vw; height: 64svh; min-height: 0; }
-  .hero-mascot { left: 67%; height: min(64svh, 82vw); }
-  .tagline { font-size: 2.6vw; }
-  .badge { left: auto; right: 22vw; }
-  .snap-2 { top: 20svh; }
-}
-@media (min-width: 761px) and (max-height: 760px) {
-  .intro { max-width: 36ch; font-size: .84rem; line-height: 1.4; }
-  .btn { min-height: 38px; font-size: .85rem; }
-  .tools-hint { display: none; }
+/* shorter laptop screens */
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 720px) and (orientation: landscape) {
+  .hero { --h: min(100svh - 308px, 33vw); padding-top: 96px; padding-bottom: 14px; }
+  .hero-foot { gap: .55rem; margin-top: .9rem; }
+  .hero .hero-go { min-height: 48px; }
+  .hero .hero-go i { width: 34px; height: 34px; }
+  .swatch { top: 108px; width: 124px; }
+  .note { bottom: 28px; }
 }
 
-/* ---------- phones: the poster stacks, painting tools stay on the first screen ---------- */
+/* ---------- smaller landscape screens: the greeting runs across the top ---------- */
+@media (max-width: 1100px) and (orientation: landscape) and (min-height: 721px) {
+  .hero { padding-top: 96px; }
+  .hero-mid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .hello { display: flex; grid-row: 1; margin-top: 18px; justify-content: center; align-items: center; gap: .1em .35em; font-size: min(8vw, 13svh); }
+  .hello-side { container-type: normal; translate: none; }
+  .hello-a { font-size: 1.12em; }
+  .hello-b { font-size: 1em; }
+  .hero-stage { grid-column: 1; grid-row: 2; container-type: size; margin-top: 38px; }
+  .entrance { --h: min(100cqh - 12px, 100cqw); }
+  .hero-foot { margin-top: clamp(.7rem, 2.4svh, 1.4rem); }
+  .swatch { top: 48%; width: 128px; }
+  .note { bottom: 96px; width: 166px; }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .note { display: none; }
+}
+/* narrow, short landscape windows: the navigator would cover the button, so it waits like on phones */
+@media (max-width: 1000px) and (orientation: landscape) and (max-height: 720px) {
+  .dock.at-home { translate: 0 180%; visibility: hidden; }
+}
+
+/* ---------- upright tablets and phones: Hello, Blan, Creativity, then the rest ---------- */
+@media (max-width: 1180px) and (orientation: portrait) {
+  .hero { min-height: 640px; padding: 98px var(--gut) 92px; }
+  .hero-mid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; margin-top: clamp(.4rem, 1.6svh, 1.4rem); }
+  .hello { grid-column: 1; grid-row: 1 / -1; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+  .hello-left { grid-column: 1; grid-row: 1; justify-content: center; translate: none; }
+  .hello-right { grid-column: 1; grid-row: 3; justify-content: center; margin-block: 12px 30px; translate: none; }
+  .hello-a { font-size: min(23cqi, 9.4svh); }
+  .hello-b { font-size: min(15.4cqi, 8.4svh); line-height: 1.3; }
+  .hero-stage { grid-column: 1; grid-row: 2; container-type: size; padding-bottom: 6px; }
+  .entrance { --h: min(100cqh - 18px, 100cqw / .98); }
+  .hero-foot { margin-top: clamp(.4rem, 1.6svh, 1.4rem); }
+  .hero-body { max-width: 34ch; font-size: clamp(1rem, min(2.6vw, 2.2svh), 1.4rem); }
+  .swatch { right: 3.5vw; top: 104px; width: 128px; }
+  .note { display: none; }
+}
 @media (max-width: 760px) {
-  .hero { --big: min(40vw, 20svh); --floor: 0px; height: auto; min-height: 0; display: flex; flex-direction: column; padding-top: calc(100svh - 168px); }
-  .arch { left: 63%; bottom: auto; top: 31svh; width: 66vw; height: calc(69svh - 200px); min-height: 220px; translate: -50% 0; box-shadow: 8px 0 0 var(--sun), -8px 0 0 var(--tomato); border-radius: 999px 999px 24px 24px; border-bottom: 4px solid var(--ink); }
-  body.ready .arch { animation-name: pop-in-arch; }
-  .word-a { left: 3vw; top: 66px; }
-  .hero-mascot { left: 66%; bottom: auto; top: 22svh; height: calc(78svh - 205px); min-height: 280px; translate: -50% 0; }
-  .word-b { right: auto; left: 50%; translate: -50% 0; bottom: auto; top: calc(100svh - 266px); font-size: min(21vw, 11svh); }
-  .hero-copy { display: contents; }
-  body.loading .tagline, body.loading .intro, body.loading .hero-cta { visibility: hidden; }
-  .tagline { position: absolute; left: 4vw; top: calc(66px + var(--big) * .9 + 4px); z-index: 6; font-size: min(4.6vw, 2.6svh); max-width: 52vw; }
-  .tagline em { font-size: .9em; }
-  .tools { order: 1; position: relative; left: auto; bottom: auto; margin: 0 auto; width: calc(100% - 24px); max-width: 430px; min-width: 0; }
-  .tools-hint { text-align: center; }
-  .pots { width: 100%; justify-content: space-between; padding: .25rem .4rem; }
-  .intro { order: 2; max-width: 40ch; margin: 1.6rem auto 0; padding: 0 1.2rem; text-align: center; font-size: 1.08rem; background: none; }
-  .hero-cta { order: 3; position: relative; z-index: 6; justify-content: center; margin: 1.2rem auto 0; }
-  .ribbons { order: 4; position: relative; left: auto; right: auto; height: 130px; margin: 1rem -3vw 0; }
-  .ribbon-a { bottom: 44%; }
-  .ribbon-b { bottom: 18%; }
-  .badge { left: auto; right: 3vw; top: calc(100svh - 360px); width: 92px; min-width: 0; }
-  .snap-1 { display: none; }
-  .snap-2 { --w: 22vw; right: 4vw; top: 84px; }
-  .snap { padding: 5px 5px 0; }
-  .snap span { font-size: .82rem; }
-  .snap-2 span { font-size: .9rem; }
-  .snap-3 { display: block; --w: 21vw; left: 4vw; top: 54svh; }
-  .f-pencil, .f-tube, .f-splat { display: none; }
-  .f-scissors { --w: 15vw; left: auto; right: 2vw; top: 33svh; }
-  .f-brush { display: none; }
-  .f-swatches { --w: 14vw; right: 27vw; top: 17svh; display: none; }
-  .bubble-hero { left: auto; right: 84%; top: 24%; max-width: 34vw; font-size: 1rem; padding: .45rem .6rem; }
-  .bubble-hero::after { left: auto; right: -10px; rotate: -45deg; }
+  .ruler { display: none; }
+  .hero { padding: 76px var(--gut) 20px; }
+  .swatch, .note { display: none; }
+  .grip { width: 11px; height: 11px; }
+  .bubble-hero { left: 72%; top: 11%; max-width: min(190px, calc(var(--h) * .5)); padding: .45rem .6rem; font-size: clamp(.85rem, calc(var(--h) * .044), 1.15rem); }
+  .door-leaf::before, .door-leaf::after { border-width: 2px; }
 }
-@keyframes pop-in-arch { from { scale: .2; } }
-@media (max-width: 760px) and (max-height: 700px) {
-  .bubble-hero, .snap-3 { display: none; }
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 760px) {
+  .hero-chip { display: none; }
+  .hero-body { font-size: .98rem; line-height: 1.4; }
+  .hero .hero-go { min-height: 50px; }
+  .hero .hero-go i { width: 36px; height: 36px; }
+}
+@media (max-width: 340px) {
+  .hero { min-height: 580px; }
+  .hero .hero-go { gap: .7rem; padding-left: 1.1rem; white-space: nowrap; font-size: .95rem; }
+}
+
+/* ---------- phones held sideways ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero { --h: max(200px, min(100svh - 168px, 34vw)); height: auto; min-height: max(100svh, 380px); padding-top: 68px; padding-bottom: 10px; }
+  .ruler, .hero-chip, .swatch, .note { display: none; }
+  .bubble-hero { max-width: 108px; padding: .35rem .45rem; font-size: .78rem; }
+  .hero-foot { flex-direction: row; justify-content: center; gap: 1.2rem; margin-top: .9rem; text-align: left; }
+  .hero-body { max-width: 38ch; font-size: .9rem; line-height: 1.35; }
+  .hero .hero-go { flex: none; min-height: 46px; font-size: .92rem; white-space: nowrap; }
+  .hero .hero-go i { width: 32px; height: 32px; }
+  /* as on upright phones, the navigator waits until the entrance has been passed */
+  .dock.at-home { translate: 0 180%; visibility: hidden; }
 }

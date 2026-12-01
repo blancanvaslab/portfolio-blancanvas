@@ -4,21 +4,22 @@
    for real work; every scene rebuilds itself from this data.
    ------------------------------------------------------------------ */
 window.BLAN = {
-  /* CONTACT: every value here is a PLACEHOLDER. Replace them with real ones.
-     Rows that still hold a placeholder are tagged "sample" on the page and do not link anywhere.
-     The postcard form opens a mail draft addressed to `email`. */
+  /* CONTACT: shown in the Contact us section, the menu and the footer.
+     "Write to us" and the order slip open a mail draft addressed to `email`.
+     Write `whatsapp` with its country code; "Coming Soon" shows it without making it clickable.
+     The page never prints the whole number: its last six digits appear as X, while tapping it still
+     opens a chat with the full number. (Anyone reading the source code can still find it.) */
   contact: {
-    email: 'hello@example.com',
-    whatsapp: '+62 8xx xxxx xxxx',
-    phone: '+62 21 xxxx xxxx',
-    address: ['Your studio address', 'City, Country'],
-    hours: [['Monday to Friday', '09.00 to 17.00'], ['Weekend', 'doodling, back Monday']],
-    city: 'Jakarta',
+    email: 'Blancanvaslab@gmail.com',
+    whatsapp: '+62 812-2952-6031',
+    address: ['Based in Madiun & Semarang'],
+    cities: ['Madiun', 'Semarang'],
     timezone: 'Asia/Jakarta',
+    timeLabel: 'WIB',
     socials: [
-      { name: 'Instagram', handle: '@yourhandle', url: '' },
-      { name: 'Behance', handle: 'yourname', url: '' },
-      { name: 'LinkedIn', handle: 'yourname', url: '' }
+      { name: 'Instagram', handle: '@aalfianrhmnsyah', url: 'https://www.instagram.com/aalfianrhmnsyah/' },
+      { name: 'Behance', handle: 'alfianrhmnsyah', url: 'https://www.behance.net/alfianrhmnsyah' },
+      { name: 'LinkedIn', handle: 'in/alfianrhmnsyah', url: 'https://www.linkedin.com/in/alfianrhmnsyah' }
     ]
   },
 
@@ -35,35 +36,35 @@ window.BLAN = {
       { name: 'Splash', line: 'The whole world' }
     ],
     services: [
-      { id: 'poster', name: 'Poster design', line: 'Event, campaign and art posters.', color: '#ff4b2b',
+      { id: 'poster', name: 'Poster design', line: 'Event, campaign and art posters.',
         imgs: ['assets/work/poster-jazz.webp', 'assets/work/poster-robot.webp', 'assets/work/poster-rain.webp'],
         plans: [
           { price: 350000, days: 3, revisions: 1, includes: ['1 concept', '1 poster size', 'Print and screen files'] },
           { price: 750000, days: 5, revisions: 2, includes: ['2 concepts', '3 sizes', 'Custom lettering', 'Print and screen files'] },
           { price: 1500000, days: 8, revisions: 3, includes: ['3 concepts', 'Full size set', 'Custom illustration', 'Animated version'] }
         ] },
-      { id: 'packaging', name: 'Packaging', line: 'Boxes, cans, labels and pouches.', color: '#ffc414',
+      { id: 'packaging', name: 'Packaging', line: 'Boxes, cans, labels and pouches.',
         imgs: ['assets/work/pack-fizz.webp', 'assets/work/pack-moon.webp', 'assets/work/pack-zap.webp'],
         plans: [
           { price: 1200000, days: 7, revisions: 1, includes: ['1 product', '1 concept', 'Print-ready dieline'] },
           { price: 2800000, days: 12, revisions: 2, includes: ['Up to 3 variants', '2 concepts', 'Dielines', '3D mockups'] },
           { price: 5500000, days: 20, revisions: 3, includes: ['Up to 6 variants', 'Mascot or illustration', 'Mockups and shelf view', 'Print supervision notes'] }
         ] },
-      { id: 'identity', name: 'Brand identity', line: 'Logos, colours, type and the rules.', color: '#17a862',
+      { id: 'identity', name: 'Brand identity', line: 'Logos, colours, type and the rules.',
         imgs: ['assets/work/id-orbit.webp', 'assets/work/id-kopi.webp', 'assets/work/id-bloom.webp'],
         plans: [
           { price: 1500000, days: 7, revisions: 2, includes: ['Logo', 'Colour palette', 'Type pairing'] },
           { price: 3500000, days: 14, revisions: 3, includes: ['Logo system', 'Mini brand guide', 'Business stationery', 'Social templates'] },
           { price: 7500000, days: 25, revisions: 4, includes: ['Full identity system', 'Complete brand guide', 'Packaging or merch set', 'Launch kit'] }
         ] },
-      { id: 'character', name: 'Character & mascot', line: 'A face and a personality for your brand.', color: '#2845f0',
+      { id: 'character', name: 'Character & mascot', line: 'A face and a personality for your brand.',
         imgs: ['assets/work/char-noodle.webp', 'assets/work/char-pip.webp', 'assets/work/char-gusto.webp'],
         plans: [
           { price: 600000, days: 5, revisions: 1, includes: ['1 character', '1 pose', 'Transparent files'] },
           { price: 1600000, days: 10, revisions: 2, includes: ['1 character', '5 poses', 'Expression sheet', 'Sticker pack'] },
           { price: 3200000, days: 18, revisions: 3, includes: ['Character family', '10 poses', 'Character guide', 'Short animation'] }
         ] },
-      { id: 'editorial', name: 'Editorial', line: 'Magazines, zines, books and reports.', color: '#ff77b7',
+      { id: 'editorial', name: 'Editorial', line: 'Magazines, zines, books and reports.',
         imgs: ['assets/work/mag-hunger.webp', 'assets/work/mag-hands.webp', 'assets/work/mag-noise.webp'],
         plans: [
           { price: 500000, days: 4, revisions: 1, includes: ['1 cover design', 'Print-ready file'] },
@@ -82,18 +83,36 @@ window.BLAN = {
 
   // Preview picture and one-liner for each stop in the menu.
   menu: {
-    canvas: ['assets/mascot/jeans.webp', 'Paint the blank canvas'],
-    blan: ['assets/mascot/wave.webp', 'Moods, outfits and secrets'],
+    canvas: ['assets/mascot/jeans.webp', 'Hello, creativity!'],
+    blan: ['assets/scenes/behind.webp', 'The person behind the canvas'],
     universe: ['assets/mascot/paint.webp', 'Five worlds in orbit'],
     posters: ['assets/work/poster-jazz.webp', 'Posters you can throw'],
-    snacks: ['assets/work/pack-fizz.webp', 'Packaging from a vending machine'],
+    snacks: ['assets/work/pack-feed.webp', 'Designs from a vending machine'],
     desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
     creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
     mags: ['assets/work/mag-hunger.webp', 'A magazine that turns'],
     adventure: ['assets/story/story-3.webp', 'A story in four chapters'],
     pricing: ['assets/work/pack-moon.webp', 'Services, packages and prices'],
-    hello: ['assets/mascot/fly.webp', 'Send a postcard'],
-    contact: ['assets/mascot/phone.webp', 'Email, chat and socials']
+    contact: ['assets/scenes/call.webp', 'Let’s make something'],
+    journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
+  },
+
+  /* WORK EXPERIENCE ("Where I've Been"). Every company, date, address and description below is a
+     SAMPLE. Put your real history here (newest first), then set `sample` to false to remove the tag.
+     Write `period` as MM,YY - MM,YY; the page shows it as month names and works out the length.
+     `art` picks the pose: studio (tablet), social (phone), web (laptop), print (posters). */
+  experience: {
+    sample: true,
+    jobs: [
+      { company: 'Warna Creative House', role: 'Graphic & Web Designer', period: '02,25 - 11,26', address: 'Jl. Contoh No. 12, Semarang', art: 'studio',
+        about: 'Designed campaign visuals and landing pages from first sketch to hand-off, keeping each client consistent across print, social and web.' },
+      { company: 'Lumen Social Lab', role: 'Social Media Designer', period: '03,23 - 01,25', address: 'Jl. Contoh No. 27, Yogyakarta', art: 'social',
+        about: 'Planned and designed weekly feeds, stories and reel covers, turning content calendars into a recognisable voice for several brands.' },
+      { company: 'Pixel Lantern Digital', role: 'Junior Web Designer', period: '06,22 - 02,23', address: 'Jl. Contoh No. 8, Surabaya', art: 'web',
+        about: 'Built page layouts and interface parts, prepared responsive mock-ups and worked beside developers until pages matched the design.' },
+      { company: 'Kertas Biru Print Lab', role: 'Design Intern', period: '01,22 - 05,22', address: 'Jl. Contoh No. 3, Madiun', art: 'print',
+        about: 'Prepared print-ready files, assisted on poster and packaging mock-ups, and learned how colour behaves once it leaves the screen.' }
+    ]
   },
 
   worlds: {
@@ -123,28 +142,28 @@ window.BLAN = {
       ]
     },
     snacks: {
-      label: 'Shelf Life', kind: 'Packaging', color: '#ffc414', thumb: 'assets/work/pack-fizz.webp',
+      label: 'Pick Your Flavor', kind: 'Design menu', color: '#ffc414', thumb: 'assets/work/pack-feed.webp',
       projects: [
-        { code: 'A1', title: 'Fizz Monsters', img: 'assets/work/pack-fizz.webp', mood: 'loud, carbonated',
-          alt: 'Three soda cans, each with a different fuzzy monster',
-          spark: 'Every flavour is a creature. You don’t pick a drink, you pick a friend.',
-          mess: 'The purple monster looked too scary, so it got eyebrows of mild concern.',
-          magic: 'One layout, three personalities, instantly sortable from across an aisle.' },
-        { code: 'A2', title: 'Moon Crumbs', img: 'assets/work/pack-moon.webp', mood: 'bedtime, but crunchy',
-          alt: 'Blue cookie box with a sleepy crescent moon nibbling a cookie',
-          spark: 'The moon has bite marks. Somebody should explain why.',
-          mess: 'Round box, tall box, box shaped like a moon (it rolled off the table).',
-          magic: 'A deep night blue that makes the warm biscuit tones glow.' },
-        { code: 'B1', title: 'Sleepy Leaf', img: 'assets/work/pack-tea.webp', mood: 'soft, unhurried',
-          alt: 'Green tea tin with an illustrated leaf asleep in a hammock',
-          spark: 'An evening tea whose mascot is already doing what you want to do.',
-          mess: 'The nightcap took longer than the logo. Worth it.',
-          magic: 'Lots of breathing room on the label, so the shelf feels quieter around it.' },
-        { code: 'B2', title: 'Zap! Sambal', img: 'assets/work/pack-zap.webp', mood: 'extremely awake',
-          alt: 'Chili sauce bottle with a comic label of a screaming red pepper',
-          spark: 'The label should look the way the first spoonful feels.',
-          mess: 'Lightning bolts were added until someone flinched, then one was removed.',
-          magic: 'Comic-book energy with a type lockup that survives a tiny bottle.' }
+        { code: 'A1', title: 'Feed Design', img: 'assets/work/pack-feed.webp', mood: 'neat, scroll-stopping',
+          alt: 'Phone showing a grid of colourful social media posts, with three post cards beside it',
+          spark: 'A feed is read as one picture first. Every post has to work alone and as part of the grid.',
+          mess: 'Colours, layouts and rhythm get shuffled until nine squares stop arguing.',
+          magic: 'A system of shapes and colours that keeps the brand recognisable at a glance.' },
+        { code: 'A2', title: 'Story Design', img: 'assets/work/pack-story.webp', mood: 'tall, quick, lively',
+          alt: 'Three phones fanned out, each showing a bold vertical story design',
+          spark: 'A story gets a few seconds, so one idea has to land before the next tap.',
+          mess: 'Big shapes, safe zones and thumbs in the way: all tested on a real screen.',
+          magic: 'Vertical layouts with a clear focal point and room for stickers and links.' },
+        { code: 'B1', title: 'Web Design', img: 'assets/work/pack-web.webp', mood: 'friendly, clickable',
+          alt: 'Laptop and phone showing the same colourful website layout',
+          spark: 'A website should feel like a place: easy to enter and fun to look around.',
+          mess: 'Wireframes first, then the same page squeezed and stretched for every screen.',
+          magic: 'Playful visuals on a tidy structure that works on laptop and phone alike.' },
+        { code: 'B2', title: 'All Works', img: 'assets/work/pack-all.webp', mood: 'a bit of everything',
+          alt: 'Flat lay of a poster, laptop, phone, business cards, stickers, packaging and a sketchbook',
+          spark: 'Can’t choose? This is the whole menu on one table.',
+          mess: 'Sketches, mock-ups and stickers all fighting for the same desk.',
+          magic: 'One creative voice across screens, print and everything in between.' }
       ]
     },
     desk: {
@@ -221,16 +240,6 @@ window.BLAN = {
     { img: 'assets/story/story-4.webp', title: 'The extraordinary', text: 'Suddenly it’s a world. It has weather. It has a character. And it’s yours.', alt: 'Blan standing proudly as a colourful world bursts out of the canvas' }
   ],
 
-  moods: [
-    { id: 'cool', label: 'Chill', img: 'jeans', shout: 'ahem.', line: 'Arms crossed means I’m listening. Tap my things to hear about them.', bg: '#8fb8f2' },
-    { id: 'wave', label: 'Hello', img: 'wave', shout: 'HIII', line: 'Oh! A visitor! Quick, act like the studio is always this clean.', bg: '#ffc414' },
-    { id: 'think', label: 'Hmm', img: 'think', shout: 'hmm…', line: 'What if the logo… was also a sandwich? Hold on.', bg: '#b78cff' },
-    { id: 'wow', label: 'Whoa', img: 'wow', shout: 'WHOA', line: 'Did you SEE that colour combination? I need to sit down.', bg: '#ff77b7' },
-    { id: 'jump', label: 'Yes!', img: 'jump', shout: 'YES!', line: 'First try! (It was the twelfth try.)', bg: '#ff4b2b' },
-    { id: 'paint', label: 'In the zone', img: 'paint', shout: 'SWOOSH', line: 'Stand back. This brush has a mind of its own.', bg: '#a6e22e' },
-    { id: 'sit', label: 'Sketching', img: 'sit', shout: 'shh.', line: 'Drawing. Tongue out. Do not disturb the tongue.', bg: '#ffd9a8' }
-  ],
-
   // Where Blan's head sits in each pose (source pixels), used by the corner guide.
   heads: {
     jeans: { w: 941, x: 220, s: 440 }, wave: { w: 512, x: 94, s: 232 }, wow: { w: 386, x: 51, s: 283 },
@@ -241,7 +250,7 @@ window.BLAN = {
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
     posters: { img: 'jeans', lines: ['Grab the top poster and yeet it sideways.', 'The fish in the hat says hello.'] },
-    snacks: { img: 'wow', lines: ['Letter first, then number. Or just tap a snack.', 'B2 is spicy. You were warned.'] },
+    snacks: { img: 'wow', lines: ['Letter first, then number. Or just tap a design.', 'B2 is the whole menu. Go big.'] },
     desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
     creatures: { img: 'jump', lines: ['Flip them over. Captain Rubbit is shy.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Tap the cover to turn the page.', 'Issue 03 is best read loudly.'] }

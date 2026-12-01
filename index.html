@@ -12,26 +12,81 @@
   <link rel="icon" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Gochi+Hand&family=Shrikhand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Gochi+Hand&family=Outfit:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Shrikhand&family=VT323&family=Doto:wght,ROND@900,100&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
   <link rel="stylesheet" href="css/shell.css">
+  <link rel="stylesheet" href="css/loader.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/adventure.css">
   <link rel="stylesheet" href="css/pricing.css">
+  <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/journey.css">
   <link rel="stylesheet" href="css/contact.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/cursor.css">
   <link rel="preload" as="image" href="assets/mascot/jeans.webp">
+  <link rel="preload" as="image" href="assets/scenes/playground.webp">
   <link rel="preload" as="image" href="assets/mascot/paint.webp">
+  <link rel="preload" as="image" href="assets/loader/lockers.webp">
+  <link rel="preload" as="image" href="assets/loader/cabinet.webp">
+  <link rel="preload" as="image" href="assets/loader/runner.png">
 </head>
 <body class="loading">
 
-<div class="loader" id="loader" role="status" aria-label="Loading Blancanvas">
-  <div class="loader-curtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="loader-body">
-    <img class="loader-blan" src="assets/mascot/paint.webp" alt="">
-    <p class="loader-word" aria-hidden="true"><span>blancanvas</span><span class="loader-ink">blancanvas</span></p>
-    <div class="loader-bar" aria-hidden="true"><b></b></div>
-    <p class="loader-meta"><span class="hand" id="loadTip">Stretching the canvas…</span><span class="loader-num"><span id="loadNum">0</span>%</span></p>
+<!-- Loading screen: Blan flies into a portal of paint and the visitor follows into a new universe. -->
+<div class="loader" id="loader">
+  <span class="sr" role="status">Loading Blancanvas</span>
+  <div class="hall">
+    <ul class="slaps" aria-hidden="true">
+      <li class="slap slap-pencil"><img src="assets/loader/pencil.webp" alt=""></li>
+      <li class="slap slap-tube"><img src="assets/loader/tube.webp" alt=""></li>
+      <li class="slap slap-cap"><img src="assets/loader/cap.webp" alt=""></li>
+      <li class="slap slap-plane"><img src="assets/loader/plane.webp" alt=""></li>
+      <li class="slap slap-pad"><img src="assets/loader/pad.webp" alt=""></li>
+      <li class="slap slap-bolt"><img src="assets/loader/bolt.webp" alt=""></li>
+    </ul>
+
+    <div class="arc-machine" id="machine">
+      <div class="cab">
+        <img class="cab-art" src="assets/loader/cabinet.webp" width="1100" height="1545" alt="">
+
+        <p class="marquee" aria-hidden="true"><span>HELLO, CREATIVITY!</span><span>JOIN THE FUN INSIDE.</span></p>
+        <p class="cab-logo" aria-hidden="true">blancanvas</p>
+
+        <div class="crt" id="crt" aria-hidden="true">
+          <div class="game">
+            <p class="game-hud"><span>LOADING <b id="loadNum">000</b>%</span><span>1UP BLAN</span></p>
+            <div class="game-stage" id="stage">
+              <i class="game-cloud"></i><i class="game-cloud"></i>
+              <ul class="game-loot" id="loot"></ul>
+              <span class="runner" id="runner"><i></i></span>
+              <b class="game-pop" id="pop"></b>
+              <i class="game-ground"></i>
+            </div>
+            <ol class="game-levels" id="levels"></ol>
+            <div class="game-bar" id="bar"></div>
+          </div>
+          <div class="game-ready"><strong>PRESS START</strong><span>or wait one moment</span></div>
+        </div>
+
+        <p class="play-sticker" aria-hidden="true"><b>PLAY<br>TIME!</b><span>blan canvas</span></p>
+
+        <div class="deck" aria-hidden="true">
+          <span class="joy joy-a"><i></i><b></b></span>
+          <span class="joy joy-b"><i></i><b></b></span>
+          <span class="arc-keys arc-keys-a"><i></i><i></i><i></i></span>
+          <span class="arc-keys arc-keys-b"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+
+        <div class="arc-front">
+          <p class="arc-front-info"><small>Studio</small> Madiun &amp; Semarang <small>Making</small> Creative graphic design</p>
+          <p class="stamp" aria-hidden="true"><b id="stampNum">0%</b><small>fun loaded</small></p>
+          <button class="start" id="startBtn" type="button"><i aria-hidden="true"></i><span id="startLabel">Please wait</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="flash"></div>
   </div>
 </div>
 <script src="js/loader.js"></script>
@@ -79,102 +134,66 @@
 
   <!-- 1 · THE BLANK CANVAS -->
   <section class="hero" id="canvas" data-name="Home" data-swatch="#fffefb">
-    <div class="arch" aria-hidden="true"><i></i></div>
-    <canvas id="paint" aria-label="A blank canvas you can paint on. Use the Surprise splash button if you prefer not to draw."></canvas>
-
-    <h1 class="title" aria-label="Blancanvas">
-      <span class="word word-a" data-letters aria-hidden="true">Blan</span>
-      <span class="word word-b" data-letters aria-hidden="true">canvas</span>
-    </h1>
-
-    <div class="floaters" aria-hidden="true">
-      <span class="floater f-pencil" data-depth="34"><img src="assets/tools/pencil.webp" alt=""></span>
-      <span class="floater f-scissors" data-depth="-26"><img src="assets/tools/scissors.webp" alt=""></span>
-      <span class="floater f-brush" data-depth="46"><img src="assets/tools/brush.webp" alt=""></span>
-      <span class="floater f-swatches" data-depth="-40"><img src="assets/tools/swatches.webp" alt=""></span>
-      <span class="floater f-tube" data-depth="22"><img src="assets/tools/tube.webp" alt=""></span>
-      <span class="floater f-splat" data-depth="-14"><img src="assets/tools/splat.webp" alt=""></span>
+    <!-- the page is an artboard: rulers follow the pointer, like in a design tool -->
+    <div class="rulers" aria-hidden="true">
+      <div class="ruler ruler-x"><i class="ruler-mark"></i></div>
+      <div class="ruler ruler-y"><i class="ruler-mark"></i></div>
     </div>
 
-    <div class="snaps">
-      <a class="snap snap-1" href="#posters" data-depth="-18"><img src="assets/work/poster-jazz.webp" alt=""><span>Posters</span></a>
-      <a class="snap snap-2" href="#snacks" data-depth="30"><img src="assets/work/pack-fizz.webp" alt=""><span>Packaging</span></a>
-      <a class="snap snap-3" href="#creatures" data-depth="-32"><img src="assets/work/char-noodle.webp" alt=""><span>Characters</span></a>
-    </div>
+    <p class="hero-chip"><i aria-hidden="true"></i>Artboard 01 <span>Blan is editing</span></p>
 
-    <a class="badge" href="#universe" aria-label="Explore the work">
-      <svg viewBox="0 0 160 160" aria-hidden="true">
-        <defs><path id="badgeRing" d="M80 80m-59 0a59 59 0 1 1 118 0a59 59 0 1 1-118 0"/></defs>
-        <circle cx="80" cy="80" r="76"/>
-        <g class="badge-spin"><text><textPath href="#badgeRing" textLength="364">NOT JUST A PORTFOLIO ✦ A PLAYGROUND ✦</textPath></text></g>
-        <path class="badge-arrow" d="M80 58v42m-17-16 17 18 17-18"/>
-      </svg>
-    </a>
+    <div class="hero-mid">
+      <h1 class="hello" aria-label="Hello, Creativity!">
+        <span class="hello-side hello-left" aria-hidden="true"><span class="word hello-a" data-letters>Hello,</span></span>
+        <span class="hello-side hello-right" aria-hidden="true">
+          <span class="pick" id="heroPick">
+            <span class="word hello-b" data-letters>Creativity!</span>
+            <i class="grip grip-nw"></i><i class="grip grip-ne"></i><i class="grip grip-sw"></i><i class="grip grip-se"></i>
+            <b class="pick-size" id="pickSize"></b>
+          </span>
+        </span>
+      </h1>
 
-    <div class="hero-mascot" id="heroMascot">
-      <div class="bubble bubble-hero" id="heroBubble" role="status" aria-live="polite">Psst. It’s too white in here. Paint something!</div>
-      <button class="mascot-stack" id="heroBlan" type="button" aria-label="Say hi to Blan">
-        <img class="m-base" src="assets/mascot/jeans.webp" width="941" height="1672" alt="Blan, the Blancanvas mascot: round glasses, tan cap, blue pinstripe shirt, ripped jeans and retro sneakers, arms crossed">
-        <img class="m-blink" src="assets/mascot/blink.webp" width="941" height="1672" alt="">
-      </button>
-    </div>
-
-    <div class="hero-copy">
-      <p class="tagline">Blank canvas.<br><em>Endless possibilities.</em></p>
-      <p class="intro">Welcome to Blancanvas, a creative playground where imagination comes to life and ordinary ideas become extraordinary visuals.</p>
-      <div class="hero-cta">
-        <a class="btn btn-ink" href="#universe">Explore the work</a>
-        <a class="btn" href="#pricing">See pricing</a>
+      <div class="hero-stage">
+        <div class="entrance">
+          <!-- the button below is the keyboard route; the door is the same way in for a pointer -->
+          <a class="door" id="heroDoor" href="#universe" tabindex="-1" aria-hidden="true">
+            <span class="door-hole">
+              <img class="door-view" src="assets/scenes/playground.webp" width="1000" height="1792" alt="">
+              <span class="door-leaf"><i class="door-knob"></i></span>
+            </span>
+          </a>
+          <span class="door-light" aria-hidden="true"></span>
+          <div class="hero-mascot" id="heroMascot">
+            <div class="bubble bubble-hero" id="heroBubble" role="status" aria-live="polite">Psst. Wanna peek inside?</div>
+            <button class="mascot-stack" id="heroBlan" type="button" aria-label="Say hi to Blan">
+              <img class="m-base" src="assets/mascot/jeans.webp" width="941" height="1672" alt="Blan, the Blancanvas mascot: round glasses, tan cap, blue pinstripe shirt, ripped jeans and retro sneakers, arms crossed">
+              <img class="m-blink" src="assets/mascot/blink.webp" width="941" height="1672" alt="">
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="tools" role="toolbar" aria-label="Painting tools">
-      <p class="hand tools-hint" id="paintHint">drag anywhere to paint</p>
-      <div class="pots" id="pots"></div>
-      <button class="pill" id="splashBtn" type="button">Surprise splash</button>
-      <button class="pill" id="wipeBtn" type="button">Wipe</button>
-      <div class="meter" aria-hidden="true"><b id="meterFill"></b></div>
-      <span class="meter-label"><span id="meterNum">0</span>% awake</span>
+    <div class="hero-foot">
+      <p class="hero-body">Welcome to blancanvas. A little space for design, creativity, and everything in between.</p>
+      <a class="btn btn-ink hero-go" id="heroGo" href="#universe">Explore My Work <i aria-hidden="true">→</i></a>
     </div>
 
-    <div class="ribbons" aria-hidden="true">
-      <div class="ribbon ribbon-a"><p>Posters ✦ Packaging ✦ Brand identity ✦ Characters ✦ Editorial ✦ </p></div>
-      <div class="ribbon ribbon-b"><p>Playful ✦ Fun ✦ Expressive ✦ Interactive ✦ Unconventional ✦ </p></div>
-    </div>
+    <button class="swatch" id="heroSwatch" type="button">
+      <span class="swatch-chip" aria-hidden="true"></span>
+      <b id="swatchName">Blancanvas Blue</b>
+      <small><span id="swatchHex">#2845F0</span> · tap to remix</small>
+    </button>
+
+    <button class="note" id="heroNote" type="button">
+      <span class="note-pin" aria-hidden="true"></span>
+      <q id="noteText">Can you make the logo bigger?</q>
+      <cite id="noteBy">every client, ever</cite>
+    </button>
   </section>
 
   <!-- 2 · MEET BLAN -->
-  <section class="meet" id="blan" data-name="Meet Blan" data-swatch="#8fb8f2">
-    <div class="meet-head">
-      <h2 class="display">Meet<br>Blan</h2>
-      <p>Resident guide, professional overthinker, owner of exactly one cap. Pick a mood and see what happens.</p>
-    </div>
-
-    <div class="meet-stage">
-      <span class="meet-shout" id="moodShout" aria-hidden="true">ahem.</span>
-      <div class="meet-figure" id="meetFigure" data-mood="cool">
-        <img id="meetImg" class="m-base" src="assets/mascot/jeans.webp" alt="Blan standing with arms crossed">
-        <img id="meetBlink" class="m-blink" src="assets/mascot/blink.webp" alt="">
-        <button class="pin pin-cap" type="button" data-note="The 1989 cap. Never removed. Not even for naps."><span>the cap</span></button>
-        <button class="pin pin-eyes" type="button" data-note="Round glasses: for spotting kerning crimes from across the room."><span>the specs</span></button>
-        <button class="pin pin-shirt" type="button" data-note="Pinstripes. Straight lines on a person who never draws one."><span>the shirt</span></button>
-        <button class="pin pin-feet" type="button" data-note="Retro lows in toast, tangerine and sage. My first colour palette."><span>the kicks</span></button>
-      </div>
-      <p class="bubble bubble-meet" id="meetBubble" aria-live="polite">Arms crossed means I’m listening. Tap my things to hear about them.</p>
-    </div>
-
-    <div class="meet-controls">
-      <fieldset class="moods" id="moods">
-        <legend class="hand">mood</legend>
-      </fieldset>
-      <fieldset class="wardrobe" id="wardrobe">
-        <legend class="hand">wardrobe</legend>
-        <label><input type="radio" name="fit" value="jeans" checked><span><strong>Studio day</strong>ripped jeans</span></label>
-        <label><input type="radio" name="fit" value="cream"><span><strong>Pitch day</strong>cream trousers</span></label>
-      </fieldset>
-    </div>
-  </section>
-
   <!-- 3 · THE UNIVERSE -->
   <section class="universe" id="universe" data-name="Universe" data-swatch="#15131a">
     <h2 class="display">A colourful<br>universe</h2>
@@ -202,16 +221,16 @@
     <article class="stack-info" id="stackInfo" aria-live="polite"></article>
   </section>
 
-  <!-- 5 · PACKAGING: a vending machine -->
+  <!-- 5 · DESIGN CATALOGUE: a vending machine -->
   <section class="world snacks" id="snacks" data-name="Snack Machine" data-swatch="#ffc414">
     <header class="world-head">
-      <h2 class="display">Shelf Life</h2>
-      <p>Packaging you want to grab. <b>Punch in a code</b> and see what drops.</p>
+      <h2 class="display">Pick Your Flavor</h2>
+      <p>Different designs, different flavors. <b>Pick one</b> and dig in.</p>
     </header>
     <div class="machine">
       <div class="glass" id="shelves"></div>
       <div class="panel">
-        <output class="screen" id="screen">PICK A SNACK</output>
+        <output class="screen" id="screen">PICK YOUR DESIGN</output>
         <div class="keys" id="keys"></div>
         <span class="coin" aria-hidden="true">free forever</span>
       </div>
@@ -238,6 +257,52 @@
       <button class="pill" id="shuffleBtn" type="button">Shuffle the deck</button>
     </header>
     <div class="hand-of-cards" id="cards"></div>
+  </section>
+
+  <section class="meet" id="blan" data-name="Behind the Canvas" data-swatch="#f71124">
+    <div class="meet-stage">
+      <i class="meet-halo" aria-hidden="true"></i>
+      <button class="home" id="homeArt" type="button" aria-label="Poke the canvas">
+        <img src="assets/scenes/behind.webp" width="1118" height="1500" alt="Illustrated character with round glasses and a tan cap, winking as he peeks out from behind a large blank canvas on an easel, holding a paintbrush" loading="lazy">
+      </button>
+    </div>
+
+    <div class="about">
+      <h2 class="about-title">Behind the Canvas</h2>
+      <p class="about-note">Just a little note about me, sharing what I think you should know. The rest is private. 😄</p>
+      <p class="about-body">Passionate about <mark>Social Media Design</mark> and <mark>Web Design</mark>, and open to connecting with professionals for collaboration and project opportunities.</p>
+      <dl class="about-id">
+        <div><dt>Name</dt><dd class="about-name">Alfian Kholifatu Rahmansyah</dd></div>
+        <div><dt>Role</dt><dd class="about-role">Graphic &amp; Web Designer</dd></div>
+      </dl>
+      <div class="cv-links" id="cvLinks">
+        <a class="cv-talk" href="#contact">Let’s collaborate <i aria-hidden="true">→</i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="journey" id="journey" data-name="Where I’ve Been" data-swatch="#121017">
+    <header class="journey-head">
+      <h2 class="journey-title">Where I’ve Been</h2>
+      <p class="journey-intro">The places, people, and projects that shaped my creative journey</p>
+      <p class="journey-meta"><span class="journey-hint">slide to the left, tap a card to flip it</span><span class="journey-sample" id="journeySample">Sample experience</span></p>
+    </header>
+
+    <div class="jobs" id="jobs" tabindex="0" role="group" aria-label="Work experience cards, slide sideways">
+      <article class="job job-next">
+        <div class="job-face job-front">
+          <p class="next-title">next stop?</p>
+          <img class="job-figure" src="assets/scenes/traveler.webp" width="581" height="1300" alt="Illustrated character with round glasses and a tan cap walking with a hiking backpack and reading a map" loading="lazy">
+          <a class="next-link" href="#contact">Let’s collaborate <i aria-hidden="true">→</i></a>
+        </div>
+      </article>
+    </div>
+
+    <div class="slidebar" id="slidebar">
+      <button type="button" class="slide-btn" id="jobsPrev" aria-label="Previous card">←</button>
+      <input type="range" id="jobsRange" min="0" max="1000" value="0" step="1" aria-label="Slide through the experience cards">
+      <button type="button" class="slide-btn" id="jobsNext" aria-label="Next card">→</button>
+    </div>
   </section>
 
   <!-- 8 · EDITORIAL: a page-turning magazine -->
@@ -270,12 +335,13 @@
   </section>
 
   <!-- 10 · PRICE LIST -->
-  <section class="pricing" id="pricing" data-name="Price list" data-swatch="#f3efe6">
+  <section class="pricing" id="pricing" data-name="Price list" data-swatch="#2845f0">
     <header class="price-head">
       <div>
         <h2 class="display">Price <em>list</em></h2>
         <p>Pick a service, choose a size, and watch your order slip fill up.</p>
       </div>
+      <div class="price-peek" aria-hidden="true"><img src="assets/scenes/price.webp" width="700" height="671" alt="" loading="lazy"></div>
       <div class="price-head-side">
         <span class="price-sample" id="priceSample" hidden>Sample prices, ask for a final quote</span>
         <div class="view-switch" role="group" aria-label="How to see the prices">
@@ -326,73 +392,76 @@
     </div>
   </section>
 
-  <!-- 11 · SAY HELLO -->
-  <section class="hello" id="hello" data-name="Say hello" data-swatch="#2f6fd6">
-    <div class="hello-copy">
-      <h2 class="display">Got a blank space?</h2>
-      <p class="hand">Write me a postcard. I’ll fly it over.</p>
-    </div>
-    <img class="flyer" id="flyer" src="assets/mascot/fly.webp" alt="Blan riding a giant paper plane" loading="lazy">
-
-    <form class="postcard" id="letter">
-      <div class="pc-message">
-        <p class="hand pc-dear">dear Blancanvas,</p>
-        <fieldset class="needs" id="needs"><legend>I need</legend></fieldset>
-        <label>and here is the idea<textarea name="idea" required rows="4" placeholder="a sleepy cloud that sells umbrellas…"></textarea></label>
-      </div>
-      <div class="pc-address">
-        <div class="pc-franking" aria-hidden="true">
-          <svg class="postmark" viewBox="0 0 170 90"><circle cx="45" cy="45" r="40"/><circle cx="45" cy="45" r="30"/><text x="45" y="41">BLAN</text><text x="45" y="57">POST</text><path d="M86 28q10-8 20 0t20 0 20 0 20 0M86 45q10-8 20 0t20 0 20 0 20 0M86 62q10-8 20 0t20 0 20 0 20 0"/></svg>
-          <span class="stamp"><img src="assets/stickers/s1.webp" alt=""><small>air mail</small></span>
-        </div>
-        <address class="pc-to"><span class="hand">to</span><strong>Blancanvas</strong><span id="postAddress"></span></address>
-        <label>from<input name="name" required autocomplete="name" placeholder="your name"></label>
-        <button class="big-send" type="submit">Fold it &amp; send</button>
-        <p class="letter-status" id="letterStatus" role="status"></p>
-      </div>
-    </form>
-  </section>
-
   <!-- 12 · CONTACT US -->
-  <section class="contact" id="contact" data-name="Contact us" data-swatch="#15131a">
+  <section class="contact" id="contact" data-name="Contact us" data-swatch="#ededed">
     <header class="contact-head">
-      <h2 class="display">Contact <em>us</em></h2>
-      <p>Pick a line. Mail, chat or follow the paint trail.</p>
+      <h2 class="contact-title">Let’s Make <em>Something<i>.</i></em></h2>
+      <p class="contact-note">Got an idea? <span>Let’s bring it to life</span></p>
     </header>
 
-    <div class="contact-grid">
-      <figure class="caller">
-        <span class="rings" aria-hidden="true"><i></i><i></i><i></i></span>
-        <img src="assets/mascot/phone.webp" alt="Blan chatting on a red retro telephone" loading="lazy">
-        <figcaption class="hand">ring ring!</figcaption>
-      </figure>
+    <div class="widget">
+      <p class="isle"><img src="assets/scenes/call.webp" width="640" height="640" alt="Blan winking while holding a telephone handset" loading="lazy"><span>Blan is on standby</span></p>
 
-      <ul class="lines" id="lines"></ul>
+      <div class="board">
+        <!-- from the visitor to the studio, each with its own local time -->
+        <div class="route">
+          <div class="leg">
+            <p class="code" aria-hidden="true">YOU</p>
+            <p class="place">Your idea</p>
+            <p class="when" id="yourTime"></p>
+          </div>
+          <svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+          <div class="leg">
+            <p class="code">BLNC</p>
+            <p class="place"><span class="sr">Studio in </span><span id="basePlace"></span></p>
+            <p class="when"><span id="clock"></span> <span id="clockZone"></span></p>
+          </div>
+        </div>
 
-      <div class="studio-info">
-        <button type="button" class="bizcard" id="bizcard" aria-pressed="false" aria-label="Flip the business card">
-          <span class="bizcard-inner">
-            <span class="biz-face biz-front"><span class="biz-logo">blancanvas</span><img src="assets/stickers/s5.webp" alt=""><small class="hand">tap to flip</small></span>
-            <span class="biz-face biz-back" id="bizBack"></span>
-          </span>
-        </button>
-        <dl class="facts" id="facts"></dl>
+        <div class="ticket" id="ticket">
+          <div class="ticket-top">
+            <h3 id="callName"></h3>
+            <button class="ticket-swap" id="swapBtn" type="button" aria-label="Show the next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h13M14 4l4 4-4 4M19 16H6M10 12l-4 4 4 4"/></svg></button>
+          </div>
+          <p class="ticket-value" id="callValue" aria-live="polite"></p>
+          <div class="ticket-foot">
+            <p class="ticket-state" id="callState"></p>
+            <button class="ticket-copy" id="copyBtn" type="button">Copy</button>
+          </div>
+        </div>
+
+        <div class="send" id="send">
+          <span class="send-label" id="sendLabel" aria-hidden="true">Slide to send</span>
+          <a class="send-pill" id="sendPill" draggable="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12c0-.9-.8-1.6-1.8-1.6h-4.9L10.2 3H8.3l2.3 7.4H6.1L4.4 8.2H3l1.1 3.800L3 15.800h1.400l1.700-2.200h4.500L8.300 21h1.9l4.600-7.400h4.900c1 0 1.800-.7 1.8-1.6z"/></svg></a>
+        </div>
+
+        <ul class="channels" id="speed" aria-label="All channels"></ul>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <p class="footer-word" aria-hidden="true">blancanvas</p>
-  <div class="footer-cols">
-    <div><h2>The playground</h2><ul id="footMap"></ul></div>
-    <div><h2>Say hi</h2><ul id="footContact"></ul></div>
-    <div class="footer-end">
-      <p>Not just a portfolio. A playground for creativity.</p>
-      <button class="pill" id="rewind" type="button">Back to blank</button>
-    </div>
+  <div class="foot-top">
+    <p class="foot-logo">blancanvas</p>
+    <h2 class="foot-line">Just a human having fun with <em>pixels</em></h2>
   </div>
-  <small>All projects and prices shown are samples made for this playground.</small>
+
+  <div class="foot-map">
+    <h2 class="foot-title">What’s Inside?</h2>
+    <nav class="foot-ruler" aria-label="Everything inside">
+      <ol class="foot-trail" id="footMap"></ol>
+      <i class="foot-cursor" aria-hidden="true"></i>
+    </nav>
+  </div>
+
+  <small class="foot-mark">Build with AI, powered by effort, Nothing’s free, dude!</small>
+
+  <button class="upup" id="rewind" type="button" aria-label="Up, up and away: back to the top">
+    <span class="upup-ring"><img class="upup-face" src="assets/mascot/wow.webp" width="386" height="1161" alt="" loading="lazy"></span>
+    <span class="upup-pop"><img src="assets/mascot/upup.webp" width="520" height="852" alt="" loading="lazy"></span>
+    <span class="bubble upup-word" aria-hidden="true">Up, Up &amp; Away!</span>
+  </button>
 </footer>
 
 <div class="buddy" id="buddy" hidden>
@@ -426,5 +495,8 @@
 <script src="js/adventure.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/contact.js"></script>
+<script src="js/universe.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/cursor.js"></script>
 </body>
 </html>

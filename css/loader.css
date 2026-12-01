@@ -1,0 +1,171 @@
+/* ================= LOADING SCREEN: an arcade cabinet among the lockers =================
+   Four colours only: paper cream (lockers and light, matching the homepage), ink (the machine and type),
+   tomato (controls), and blue kept to small touches on two stickers and Blan’s shirt.
+   Everything on the cabinet is placed in percentages of its artwork, so it stays put at any size. */
+body.loading { overflow: hidden; }
+.loader { --a-ink: #15131a; --a-paper: #fffefb; --a-red: #ff4b2b; --a-cream: #fff4dc; --pixel: "VT323", "Courier New", monospace; --arcade: "Press Start 2P", "Courier New", monospace; position: fixed; inset: 0; z-index: 200; overflow: hidden; color: var(--a-cream); background: #f2ead9 url("../assets/loader/lockers.webp") center / cover; user-select: none; -webkit-user-select: none; animation: loader-failsafe 0s 13s forwards; }
+@keyframes loader-failsafe { to { visibility: hidden; } }
+.hall { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---------- stickers slapped onto the lockers ---------- */
+.slaps { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.slap { position: absolute; width: clamp(64px, min(11vw, 19svh), 200px); translate: -50% -50%; rotate: var(--r); animation: slap .45s cubic-bezier(.2, 1.7, .4, 1) var(--d) backwards; }
+.slap img { width: 100%; filter: drop-shadow(0 8px 7px rgb(21 19 26 / .22)); animation: jiggle 2.8s ease-in-out var(--d) infinite; }
+@keyframes slap { from { scale: 2.6; opacity: 0; } }
+@keyframes jiggle { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: 9deg; } 84% { rotate: -7deg; } 92% { rotate: 3deg; } }
+.slap-pencil { left: 11%; top: 19%; --r: -12deg; --d: .55s; }
+.slap-tube { left: 19%; top: 52%; --r: 10deg; --d: .95s; }
+.slap-cap { left: 9%; top: 82%; --r: -6deg; --d: 1.35s; }
+.slap-plane { left: 87%; top: 17%; --r: 8deg; --d: .75s; }
+.slap-pad { left: 81%; top: 53%; --r: -9deg; --d: 1.15s; }
+.slap-bolt { left: 91%; top: 81%; --r: 12deg; --d: 1.55s; }
+
+/* ---------- the machine ---------- */
+.arc-machine { --cw: min(85.4svh, 112vw, 1100px); position: absolute; left: 50%; top: max(1.5svh, 100svh - var(--cw) * 1.4045); width: var(--cw); aspect-ratio: 1100 / 1545; translate: -50% 0; container-type: inline-size; }
+.cab { position: absolute; inset: 0; animation: cab-drop .75s cubic-bezier(.3, 1.45, .5, 1) backwards; }
+@keyframes cab-drop { from { translate: 0 -108%; } }
+.cab-art { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2.4cqw 3cqw rgb(21 19 26 / .28)); }
+
+.marquee { position: absolute; left: 8%; top: 2.8%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqw; width: 84%; height: 10%; margin: 0; font: 400 3.4cqw/1.2 var(--arcade); white-space: nowrap; text-shadow: 0 0 .3em var(--a-cream), 0 0 .6em var(--a-red); animation: neon 3.4s linear 1.2s infinite; }
+.marquee span { animation: type 1s steps(20) .75s backwards; }
+.marquee span + span { animation-delay: 1.65s; }
+@keyframes type { from { clip-path: inset(-40% 100% -40% -10%); } to { clip-path: inset(-40% -10% -40% -10%); } }
+@keyframes neon { 0%, 41%, 45%, 48%, 100% { opacity: 1; } 43%, 46.500% { opacity: .35; } }
+.cab-logo { position: absolute; left: 0; right: 0; top: 15.700%; margin: 0; font: 700 5cqw/1 var(--logo); letter-spacing: -.025em; text-align: center; }
+
+/* ---------- the screen ---------- */
+/* the outline follows the curved glass in the artwork */
+.crt { position: absolute; left: 17.45%; top: 24.08%; width: 65.09%; height: 23.04%; overflow: hidden; container-type: size; clip-path: polygon(2.52% 5.07%, 5.03% 4.23%, 14.97% 2.25%, 30.07% .56%, 50.07% 0, 70.07% .56%, 85.03% 2.25%, 94.97% 4.23%, 97.48% 5.07%, 98.32% 7.04%, 99.44% 25.07%, 100% 50.14%, 99.86% 74.93%, 98.88% 92.96%, 97.48% 96.62%, 94.97% 97.18%, 85.03% 98.31%, 70.07% 99.44%, 50.07% 100%, 30.07% 99.44%, 14.97% 98.31%, 5.03% 97.18%, 2.52% 96.62%, 1.12% 92.96%, .28% 74.93%, 0 50.14%, .7% 25.07%, 1.82% 7.04%); color: var(--a-ink); background: var(--a-cream); cursor: pointer; }
+/* scan lines and a darker rim, like old glass */
+.crt::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(21 19 26 / .05) 0 1px, transparent 1px 3px); box-shadow: inset 0 0 6cqw rgb(21 19 26 / .22); pointer-events: none; }
+.game { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 2.8cqh; padding: 4.5cqh 4cqw 6.5cqh; animation: crt-on .5s ease-out .7s backwards; }
+@keyframes crt-on { 0% { scale: .02 .01; filter: brightness(2); } 45% { scale: 1 .02; } }
+.game-hud { display: flex; gap: 5cqw; margin: 0; font: 400 6cqw/.8 var(--pixel); text-transform: uppercase; white-space: nowrap; }
+.game-hud b { color: var(--a-red); font-variant-numeric: tabular-nums; }
+/* a pale sky with a tomato sun */
+.game-stage { position: relative; min-height: 0; overflow: hidden; container-type: size; border: .6cqw solid var(--a-ink); border-radius: 1.6cqw; background: radial-gradient(circle at 80% 30%, var(--a-red) 0 13cqh, rgb(255 75 43 / .25) 13.5cqh 19cqh, transparent 19.5cqh), var(--a-paper); }
+.game-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 9cqh; border-top: 3cqh solid var(--a-ink); background: repeating-linear-gradient(115deg, var(--a-cream) 0 6px, var(--a-ink) 6px 18px); background-size: 19.86px 100%; animation: scroll-ground .18s linear infinite; }
+@keyframes scroll-ground { to { background-position-x: -19.86px; } }
+.game-cloud { position: absolute; top: 16cqh; left: 100%; width: 4cqh; height: 4cqh; background: var(--a-ink); box-shadow: 4cqh 0 var(--a-ink), 8cqh 0 var(--a-ink), 12cqh 0 var(--a-ink), 4cqh -4cqh var(--a-ink), 8cqh -4cqh var(--a-ink), -4cqh 4cqh var(--a-ink), 0 4cqh var(--a-ink), 4cqh 4cqh var(--a-ink), 8cqh 4cqh var(--a-ink), 12cqh 4cqh var(--a-ink), 16cqh 4cqh var(--a-ink); opacity: .13; animation: drift 5s linear infinite; }
+.game-cloud + .game-cloud { top: 34cqh; animation-duration: 7.500s; animation-delay: -4s; scale: .7; }
+@keyframes drift { to { translate: calc(-100cqw - 24cqh) 0; } }
+.runner { position: absolute; left: 8cqw; bottom: 8cqh; z-index: 1; height: 78cqh; aspect-ratio: 78 / 128; }
+.runner i { position: absolute; inset: 0; background: url("../assets/loader/runner.png") 0 0 / 400% 100% no-repeat; animation: run .48s steps(4) infinite; }
+@keyframes run { to { background-position-x: 133.3333%; } }
+.runner.jump { animation: hop .55s cubic-bezier(.3, .6, .5, 1); }
+@keyframes hop { 45% { translate: 0 -19cqh; } }
+.game-loot { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.game-loot li { position: absolute; left: 0; bottom: 20cqh; width: 36cqh; height: 44cqh; will-change: translate; }
+.game-loot img { width: 100%; height: 100%; object-fit: contain; animation: bob .5s ease-in-out infinite alternate; }
+@keyframes bob { to { translate: 0 -6cqh; } }
+.game-loot li.got img { animation: grabbed .45s ease-out forwards; }
+@keyframes grabbed { 40% { scale: 1.35; } to { translate: 0 -55cqh; scale: .3; opacity: 0; } }
+.game-pop { position: absolute; left: 26cqw; top: 10cqh; z-index: 2; font: 400 10cqh/1.2 var(--arcade); color: var(--a-red); text-shadow: .12em .12em 0 var(--a-ink); white-space: nowrap; opacity: 0; }
+.game-pop.show { animation: score .8s ease-out; }
+@keyframes score { 0% { opacity: 0; translate: 0 20cqh; } 20%, 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -4cqh; } }
+.game-levels { display: flex; justify-content: space-between; gap: 1cqw; margin: 0; padding: 0; list-style: none; font: 400 4.9cqw/.8 var(--pixel); text-transform: uppercase; }
+.game-levels li { display: flex; align-items: center; gap: .9cqw; white-space: nowrap; }
+.game-levels li::before { content: ""; width: 2.700cqw; height: 2.700cqw; border: .5cqw solid var(--a-ink); }
+.game-levels li.on { color: var(--a-ink); }
+.game-levels li.on::before { background: var(--a-red); }
+.game-bar { display: flex; gap: .7cqw; height: 8cqh; padding: .7cqw; border: .6cqw solid var(--a-ink); }
+.game-bar i { flex: 1; background: rgb(21 19 26 / .1); }
+.game-bar i.on { background: var(--a-red); }
+.game-ready { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7cqh; background: var(--a-red); color: var(--a-paper); visibility: hidden; }
+.game-ready strong { font: 400 7.600cqw/1.2 var(--arcade); white-space: nowrap; animation: blink .5s steps(2, jump-none) infinite; }
+.game-ready span { font: 400 6.4cqw/1 var(--pixel); text-transform: uppercase; }
+@keyframes blink { to { opacity: .15; } }
+.composed .game-ready { visibility: visible; animation: wipe-in .35s steps(6); }
+@keyframes wipe-in { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+
+/* ---------- the sticker taped to the corner ---------- */
+.play-sticker { position: absolute; right: 1.500%; top: 12.600%; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 1.600cqw 2.600cqw 1.200cqw; border: .9cqw solid var(--a-cream); border-radius: 3.500cqw; background: var(--a-red); box-shadow: 0 0 0 .7cqw var(--a-ink), 0 2cqw 2.500cqw rgb(21 19 26 / .45); text-align: center; rotate: 8deg; animation: slam .5s cubic-bezier(.2, 1.8, .4, 1) 1.25s backwards, throb 1.6s ease-in-out 2s infinite; }
+.play-sticker::before, .play-sticker::after { content: ""; position: absolute; top: -2cqw; width: 8cqw; height: 3cqw; background: rgb(255 244 220 / .85); }
+.play-sticker::before { left: -3cqw; rotate: -38deg; }
+.play-sticker::after { right: -3cqw; rotate: 38deg; }
+.play-sticker b { font: 800 6cqw/.92 var(--sans); font-stretch: 80%; letter-spacing: .01em; color: var(--a-cream); -webkit-text-stroke: 1.100cqw var(--a-ink); paint-order: stroke fill; }
+.play-sticker span { margin-top: .8cqw; padding: .3cqw 1.200cqw; border-radius: 1cqw; background: var(--a-ink); font: 700 2.200cqw/1.5 var(--sans); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+@keyframes slam { from { scale: 3; rotate: -30deg; opacity: 0; } }
+@keyframes throb { 50% { scale: 1.06; rotate: 5deg; } }
+
+/* ---------- joysticks and buttons ---------- */
+.deck span { position: absolute; display: block; }
+.joy { width: 9cqw; height: 3.600cqw; translate: -50% -50%; top: 54.600%; cursor: pointer; }
+.joy-a { left: 24.500%; }
+.joy-b { left: 55.500%; }
+.joy::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--a-ink); box-shadow: 0 .6cqw 0 rgb(21 19 26 / .8), inset 0 .35cqw 0 rgb(255 244 220 / .35); }
+.joy i, .joy b { position: absolute; left: 50%; translate: -50% 0; transform-origin: 50% 100%; }
+/* the stick and ball lean together around the base */
+.joy i { bottom: 50%; width: 2cqw; height: 7.600cqw; border-radius: 1cqw; background: linear-gradient(90deg, rgb(255 244 220 / .95), var(--a-ink)); }
+.joy b { bottom: calc(50% + 5.200cqw); width: 7.400cqw; height: 7.400cqw; transform-origin: 50% calc(100% + 5.200cqw); border-radius: 50%; background: radial-gradient(circle at 34% 28%, var(--a-cream) 0 5%, var(--a-red) 26%, var(--a-red) 55%, #7c1b0c 100%); box-shadow: 0 .8cqw 1.200cqw rgb(21 19 26 / .5); }
+.joy i, .joy b { animation: steer 2.2s ease-in-out 1.4s infinite; }
+.joy-b i, .joy-b b { animation-delay: 2.1s; animation-direction: reverse; }
+@keyframes steer { 0%, 55%, 100% { rotate: 0deg; } 63% { rotate: -22deg; } 74% { rotate: 19deg; } 85% { rotate: -8deg; } }
+.arc-keys { display: grid; gap: .9cqw 1.500cqw; translate: 0 -50%; top: 54%; }
+.deck .arc-keys { display: grid; }
+.arc-keys-a { left: 33%; grid-template-columns: repeat(2, 6cqw); }
+.arc-keys-b { left: 66%; grid-template-columns: repeat(3, 5.600cqw); }
+.arc-keys i { height: 3.100cqw; border-radius: 50%; background: var(--a-red); box-shadow: 0 .9cqw 0 #7c1b0c, 0 1.300cqw .8cqw rgb(21 19 26 / .6), inset 0 .4cqw 0 rgb(255 244 220 / .45); cursor: pointer; animation: press 2.4s ease-in-out infinite; }
+.arc-keys-a i { background: var(--a-cream); box-shadow: 0 .9cqw 0 #a89f8c, 0 1.300cqw .8cqw rgb(21 19 26 / .6), inset 0 .4cqw 0 var(--a-paper); }
+.arc-keys-a i:last-child { grid-column: 1 / -1; width: 6cqw; justify-self: center; }
+.arc-keys i:nth-child(2) { animation-delay: .35s; }
+.arc-keys i:nth-child(3) { animation-delay: 1.3s; }
+.arc-keys i:nth-child(4) { animation-delay: .8s; }
+.arc-keys i:nth-child(5) { animation-delay: 1.75s; }
+.arc-keys i:nth-child(6) { animation-delay: 1.05s; }
+@keyframes press { 0%, 12%, 100% { translate: 0 0; } 5% { translate: 0 .75cqw; filter: brightness(1.5); } }
+.arc-keys i:active { translate: 0 .8cqw; filter: brightness(1.5); }
+
+/* ---------- the front panel ---------- */
+.arc-front { position: absolute; left: 10%; top: 67.600%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2.500cqw; width: 80%; }
+.arc-front-info { margin: 0; font: 700 3cqw/1.25 var(--sans); font-stretch: 78%; text-transform: uppercase; letter-spacing: .02em; }
+.arc-front-info small { display: block; margin-top: .9cqw; font-size: 2.100cqw; letter-spacing: .14em; color: var(--a-red); }
+.arc-front-info small:first-child { margin-top: 0; }
+.stamp { display: grid; place-content: center; width: 18cqw; height: 18cqw; margin: 0; border: .55cqw solid var(--a-cream); border-radius: 50% 47% 52% 48% / 48% 52% 47% 53%; outline: .3cqw solid rgb(255 244 220 / .55); outline-offset: .9cqw; text-align: center; rotate: -11deg; }
+.stamp b { font: 800 6.400cqw/1 var(--sans); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.stamp small { font: 700 1.900cqw/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.start { justify-self: end; display: flex; flex-direction: column; align-items: center; gap: 1.800cqw; padding: 0; border: 0; background: none; color: var(--a-cream); font: 400 2.300cqw/1.4 var(--arcade); text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.start i { width: 12cqw; height: 10.500cqw; border: .7cqw solid var(--a-cream); border-radius: 50%; background: radial-gradient(circle at 36% 28%, var(--a-cream) 0 3%, var(--a-red) 30%, var(--a-red) 62%, #a52c17 100%); box-shadow: 0 1.400cqw 0 #7c1b0c, 0 2cqw 1.500cqw rgb(21 19 26 / .6); transition: translate .1s; }
+.start:active i { translate: 0 1.200cqw; box-shadow: 0 .2cqw 0 #7c1b0c; }
+.start:focus-visible { outline: 3px solid var(--a-cream); outline-offset: 6px; box-shadow: none; }
+.composed .start i { animation: beckon .5s ease-in-out infinite alternate; }
+.composed .start span { animation: blink-soft .5s steps(2, jump-none) infinite; }
+@keyframes blink-soft { to { opacity: .55; } }
+@keyframes beckon { to { scale: 1.12; } }
+.start.nope { animation: nope .35s; }
+@keyframes nope { 25% { translate: -1.500cqw 0; } 75% { translate: 1.500cqw 0; } }
+
+/* ---------- press start: into the screen ---------- */
+.flash { position: absolute; inset: 0; background: var(--a-paper); opacity: 0; pointer-events: none; }
+.arc-machine { transition: transform .8s cubic-bezier(.65, 0, .85, .35); }
+.jump .slaps { opacity: 0; transition: opacity .35s; }
+.jump .game-ready { animation: none; }
+.jump .game-ready > * { opacity: 0; transition: opacity .2s; }
+.jump .game-ready { background: var(--a-paper); transition: background-color .45s .1s; }
+.jump .flash { opacity: 1; transition: opacity .35s ease-in .45s; }
+.loader.done { opacity: 0; pointer-events: none; transition: opacity .55s; }
+
+/* ---------- screens that are not wide ---------- */
+@media (orientation: portrait) {
+  .play-sticker { right: 10.5%; transform: scale(.78); transform-origin: 100% 40%; }
+  .slap { width: clamp(58px, 22vw, 150px); }
+  .slap-pencil { left: 15%; top: 8%; }
+  .slap-plane { left: 84%; top: 9%; }
+  .slap-cap { left: 50%; top: 11%; }
+  .slap-tube, .slap-pad, .slap-bolt { display: none; }
+}
+@media (orientation: portrait) and (max-aspect-ratio: 11/20) {
+  .slap-tube { display: block; left: 30%; top: 21%; }
+  .slap-pad { display: block; left: 71%; top: 22%; }
+}
+/* upright tablets: a slightly smaller machine leaves a strip of lockers for the stickers */
+@media (orientation: portrait) and (min-aspect-ratio: 3/5) {
+  .arc-machine { --cw: min(92vw, 84svh); top: 16svh; }
+}
+/* phones held sideways: crop more of the cabinet so the screen stays readable */
+@media (orientation: landscape) and (max-height: 520px) {
+  .arc-machine { --cw: min(84svh, 80vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader * { animation: none !important; transition: none !important; }
+}
