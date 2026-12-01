@@ -6,7 +6,7 @@
 
   const money = new Intl.NumberFormat(P.locale, { style: 'currency', currency: P.currency, maximumFractionDigits: 0 });
   const fmt = (n) => money.format(n).replace(/ /g, ' ');
-  const section = $('#pricing'), body = $('#priceBody');
+  const body = $('#priceBody');
 
   let service = 0;
   let tier = Math.max(0, P.tiers.findIndex((t) => t.pick));
@@ -22,7 +22,6 @@
       el('img', { src: s.imgs[0], alt: '', loading: 'lazy' }),
       el('span', {}, el('b', { text: s.name }), el('small', { text: `from ${fmt(Math.min(...s.plans.map((p) => p.price)))}` })),
       el('i', { text: '→', 'aria-hidden': 'true' }));
-    b.style.setProperty('--c', s.color);
     b.addEventListener('click', () => { service = i; show(true); });
     menu.append(b);
   });
@@ -59,7 +58,6 @@
   const art = $('#offerArt');
   function show(newService) {
     const s = P.services[service], plan = s.plans[tier];
-    section.style.setProperty('--c', s.color);
     $$('.dish', menu).forEach((b, i) => b.setAttribute('aria-pressed', i === service));
     if (newService || !art.children.length) {
       art.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' })));
@@ -84,7 +82,6 @@
   const tbody = el('tbody');
   P.services.forEach((s, i) => {
     const row = el('tr', {}, el('th', { scope: 'row' }, el('img', { src: s.imgs[0], alt: '', loading: 'lazy' }), el('span', { text: s.name })));
-    row.style.setProperty('--c', s.color);
     s.plans.forEach((plan, t) => {
       const b = el('button', { type: 'button', 'aria-label': `Add ${s.name}, ${P.tiers[t].name}, ${fmt(plan.price)}` },
         el('b', { text: fmt(plan.price) }), el('small', { text: `${plan.days} days · ${plan.revisions} rev.` }), el('i', { text: '+', 'aria-hidden': 'true' }));
@@ -139,14 +136,12 @@
       const li = el('li', {},
         el('div', {}, el('b', { text: s.name }), el('small', { text: `${P.tiers[l.t].name} · ${fmt(s.plans[l.t].price * l.qty)}` })),
         el('span', { class: 'qty' }, stepper(l, i, -1, 'One less', '−'), el('output', { text: String(l.qty) }), stepper(l, i, 1, 'One more', '+')));
-      li.style.setProperty('--c', s.color);
       return li;
     }));
     if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'assets/mascot/think.webp', alt: '' }), el('p', { text: 'Your slip is blank. Add a service to start.' })));
     total.textContent = fmt(grandTotal());
     $('#sendOrder').disabled = $('#copyOrder').disabled = !order.length;
     const wa = $('#waOrder');
-    if (wa) wa.href = `https://wa.me/${C.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(summary())}`;
     if (wa) wa.toggleAttribute('aria-disabled', !order.length);
   }
 
@@ -189,8 +184,13 @@
 
   // A WhatsApp button appears only when a real number is configured.
   if (!/x/i.test(C.whatsapp) && /\d{8,}/.test(C.whatsapp.replace(/\D/g, ''))) {
-    const wa = el('a', { id: 'waOrder', class: 'wa-order', target: '_blank', rel: 'noopener', text: 'Order via WhatsApp' });
-    wa.addEventListener('click', (e) => { if (!order.length) { e.preventDefault(); status.textContent = 'Add a service first.'; } });
+    // A button rather than a link, so the number never shows on hover.
+    const wa = el('button', { type: 'button', id: 'waOrder', class: 'wa-order', text: 'Order via WhatsApp' });
+    wa.toggleAttribute('aria-disabled', !order.length);
+    wa.addEventListener('click', () => {
+      if (!order.length) { status.textContent = 'Add a service first.'; return; }
+      window.open(`https://wa.me/${C.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(summary())}`, '_blank', 'noopener');
+    });
     $('#slipActions').prepend(wa);
   }
 

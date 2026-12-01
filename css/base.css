@@ -25,6 +25,14 @@
   --sans: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
   --chunk: "Shrikhand", "Cooper Black", Georgia, serif;
   --hand: "Gochi Hand", "Marker Felt", cursive;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  /* the universe: deep space, the portal's paint colours */
+  --space: #0b0f2b;
+  --petrol: #0c333d;
+  --apricot: #ff8a3d;
+  --butter: #ffd67a;
+  --teal: #27c9c1;
+  --cream: #fff3df;
   --gut: clamp(1.1rem, 5vw, 5rem);
   --spring: cubic-bezier(.2, 1.6, .35, 1);
 }

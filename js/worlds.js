@@ -1,4 +1,4 @@
-/* Meet Blan, the orbit and the five project worlds. */
+/* The orbit and the five project worlds. */
 (() => {
   const B = window.Blancanvas;
   const { $, $$, el, calm, pick, clamp, blip, confetti, openFile } = B;
@@ -34,40 +34,6 @@
     node.addEventListener('pointerup', up);
     node.addEventListener('pointercancel', up);
   }
-
-  /* ==================== MEET BLAN ==================== */
-  (() => {
-    const section = $('#blan'), fig = $('#meetFigure'), img = $('#meetImg'), blink = $('#meetBlink');
-    const bubble = $('#meetBubble'), shout = $('#moodShout'), moods = $('#moods'), wardrobe = $('#wardrobe');
-    let fit = 'jeans', mood = BLAN.moods[0];
-    function render() {
-      const standing = mood.id === 'cool';
-      const name = standing ? fit : mood.img;
-      img.src = `assets/mascot/${name}.webp`;
-      img.alt = `Blan, mood: ${mood.label}${standing ? `, wearing ${fit === 'jeans' ? 'ripped jeans' : 'cream trousers'}` : ''}`;
-      blink.hidden = !standing;
-      fig.dataset.mood = mood.id;
-      shout.textContent = mood.shout;
-      section.style.setProperty('--mood', mood.bg);
-      fig.classList.remove('hop'); void fig.offsetWidth; fig.classList.add('hop');
-    }
-    BLAN.moods.forEach((m, i) => {
-      const input = el('input', { type: 'radio', name: 'mood', value: m.id, checked: i === 0 });
-      input.addEventListener('change', () => { mood = m; render(); bubble.textContent = m.line; });
-      moods.append(el('label', {}, input, el('span', { text: m.label })));
-      new Image().src = `assets/mascot/${m.img}.webp`;
-    });
-    wardrobe.addEventListener('change', (e) => {
-      fit = e.target.value;
-      mood = BLAN.moods[0];
-      $('input[value="cool"]', moods).checked = true;
-      render();
-      bubble.textContent = fit === 'cream'
-        ? 'Cream trousers. I will not be sitting near any paint.'
-        : 'Back in the jeans. The rips are where ideas get in.';
-    });
-    $$('.pin', fig).forEach((p) => p.addEventListener('click', () => { bubble.textContent = p.dataset.note; }));
-  })();
 
   /* ==================== ORBIT ==================== */
   (() => {
@@ -193,7 +159,7 @@
     lay();
   })();
 
-  /* ==================== PACKAGING: vending machine ==================== */
+  /* ==================== DESIGN CATALOGUE: vending machine ==================== */
   (() => {
     const shelves = $('#shelves'), keys = $('#keys'), screen = $('#screen'), tray = $('#tray');
     const list = W.snacks.projects;

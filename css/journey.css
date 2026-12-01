@@ -1,0 +1,110 @@
+/* ================= WHERE I'VE BEEN: centred headline over a sideways slider of red portrait cards ================= */
+.journey { --head: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif; --text: "Outfit", "Avenir Next", system-ui, sans-serif; --red: #f71124; --card-h: clamp(340px, 74svh - 180px, 640px); position: relative; display: flex; flex-direction: column; justify-content: center; gap: clamp(.5rem, 1.6svh, 1.2rem); min-width: 0; min-height: 100svh; padding: 80px 0 76px; overflow: hidden; background: #121017; color: var(--cream); font-family: var(--text); }
+/* this page keeps to ink, red and cream: no scalloped edge from the next one */
+.journey + .mags::before { display: none; }
+
+.journey-head { display: flex; flex-direction: column; align-items: center; gap: clamp(.25rem, 1svh, .7rem); padding: 0 var(--gut); text-align: center; }
+.journey-title { font: 700 clamp(2.5rem, min(6.4vw, 8.6svh), 7rem)/1 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.03em; text-wrap: balance; }
+.journey-intro { max-width: 46ch; font-size: clamp(1rem, min(1.35vw, 2.3svh), 1.5rem); line-height: 1.45; color: rgb(255 243 223 / .85); text-wrap: balance; }
+.journey-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem 1rem; }
+.journey-hint { font: clamp(1.05rem, 2.4svh, 1.35rem)/1.3 var(--hand); }
+.journey-sample { padding: .08rem .7rem; border: 1.5px dashed rgb(255 243 223 / .45); border-radius: 99px; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---------- the track ---------- */
+.jobs { display: flex; gap: clamp(.8rem, 1.5vw, 1.5rem); min-width: 0; padding: 12px var(--gut) 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: none; cursor: grab; }
+.jobs::-webkit-scrollbar { display: none; }
+.jobs.free { scroll-snap-type: none; }
+.jobs.dragging, .jobs.dragging .job { cursor: grabbing; user-select: none; }
+.jobs:focus-visible { outline-offset: -4px; box-shadow: none; outline-color: var(--cream); }
+/* auto margins centre the row on very wide screens and vanish as soon as it overflows */
+.jobs > :first-child { margin-left: auto; }
+.jobs > :last-child { margin-right: auto; }
+
+.job { flex: 0 0 auto; width: min(calc(var(--card-h) * .72), 82vw); height: var(--card-h); scroll-snap-align: start; perspective: 1400px; }
+.job-card { cursor: pointer; }
+.job-inner { display: grid; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.3, 1.35, .5, 1), translate .3s var(--spring); }
+.job-card:hover .job-inner { translate: 0 -8px; }
+.job.flipped .job-inner { transform: rotateY(180deg); }
+.job-face { grid-area: 1 / 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+/* every front is the same red stage with rings */
+.job-front { display: flex; flex-direction: column; height: 100%; background: radial-gradient(circle at 50% 47%, rgb(255 255 255 / .16) 0 29%, transparent 29.4% 38%, rgb(255 255 255 / .1) 38.4% 47%, transparent 47.4%), var(--red); color: #fff; }
+.job-figure { flex: 1 1 0; width: 100%; min-height: 0; object-fit: contain; object-position: bottom; filter: drop-shadow(0 16px 14px rgb(60 0 6 / .4)); transform-origin: 50% 100%; transition: scale .5s var(--spring); }
+.job-card:hover .job-figure { scale: 1.06; }
+
+/* ---------- the timeline ---------- */
+.job-when { display: flex; align-items: center; gap: .55rem; margin: 0; }
+.job-front > .job-when { position: relative; z-index: 1; padding: clamp(.8rem, 2svh, 1.2rem) clamp(.9rem, 2svh, 1.3rem) .2rem; }
+.when-point { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.when-point:last-child { align-items: flex-end; }
+.when-point b { font-weight: 600; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; }
+.when-point strong { font: 800 clamp(1.25rem, calc(var(--card-h) * .052), 2.1rem)/1.02 var(--head); font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.when-line { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-width: 0; height: 1.6rem; }
+.when-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed currentColor; opacity: .65; }
+.when-line::after { content: ""; position: absolute; left: -1px; right: -1px; top: calc(50% - 3px); height: 8px; background: radial-gradient(circle closest-side, currentColor 92%, transparent) left / 8px 8px no-repeat, radial-gradient(circle closest-side, currentColor 92%, transparent) right / 8px 8px no-repeat; }
+.when-line em { position: relative; z-index: 1; padding: .12rem .6rem; border-radius: 99px; background: #fff; color: var(--red); font-style: normal; font-weight: 700; font-size: .72rem; white-space: nowrap; }
+.job-when.plain { font-weight: 700; }
+
+.job-info { position: relative; padding: .7rem 4rem clamp(.8rem, 2svh, 1.2rem) clamp(.9rem, 2svh, 1.3rem); border-top: 1.5px solid rgb(255 255 255 / .35); background: #d60c1e; }
+.job h3 { font: 700 clamp(1.15rem, calc(var(--card-h) * .046), 1.9rem)/1.08 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.02em; text-wrap: balance; }
+.job-role { margin-top: .2rem; font-weight: 600; font-size: clamp(.85rem, calc(var(--card-h) * .029), 1.12rem); line-height: 1.3; }
+.job-place { display: flex; gap: .4rem; font-size: clamp(.76rem, calc(var(--card-h) * .024), .95rem); line-height: 1.35; }
+.job-place::before { content: ""; flex: none; width: .55em; height: .55em; margin-top: .38em; border: .17em solid currentColor; border-radius: 50% 50% 50% 0; rotate: -45deg; }
+
+.job-turn { display: inline-flex; align-items: center; gap: .45rem; padding: 0; border: 0; background: none; color: inherit; font-weight: 600; font-size: .82rem; }
+.job-turn i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--red); font-style: normal; font-size: 1.15rem; transition: rotate .5s var(--spring); }
+.job-card:hover .job-turn i { rotate: 180deg; }
+.job-front > .job-turn { position: absolute; right: .8rem; bottom: .8rem; }
+.job :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: none; }
+
+/* ---------- the back ---------- */
+.job-back { display: flex; flex-direction: column; align-items: stretch; gap: clamp(.35rem, 1.3svh, .8rem); padding: clamp(.9rem, 2.4svh, 1.5rem); background: #fff7f4; color: #1a0508; border: 6px solid var(--red); transform: rotateY(180deg); }
+.job-kicker { font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--red); }
+.job h4 { margin: 0; font: 700 clamp(1.2rem, calc(var(--card-h) * .05), 2.1rem)/1.08 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.02em; text-wrap: balance; }
+.job-where { margin-top: -.2rem; font-weight: 600; font-size: .88rem; }
+.job-back .job-when { padding: .45rem 0; border-block: 1.5px solid rgb(247 17 36 / .25); color: var(--red); }
+.job-back .when-line em { background: var(--red); color: #fff; }
+.job-about { font-size: clamp(.86rem, calc(var(--card-h) * .031), 1.18rem); line-height: 1.45; }
+.job-back .job-turn { margin-top: auto; align-self: flex-end; }
+.job-back .job-turn i { width: 34px; height: 34px; background: var(--red); color: #fff; }
+
+/* ---------- the last card ---------- */
+.next-title { position: absolute; left: 1.1rem; top: .9rem; z-index: 1; font: clamp(1.5rem, calc(var(--card-h) * .055), 2.3rem)/1.2 var(--hand); rotate: -6deg; }
+.job-next .job-figure { margin-top: 3.4rem; }
+.next-link { display: flex; justify-content: space-between; align-items: center; margin: .8rem; padding: .35rem .4rem .35rem 1.3rem; border-radius: 99px; background: #fff; color: var(--red); font-weight: 700; text-decoration: none; transition: translate .2s var(--spring); }
+.next-link i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--red); color: #fff; font-style: normal; font-size: 1.15rem; }
+.next-link:hover { translate: 0 -3px; }
+
+/* ---------- the slide bar ---------- */
+.slidebar { display: flex; align-items: center; gap: .8rem; width: min(640px, 100% - 2.2rem); margin-inline: auto; }
+.slide-btn { flex: none; width: 42px; height: 42px; padding: 0; border: 2px solid rgb(255 243 223 / .5); border-radius: 50%; background: none; color: var(--cream); font-size: 1.15rem; font-weight: 700; transition: background-color .2s, color .2s; }
+.slide-btn:not(:disabled):hover { background: var(--cream); color: #121017; }
+.slidebar input { --thumb: clamp(80px, 16vw, 170px); flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.slidebar input::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: rgb(255 243 223 / .18); }
+.slidebar input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--thumb); height: 22px; margin-top: -7px; border: 3px solid var(--cream); border-radius: 99px; background: var(--red); cursor: grab; }
+.slidebar input::-moz-range-track { height: 8px; border-radius: 99px; background: rgb(255 243 223 / .18); }
+.slidebar input::-moz-range-thumb { width: var(--thumb); height: 16px; border: 3px solid var(--cream); border-radius: 99px; background: var(--red); cursor: grab; }
+
+/* animate the inside of each card: moving the card itself would drag the scroll snapping with it */
+.jobs.seen .job-inner { animation: job-in .75s var(--spring) backwards; animation-delay: calc(var(--i) * 90ms + .05s); }
+@keyframes job-in { from { opacity: 0; translate: 90px 0; } }
+
+@media (max-height: 760px) and (min-width: 761px) {
+  .journey { padding: 70px 0 70px; gap: .4rem; }
+  .journey { --card-h: clamp(316px, 100svh - 336px, 640px); }
+  .journey-title { font-size: min(5vw, 8svh); }
+  .journey-intro { max-width: none; font-size: .95rem; }
+  .journey-hint { font-size: 1rem; }
+  .job-back { gap: .25rem; padding: .7rem .8rem; border-width: 4px; }
+  .job-back .job-when { padding: .2rem 0; }
+  .job-about { line-height: 1.35; }
+  .job-back .job-place { display: none; }
+  .slide-btn { width: 36px; height: 36px; }
+}
+@media (max-width: 760px) {
+  .journey { --card-h: clamp(430px, 100svh - 300px, 560px); padding: 80px 0 5.5rem; gap: .8rem; }
+  .jobs { scroll-snap-type: x mandatory; }
+  .jobs.free { scroll-snap-type: none; }
+  .job { scroll-snap-align: center; }
+  .journey-title { font-size: clamp(2.5rem, 12vw, 5rem); }
+}

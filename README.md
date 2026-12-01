@@ -38,7 +38,7 @@ uses `GEMINI.md`. For ChatGPT or another chat without repo access, attach `AGENT
 
 ## Logo font
 
-The wordmark (top bar, menu, loading screen, footer, business card and order slip) uses
+The wordmark (top bar, menu, loading screen, footer and order slip) uses
 **Neue Montreal Bold** by Pangram Pangram. The font is not included. Get it from the foundry
 with a licence that covers your use, then put the file in `assets/fonts/` under one of these
 names and reload:
@@ -54,8 +54,9 @@ the browser console reports the two missing files.
 
 | What | Where |
 | --- | --- |
-| Contact details (email, WhatsApp, phone, address, hours, time zone, socials). All are placeholders, tagged "sample" on the page and not clickable until replaced | `contact` in `js/content.js` |
+| Check the contact details (email, socials, location). The WhatsApp number is shown with its last six digits hidden; "Coming Soon" switches it off | `contact` in `js/content.js` |
 | Prices, durations, revisions and extras. All are **sample numbers**; set `sample: false` once they are yours. A WhatsApp order button appears when `contact.whatsapp` holds a real number | `pricing` in `js/content.js` |
+| Work experience: the four jobs are **sample entries**; replace them, then set `sample: false` | `experience` in `js/content.js` |
 | Real projects: the 18 included ones are **concept samples** | `worlds` in `js/content.js`, images in `assets/work/` |
 | The "concept samples" notes | footer and the `file-tag` line in `index.html` |
 | Social preview image URL (use the full `https://…` address) | `og:image` in `index.html` |
@@ -67,20 +68,21 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 
 | Scene | Interaction |
 | --- | --- |
-| Loading screen | Real progress over the first scenes' art, then a paint-wipe reveal |
+| Loading screen | An arcade cabinet among cream lockers: pixel Blan runs and collects one item per section as the art really loads, then “Press start” zooms into the screen. Joystick, buttons, screen and Space make Blan jump (`css/loader.css`, `js/loader.js`) |
 | Navigation | Quick links, a full-screen burger menu with previews, and a corner navigator (previous, next, back to top) |
-| Home | A layered poster: paint it to uncover hidden stickers; tools and work snapshots drift with the pointer |
-| Meet Blan | Seven moods, two outfits, tappable details |
+| Home | An artboard: the greeting split either side of Blan and a door left ajar. Letters drag, the selection box stretches “Creativity!”, the swatch card remixes colours, the sticky note flips through client quotes, and the door opens on the way to the work |
 | Universe | A spinnable orbit that leads to each world |
 | Loud Paper | Posters: throw the stack |
-| Shelf Life | Packaging: a vending machine with codes |
+| Pick Your Flavor | Design catalogue (feed, story, web, all works): a vending machine with codes |
 | Name Tags | Identity: a draggable desk |
 | Creature Feature | Characters: flip and shuffle trading cards |
+| Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
+| Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
 | Page Turners | Editorial: a magazine that turns |
 | The adventure | A title card and four full-screen chapters that slide sideways, each staged differently |
 | Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
-| Say hello | A postcard over a paper-cut sky that opens a mail draft |
-| Contact us | Contact lines with copy buttons, a flippable business card, hours and a live studio clock |
+| Contact us | A travel-style widget: you to the studio with both local times; pick or swap a channel, then slide the plane (or tap it) to send |
+| Footer | Dark and compact: every section marked along a design ruler that follows the pointer, and a round button in the corner where Blan pops out pointing up to take you back to the top |
 
 Extras: type `blan` anywhere, or tap the corner guide five times.
 
