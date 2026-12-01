@@ -1,0 +1,88 @@
+# Blancanvas
+
+**Blank canvas. Endless possibilities.** A playable graphic design portfolio guided by Blan, the mascot.
+Plain HTML, CSS and JavaScript. No framework and no build step.
+
+## Run it
+
+```bash
+node tools/serve.mjs
+```
+
+Then open <http://localhost:4173>. Opening `index.html` directly also works.
+
+The earlier poster maker is no longer on the page; its files (`js/studio.js`,
+`css/studio.css`) are kept in case you want it back.
+
+If macOS asks whether Node may read your Downloads folder, choose **Allow**.
+
+## Logo font
+
+The wordmark (top bar, menu, loading screen, footer, business card and order slip) uses
+**Neue Montreal Bold** by Pangram Pangram. The font is not included. Get it from the foundry
+with a licence that covers your use, then put the file in `assets/fonts/` under one of these
+names and reload:
+
+- `PPNeueMontreal-Bold.woff2` (best for a published site)
+- `PPNeueMontreal-Bold.otf`
+
+A copy installed on your computer is also picked up, but visitors only see the font if the
+file is in `assets/fonts/`. Until then the logo falls back to Helvetica or Arial Bold, and
+the browser console reports the two missing files.
+
+## Before you publish
+
+| What | Where |
+| --- | --- |
+| Contact details (email, WhatsApp, phone, address, hours, time zone, socials). All are placeholders, tagged "sample" on the page and not clickable until replaced | `contact` in `js/content.js` |
+| Prices, durations, revisions and extras. All are **sample numbers**; set `sample: false` once they are yours. A WhatsApp order button appears when `contact.whatsapp` holds a real number | `pricing` in `js/content.js` |
+| Real projects: the 18 included ones are **concept samples** | `worlds` in `js/content.js`, images in `assets/work/` |
+| The "concept samples" notes | footer and the `file-tag` line in `index.html` |
+| Social preview image URL (use the full `https://…` address) | `og:image` in `index.html` |
+
+To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
+`art-source/`, `Karakter/` and `tools/` are working files and do not need to go online.
+
+## What is inside
+
+| Scene | Interaction |
+| --- | --- |
+| Loading screen | Real progress over the first scenes' art, then a paint-wipe reveal |
+| Navigation | Quick links, a full-screen burger menu with previews, and a corner navigator (previous, next, back to top) |
+| Home | A layered poster: paint it to uncover hidden stickers; tools and work snapshots drift with the pointer |
+| Meet Blan | Seven moods, two outfits, tappable details |
+| Universe | A spinnable orbit that leads to each world |
+| Loud Paper | Posters: throw the stack |
+| Shelf Life | Packaging: a vending machine with codes |
+| Name Tags | Identity: a draggable desk |
+| Creature Feature | Characters: flip and shuffle trading cards |
+| Page Turners | Editorial: a magazine that turns |
+| The adventure | A title card and four full-screen chapters that slide sideways, each staged differently |
+| Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
+| Say hello | A postcard over a paper-cut sky that opens a mail draft |
+| Contact us | Contact lines with copy buttons, a flippable business card, hours and a live studio clock |
+
+Extras: type `blan` anywhere, or tap the corner guide five times.
+
+## Adding projects
+
+Add an entry to a world in `js/content.js`. Posters and magazines accept any number.
+The vending machine expects a unique `code` per item and its keypad covers A1 to B2;
+add keys in `js/worlds.js` for more. The desk has set positions for three identities
+and the card hand is tuned for four characters.
+
+## The mascot
+
+The two original drawings in `Karakter/` are only converted to WebP, never redrawn.
+Extra poses, the blink frame, stickers, story panels and sample work were generated with
+`mcp-image`, using the original as the character reference. Originals of those are in
+`art-source/`. Generated poses can differ in tiny details (for example the small print on
+the cap).
+
+Rebuild all of `assets/` (needs ImageMagick and Node):
+
+```bash
+sh tools/build-assets.sh
+```
+
+Shareable animations are in `assets/gif/`.
