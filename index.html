@@ -91,12 +91,12 @@
 </div>
 <script src="js/loader.js"></script>
 
-<a class="skip" href="#universe">Skip to the work</a>
+<a class="skip" href="#designdeck">Skip to the work</a>
 
 <header class="topbar">
   <a class="logo" href="#canvas" aria-label="Blancanvas, back to the top">blancanvas<i aria-hidden="true"></i></a>
   <nav class="quick" aria-label="Quick links">
-    <a href="#universe">Work</a>
+    <a href="#designdeck">Work</a>
     <a href="#adventure">Story</a>
     <a href="#pricing">Pricing</a>
     <a href="#contact">Contact</a>
@@ -157,7 +157,7 @@
       <div class="hero-stage">
         <div class="entrance">
           <!-- the button below is the keyboard route; the door is the same way in for a pointer -->
-          <a class="door" id="heroDoor" href="#universe" tabindex="-1" aria-hidden="true">
+          <a class="door" id="heroDoor" href="#designdeck" tabindex="-1" aria-hidden="true">
             <span class="door-hole">
               <img class="door-view" src="assets/scenes/playground.webp" width="1000" height="1792" alt="">
               <span class="door-leaf"><i class="door-knob"></i></span>
@@ -177,7 +177,7 @@
 
     <div class="hero-foot">
       <p class="hero-body">Welcome to blancanvas. A little space for design, creativity, and everything in between.</p>
-      <a class="btn btn-ink hero-go" id="heroGo" href="#universe">Explore My Work <i aria-hidden="true">→</i></a>
+      <a class="btn btn-ink hero-go" id="heroGo" href="#designdeck">Explore My Work <i aria-hidden="true">→</i></a>
     </div>
 
     <button class="swatch" id="heroSwatch" type="button">
@@ -194,22 +194,21 @@
   </section>
 
   <!-- 2 · MEET BLAN -->
-  <!-- 3 · THE UNIVERSE -->
-  <section class="universe" id="universe" data-name="Universe" data-swatch="#15131a">
-    <h2 class="display">A colourful<br>universe</h2>
-    <p class="universe-lede">Five little worlds, each with its own rules. Spin the orbit, then land on one.</p>
-    <div class="orbit" id="orbit">
-      <div class="sun" aria-hidden="true"><img src="assets/mascot/paint.webp" alt="" loading="lazy"></div>
-      <div class="planets" id="planets"></div>
-    </div>
-    <p class="hand orbit-hint">grab space and fling it</p>
+  <!-- 2 · THE DESIGN DECK (a second hand of cards) -->
+  <section class="world creatures" id="designdeck" data-name="The Design Deck" data-swatch="#2845f0">
+    <header class="world-head">
+      <h2 class="display">The Design Deck</h2>
+      <p>Different designs, different vibes. <b>Flip a card and explore</b></p>
+      <button class="pill" id="deckShuffle" type="button">Shuffle the deck</button>
+    </header>
+    <div class="hand-of-cards" id="deckCards"></div>
   </section>
 
   <!-- 4 · POSTERS: a stack you throw -->
-  <section class="world posters" id="posters" data-name="Loud Paper" data-swatch="#ff4b2b">
+  <section class="world posters" id="posters" data-name="Social Canvas" data-swatch="#ff4b2b">
     <header class="world-head">
-      <h2 class="display">Loud Paper</h2>
-      <p>Posters that refuse to whisper. <b>Throw the top one away</b> to meet the next.</p>
+      <h2 class="display">Social Canvas</h2>
+      <p>A little creativity in every scroll</p>
     </header>
     <div class="stack-wrap">
       <div class="stack" id="stack"></div>
@@ -455,7 +454,7 @@
     </nav>
   </div>
 
-  <small class="foot-mark">Build with AI, powered by effort, Nothing’s free, dude!</small>
+  <small class="foot-mark">Build with AI, powered by effort, <span class="free">Nothing’s free<svg class="free-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span>, dude!</small>
 
   <button class="upup" id="rewind" type="button" aria-label="Up, up and away: back to the top">
     <span class="upup-ring"><img class="upup-face" src="assets/mascot/wow.webp" width="386" height="1161" alt="" loading="lazy"></span>

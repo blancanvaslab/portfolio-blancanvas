@@ -1,7 +1,7 @@
 /* ================= 1 · HOME: an artboard with an entrance =================
    Blan and the door sit in the middle, the greeting is split either side, words and button below.
    Design-studio details frame it: rulers, a selected text layer, a colour swatch and a client note. */
-.hero { --swing: 42deg; --pick: #2845f0; --bang: #ff4b2b; --door: #ff4b2b; --door-edge: #c92f14; --h: min(100svh - 362px, 33vw, 880px); position: relative; display: flex; flex-direction: column; align-items: center; height: 100svh; min-height: 600px; padding: 100px clamp(1.5rem, 3vw, 4rem) 22px; overflow: hidden; isolation: isolate; background:
+.hero { --swing: 42deg; --pick: #2845f0; --bang: #ff4b2b; --door: #ff4b2b; --door-edge: #c92f14; --h: min(100svh - 398px, 33vw, 880px); position: relative; display: flex; flex-direction: column; align-items: center; height: 100svh; min-height: 600px; padding: 100px clamp(1.5rem, 3vw, 4rem) 58px; overflow: hidden; isolation: isolate; background:
   radial-gradient(62% 58% at 50% 48%, var(--paper) 28%, rgb(255 254 251 / 0) 100%),
   radial-gradient(circle, rgb(21 19 26 / .17) 1.1px, transparent 1.7px) 0 0 / 26px 26px,
   var(--paper); }
@@ -155,7 +155,7 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
 
 /* shorter laptop screens */
 @media (min-width: 761px) and (min-height: 561px) and (max-height: 720px) and (orientation: landscape) {
-  .hero { --h: min(100svh - 308px, 33vw); padding-top: 96px; padding-bottom: 14px; }
+  .hero { --h: min(100svh - 344px, 33vw); padding-top: 96px; padding-bottom: 50px; }
   .hero-foot { gap: .55rem; margin-top: .9rem; }
   .hero .hero-go { min-height: 48px; }
   .hero .hero-go i { width: 34px; height: 34px; }
@@ -204,7 +204,7 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
 }
 @media (max-width: 760px) {
   .ruler { display: none; }
-  .hero { padding: 76px var(--gut) 20px; }
+  .hero { padding: 76px var(--gut) 52px; }
   .swatch, .note { display: none; }
   .grip { width: 11px; height: 11px; }
   .bubble-hero { left: 72%; top: 11%; max-width: min(190px, calc(var(--h) * .5)); padding: .45rem .6rem; font-size: clamp(.85rem, calc(var(--h) * .044), 1.15rem); }
@@ -223,7 +223,7 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
 
 /* ---------- phones held sideways ---------- */
 @media (orientation: landscape) and (max-height: 560px) {
-  .hero { --h: max(200px, min(100svh - 168px, 34vw)); height: auto; min-height: max(100svh, 380px); padding-top: 68px; padding-bottom: 10px; }
+  .hero { --h: max(200px, min(100svh - 198px, 34vw)); height: auto; min-height: max(100svh, 380px); padding-top: 68px; padding-bottom: 40px; }
   .ruler, .hero-chip, .swatch, .note { display: none; }
   .bubble-hero { max-width: 108px; padding: .35rem .45rem; font-size: .78rem; }
   .hero-foot { flex-direction: row; justify-content: center; gap: 1.2rem; margin-top: .9rem; text-align: left; }

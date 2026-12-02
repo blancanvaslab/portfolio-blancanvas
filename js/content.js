@@ -90,6 +90,7 @@ window.BLAN = {
     snacks: ['assets/work/pack-feed.webp', 'Designs from a vending machine'],
     desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
     creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
+    designdeck: ['assets/work/char-noodle.webp', 'A deck of designs to flip'],
     mags: ['assets/work/mag-hunger.webp', 'A magazine that turns'],
     adventure: ['assets/story/story-3.webp', 'A story in four chapters'],
     pricing: ['assets/work/pack-moon.webp', 'Services, packages and prices'],
@@ -117,7 +118,7 @@ window.BLAN = {
 
   worlds: {
     posters: {
-      label: 'Loud Paper', kind: 'Poster design', color: '#ff4b2b', thumb: 'assets/work/poster-market.webp',
+      label: 'Social Canvas', kind: 'Poster design', color: '#ff4b2b', thumb: 'assets/work/poster-market.webp',
       projects: [
         { title: 'Jazz Under the Mango Trees', img: 'assets/work/poster-jazz.webp', mood: 'warm, brassy, slightly sticky',
           alt: 'Poster of a saxophone growing into a mango tree full of musicians',
@@ -252,6 +253,7 @@ window.BLAN = {
     posters: { img: 'jeans', lines: ['Grab the top poster and yeet it sideways.', 'The fish in the hat says hello.'] },
     snacks: { img: 'wow', lines: ['Letter first, then number. Or just tap a design.', 'B2 is the whole menu. Go big.'] },
     desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
+    designdeck: { img: 'jump', lines: ['Flip a card. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     creatures: { img: 'jump', lines: ['Flip them over. Captain Rubbit is shy.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Tap the cover to turn the page.', 'Issue 03 is best read loudly.'] }
   }
