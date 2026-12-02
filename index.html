@@ -15,11 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Gochi+Hand&family=Outfit:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Shrikhand&family=VT323&family=Doto:wght,ROND@900,100&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/swatches.css">
   <link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/loader.css">
   <link rel="stylesheet" href="css/hero.css">
-  <link rel="stylesheet" href="css/adventure.css">
-  <link rel="stylesheet" href="css/pricing.css">
+    <link rel="stylesheet" href="css/pricing.css">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/journey.css">
   <link rel="stylesheet" href="css/contact.css">
@@ -97,12 +98,11 @@
   <a class="logo" href="#canvas" aria-label="Blancanvas, back to the top">blancanvas<i aria-hidden="true"></i></a>
   <nav class="quick" aria-label="Quick links">
     <a href="#designdeck">Work</a>
-    <a href="#adventure">Story</a>
+    <a href="#blan">Story</a>
     <a href="#pricing">Pricing</a>
     <a href="#contact">Contact</a>
   </nav>
   <div class="topbar-actions">
-    <button class="pill sound" id="soundBtn" type="button" aria-pressed="false">Sound: off</button>
     <button class="burger" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="menu"><span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span></button>
   </div>
 </header>
@@ -112,12 +112,19 @@
     <span class="logo">blancanvas<i aria-hidden="true"></i></span>
     <button class="burger is-open" type="button" data-close><span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span><span>Close</span></button>
   </div>
-  <div class="menu-body">
-    <nav aria-label="All places"><ol id="menuList"></ol></nav>
-    <aside class="menu-side">
-      <figure class="menu-preview"><img id="menuImg" src="assets/mascot/jeans.webp" alt=""><figcaption class="hand" id="menuNote">Paint the blank canvas</figcaption></figure>
-      <div class="menu-contact" id="menuContact"></div>
-    </aside>
+  <div class="mrulers" aria-hidden="true">
+    <div class="mruler mruler-x"><i class="mruler-mark"></i></div>
+    <div class="mruler mruler-y"><i class="mruler-mark"></i></div>
+    <i class="mruler-corner"></i>
+    <i class="menu-guide menu-guide-x"></i><i class="menu-guide menu-guide-y"></i>
+    <span class="menu-tag" id="menuTag">x 0 · y 0</span>
+    <div class="menu-select" id="menuSelect"><i></i><i></i><i></i><i></i><span id="menuSelectSize"></span></div>
+  </div>
+  <div class="menu-stage">
+    <i class="menu-streak" aria-hidden="true"></i><i class="menu-streak" aria-hidden="true"></i><i class="menu-ring" aria-hidden="true"></i>
+    <p class="menu-title">Pick an artboard</p>
+    <nav class="menu-frames" aria-label="All places"><ol id="menuList"></ol></nav>
+    <div class="menu-contact" id="menuContact"></div>
   </div>
 </dialog>
 
@@ -127,6 +134,7 @@
   </button>
   <button type="button" class="dock-step" id="dockPrev" aria-label="Previous section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button>
   <button type="button" class="dock-now" id="dockNow" aria-haspopup="dialog"><b id="dockNum">01</b><span id="dockName">Home</span></button>
+  <ol class="dock-ruler" id="dockRuler" aria-hidden="true"></ol>
   <button type="button" class="dock-step dock-next" id="dockNext" aria-label="Next section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
 </nav>
 
@@ -220,6 +228,20 @@
     <article class="stack-info" id="stackInfo" aria-live="polite"></article>
   </section>
 
+  <!-- 8 · EDITORIAL: a page-turning magazine -->
+  <section class="world mags" id="mags" data-name="Page Turners" data-swatch="#ff77b7">
+    <header class="world-head">
+      <h2 class="display">Page Turners</h2>
+      <p>Three issues of a magazine that only exists here. <b>Turn the page.</b></p>
+    </header>
+    <div class="book-wrap">
+      <button class="round" id="pagePrev" type="button" aria-label="Turn back">←</button>
+      <div class="book" id="book"></div>
+      <button class="round" id="pageNext" type="button" aria-label="Turn the page">→</button>
+    </div>
+    <article class="book-note" id="bookNote" aria-live="polite"></article>
+  </section>
+
   <!-- 5 · DESIGN CATALOGUE: a vending machine -->
   <section class="world snacks" id="snacks" data-name="Snack Machine" data-swatch="#ffc414">
     <header class="world-head">
@@ -280,7 +302,7 @@
     </div>
   </section>
 
-  <section class="journey" id="journey" data-name="Where I’ve Been" data-swatch="#121017">
+  <section class="journey" id="journey" data-name="Where I’ve Been" data-swatch="#17161a">
     <header class="journey-head">
       <h2 class="journey-title">Where I’ve Been</h2>
       <p class="journey-intro">The places, people, and projects that shaped my creative journey</p>
@@ -301,35 +323,6 @@
       <button type="button" class="slide-btn" id="jobsPrev" aria-label="Previous card">←</button>
       <input type="range" id="jobsRange" min="0" max="1000" value="0" step="1" aria-label="Slide through the experience cards">
       <button type="button" class="slide-btn" id="jobsNext" aria-label="Next card">→</button>
-    </div>
-  </section>
-
-  <!-- 8 · EDITORIAL: a page-turning magazine -->
-  <section class="world mags" id="mags" data-name="Page Turners" data-swatch="#ff77b7">
-    <header class="world-head">
-      <h2 class="display">Page Turners</h2>
-      <p>Three issues of a magazine that only exists here. <b>Turn the page.</b></p>
-    </header>
-    <div class="book-wrap">
-      <button class="round" id="pagePrev" type="button" aria-label="Turn back">←</button>
-      <div class="book" id="book"></div>
-      <button class="round" id="pageNext" type="button" aria-label="Turn the page">→</button>
-    </div>
-    <article class="book-note" id="bookNote" aria-live="polite"></article>
-  </section>
-
-  <!-- 9 · THE ADVENTURE -->
-  <section class="adventure" id="adventure" data-name="The adventure" data-swatch="#b78cff">
-    <div class="adventure-pin">
-      <ol class="reel" id="reel">
-        <li class="act act-title">
-          <p class="act-kicker hand">a short story in four chapters</p>
-          <h2 class="display"><span>How</span> <span>ordinary</span> <span>gets</span> <em>extra&shy;ordinary</em></h2>
-          <img src="assets/mascot/sit.webp" alt="Blan sitting cross-legged, sketching" loading="lazy">
-          <p class="act-cue hand">keep scrolling <b aria-hidden="true">→</b></p>
-        </li>
-      </ol>
-      <div class="hud" id="hud"><div class="hud-line" aria-hidden="true"><b id="hudFill"></b></div><span class="hud-blan" id="hudBlan" aria-hidden="true"><span class="porthole"><img src="assets/mascot/jeans.webp" alt=""></span></span></div>
     </div>
   </section>
 
@@ -454,7 +447,7 @@
     </nav>
   </div>
 
-  <small class="foot-mark">Build with AI, powered by effort, <span class="free">Nothing’s free<svg class="free-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span>, dude!</small>
+  <small class="foot-mark">Build with AI, powered by effort, <span class="foot-words">Nothing’s free<svg class="free-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span>, dude!</small>
 
   <button class="upup" id="rewind" type="button" aria-label="Up, up and away: back to the top">
     <span class="upup-ring"><img class="upup-face" src="assets/mascot/wow.webp" width="386" height="1161" alt="" loading="lazy"></span>
@@ -491,7 +484,6 @@
 <script src="js/core.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>
-<script src="js/adventure.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/universe.js"></script>

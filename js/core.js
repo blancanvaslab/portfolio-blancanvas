@@ -1,4 +1,4 @@
-/* Shared helpers, navigation, the corner guide, project files, confetti, sound. */
+/* Shared helpers, navigation, the corner guide, project files, confetti. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,29 +17,8 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  /* ---------- sound: tiny synth blips, off until asked ---------- */
-  let audio, soundOn = false;
-  function blip(freq = 440, dur = 0.09, type = 'triangle', slide = 1.6) {
-    if (!soundOn) return;
-    audio ||= new (window.AudioContext || window.webkitAudioContext)();
-    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t);
-    o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
-    g.gain.setValueAtTime(0.09, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(audio.destination);
-    o.start(t); o.stop(t + dur);
-  }
-  $('#soundBtn').addEventListener('click', (e) => {
-    soundOn = !soundOn;
-    e.currentTarget.setAttribute('aria-pressed', soundOn);
-    e.currentTarget.textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
-    blip(520, 0.14);
-  });
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('button') && e.target.closest('button').id !== 'soundBtn') blip(300 + Math.random() * 240);
-  });
+  /* ---------- sound: there is none any more. `blip` stays as a quiet no-op so every interaction keeps calling it harmlessly ---------- */
+  const blip = () => {};
 
   /* ---------- confetti: paint flecks ---------- */
   const cv = $('#confetti'), cx = cv.getContext('2d');
@@ -83,24 +62,65 @@
 
   /* ---------- navigation: burger menu, section navigator, quick links ---------- */
   const scenes = $$('main > section');
-  const menu = $('#menu'), menuList = $('#menuList'), menuImg = $('#menuImg'), menuNote = $('#menuNote');
+  const menu = $('#menu'), menuList = $('#menuList');
   const pad = (n) => String(n).padStart(2, '0');
+  /* the menu's artboard backdrop: rulers with numbers, guides at the pointer, a selection box on the row you point at */
+  const rulerX = $('.mruler-x', menu), rulerY = $('.mruler-y', menu), tag = $('#menuTag'), box = $('#menuSelect'), boxSize = $('#menuSelectSize');
+  let openedAt = 0, frameId = 0, pointer = null;
+  const numbered = (ruler, length, side) => {
+    ruler.querySelectorAll('b').forEach((b) => b.remove());
+    for (let v = 100; v < length; v += 100) { const b = el('b', { text: String(v) }); b.style[side] = `${v}px`; ruler.append(b); }
+  };
+  const measureRulers = () => { numbered(rulerX, rulerX.clientWidth, 'left'); numbered(rulerY, rulerY.clientHeight, 'top'); };
+  new ResizeObserver(() => { if (menu.open) measureRulers(); }).observe(menu);
+  menu.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    pointer = e;
+    if (frameId) return;
+    frameId = requestAnimationFrame(() => {
+      frameId = 0;
+      menu.style.setProperty('--gx', `${pointer.clientX}px`);
+      menu.style.setProperty('--gy', `${pointer.clientY}px`);
+      tag.textContent = `x ${Math.max(0, Math.round(pointer.clientX - 20))} · y ${Math.max(0, Math.round(pointer.clientY - 94))}`;
+      menu.classList.add('tracking');
+    });
+  });
+  menu.addEventListener('pointerleave', () => menu.classList.remove('tracking'));
+  // Wait for the rows to finish sliding in before drawing the box around one of them.
+  function outline(a) {
+    if (!a || !a.matches(':hover, :focus-visible')) { box.classList.remove('on'); return; }
+    const wait = Math.max(0, 1300 - (performance.now() - openedAt));
+    const place = () => {
+      if (!menu.open || !a.matches(':hover, :focus-visible')) return;
+      // The frame straightens as you point at it, so measure it unrotated around its centre.
+      const t = a.querySelector('.frame-tile'), r = t.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      // First appearance: drop it straight onto the frame instead of sliding in from the corner.
+      if (!box.classList.contains('on')) { box.classList.add('snap'); void box.offsetWidth; }
+      Object.assign(box.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
+      boxSize.textContent = `${w} × ${h}`;
+      void box.offsetWidth;
+      box.classList.remove('snap');
+      box.classList.add('on');
+    };
+    if (wait) setTimeout(place, wait); else place();
+  }
   const menuLinks = scenes.map((s, i) => {
     const { name, swatch } = s.dataset;
     const [img, note] = BLAN.menu[s.id];
-    const a = el('a', { href: `#${s.id}` }, el('small', { text: pad(i + 1) }), el('span', { text: name }));
+    const a = el('a', { href: `#${s.id}` },
+      el('span', { class: 'frame-name' }, el('small', { text: pad(i + 1) }), el('b', { text: name })),
+      el('i', { class: img.includes('/mascot/') || img.includes('/folder-') ? 'frame-tile' : 'frame-tile bleed' }, el('img', { src: img, alt: '', loading: 'lazy', draggable: false }), el('em', { text: note })));
+    a.style.setProperty('--sw', swatch);
     const show = () => {
-      menuImg.src = img;
-      menuNote.textContent = note;
-      menuImg.classList.remove('swap'); void menuImg.offsetWidth; menuImg.classList.add('swap');
-      // The whole menu takes the colour of the place under the pointer.
-      const dark = ['pricing', 'journey', 'blan', 'creatures', 'designdeck'].includes(s.id);
-      menu.style.setProperty('--bg', swatch);
-      menu.style.setProperty('--fg', dark ? 'var(--paper)' : 'var(--ink)');
+      // The menu's accents take the colour of the place under the pointer.
+      menu.style.setProperty('--accent', /^#1[0-9a-f]1[0-9a-f]/i.test(swatch) ? '#ffc414' : swatch);
     };
-    a.addEventListener('pointerenter', show);
-    a.addEventListener('focus', show);
-    a.addEventListener('click', () => menu.close());
+    a.addEventListener('pointerenter', () => { show(); outline(a); });
+    a.addEventListener('focus', () => { show(); outline(a); });
+    a.addEventListener('pointerleave', () => outline(null));
+    a.addEventListener('blur', () => outline(null));
+    a.addEventListener('click', (e) => leaveTo(e, a.hash));
     const li = el('li', {}, a);
     li.style.setProperty('--i', i);
     menuList.append(li);
@@ -122,17 +142,40 @@
   ruler.addEventListener('focusin', (e) => { const stop = e.target.closest('li'); if (stop) mark(stop.offsetLeft, stop.offsetTop); });
   ['pointerleave', 'focusout'].forEach((type) => ruler.addEventListener(type, () => ruler.classList.remove('tracking')));
 
-  let at = 0;
+  let at = 0, leaving = 0;
+  function closeMenu(then) {
+    if (!menu.open) { then?.(); return; }
+    if (menu.classList.contains('closing')) return;
+    if (calm.matches) { menu.close(); then?.(); return; }
+    menu.classList.add('closing');
+    clearTimeout(leaving);
+    leaving = setTimeout(() => { menu.close(); menu.classList.remove('closing'); then?.(); }, 440);
+  }
+  // Slide the menu away, then glide to the chosen place (the page behind a modal cannot scroll while it is open).
+  function leaveTo(e, hash) {
+    const target = hash && document.querySelector(hash);
+    if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { closeMenu(); return; }
+    e.preventDefault();
+    history.pushState(null, '', hash);
+    // Only once the dialog is gone: closing it hands focus back to the button, which would cancel a smooth scroll.
+    closeMenu(() => setTimeout(() => target.scrollIntoView({ behavior: smooth() }), 80));
+  }
   function openMenu() {
+    clearTimeout(leaving); menu.classList.remove('closing');
+    openedAt = performance.now(); box.classList.remove('on');
     menuLinks.forEach((l, i) => l.a.toggleAttribute('aria-current', i === at));
     menu.showModal();
+    measureRulers();
     menuLinks[at].a.focus({ preventScroll: true });
     menuLinks[at].show();
   }
   $('#menuBtn').addEventListener('click', openMenu);
   $('#dockNow').addEventListener('click', openMenu);
-  $$('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
-  $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+  // The menu slides back out before it closes; other pop-ups close at once.
+  const closeNow = (d) => (d === menu ? closeMenu() : d.close());
+  $$('dialog [data-close]').forEach((b) => b.addEventListener('click', () => closeNow(b.closest('dialog'))));
+  $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeNow(d); }));
+  menu.addEventListener('cancel', (e) => { e.preventDefault(); closeMenu(); });
 
   const dock = $('#dock'), prevBtn = $('#dockPrev'), nextBtn = $('#dockNext');
   const quick = $$('.quick a');
@@ -142,7 +185,16 @@
   prevBtn.addEventListener('click', () => go(scenes[at].getBoundingClientRect().top < -80 ? at : at - 1));
   nextBtn.addEventListener('click', () => go(at + 1));
   $('#dockTop').addEventListener('click', () => scrollTo({ top: 0, behavior: smooth() }));
+  // A little ruler: one tick per page, the one you are on lit up. Click a tick to go there.
+  const ticks = scenes.map((s, i) => {
+    const b = el('button', { type: 'button', tabindex: '-1', 'data-name': s.dataset.name, text: '' });
+    b.addEventListener('click', () => go(i));
+    const li = el('li', {}, b);
+    $('#dockRuler').append(li);
+    return li;
+  });
   function markPlace(i) {
+    ticks.forEach((t, k) => t.toggleAttribute('data-here', k === i));
     at = i;
     $('#dockNum').textContent = `${pad(i + 1)}/${scenes.length}`;
     $('#dockName').textContent = scenes[i].dataset.name;

@@ -1,0 +1,59 @@
+/* ================= THE DESIGN DECK: concept cards =================
+   Only the deck on page two (#deckCards). Each card is a clean white concept card: a rounded header of abstract silk with a notch
+   that carries the case code, a big bold title and a quiet grey line underneath. The row is staggered, a little abstract but orderly.
+   The flip, the shuffle and the Explore buttons are untouched. */
+#designdeck { position: relative; overflow: hidden; }
+#designdeck > * { position: relative; z-index: 1; }
+/* abstract shapes drifting behind the cards: a ring, a disc and a scatter of dots */
+#designdeck::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 5% 84%, transparent 0 150px, rgb(255 255 255 / .28) 151px 153px, transparent 154px),
+    radial-gradient(circle at 5% 84%, transparent 0 190px, rgb(255 255 255 / .12) 191px 192px, transparent 193px),
+    radial-gradient(circle at 95% 22%, rgb(255 255 255 / .1) 0 110px, transparent 111px),
+    radial-gradient(circle at 88% 78%, rgb(255 196 20 / .9) 0 9px, transparent 10px),
+    radial-gradient(circle at 12% 24%, rgb(255 75 43 / .9) 0 7px, transparent 8px),
+    radial-gradient(circle, rgb(255 255 255 / .16) 1.2px, transparent 1.8px) 0 0 / 28px 28px; }
+
+#deckCards { gap: clamp(1rem, 2.2vw, 2rem); padding-top: 2rem; padding-bottom: 6rem; align-items: flex-start; }
+#deckCards .card { --fold: #ffc414; --tilt: 0deg; position: relative; width: clamp(220px, 21vw, 300px); aspect-ratio: 4 / 5; container-type: inline-size; rotate: var(--tilt); translate: none; }
+#deckCards .card:nth-child(1) { --tilt: -2deg; }
+#deckCards .card:nth-child(2) { --tilt: 1.6deg; margin-top: 3.6rem; }
+#deckCards .card:nth-child(3) { --tilt: -1deg; margin-top: 1.2rem; }
+#deckCards .card:nth-child(4) { --tilt: 2.2deg; margin-top: 4.8rem; }
+#deckCards .card:hover, #deckCards .card:focus-within { rotate: 0deg; translate: 0 -14px; z-index: 5; }
+
+/* the front: a white card */
+#deckCards .front { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 32px; background: #fff; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .55), 0 3px 0 rgb(0 0 0 / .08); }
+#deckCards .front img { position: absolute; left: 10px; top: 10px; right: 10px; width: auto; height: 50cqw; flex: none; border-radius: 24px; object-fit: cover; transition: scale .8s var(--spring); }
+#deckCards .card:hover .front img { scale: 1.04; }
+#deckCards .cc-over { position: absolute; z-index: 2; left: 10px; top: 10px; right: 10px; height: 50cqw; overflow: hidden; border-radius: 24px; pointer-events: none; }
+#deckCards .cc-tag { position: absolute; left: 14px; top: 14px; padding: .4rem .85rem; border-radius: 12px; background: rgb(255 255 255 / .26); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 .95rem/1 var(--sans); text-shadow: 0 1px 6px rgb(0 0 0 / .18); }
+/* the notch cut out of the header, with a soft curve where it meets the silk */
+#deckCards .cc-case { position: absolute; right: 0; bottom: 0; display: flex; align-items: baseline; gap: .55rem; padding: .6rem 1.1rem 0 1.3rem; border-top-left-radius: 22px; background: #fff; }
+#deckCards .cc-case::before { content: ""; position: absolute; left: -22px; bottom: 0; width: 22px; height: 22px; background: radial-gradient(circle at 0 0, transparent 21px, #fff 22px); }
+#deckCards .cc-case small { color: #9aa1b8; font: 500 .95rem/1 var(--sans); }
+#deckCards .cc-case b { color: #1b2038; font: 800 1.9rem/1 var(--sans); letter-spacing: -.02em; }
+
+/* the words: big title, quiet line at the foot */
+#deckCards .name { flex: 1; display: flex; flex-direction: column; padding: calc(50cqw + 1.3rem) 1.5rem 1.35rem; }
+#deckCards .name b { color: #1b2038; font: 800 10.4cqw/1.04 var(--sans); letter-spacing: -.025em; }
+#deckCards .name small { margin-top: auto; padding-right: 3.2rem; color: #9aa1b8; font: 500 .98rem/1.3 var(--sans); }
+#deckCards .front::after { content: "↻"; position: absolute; right: 16px; bottom: 14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #f0f2f8; color: #1b2038; font-size: 1.15rem; line-height: 1; transition: rotate .5s var(--spring), background-color .2s; }
+#deckCards .card:hover .front::after { rotate: 180deg; background: var(--fold); }
+
+/* the other side: the same white card */
+#deckCards .back { padding: 22px; border: 0; border-top: 12px solid var(--fold); border-radius: 32px; background: #fff; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .55), 0 3px 0 rgb(0 0 0 / .08); }
+#deckCards .back h3 { color: #1b2038; font: 800 1.55rem/1.1 var(--sans); letter-spacing: -.02em; }
+#deckCards .back p { color: #5b627c; }
+
+@media (max-width: 1000px) {
+  #deckCards .card { width: min(300px, 40vw); }
+  #deckCards .card:nth-child(n) { margin-top: 0; }
+  #deckCards .card:nth-child(even) { margin-top: 1.6rem; }
+}
+@media (max-width: 760px) {
+  #deckCards { padding-top: 1.6rem; padding-bottom: 3rem; }
+  #deckCards .card { width: 72vw; max-width: 300px; }
+  #deckCards .card:nth-child(even) { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { #deckCards .front img, #deckCards .front::after { transition: none; } }

@@ -79,7 +79,6 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
 | Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
 | Page Turners | Editorial: a magazine that turns |
-| The adventure | A title card and four full-screen chapters that slide sideways, each staged differently |
 | Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
 | Contact us | A travel-style widget: you to the studio with both local times; pick or swap a channel, then slide the plane (or tap it) to send |
 | Footer | Dark and compact: every section marked along a design ruler that follows the pointer, and a round button in the corner where Blan pops out pointing up to take you back to the top |
