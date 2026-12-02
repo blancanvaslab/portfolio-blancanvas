@@ -90,9 +90,8 @@ window.BLAN = {
     snacks: ['assets/work/pack-feed.webp', 'Designs from a vending machine'],
     desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
     creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
-    designdeck: ['assets/work/char-noodle.webp', 'A deck of designs to flip'],
+    designdeck: ['assets/work/concept-feed.webp', 'A deck of designs to flip'],
     mags: ['assets/work/mag-hunger.webp', 'A magazine that turns'],
-    adventure: ['assets/story/story-3.webp', 'A story in four chapters'],
     pricing: ['assets/work/pack-moon.webp', 'Services, packages and prices'],
     contact: ['assets/scenes/call.webp', 'Let’s make something'],
     journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
@@ -234,12 +233,6 @@ window.BLAN = {
     }
   },
 
-  adventure: [
-    { img: 'assets/story/story-1.webp', title: 'The blank', text: 'Every idea starts as nothing. A big, bright, slightly terrifying nothing.', alt: 'Blan scratching their head in front of an enormous blank canvas' },
-    { img: 'assets/story/story-2.webp', title: 'The spark', text: 'Then something small and strange shows up. I don’t ask where it came from. I follow it.', alt: 'Blan reaching for a tiny glowing paint creature' },
-    { img: 'assets/story/story-3.webp', title: 'The mess', text: 'Forty sketches, three coffees, one scissors incident. This is the good part.', alt: 'Blan tumbling through a whirlwind of paint, pencils and paper' },
-    { img: 'assets/story/story-4.webp', title: 'The extraordinary', text: 'Suddenly it’s a world. It has weather. It has a character. And it’s yours.', alt: 'Blan standing proudly as a colourful world bursts out of the canvas' }
-  ],
 
   // Where Blan's head sits in each pose (source pixels), used by the corner guide.
   heads: {
@@ -251,17 +244,17 @@ window.BLAN = {
   /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the back are worked out
      from `portfolio.designs` below, so nothing here is typed in by hand. */
   deck: [
-    { category: 'feed', code: 'A1', title: 'Feed Design', mood: 'Social Media · Feeds', img: 'assets/work/deck-feed.webp', button: 'Explore Feeds',
-      alt: 'Glossy clay phone showing a grid of colourful post tiles with floating hearts',
+    { fold: '#ffc414', tag: 'Social Media:', category: 'feed', code: 'A1', title: 'Feed Design', mood: 'Social Media · Feeds', img: 'assets/work/concept-feed.webp', button: 'Explore Feeds',
+      alt: 'Abstract golden silk in soft waves',
       spark: 'A little creativity in every scroll.' },
-    { category: 'story', code: 'A2', title: 'Instastory Design', mood: 'Social Media · Stories', img: 'assets/work/deck-story.webp', button: 'Explore Stories',
-      alt: 'Tall glossy clay phone with a bold story layout, a glowing profile ring and clay stickers',
+    { fold: '#ff4b2b', tag: 'Social Media:', category: 'story', code: 'A2', title: 'Instastory Design', mood: 'Social Media · Stories', img: 'assets/work/concept-story.webp', button: 'Explore Stories',
+      alt: 'Abstract red satin ribbons crossing over each other',
       spark: 'Small screens, big impressions.' },
-    { category: 'web', code: 'B1', title: 'Web Design', mood: 'Websites · Digital Experiences', img: 'assets/work/deck-web.webp', button: 'Explore Websites',
-      alt: 'Glossy clay browser window with a colourful page layout and a lime cursor',
+    { fold: '#2fbf7a', tag: 'Websites:', category: 'web', code: 'B1', title: 'Web Design', mood: 'Websites · Digital Experiences', img: 'assets/work/concept-web.webp', button: 'Explore Websites',
+      alt: 'Abstract green silk in sweeping waves',
       spark: 'Digital spaces with a little more personality.' },
-    { category: 'all', code: 'B2', title: 'All Work', mood: 'The Complete Collection', img: 'assets/work/deck-all.webp', button: 'Explore All',
-      alt: 'A heap of glossy clay posters, phones, a laptop, cards, paint and a pencil',
+    { fold: '#ff77b7', tag: 'Portfolio:', category: 'all', code: 'B2', title: 'All Work', mood: 'The Complete Collection', img: 'assets/work/concept-all.webp', button: 'Explore All',
+      alt: 'Abstract pink silk in layered waves',
       spark: 'A little bit of everything I’ve created.' }
   ],
 

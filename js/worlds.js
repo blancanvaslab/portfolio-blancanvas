@@ -252,6 +252,7 @@
       const card = el('div', { class: 'card' }, inner);
       card.style.order = i;
       card.style.setProperty('--fan', i - (list.length - 1) / 2);
+      extras.decorate?.(card, p);
       const flip = (on) => {
         card.classList.toggle('flipped', on);
         front.inert = on; back.inert = !on;
@@ -331,7 +332,14 @@
     });
     return b;
   };
-  const refreshDeck = dealDeck('#deckCards', '#deckShuffle', BLAN.deck, { stats: deckStats, action: explore });
+  // Each card is a concept card: the header silk is the card's image; the tag and the case notch sit on top of it.
+  const concept = (card, p) => {
+    card.style.setProperty('--fold', p.fold);
+    card.querySelector('.front').prepend(el('div', { class: 'cc-over', 'aria-hidden': 'true' },
+      el('b', { class: 'cc-tag', text: p.tag }),
+      el('div', { class: 'cc-case' }, el('small', { text: 'case' }), el('b', { text: p.code }))));
+  };
+  const refreshDeck = dealDeck('#deckCards', '#deckShuffle', BLAN.deck, { stats: deckStats, action: explore, decorate: concept });
   refreshDeck();
   addEventListener('blancanvas:portfolio', refreshDeck);
 

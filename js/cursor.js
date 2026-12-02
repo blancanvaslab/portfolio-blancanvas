@@ -1,4 +1,4 @@
-/* Desktop only: a little burst of sparks wherever the mouse clicks, like the hand snapping. */
+/* Desktop only: a little burst of sparks wherever the mouse clicks, like the arrow snapping. */
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
@@ -9,8 +9,8 @@
     burst.setAttribute('aria-hidden', 'true');
     burst.style.left = `${e.clientX}px`;
     burst.style.top = `${e.clientY}px`;
-    // up and to the left of the fingertip, away from the hand
-    for (const angle of [-95, -50, -5]) {
+    // up and to the left of the arrow tip, away from the rest of the arrow
+    for (const angle of [-88, -48, -5]) {
       const spark = document.createElement('i');
       const rad = angle * Math.PI / 180;
       spark.style.setProperty('--a', `${angle}deg`);

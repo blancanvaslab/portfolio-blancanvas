@@ -64,8 +64,8 @@
   }
 
   const started = performance.now();
-  const MIN = calm ? 200 : 3600, MAX = 9000; // never trap a visitor behind a slow file
-  const LINGER = 1400;                       // how long "Press start" waits before starting by itself
+  const MIN = calm ? 200 : 2200, MAX = 5000; // about four seconds in all; never trap a visitor behind a slow file
+  const LINGER = 700;                        // how long "Press start" waits before starting by itself
   let shown = 0, ready = false, leaving = false, auto;
 
   const behind = () => [...document.body.children].filter((n) => n !== loader && n.tagName !== 'SCRIPT');
@@ -92,7 +92,7 @@
     machine.style.transformOrigin = `${cx - box.left}px ${cy - box.top}px`;
     machine.style.transform = `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${scale})`;
     loader.classList.add('jump');
-    setTimeout(reveal, 880);
+    setTimeout(reveal, 760);
   }
 
   function finish() {

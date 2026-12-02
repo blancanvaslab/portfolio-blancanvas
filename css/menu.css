@@ -1,0 +1,128 @@
+/* ================= THE MENU =================
+   An artboard in the footer's colours: every page is a framed thumbnail with its name above, like frames in a design tool. */
+.menu { --accent: #ffc414; --cream: #fff4dc; --ground: #17161a;
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--cream);
+  background: radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px, var(--ground); }
+.menu::backdrop { background: transparent; }
+.menu[open] { display: flex; flex-direction: column; animation: menu-fade .5s ease both; }
+.menu.closing { animation: menu-fade .4s ease reverse both; pointer-events: none; }
+@keyframes menu-fade { from { opacity: 0; } }
+.menu-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: max(.8rem, env(safe-area-inset-top)) clamp(.9rem, 2.5vw, 2rem) .8rem; }
+
+.menu-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(.6rem, 1.8svh, 1.2rem); padding: 2.4rem var(--gut) 1.4rem max(var(--gut), 44px); overflow: auto; }
+.menu-streak { position: absolute; left: 8%; top: 22%; width: 34vw; height: 74px; border-radius: 99px; rotate: -24deg; background: var(--accent); opacity: .13; transition: background-color .4s; pointer-events: none; }
+.menu-streak + .menu-streak { left: auto; right: 6%; top: 58%; width: 24vw; height: 44px; opacity: .09; }
+.menu-ring { position: absolute; right: 7%; bottom: 10%; width: 62px; height: 62px; border: 2px solid rgb(255 244 220 / .55); border-radius: 50%; pointer-events: none; }
+.menu-title { position: relative; margin: 0; font: 400 clamp(1.5rem, 3.6svh, 2.2rem)/1 var(--hand); color: var(--accent); rotate: -2deg; transition: color .3s; }
+
+/* the frames */
+.menu-frames { position: relative; width: min(100%, 1180px); }
+.menu-frames ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.9rem, 2.4svh, 1.7rem) clamp(.9rem, 2vw, 1.8rem); margin: 0; padding: 0; list-style: none; }
+.menu-frames li { rotate: var(--r, 0deg); transition: rotate .45s var(--spring); animation: frame-in .85s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(var(--i) * 45ms + .18s); }
+.menu-frames li:nth-child(4n + 1) { --r: -1.8deg; }
+.menu-frames li:nth-child(4n + 2) { --r: 1.3deg; }
+.menu-frames li:nth-child(4n + 3) { --r: -1deg; }
+.menu-frames li:nth-child(4n) { --r: 2deg; }
+.menu-frames li:hover, .menu-frames li:focus-within { rotate: 0deg; z-index: 2; position: relative; }
+@keyframes frame-in { from { translate: 90px 0; opacity: 0; } }
+.menu-frames a { display: block; color: inherit; text-decoration: none; }
+.menu-frames a:focus-visible { outline: none; box-shadow: none; }
+.frame-name { display: flex; align-items: baseline; gap: .5rem; padding: 0 .15rem .4rem; font: 600 .8rem/1.2 var(--sans); color: rgb(255 244 220 / .72); transition: color .2s; }
+.frame-name small { color: #ff4b2b; font-weight: 700; font-variant-numeric: tabular-nums; }
+.frame-name b { font-weight: 600; }
+.menu-frames a:hover .frame-name, .menu-frames a:focus-visible .frame-name { color: var(--accent); }
+.frame-tile { position: relative; display: grid; place-items: center; height: clamp(84px, 16.5svh, 168px); padding: 7%; border-radius: 12px; background: var(--sw, #fff4dc); overflow: hidden; box-shadow: 0 0 0 2px rgb(255 244 220 / .16), 0 9px 0 -2px rgb(0 0 0 / .5); transition: box-shadow .25s; }
+.frame-tile img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .22)); transition: scale .4s var(--spring), rotate .4s var(--spring); }
+.menu-frames a:hover .frame-tile, .menu-frames a:focus-visible .frame-tile { box-shadow: 0 0 0 3px var(--cream), 0 9px 0 -2px rgb(0 0 0 / .5); }
+.menu-frames a:hover .frame-tile img, .menu-frames a:focus-visible .frame-tile img { scale: 1.1; rotate: -2deg; }
+/* artwork with its own background fills the frame; the transparent poses of Blan sit inside it */
+.frame-tile.bleed { padding: 0; }
+.frame-tile.bleed img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+/* the one-liner pops up like a sticker; the current page wears a tag */
+.frame-tile em { position: absolute; left: 7px; bottom: 7px; max-width: calc(100% - 14px); padding: .22rem .6rem; border-radius: 8px; background: #ffc414; color: #17161a; font: 400 1.02rem/1.1 var(--hand); rotate: -2deg; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--spring); pointer-events: none; }
+.menu-frames a:hover .frame-tile em, .menu-frames a:focus-visible .frame-tile em { opacity: 1; translate: 0 0; }
+.menu-frames a[aria-current] .frame-tile::after { content: "you are here"; position: absolute; left: 8px; top: 8px; padding: .24rem .5rem; border-radius: 99px; background: #ff4b2b; color: #fff; font: 700 .6rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; rotate: -4deg; }
+
+.menu-contact { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.menu-contact a, .menu-contact span { padding: .35rem .9rem; background: rgb(255 244 220 / .08); color: var(--cream); border: 1.5px solid rgb(255 244 220 / .3); border-radius: 99px; font-weight: 650; font-size: .85rem; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
+.menu-contact a:hover, .menu-contact a:focus-visible { background: #ffc414; color: #17161a; border-color: #ffc414; }
+
+/* leaving: the frames slide back out to the right */
+.menu.closing .menu-frames li { animation: frame-out .38s cubic-bezier(.5, 0, .75, 0) forwards; animation-delay: calc((10 - var(--i)) * 18ms); }
+@keyframes frame-out { to { translate: 60px 0; opacity: 0; } }
+.menu[open] .menu-title, .menu[open] .menu-contact { animation: menu-fade .7s ease .5s backwards; }
+.menu[open] .menu-streak, .menu[open] .menu-ring { animation: menu-fade .9s ease .5s backwards; }
+
+@media (max-width: 1100px) { .menu-frames ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .menu-ring { display: none; } }
+@media (max-width: 760px) {
+  .menu-stage { justify-content: flex-start; padding: .6rem var(--gut) 1.4rem; }
+  .menu-frames ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frame-tile { height: clamp(78px, 13svh, 120px); }
+  .menu-streak, .menu-ring { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu[open], .menu[open] .menu-frames li, .menu[open] .menu-title, .menu[open] .menu-contact, .menu[open] .menu-streak { animation: none; }
+  .menu.closing, .menu.closing .menu-frames li { animation: none; }
+}
+@media (max-height: 640px) and (min-width: 761px) { .frame-tile { height: 70px; } }
+
+/* ---------- the backdrop is an artboard: rulers, guides that follow the pointer, a selection box on the row you point at ---------- */
+.mrulers { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; --guide: #ffc414; }
+.mruler { position: absolute; overflow: hidden; color: rgb(255 244 220 / .8); background-color: rgb(255 244 220 / .06); font: 600 9.5px/1 var(--sans, system-ui); font-variant-numeric: tabular-nums; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.mruler-x { left: 20px; right: 0; top: 74px; height: 20px; border-block: 1px solid rgb(255 244 220 / .22); background-image:
+  repeating-linear-gradient(90deg, rgb(255 244 220 / .4) 0 1px, transparent 1px 10px), repeating-linear-gradient(90deg, rgb(255 244 220 / .8) 0 1px, transparent 1px 100px);
+  background-size: 100% 4px, 100% 11px; background-position: left bottom, left bottom; background-repeat: no-repeat; }
+.mruler-y { left: 0; top: 94px; bottom: 0; width: 20px; border-right: 1px solid rgb(255 244 220 / .22); background-image:
+  repeating-linear-gradient(180deg, rgb(255 244 220 / .4) 0 1px, transparent 1px 10px), repeating-linear-gradient(180deg, rgb(255 244 220 / .8) 0 1px, transparent 1px 100px);
+  background-size: 4px 100%, 11px 100%; background-position: right top, right top; background-repeat: no-repeat; }
+.mruler b { position: absolute; font-weight: 600; }
+.mruler-x b { top: 3px; margin-left: 4px; }
+.mruler-y b { left: 2px; margin-top: 4px; writing-mode: vertical-rl; rotate: 180deg; }
+.mruler-corner { position: absolute; left: 0; top: 74px; width: 20px; height: 20px; border: 1px solid rgb(255 244 220 / .22); background: rgb(255 244 220 / .08); }
+.mruler-corner::before, .mruler-corner::after { content: ""; position: absolute; background: rgb(255 244 220 / .8); }
+.mruler-corner::before { left: 9px; top: 4px; width: 1px; height: 11px; }
+.mruler-corner::after { left: 4px; top: 9px; width: 11px; height: 1px; }
+.mruler-mark { position: absolute; background: var(--guide); opacity: 0; transition: opacity .25s; }
+.mruler-x .mruler-mark { top: 0; bottom: 0; left: calc(var(--gx, 0px) - 20px); width: 2px; }
+.mruler-y .mruler-mark { left: 0; right: 0; top: calc(var(--gy, 0px) - 94px); height: 2px; }
+
+/* the guides crossing at the pointer, with its position in a little tag */
+.menu-guide { position: absolute; opacity: 0; transition: opacity .25s; }
+.menu-guide-x { top: 94px; bottom: 0; left: var(--gx, 0px); width: 0; border-left: 1px dashed var(--guide); }
+.menu-guide-y { left: 20px; right: 0; top: var(--gy, 0px); height: 0; border-top: 1px dashed var(--guide); }
+.menu-tag { position: absolute; left: calc(var(--gx, 0px) + 16px); top: calc(var(--gy, 0px) + 18px); padding: .2rem .5rem; border-radius: 6px; background: #15151a; color: var(--guide); font: 700 .7rem/1.2 var(--sans, system-ui); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.menu.tracking .mruler-mark, .menu.tracking .menu-guide, .menu.tracking .menu-tag { opacity: 1; }
+.menu.tracking .menu-guide { opacity: .55; }
+
+/* the selection box: it slides to the row you point at, handles and size included */
+.menu-select { position: absolute; left: 0; top: 0; width: 0; height: 0; border: 2px solid var(--guide); border-radius: 4px; opacity: 0; transition: left .22s cubic-bezier(.22, 1, .36, 1), top .22s cubic-bezier(.22, 1, .36, 1), width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
+.menu-select.on { opacity: 1; }
+.menu-select i { position: absolute; width: 9px; height: 9px; border: 2px solid var(--guide); background: #fff; }
+.menu-select i:nth-child(1) { left: -6px; top: -6px; }
+.menu-select i:nth-child(2) { right: -6px; top: -6px; }
+.menu-select i:nth-child(3) { left: -6px; bottom: -6px; }
+.menu-select i:nth-child(4) { right: -6px; bottom: -6px; }
+.menu-select span { position: absolute; left: 50%; top: calc(100% + 11px); translate: -50% 0; padding: .15rem .45rem; border-radius: 5px; background: var(--guide); color: #17161a; font: 700 .68rem/1.2 var(--sans, system-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.menu[open] .mrulers { animation: menu-fade .8s ease .15s backwards; }
+.menu-stage { padding-top: 2.4rem; padding-left: max(var(--gut), 44px); }
+@media (max-width: 760px), (hover: none) {
+  .menu-guide, .menu-tag, .menu-select { display: none; }
+}
+@media (max-width: 760px) {
+  .mrulers { display: none; }
+  .menu-stage { padding-top: .5rem; padding-left: var(--gut); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-select, .menu-guide, .menu-tag, .mruler-mark { transition: none; }
+  .menu[open] .mrulers { animation: none; }
+}
+
+/* the close button reads on the dark ground */
+.menu .burger { background: var(--cream); color: var(--ground); border-color: var(--cream); box-shadow: 0 4px 0 rgb(0 0 0 / .45); }
+.menu .burger-lines i { background: var(--ground); }
+
+.menu-select.snap { transition: none; }
+
+/* on touch screens there is no hover, so the sticker would just stick */
+@media (hover: none) { .frame-tile em { display: none; } }
