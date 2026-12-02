@@ -104,7 +104,7 @@
     speak('Follow me!');
     blip(520, 0.14);
     leaving = setTimeout(() => {
-      $('#universe').scrollIntoView({ behavior: 'smooth' });
+      $('#designdeck').scrollIntoView({ behavior: 'smooth' });
       resting = setTimeout(close, 2200);
     }, 620);
   }

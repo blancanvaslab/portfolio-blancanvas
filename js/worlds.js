@@ -1,4 +1,4 @@
-/* The orbit and the five project worlds. */
+/* The five project worlds. */
 (() => {
   const B = window.Blancanvas;
   const { $, $$, el, calm, pick, clamp, blip, confetti, openFile } = B;
@@ -34,67 +34,6 @@
     node.addEventListener('pointerup', up);
     node.addEventListener('pointercancel', up);
   }
-
-  /* ==================== ORBIT ==================== */
-  (() => {
-    const orbit = $('#orbit'), wrap = $('#planets');
-    const ids = Object.keys(W);
-    const planets = ids.map((id) => {
-      const w = W[id];
-      const a = el('a', { class: 'planet', href: `#${id}` },
-        el('img', { src: w.thumb, alt: '', loading: 'lazy', draggable: false }),
-        el('span', {}, el('b', { text: w.label }), el('small', { text: w.kind })));
-      a.style.setProperty('--c', w.color);
-      wrap.append(a);
-      return a;
-    });
-    let angle = 0.5, speed = 0.0022, hover = false, visible = false, raf = 0, lastX = null, dragged = 0;
-    function place() {
-      const rx = orbit.clientWidth * (orbit.clientWidth < 700 ? 0.33 : 0.4), ry = orbit.clientHeight * 0.3;
-      planets.forEach((p, i) => {
-        const a = angle + (i / planets.length) * Math.PI * 2;
-        const depth = (Math.sin(a) + 1) / 2; // 0 back, 1 front
-        p.style.transform = `translate(-50%, -50%) translate(${Math.cos(a) * rx}px, ${Math.sin(a) * ry}px) scale(${0.66 + depth * 0.42})`;
-        p.style.zIndex = depth > 0.5 ? 4 : 1;
-      });
-    }
-    function loop() {
-      if (!visible) { raf = 0; return; }
-      if (lastX === null) {
-        const target = hover || calm.matches ? 0 : 0.0022;
-        speed += (target - speed) * 0.04;
-        angle += speed;
-      }
-      place();
-      raf = requestAnimationFrame(loop);
-    }
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !raf) loop();
-    }).observe(orbit);
-    addEventListener('resize', place);
-    planets.forEach((p) => {
-      p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
-      p.addEventListener('pointerleave', () => { hover = false; });
-      p.addEventListener('focus', () => { hover = true; });
-      p.addEventListener('blur', () => { hover = false; });
-      p.addEventListener('click', (e) => { if (dragged > 8) e.preventDefault(); });
-      p.draggable = false;
-    });
-    orbit.addEventListener('pointerdown', (e) => { lastX = e.clientX; dragged = 0; speed = 0; });
-    addEventListener('pointermove', (e) => {
-      if (lastX === null) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX; dragged += Math.abs(dx);
-      speed = dx * 0.004;
-      angle -= speed * (calm.matches ? 0.5 : 1);
-      speed = -speed;
-    });
-    const release = () => { lastX = null; speed = clamp(speed, -0.09, 0.09); };
-    addEventListener('pointerup', release);
-    addEventListener('pointercancel', release);
-    place();
-  })();
 
   /* ==================== POSTERS: throw the stack ==================== */
   (() => {
@@ -275,8 +214,8 @@
   })();
 
   /* ==================== CHARACTERS: trading cards ==================== */
-  (() => {
-    const hand = $('#cards'), list = W.creatures.projects;
+  const dealDeck = (handId, shuffleId) => {
+    const hand = $(handId), list = W.creatures.projects;
     const cards = list.map((p, i) => {
       const stats = el('dl', { class: 'stats' });
       for (const [k, v] of Object.entries(p.stats)) {
@@ -316,7 +255,7 @@
       hand.append(card);
       return card;
     });
-    $('#shuffleBtn').addEventListener('click', () => {
+    $(shuffleId).addEventListener('click', () => {
       const before = cards.map((c) => +c.style.order);
       let next;
       do { next = [...before].sort(() => Math.random() - 0.5); } while (next.every((v, i) => v === before[i]));
@@ -333,7 +272,9 @@
         hand.classList.remove('gather');
       }, calm.matches ? 0 : 420);
     });
-  })();
+  };
+  dealDeck('#deckCards', '#deckShuffle');
+  dealDeck('#cards', '#shuffleBtn');
 
   /* ==================== EDITORIAL: page turning ==================== */
   (() => {

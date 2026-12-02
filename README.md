@@ -72,7 +72,7 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Navigation | Quick links, a full-screen burger menu with previews, and a corner navigator (previous, next, back to top) |
 | Home | An artboard: the greeting split either side of Blan and a door left ajar. Letters drag, the selection box stretches “Creativity!”, the swatch card remixes colours, the sticky note flips through client quotes, and the door opens on the way to the work |
 | Universe | A spinnable orbit that leads to each world |
-| Loud Paper | Posters: throw the stack |
+| Social Canvas | Posters: throw the stack |
 | Pick Your Flavor | Design catalogue (feed, story, web, all works): a vending machine with codes |
 | Name Tags | Identity: a draggable desk |
 | Creature Feature | Characters: flip and shuffle trading cards |

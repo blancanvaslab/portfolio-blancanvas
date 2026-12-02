@@ -94,7 +94,7 @@
       menuNote.textContent = note;
       menuImg.classList.remove('swap'); void menuImg.offsetWidth; menuImg.classList.add('swap');
       // The whole menu takes the colour of the place under the pointer.
-      const dark = ['pricing', 'journey', 'blan', 'universe', 'creatures'].includes(s.id);
+      const dark = ['pricing', 'journey', 'blan', 'creatures', 'designdeck'].includes(s.id);
       menu.style.setProperty('--bg', swatch);
       menu.style.setProperty('--fg', dark ? 'var(--paper)' : 'var(--ink)');
     };
@@ -216,7 +216,7 @@
     $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
-    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'universe', 'creatures'].includes(under.id));
+    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'creatures', 'designdeck'].includes(under.id));
     scrollers.forEach((f) => f());
   }
   const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
@@ -282,4 +282,7 @@
 
   window.Blancanvas = { $, $$, el, calm, pick, clamp, blip, confetti, openFile, say, scrollers, requestScroll };
   requestScroll();
+  // the loop is drawn the first time the footer's line scrolls into view
+  const footLine = document.querySelector('.foot-mark');
+  if (footLine) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { footLine.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.6 }).observe(footLine);
 })();
