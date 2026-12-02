@@ -248,6 +248,32 @@ window.BLAN = {
     sit: { w: 574, x: 124, s: 325 }
   },
 
+  /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the back are worked out
+     from `portfolio.designs` below, so nothing here is typed in by hand. */
+  deck: [
+    { category: 'feed', code: 'A1', title: 'Feed Design', mood: 'Social Media · Feeds', img: 'assets/work/deck-feed.webp', button: 'Explore Feeds',
+      alt: 'Glossy clay phone showing a grid of colourful post tiles with floating hearts',
+      spark: 'A little creativity in every scroll.' },
+    { category: 'story', code: 'A2', title: 'Instastory Design', mood: 'Social Media · Stories', img: 'assets/work/deck-story.webp', button: 'Explore Stories',
+      alt: 'Tall glossy clay phone with a bold story layout, a glowing profile ring and clay stickers',
+      spark: 'Small screens, big impressions.' },
+    { category: 'web', code: 'B1', title: 'Web Design', mood: 'Websites · Digital Experiences', img: 'assets/work/deck-web.webp', button: 'Explore Websites',
+      alt: 'Glossy clay browser window with a colourful page layout and a lime cursor',
+      spark: 'Digital spaces with a little more personality.' },
+    { category: 'all', code: 'B2', title: 'All Work', mood: 'The Complete Collection', img: 'assets/work/deck-all.webp', button: 'Explore All',
+      alt: 'A heap of glossy clay posters, phones, a laptop, cards, paint and a pencil',
+      spark: 'A little bit of everything I’ve created.' }
+  ],
+
+  /* PUBLISHED DESIGNS. Add one line per finished design and the Design Deck counts update by themselves:
+       { id: 'feed-001', category: 'feed', project: 'Project name', brand: 'Brand name' }
+     category is 'feed', 'story', 'web' or anything else (other work only counts in All Work). Leave
+     project or brand out when unknown and the deck shows N/A. Repeats are only counted once. It starts
+     empty on purpose: no figures are made up. */
+  portfolio: {
+    designs: []
+  },
+
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
     posters: { img: 'jeans', lines: ['Grab the top poster and yeet it sideways.', 'The fish in the hat says hello.'] },

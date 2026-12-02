@@ -213,15 +213,31 @@
     arrange();
   })();
 
-  /* ==================== CHARACTERS: trading cards ==================== */
-  const dealDeck = (handId, shuffleId) => {
-    const hand = $(handId), list = W.creatures.projects;
+  /* ==================== CARD DECKS ==================== */
+  // One deck builder serves both hands. `extras` lets a deck bring its own back-of-card stats and button.
+  const dealDeck = (handId, shuffleId, list, extras = {}) => {
+    const hand = $(handId);
+    const painters = [];
     const cards = list.map((p, i) => {
       const stats = el('dl', { class: 'stats' });
-      for (const [k, v] of Object.entries(p.stats)) {
-        const bar = el('dd', { 'aria-label': `${v} out of 100` }, el('i'), el('span', { text: v }));
-        bar.style.setProperty('--v', v / 100);
-        stats.append(el('dt', { text: k }), bar);
+      if (extras.stats) {
+        extras.stats(p).forEach(({ label, read }) => {
+          const fill = el('i'), text = el('span');
+          const bar = el('dd', {}, fill, text);
+          painters.push(() => {
+            const { value, ratio } = read();
+            bar.style.setProperty('--v', ratio);
+            text.textContent = value;
+            bar.setAttribute('aria-label', value === 'N/A' ? 'Not available' : `${value}, ${Math.round(ratio * 100)} percent of the portfolio`);
+          });
+          stats.append(el('dt', { text: label }), bar);
+        });
+      } else {
+        for (const [k, v] of Object.entries(p.stats)) {
+          const bar = el('dd', { 'aria-label': `${v} out of 100` }, el('i'), el('span', { text: v }));
+          bar.style.setProperty('--v', v / 100);
+          stats.append(el('dt', { text: k }), bar);
+        }
       }
       const front = el('button', { type: 'button', class: 'face front', 'aria-label': `Flip ${p.title}'s card` },
         el('img', { src: p.img, alt: p.alt, loading: 'lazy' }),
@@ -230,7 +246,7 @@
       const flipBack = el('button', { type: 'button', class: 'pill', text: 'Flip back' });
       const back = el('div', { class: 'face back' },
         el('h3', { text: p.title }), el('p', { text: p.spark }), stats,
-        el('div', { class: 'back-actions' }, fileButton('creatures', i, 'Full story'), flipBack));
+        el('div', { class: 'back-actions' }, extras.action ? extras.action(p, i) : fileButton('creatures', i, 'Full story'), flipBack));
       back.inert = true;
       const inner = el('div', { class: 'card-inner' }, front, back);
       const card = el('div', { class: 'card' }, inner);
@@ -272,9 +288,54 @@
         hand.classList.remove('gather');
       }, calm.matches ? 0 : 420);
     });
+    return () => painters.forEach((paint) => paint());
   };
-  dealDeck('#deckCards', '#deckShuffle');
-  dealDeck('#cards', '#shuffleBtn');
+
+  /* ---- The Design Deck: its numbers come straight from BLAN.portfolio.designs, never typed in ---- */
+  const tidy = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+  // Every published design counted once, however many times it is listed.
+  const published = () => {
+    const seen = new Map();
+    for (const d of BLAN.portfolio?.designs || []) {
+      if (!d || typeof d !== 'object') continue;
+      const category = tidy(d.category);
+      const key = d.id != null && tidy(d.id) ? `id:${tidy(d.id)}` : `${category}|${tidy(d.project)}|${tidy(d.title)}|${tidy(d.img)}`;
+      if (key.replace(/[|:]/g, '') && !seen.has(key)) seen.set(key, { category, project: tidy(d.project), brand: tidy(d.brand) });
+    }
+    return [...seen.values()];
+  };
+  const measure = (designs, field) => {
+    const names = new Set(designs.map((d) => d[field]).filter(Boolean));
+    return names.size;
+  };
+  const deckStats = (p) => {
+    const mine = () => { const all = published(); return p.category === 'all' ? all : all.filter((d) => d.category === p.category); };
+    const row = (label, kind) => ({
+      label,
+      read: () => {
+        const all = published(), own = mine();
+        const n = kind === 'designs' ? own.length : measure(own, kind), total = kind === 'designs' ? all.length : measure(all, kind);
+        // Projects and brands show N/A when the portfolio does not say; a design count of zero is still a real count.
+        if (kind !== 'designs' && (!total || (own.length && !n))) return { value: 'N/A', ratio: 0 };
+        return { value: String(n), ratio: total ? Math.min(1, n / total) : 0 };
+      }
+    });
+    return [row('Design Count', 'designs'), row('Projects', 'project'), row('Brands', 'brand')];
+  };
+  const explore = (p) => {
+    const b = el('button', { type: 'button', class: 'pill pill-ink', text: p.button });
+    b.addEventListener('click', () => {
+      $('#snacks').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+      // Once the machine is in view, pick this category's slot.
+      setTimeout(() => $(`.slot[data-code="${p.code}"]`)?.click(), calm.matches ? 0 : 750);
+    });
+    return b;
+  };
+  const refreshDeck = dealDeck('#deckCards', '#deckShuffle', BLAN.deck, { stats: deckStats, action: explore });
+  refreshDeck();
+  addEventListener('blancanvas:portfolio', refreshDeck);
+
+  dealDeck('#cards', '#shuffleBtn', W.creatures.projects);
 
   /* ==================== EDITORIAL: page turning ==================== */
   (() => {
