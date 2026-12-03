@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Studio (placeholder website)</title>
+<!-- PLACEHOLDER website for the "Web Chapters" section. Replace the project in js/content.js with a real one. -->
+<style>
+  :root { --ink: #0b0f2b; --paper: #e9edff; --blue: #4c63ff; --mint: #5fffd0; --sun: #ffd45f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font: 400 17px/1.6 "Helvetica Neue", Arial, sans-serif;
+    background-image: radial-gradient(circle, rgb(255 255 255 / .55) 1px, transparent 1.6px), radial-gradient(circle, rgb(255 255 255 / .3) 1px, transparent 1.6px); background-size: 120px 120px, 77px 77px; background-position: 0 0, 30px 40px; }
+  a { color: inherit; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 1.4rem 5vw; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
+  nav b { font-weight: 800; letter-spacing: .02em; text-transform: none; font-size: 1.2rem; } nav span { display: flex; gap: 1.8rem; }
+  .hero { position: relative; min-height: 78vh; padding: 6vw 5vw; display: grid; align-content: center; overflow: hidden; }
+  .hero h1 { position: relative; z-index: 1; margin: 0; max-width: 11ch; font: 200 clamp(3.4rem, 11vw, 8.4rem)/.92 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.045em; }
+  .hero h1 b { font-weight: 800; color: var(--mint); }
+  .hero p { position: relative; z-index: 1; max-width: 32ch; margin: 1.6rem 0 2rem; opacity: .8; font-size: 1.2rem; }
+  .btn { position: relative; z-index: 1; width: fit-content; display: inline-block; padding: 1rem 1.8rem; border-radius: 99px; background: var(--mint); color: var(--ink); font-weight: 800; text-decoration: none; }
+  .ring { position: absolute; border: 1.5px solid rgb(233 237 255 / .35); border-radius: 50%; right: -12vw; top: 50%; translate: 0 -50%; } .r1 { width: 62vw; aspect-ratio: 1; } .r2 { width: 44vw; aspect-ratio: 1; } .r3 { width: 26vw; aspect-ratio: 1; border-color: var(--blue); }
+  .planet { position: absolute; right: 8vw; top: 38%; width: 9vw; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 4%, var(--sun) 6%, #ff9a3d 70%); box-shadow: 0 0 80px rgb(255 212 95 / .4); }
+  .moon { position: absolute; right: 30vw; top: 22%; width: 2.2vw; aspect-ratio: 1; border-radius: 50%; background: var(--mint); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; padding: 4vw 5vw 8vw; }
+  .tile { min-height: 300px; padding: 1.6rem; border: 1.5px solid rgb(233 237 255 / .3); border-radius: 26px; background: linear-gradient(160deg, rgb(76 99 255 / .28), rgb(76 99 255 / .04)); display: flex; flex-direction: column; justify-content: space-between; }
+  .tile small { letter-spacing: .14em; text-transform: uppercase; opacity: .65; font-size: .75rem; } .tile h3 { margin: 0; font: 300 2.1rem/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.03em; }
+  .tile i { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--mint); box-shadow: 18px 0 0 -2px var(--blue); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 2rem; padding: 6vw 5vw; border-block: 1.5px solid rgb(233 237 255 / .25); }
+  .stats b { display: block; font: 200 clamp(3rem, 8vw, 6rem)/1 "Helvetica Neue", Arial, sans-serif; color: var(--sun); letter-spacing: -.04em; } .stats span { opacity: .7; }
+  .cta { padding: 10vw 5vw; text-align: center; } .cta h2 { margin: 0 0 1.4rem; font: 200 clamp(2.6rem, 8vw, 6rem)/.95 "Helvetica Neue", Arial, sans-serif; letter-spacing: -.04em; }
+  footer { padding: 2rem 5vw; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+</style>
+</head>
+<body>
+<nav><b>Orbit Studio</b><span><a href="#w">Work</a><a href="#w">Studio</a><a href="#w">Contact</a></span></nav>
+<header class="hero"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><i class="planet"></i><i class="moon"></i>
+  <h1>We make ideas <b>float.</b></h1><p>Brand, web and a little gravity.</p><a class="btn" href="#w">Start a mission</a></header>
+<section class="grid" id="w">
+  <article class="tile"><small>01 · Brand</small><h3>Identities with lift-off</h3><i></i></article>
+  <article class="tile"><small>02 · Web</small><h3>Sites that feel weightless</h3><i></i></article>
+  <article class="tile"><small>03 · Motion</small><h3>Launch films</h3><i></i></article>
+</section>
+<section class="stats"><div><b>48</b><span>launches</span></div><div><b>12</b><span>countries</span></div><div><b>0g</b><span>of boring</span></div></section>
+<section class="cta"><h2>Ready for orbit?</h2><a class="btn" href="#w">Say hello</a></section>
+<footer><span>Orbit Studio</span><span>Placeholder project, not a real studio</span></footer>
+</body>
+</html>

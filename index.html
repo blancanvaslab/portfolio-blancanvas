@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/pricing.css">
   <link rel="stylesheet" href="css/about.css">
   <link rel="stylesheet" href="css/journey.css">
+  <link rel="stylesheet" href="css/chapters.css">
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/cursor.css">
@@ -214,33 +215,68 @@
   </section>
 
   <!-- 4 · POSTERS: a stack you throw -->
-  <section class="world posters" id="posters" data-name="Social Canvas" data-swatch="#ff4b2b">
+  <section class="world posters" id="posters" data-name="Swipe Society" data-swatch="#ff4b2b">
     <header class="world-head">
-      <h2 class="display">Social Canvas</h2>
-      <p>A little creativity in every scroll</p>
+      <h2 class="display">Swipe Society</h2>
+      <p>Different perspectives, expressed through feed design.</p>
     </header>
     <div class="stack-wrap">
       <div class="stack" id="stack"></div>
       <div class="stack-nav">
-        <button class="round" id="stackPrev" type="button" aria-label="Previous poster">←</button>
-        <button class="round" id="stackNext" type="button" aria-label="Next poster">→</button>
+        <button class="round" id="stackPrev" type="button" aria-label="Previous feed">←</button>
+        <button class="round" id="stackNext" type="button" aria-label="Next feed">→</button>
       </div>
     </div>
     <article class="stack-info" id="stackInfo" aria-live="polite"></article>
   </section>
 
-  <!-- 8 · EDITORIAL: a page-turning magazine -->
-  <section class="world mags" id="mags" data-name="Page Turners" data-swatch="#9b6bff">
+  <!-- 8 · STORY TIME!: a page-turning book of Instagram Stories (pages are 9:16) -->
+  <section class="world mags" id="mags" data-name="Story Time!" data-swatch="#17161a">
     <header class="world-head">
-      <h2 class="display">Page Turners</h2>
-      <p>Three issues of a magazine that only exists here. <b>Turn the page.</b></p>
+      <h2 class="display">Story Time!<span class="emo" aria-hidden="true">🤔</span></h2>
+      <p>A little collection of my Instagram Story designs.</p>
     </header>
-    <div class="book-wrap">
-      <button class="round" id="pagePrev" type="button" aria-label="Turn back">←</button>
-      <div class="book" id="book"></div>
-      <button class="round" id="pageNext" type="button" aria-label="Turn the page">→</button>
+    <div class="book-tabs" id="bookTabs" role="group" aria-label="Story collections"></div>
+    <div class="book-stage">
+      <div class="book-wrap">
+        <button class="round" id="pagePrev" type="button" aria-label="Turn back">←</button>
+        <div class="book" id="book"></div>
+        <button class="round" id="pageNext" type="button" aria-label="Turn the page">→</button>
+      </div>
+      <article class="book-note" id="bookNote" aria-live="polite"></article>
     </div>
-    <article class="book-note" id="bookNote" aria-live="polite"></article>
+  </section>
+
+  <!-- WEB CHAPTERS: a pinned scroll. One website per chapter; the colour sweeps across as the chapters change.
+       js/chapters.js builds the chapters from BLAN.chapters.projects. -->
+  <section class="chapters-world" id="chapters" data-name="Web Chapters" data-swatch="#ffd3e6" aria-labelledby="wcTitle">
+    <div class="wc-pin" id="wcPin">
+      <div class="wc-stack" id="wcStack"></div>
+      <header class="wc-head">
+        <h2 class="display" id="wcTitle">Web Chapters</h2>
+        <p>Different ideas, different websites.</p>
+      </header>
+      <nav class="wc-progress" id="wcProgress" aria-label="Chapters"></nav>
+
+      <div class="wc-preview" id="wcPreview" role="dialog" aria-modal="true" aria-label="Website preview">
+        <div class="wc-pwin">
+          <div class="wc-bar">
+            <span class="wc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="wc-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z"/></svg><span id="wcAddress"></span><i class="wc-load" id="wcLoad" aria-hidden="true"></i></div>
+            <button class="wc-nav" id="wcReload" type="button" aria-label="Reload the page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4"/></svg></button>
+            <a class="wc-open" id="wcOpen" href="#" target="_blank" rel="noopener noreferrer" hidden>Open live site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8m-7 0h7v7"/></svg></a>
+          </div>
+          <div class="wc-pview" id="wcView" data-mode="live">
+            <iframe id="wcFrame" title="Website preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="about:blank"></iframe>
+            <div class="wc-shot" id="wcShot" tabindex="0"><img id="wcShotImg" alt="Full-page screenshot of the website" draggable="false"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wc-actions" id="wcActions">
+        <button class="pill pill-ink wc-btn" id="wcBack" type="button">← Back to Showcase</button>
+        <button class="pill wc-btn" id="wcNext" type="button">Next Section ↓</button>
+      </div>
+    </div>
   </section>
 
   <!-- 5 · DESIGN CATALOGUE: a vending machine -->
@@ -537,6 +573,19 @@
   <button type="button" id="buddyBtn" aria-label="Ask Blan for a thought"><span class="porthole"><img id="buddyImg" src="assets/mascot/jeans.webp" alt=""></span></button>
 </div>
 
+<dialog class="story-view" id="storyView" aria-label="Story preview">
+  <button class="pill pill-ink story-close" type="button" data-close>Close</button>
+  <figure class="story-art"><img id="svImg" src="data:," alt=""></figure>
+  <div class="story-meta">
+    <p class="story-cap"><b id="svBrand"></b> <span id="svProject"></span></p>
+    <p class="story-sub"><span id="svCount"></span> <em class="file-tag">Sample design</em></p>
+    <div class="file-nav">
+      <button class="pill" id="svPrev" type="button">← Previous</button>
+      <button class="pill" id="svNext" type="button">Next →</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="file" id="file" aria-labelledby="fileTitle">
   <button class="pill pill-ink file-close" type="button" data-close>Close</button>
   <figure class="file-art"><img id="fileImg" src="data:," alt=""></figure>
@@ -560,6 +609,7 @@
 <script src="js/core.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>
+<script src="js/chapters.js"></script>
 <script src="js/feedblan.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/contact.js"></script>
