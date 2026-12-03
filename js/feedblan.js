@@ -7,7 +7,7 @@
   const blan = $('#fbBlan'), face = $('#fbImg'), bubble = $('#fbBubble'), meter = $('#fbMeter'), meterNum = $('#fbEnergy');
   const count = $('#fbCount'), battery = $('#fbBattery'), slots = $('#fbSlots'), again = $('#fbAgain');
   const ROWS = ['A', 'B', 'C'], COLS = ['1', '2', '3'];
-  const pose = (name) => `assets/mascot/${name}.webp`;
+  const pose = (name) => `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`;
   let chosen = null, row = '', col = '', busy = false, energy = 0, finished = false, calmDown = 0;
   const got = new Set();
 
@@ -18,7 +18,7 @@
   items.forEach((it, n) => {
     it.code = ROWS[Math.floor(n / 3)] + COLS[n % 3];
     const b = el('button', { type: 'button', class: 'vend-item', 'aria-pressed': 'false', 'aria-label': `${it.code}: ${it.name}` },
-      el('img', { src: `assets/snacks/s${n + 1}.webp`, alt: '', loading: 'lazy', draggable: false }),
+      el('img', { src: `https://img.adhityaalba.com/blancanvas/assets-snacks-s${n + 1}.webp`, alt: '', loading: 'lazy', draggable: false }),
       el('span', { class: 'vend-tag' }, el('b', { text: it.code }), el('span', { text: it.name })));
     b.dataset.code = it.code;
     b.addEventListener('click', () => choose(it));
@@ -32,7 +32,7 @@
   });
   // ten cells in the battery, and a slot in the album for every snack
   for (let i = 0; i < 10; i++) battery.append(el('i'));
-  items.forEach((it, n) => slots.append(el('li', {}, el('img', { src: `assets/snacks/s${n + 1}.webp`, alt: '', draggable: false }))));
+  items.forEach((it, n) => slots.append(el('li', {}, el('img', { src: `https://img.adhityaalba.com/blancanvas/assets-snacks-s${n + 1}.webp`, alt: '', draggable: false }))));
 
   const tile = (it) => $(`.vend-item[data-code="${it.code}"]`, grid);
   const say = (text) => { bubble.textContent = text; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop'); };
@@ -86,7 +86,7 @@
   async function dispense() {
     if (busy) return;
     if (!chosen) { show('PICK A SNACK FIRST!', true); return; }
-    const it = chosen, n = items.indexOf(it), src = `assets/snacks/s${n + 1}.webp`, shelfTile = tile(it);
+    const it = chosen, n = items.indexOf(it), src = `https://img.adhityaalba.com/blancanvas/assets-snacks-s${n + 1}.webp`, shelfTile = tile(it);
     busy = true; push.disabled = true;
     show('WHIRR… THUNK!');
     blip(90, 0.4, 'sawtooth', 1.3);

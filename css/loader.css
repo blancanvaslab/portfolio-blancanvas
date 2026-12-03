@@ -3,7 +3,7 @@
    tomato (controls), and blue kept to small touches on two stickers and Blan’s shirt.
    Everything on the cabinet is placed in percentages of its artwork, so it stays put at any size. */
 body.loading { overflow: hidden; }
-.loader { --a-ink: #15131a; --a-paper: #fffefb; --a-red: #ff4b2b; --a-cream: #fff4dc; --pixel: "VT323", "Courier New", monospace; --arcade: "Press Start 2P", "Courier New", monospace; position: fixed; inset: 0; z-index: 200; overflow: hidden; color: var(--a-cream); background: #f2ead9 url("../assets/loader/lockers.webp") center / cover; user-select: none; -webkit-user-select: none; animation: loader-failsafe 0s 13s forwards; }
+.loader { --a-ink: #15131a; --a-paper: #fffefb; --a-red: #ff4b2b; --a-cream: #fff4dc; --pixel: "VT323", "Courier New", monospace; --arcade: "Press Start 2P", "Courier New", monospace; position: fixed; inset: 0; z-index: 200; overflow: hidden; color: var(--a-cream); background: #f2ead9 url("https://img.adhityaalba.com/blancanvas/assets-loader-lockers.webp") center / cover; user-select: none; -webkit-user-select: none; animation: loader-failsafe 0s 13s forwards; }
 @keyframes loader-failsafe { to { visibility: hidden; } }
 .hall { position: absolute; inset: 0; overflow: hidden; }
 
@@ -50,7 +50,7 @@ body.loading { overflow: hidden; }
 .game-cloud + .game-cloud { top: 34cqh; animation-duration: 7.500s; animation-delay: -4s; scale: .7; }
 @keyframes drift { to { translate: calc(-100cqw - 24cqh) 0; } }
 .runner { position: absolute; left: 8cqw; bottom: 8cqh; z-index: 1; height: 78cqh; aspect-ratio: 78 / 128; }
-.runner i { position: absolute; inset: 0; background: url("../assets/loader/runner.png") 0 0 / 400% 100% no-repeat; animation: run .48s steps(4) infinite; }
+.runner i { position: absolute; inset: 0; background: url("https://img.adhityaalba.com/blancanvas/assets-loader-runner.png.webp") 0 0 / 400% 100% no-repeat; animation: run .48s steps(4) infinite; }
 @keyframes run { to { background-position-x: 133.3333%; } }
 .runner.jump { animation: hop .55s cubic-bezier(.3, .6, .5, 1); }
 @keyframes hop { 45% { translate: 0 -19cqh; } }

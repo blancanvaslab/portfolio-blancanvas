@@ -8,13 +8,13 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const ART = [
-    ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((n) => `assets/loader/${n}.webp`),
-    'assets/loader/runner.png', 'assets/scenes/behind.webp',
-    ...['jeans', 'blink', 'wave', 'wave-b', 'invite', 'think', 'wow', 'jump', 'paint'].map((n) => `assets/mascot/${n}.webp`),
-    'assets/scenes/playground.webp',
-    ...['pencil', 'tube', 'scissors', 'brush', 'swatches', 'splat'].map((n) => `assets/tools/${n}.webp`),
-    ...Array.from({ length: 9 }, (_, i) => `assets/stickers/s${i + 1}.webp`),
-    'assets/work/poster-jazz.webp', 'assets/work/pack-feed.webp', 'assets/work/char-noodle.webp'
+    ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-loader-${n}.webp`),
+    'https://img.adhityaalba.com/blancanvas/assets-loader-runner.png.webp', 'https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp',
+    ...['jeans', 'blink', 'wave', 'wave-b', 'invite', 'think', 'wow', 'jump', 'paint'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-mascot-${n}.webp`),
+    'https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp',
+    ...['pencil', 'tube', 'scissors', 'brush', 'swatches', 'splat'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`),
+    ...Array.from({ length: 9 }, (_, i) => `https://img.adhityaalba.com/blancanvas/assets-stickers-s${i + 1}.webp`),
+    'https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp'
   ];
 
   /* ---------- the game: one thing to collect for each place waiting inside ---------- */
@@ -23,7 +23,7 @@
     ['Work', 'pencil', 0.16], ['About', 'cap', 0.34], ['Story', 'plane', 0.52], ['Price', 'bolt', 0.7], ['Contact', 'pad', 0.88]
   ].map(([name, art, at]) => {
     const item = make('li', byId('loot'));
-    make('img', item).src = `assets/loader/${art}.webp`;
+    make('img', item).src = `https://img.adhityaalba.com/blancanvas/assets-loader-${art}.webp`;
     item.firstChild.alt = '';
     const chip = make('li', byId('levels'));
     chip.textContent = name;

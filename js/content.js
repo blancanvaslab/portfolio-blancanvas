@@ -28,24 +28,24 @@ window.BLAN = {
      Monthly Packages has `packages: true` and uses the three packages below instead of deliverables. */
   brief: {
     services: [
-      { id: 'feed', icon: 'assets/services/s1.webp', tint: '#ffe9a8', name: 'Feed Design', detail: 'Single post', line: 'Single post designs for your social media feed.',
-        imgs: ['assets/work/pack-feed.webp', 'assets/work/concept-feed.webp', 'assets/work/deck-feed.webp'], deliverables: ['Single post design', 'Soft file'] },
-      { id: 'carousel', icon: 'assets/services/s2.webp', tint: '#cfe3ff', name: 'Carousel Design', detail: '4 slides per carousel', line: 'Swipeable carousels that tell a story slide by slide.',
-        imgs: ['assets/work/pack-feed.webp', 'assets/work/pack-story.webp', 'assets/work/concept-all.webp'], deliverables: ['4 slides per carousel', 'Soft file'] },
-      { id: 'story', icon: 'assets/services/s3.webp', tint: '#ffd9cf', name: 'Instastory Design', detail: 'Single story', line: 'Vertical story designs made for small screens.',
-        imgs: ['assets/work/pack-story.webp', 'assets/work/concept-story.webp', 'assets/work/deck-story.webp'], deliverables: ['Single story design', 'Soft file'] },
-      { id: 'banner', icon: 'assets/services/s4.webp', tint: '#d6f5e3', name: 'Social Media Banner', line: 'Banners and covers for your social media profiles.',
-        imgs: ['assets/work/pack-web.webp', 'assets/work/concept-web.webp', 'assets/work/deck-web.webp'], deliverables: ['Social media banner design', 'Soft file'] },
-      { id: 'poster', icon: 'assets/services/s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
-        imgs: ['assets/work/poster-jazz.webp', 'assets/work/poster-robot.webp', 'assets/work/poster-rain.webp'], deliverables: ['Poster design', 'Soft file'] },
-      { id: 'logo', icon: 'assets/services/s6.webp', tint: '#ffe0c2', name: 'Logo Design', detail: '2 logo concepts', line: 'A mark for your brand, with two concepts to choose from.',
-        imgs: ['assets/work/id-kopi.webp', 'assets/work/id-orbit.webp', 'assets/work/id-bloom.webp'], deliverables: ['2 logo concepts', 'Soft file'] },
-      { id: 'card', icon: 'assets/services/s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
-        imgs: ['assets/work/id-orbit.webp', 'assets/work/id-kopi.webp', 'assets/work/pack-all.webp'], deliverables: ['Business card design', 'Soft file'] },
-      { id: 'monthly', icon: 'assets/services/s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
-        imgs: ['assets/work/pack-all.webp', 'assets/work/deck-all.webp', 'assets/work/concept-all.webp'], deliverables: [] },
-      { id: 'custom', icon: 'assets/services/s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
-        imgs: ['assets/work/concept-all.webp', 'assets/work/pack-all.webp', 'assets/work/deck-all.webp'], deliverables: ['A design made to your own request'] }
+      { id: 'feed', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s1.webp', tint: '#ffe9a8', name: 'Feed Design', detail: 'Single post', line: 'Single post designs for your social media feed.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-feed.webp'], deliverables: ['Single post design', 'Soft file'] },
+      { id: 'carousel', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s2.webp', tint: '#cfe3ff', name: 'Carousel Design', detail: '4 slides per carousel', line: 'Swipeable carousels that tell a story slide by slide.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-story.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-all.webp'], deliverables: ['4 slides per carousel', 'Soft file'] },
+      { id: 'story', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s3.webp', tint: '#ffd9cf', name: 'Instastory Design', detail: 'Single story', line: 'Vertical story designs made for small screens.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-story.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-story.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-story.webp'], deliverables: ['Single story design', 'Soft file'] },
+      { id: 'banner', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s4.webp', tint: '#d6f5e3', name: 'Social Media Banner', line: 'Banners and covers for your social media profiles.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-web.webp'], deliverables: ['Social media banner design', 'Soft file'] },
+      { id: 'poster', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-robot.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-rain.webp'], deliverables: ['Poster design', 'Soft file'] },
+      { id: 'logo', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s6.webp', tint: '#ffe0c2', name: 'Logo Design', detail: '2 logo concepts', line: 'A mark for your brand, with two concepts to choose from.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-bloom.webp'], deliverables: ['2 logo concepts', 'Soft file'] },
+      { id: 'card', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp'], deliverables: ['Business card design', 'Soft file'] },
+      { id: 'monthly', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-all.webp'], deliverables: [] },
+      { id: 'custom', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-all.webp'], deliverables: ['A design made to your own request'] }
     ],
     packages: [
       { name: 'Basic', line: '6 Feed Designs', includes: ['6 Feed Designs per month', 'Soft file', '2 revisions per week'] },
@@ -56,19 +56,19 @@ window.BLAN = {
 
   // Preview picture and one-liner for each stop in the menu.
   menu: {
-    canvas: ['assets/mascot/jeans.webp', 'Hello, creativity!'],
-    blan: ['assets/scenes/behind.webp', 'The person behind the canvas'],
-    universe: ['assets/mascot/paint.webp', 'Five worlds in orbit'],
-    posters: ['assets/work/swipe-1.webp', 'Feeds to swipe through'],
-    snacks: ['assets/mascot/feed-love.webp', 'Snacks for Blan'],
-    desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
-    creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
-    designdeck: ['assets/work/concept-feed.webp', 'A deck of designs to flip'],
-    mags: ['assets/stories/velo-1.webp', 'Instagram Stories in a book'],
-    chapters: ['assets/work/concept-web.webp', 'Websites, one chapter at a time'],
-    pricing: ['assets/work/pack-all.webp', 'Build your project brief'],
-    contact: ['assets/scenes/call.webp', 'Let’s make something'],
-    journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
+    canvas: ['https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp', 'Hello, creativity!'],
+    blan: ['https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp', 'The person behind the canvas'],
+    universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
+    posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Feeds to swipe through'],
+    snacks: ['https://img.adhityaalba.com/blancanvas/assets-mascot-feed-love.webp', 'Snacks for Blan'],
+    desk: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'Identities on a messy desk'],
+    creatures: ['https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp', 'Characters as trading cards'],
+    designdeck: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
+    mags: ['https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', 'Instagram Stories in a book'],
+    chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
+    pricing: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
+    contact: ['https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp', 'Let’s make something'],
+    journey: ['https://img.adhityaalba.com/blancanvas/assets-scenes-traveler.webp', 'Work experience, card by card']
   },
 
   /* WORK EXPERIENCE ("Where I've Been"), newest first.
@@ -103,24 +103,24 @@ window.BLAN = {
     /* SWIPE SOCIETY (the stack of cards). These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
        feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
-      label: 'Swipe Society', kind: 'Feed design', color: '#ff4b2b', thumb: 'assets/work/swipe-1.webp',
+      label: 'Swipe Society', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
       projects: [
-        { title: 'Slow Mornings', img: 'assets/work/swipe-1.webp', mood: 'warm, cosy, creamy',
+        { title: 'Slow Mornings', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
           alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
           spark: 'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.',
           mess: 'Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
           magic: 'A warm palette and one type style tie every tile together.' },
-        { title: 'Street Future', img: 'assets/work/swipe-2.webp', mood: 'loud, black and lime',
+        { title: 'Street Future', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
           alt: 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date',
           spark: 'Sample feed: a streetwear drop that reads as a poster wall.',
           mess: 'Big type and busy collage kept stealing the show from the sneakers.',
           magic: 'Black, lime and white only, so the grid hits hard from far away.' },
-        { title: 'Glow From Within', img: 'assets/work/swipe-3.webp', mood: 'soft, calm, pastel',
+        { title: 'Glow From Within', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
           alt: 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes',
           spark: 'Sample feed: a skincare brand that feels like a slow breath.',
           mess: 'Too many products made it clinical; quiet quote tiles gave it room to rest.',
           magic: 'Pastel blocks alternate with photos so the eye always has a place to land.' },
-        { title: 'Roam Far', img: 'assets/work/swipe-4.webp', mood: 'bright, playful, bold',
+        { title: 'Roam Far', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp', mood: 'bright, playful, bold',
           alt: 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps',
           spark: 'Sample feed: a travel brand that wants you to pack tonight.',
           mess: 'Postcards, maps and tips all shouted at once until colour blocks took turns.',
@@ -128,19 +128,19 @@ window.BLAN = {
       ]
     },
     desk: {
-      label: 'Name Tags', kind: 'Brand identity', color: '#17a862', thumb: 'assets/work/id-orbit.webp',
+      label: 'Name Tags', kind: 'Brand identity', color: '#17a862', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp',
       projects: [
-        { title: 'Kopi Kucing', img: 'assets/work/id-kopi.webp', mood: 'purring, caffeinated',
+        { title: 'Kopi Kucing', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', mood: 'purring, caffeinated',
           alt: 'Coffee shop identity on cups, bags and cards with a curled black cat mark',
           spark: 'A coffee shop with a resident cat. The cat curls up exactly like a bean.',
           mess: 'Ninety cats. Some looked like croissants.',
           magic: 'A one-colour mark that stamps, embroiders and enamels without losing the nap.' },
-        { title: 'Orbit Bikes', img: 'assets/work/id-orbit.webp', mood: 'quick and cheerful',
+        { title: 'Orbit Bikes', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', mood: 'quick and cheerful',
           alt: 'Bicycle workshop identity on a shirt, tote, bottle and stickers',
           spark: 'Two wheels, one loop. A repair shop is where bikes come back around.',
           mess: 'The orbit ring kept looking like a planet until it learned to hold the frame.',
           magic: 'Cobalt and lime that read from the saddle, plus a sticker set riders actually use.' },
-        { title: 'Bloom & Bolt', img: 'assets/work/id-bloom.webp', mood: 'practical, petal-soft',
+        { title: 'Bloom & Bolt', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-bloom.webp', mood: 'practical, petal-soft',
           alt: 'Identity for a flower and hardware shop with a flower-and-hex-bolt mark',
           spark: 'One counter sells peonies and wing nuts. The brand must love both equally.',
           mess: 'Too floral: lost the plumbers. Too steel: lost the brides.',
@@ -148,24 +148,24 @@ window.BLAN = {
       ]
     },
     creatures: {
-      label: 'Creature Feature', kind: 'Character design', color: '#2845f0', thumb: 'assets/work/char-noodle.webp',
+      label: 'Creature Feature', kind: 'Character design', color: '#2845f0', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp',
       projects: [
-        { title: 'Pip', img: 'assets/work/char-pip.webp', mood: 'paint drop · troublemaker', stats: { Chaos: 92, Snacks: 40, Courage: 75 },
+        { title: 'Pip', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-pip.webp', mood: 'paint drop · troublemaker', stats: { Chaos: 92, Snacks: 40, Courage: 75 },
           alt: 'Pip, a glossy blue paint droplet with a roller brush',
           spark: 'The first drop that falls on a clean floor, given legs.',
           mess: 'Too round and it was a berry. The pointed tip made it paint.',
           magic: 'A silhouette you can draw in one stroke and a grin that implies a plan.' },
-        { title: 'Gusto', img: 'assets/work/char-gusto.webp', mood: 'storm cloud · secretly kind', stats: { Chaos: 55, Snacks: 63, Courage: 38 },
+        { title: 'Gusto', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-gusto.webp', mood: 'storm cloud · secretly kind', stats: { Chaos: 55, Snacks: 63, Courage: 38 },
           alt: 'Gusto, a grumpy lavender cloud in yellow rain boots',
           spark: 'A cloud that is annoyed about having to rain.',
           mess: 'Crossing arms on a cloud is an engineering problem.',
           magic: 'Yellow boots: the one hint that Gusto enjoys puddles after all.' },
-        { title: 'Noodle', img: 'assets/work/char-noodle.webp', mood: 'very long dog · artist', stats: { Chaos: 70, Snacks: 99, Courage: 51 },
+        { title: 'Noodle', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp', mood: 'very long dog · artist', stats: { Chaos: 70, Snacks: 99, Courage: 51 },
           alt: 'Noodle, a very long orange dog tied in a knot, wearing a beret',
           spark: 'A dog so long it can only sit in cursive.',
           mess: 'Untangling the knot in drawings took longer than tying it.',
           magic: 'Every pose is a new loop, so the character doubles as a type-friendly shape.' },
-        { title: 'Captain Rubbit', img: 'assets/work/char-rubbit.webp', mood: 'eraser · hero, shrinking', stats: { Chaos: 18, Snacks: 12, Courage: 100 },
+        { title: 'Captain Rubbit', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-rubbit.webp', mood: 'eraser · hero, shrinking', stats: { Chaos: 18, Snacks: 12, Courage: 100 },
           alt: 'Captain Rubbit, a determined pink eraser with a paper cape',
           spark: 'A hero who gets smaller every time they save the day.',
           mess: 'The brow had to do all the acting. No mouth was needed beyond a frown.',
@@ -181,38 +181,38 @@ window.BLAN = {
          sample                     true shows the "Sample" stamp and tags; delete it for real work
          stories                    the pages: { img, alt }. Use 9:16 pictures (1080 x 1920 is ideal); they are shown whole, never cropped */
     mags: {
-      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/stories/velo-1.webp',
+      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp',
       collections: [
         { brand: 'Velo Motors', project: 'Electric launch', industry: 'Automotive', color: '#1d4bff', ink: '#ffffff', accent: '#c6ff3d', sample: true,
           stories: [
-            { img: 'assets/stories/velo-1.webp', alt: 'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.' },
-            { img: 'assets/stories/velo-2.webp', alt: 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range' },
-            { img: 'assets/stories/velo-3.webp', alt: 'Story: a car with four colour swatches and the headline Pick your colour' },
-            { img: 'assets/stories/velo-4.webp', alt: 'Story: car front view with a Book a test drive button' } ] },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', alt: 'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-2.webp', alt: 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-3.webp', alt: 'Story: a car with four colour swatches and the headline Pick your colour' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-4.webp', alt: 'Story: car front view with a Book a test drive button' } ] },
         { brand: 'Nari Studio', project: 'Fall drop 01', industry: 'Fashion', color: '#c8714a', ink: '#fff6ea', accent: '#15131a', sample: true,
           stories: [
-            { img: 'assets/stories/nari-1.webp', alt: 'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01' },
-            { img: 'assets/stories/nari-2.webp', alt: 'Story: a lookbook of three illustrated outfits' },
-            { img: 'assets/stories/nari-3.webp', alt: 'Story: bold 30% off sale typography on terracotta' },
-            { img: 'assets/stories/nari-4.webp', alt: 'Story: the quote Wear your mood beside a line drawing of a dress' } ] },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-1.webp', alt: 'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-2.webp', alt: 'Story: a lookbook of three illustrated outfits' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-3.webp', alt: 'Story: bold 30% off sale typography on terracotta' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-4.webp', alt: 'Story: the quote Wear your mood beside a line drawing of a dress' } ] },
         { brand: 'Yuzu Fizz', project: 'Summer flavours', industry: 'Food & Beverage', color: '#ffc414', ink: '#15131a', accent: '#ff6a2b', sample: true,
           stories: [
-            { img: 'assets/stories/yuzu-1.webp', alt: 'Story: a soda can bursting with citrus and the headline Fizz Time' },
-            { img: 'assets/stories/yuzu-2.webp', alt: 'Story: a flavour menu with yuzu, lychee and peach' },
-            { img: 'assets/stories/yuzu-3.webp', alt: 'Story: a poll asking which can, A or B' },
-            { img: 'assets/stories/yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-1.webp', alt: 'Story: a soda can bursting with citrus and the headline Fizz Time' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-2.webp', alt: 'Story: a flavour menu with yuzu, lychee and peach' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-3.webp', alt: 'Story: a poll asking which can, A or B' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] },
         { brand: 'Pixel Pulse', project: 'Season 2 launch', industry: 'Gaming', color: '#2a1458', ink: '#ffffff', accent: '#32e6ff', sample: true,
           stories: [
-            { img: 'assets/stories/pixel-1.webp', alt: 'Story: a pixel hero leaping over neon platforms with the headline Press Start' },
-            { img: 'assets/stories/pixel-2.webp', alt: 'Story: a Cup Night tournament bracket of eight teams' },
-            { img: 'assets/stories/pixel-3.webp', alt: 'Story: a character select screen with four pixel heroes' },
-            { img: 'assets/stories/pixel-4.webp', alt: 'Story: Version 2.0 patch notes with a pixel hero and sword' } ] },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-1.webp', alt: 'Story: a pixel hero leaping over neon platforms with the headline Press Start' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-2.webp', alt: 'Story: a Cup Night tournament bracket of eight teams' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-3.webp', alt: 'Story: a character select screen with four pixel heroes' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-4.webp', alt: 'Story: Version 2.0 patch notes with a pixel hero and sword' } ] },
         { brand: 'Nimbus Mobile', project: '11.11 mega sale', industry: 'Commercial', color: '#6cc4f4', ink: '#0d2b45', accent: '#ff5a4d', sample: true,
           stories: [
-            { img: 'assets/stories/nimbus-1.webp', alt: 'Story: a smartphone floating among clouds with the headline New phone, new you' },
-            { img: 'assets/stories/nimbus-2.webp', alt: 'Story: three phone features, camera, battery and 5G' },
-            { img: 'assets/stories/nimbus-3.webp', alt: 'Story: 11.11 mega sale with a countdown strip' },
-            { img: 'assets/stories/nimbus-4.webp', alt: 'Story: two hands passing a phone with a Swipe up button' } ] }
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-1.webp', alt: 'Story: a smartphone floating among clouds with the headline New phone, new you' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-2.webp', alt: 'Story: three phone features, camera, battery and 5G' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-3.webp', alt: 'Story: 11.11 mega sale with a countdown strip' },
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-4.webp', alt: 'Story: two hands passing a phone with a Swipe up button' } ] }
       ]
     }
   },
@@ -306,7 +306,7 @@ window.BLAN = {
         url: 'assets/sites/orbit.html', host: 'orbitstudio.example', mode: 'live' },
       { title: 'Clay Club', kind: 'Shop redesign', year: '2024', sample: true, deco: 'clay', bg: '#f2a27f', accent: '#2f5d46', ink: '#2b1a12',
         desc: 'A ceramic shop shown as a scrollable screenshot, with a link to open the real thing.',
-        shot: 'assets/screen/shot-clay.webp', thumb: 'assets/screen/shot-clay.webp', host: 'clayclub.example', mode: 'shot', live: 'https://example.com' }
+        shot: 'https://img.adhityaalba.com/blancanvas/assets-screen-shot-clay.webp', thumb: 'https://img.adhityaalba.com/blancanvas/assets-screen-shot-clay.webp', host: 'clayclub.example', mode: 'shot', live: 'https://example.com' }
     ]
   }
 };

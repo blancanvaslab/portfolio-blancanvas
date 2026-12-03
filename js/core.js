@@ -215,7 +215,7 @@
   let current = 'canvas', quiet, clicks = 0, lineAt = 0;
   function setHead(name) {
     const h = BLAN.heads[name];
-    bImg.src = `assets/mascot/${name}.webp`;
+    bImg.src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`;
     bImg.style.width = `${(h.w / h.s) * 100}%`;
     bImg.style.left = `${(-h.x / h.s) * 100}%`;
   }
@@ -309,7 +309,7 @@
     typed = (typed + e.key.toLowerCase()).slice(-4);
     if (typed !== 'blan' || calm.matches) return;
     for (let i = 0; i < 28; i++) {
-      const s = el('img', { class: 'rain', src: `assets/stickers/s${1 + (i % 9)}.webp`, alt: '' });
+      const s = el('img', { class: 'rain', src: `https://img.adhityaalba.com/blancanvas/assets-stickers-s${1 + (i % 9)}.webp`, alt: '' });
       s.style.left = `${Math.random() * 95}vw`;
       s.style.animationDelay = `${Math.random() * 1.2}s`;
       s.style.setProperty('--spin', `${Math.random() * 720 - 360}deg`);

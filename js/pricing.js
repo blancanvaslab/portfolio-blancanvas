@@ -143,7 +143,7 @@
         el('span', { class: 'qty' }, stepper(l, i, -1, 'One less', '−'), el('output', { text: String(l.qty) }), stepper(l, i, 1, 'One more', '+'), gone),
         note);
     }));
-    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'assets/mascot/think.webp', alt: '' }), el('p', { text: 'Your brief is blank. Add a service to get started!' })));
+    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'https://img.adhityaalba.com/blancanvas/assets-mascot-think.webp', alt: '' }), el('p', { text: 'Your brief is blank. Add a service to get started!' })));
     $$('.line-note', lines).forEach(fit);
     count.textContent = String(order.length);
     sendBtn.disabled = copyBtn.disabled = !order.length;

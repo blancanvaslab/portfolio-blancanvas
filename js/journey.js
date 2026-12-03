@@ -35,7 +35,7 @@
       el('i', { text: '↻', 'aria-hidden': 'true' }));
     const toFront = el('button', { type: 'button', class: 'job-turn', 'aria-label': `Back to the ${job.company} card` },
       el('span', { text: 'Back' }), el('i', { text: '↺', 'aria-hidden': 'true' }));
-    const pose = `assets/roles/${job.art}.webp`;
+    const pose = `https://img.adhityaalba.com/blancanvas/assets-roles-${job.art}.webp`;
 
     const front = el('div', { class: 'job-face job-front' },
       when(job.period),

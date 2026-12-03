@@ -38,10 +38,10 @@
   });
 
   /* ---------- Blan: one voice, a few poses ---------- */
-  ['wave', 'wave-b', 'invite'].forEach((name) => { new Image().src = `assets/mascot/${name}.webp`; });
+  ['wave', 'wave-b', 'invite'].forEach((name) => { new Image().src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`; });
   const pose = (name) => {
     if ((blan.dataset.pose || 'jeans') === name) return;
-    base.src = `assets/mascot/${name}.webp`;
+    base.src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`;
     blan.dataset.pose = name;
     blink.hidden = name !== 'jeans';
   };
