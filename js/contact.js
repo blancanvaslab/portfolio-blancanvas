@@ -148,8 +148,8 @@
   copyBtn.addEventListener('click', () => { const c = channels[current]; copy(isMail(c) ? c.value : c.href, copyBtn); });
   show(0, false);
 
-  // The About card links to the two professional profiles.
-  channels.filter((c) => isLive(c) && ['LinkedIn', 'Behance'].includes(c.name))
+  // The About card links to the LinkedIn profile.
+  channels.filter((c) => isLive(c) && c.name === 'LinkedIn')
     .forEach((c) => $('#cvLinks').append(link(c, c.name, el('i', { text: '↗', 'aria-hidden': 'true' }))));
 
   channels.filter(isLive).slice(0, 2).forEach((c) => $('#menuContact').append(link(c, `${c.name}: ${c.value}`)));

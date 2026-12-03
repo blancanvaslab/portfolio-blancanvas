@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
 <link rel="stylesheet" href="css/swatches.css">
+<link rel="stylesheet" href="css/feedblan.css">
   <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/loader.css">
@@ -99,7 +100,7 @@
   <nav class="quick" aria-label="Quick links">
     <a href="#designdeck">Work</a>
     <a href="#blan">Story</a>
-    <a href="#pricing">Pricing</a>
+    <a href="#pricing">Services</a>
     <a href="#contact">Contact</a>
   </nav>
   <div class="topbar-actions">
@@ -206,8 +207,8 @@
   <section class="world creatures" id="designdeck" data-name="The Design Deck" data-swatch="#2845f0">
     <header class="world-head">
       <h2 class="display">The Design Deck</h2>
-      <p>Different designs, different vibes. <b>Flip a card and explore</b></p>
-      <button class="pill" id="deckShuffle" type="button">Shuffle the deck</button>
+      <p>Different designs, different vibes. <b>Grab a ticket and explore</b></p>
+      <button class="pill" id="deckShuffle" type="button">Shuffle the tickets</button>
     </header>
     <div class="hand-of-cards" id="deckCards"></div>
   </section>
@@ -229,7 +230,7 @@
   </section>
 
   <!-- 8 · EDITORIAL: a page-turning magazine -->
-  <section class="world mags" id="mags" data-name="Page Turners" data-swatch="#ff77b7">
+  <section class="world mags" id="mags" data-name="Page Turners" data-swatch="#9b6bff">
     <header class="world-head">
       <h2 class="display">Page Turners</h2>
       <p>Three issues of a magazine that only exists here. <b>Turn the page.</b></p>
@@ -243,21 +244,66 @@
   </section>
 
   <!-- 5 · DESIGN CATALOGUE: a vending machine -->
-  <section class="world snacks" id="snacks" data-name="Snack Machine" data-swatch="#ffc414">
+  <section class="world snacks" id="snacks" data-name="Feed Blan!" data-swatch="#ffc414">
     <header class="world-head">
-      <h2 class="display">Pick Your Flavor</h2>
-      <p>Different designs, different flavors. <b>Pick one</b> and dig in.</p>
+      <h2 class="display">Feed Blan!</h2>
+      <p>Creativity runs on snacks. <b>Pick one</b> and see how Blan reacts.</p>
     </header>
-    <div class="machine">
-      <div class="glass" id="shelves"></div>
-      <div class="panel">
-        <output class="screen" id="screen">PICK YOUR DESIGN</output>
-        <div class="keys" id="keys"></div>
-        <span class="coin" aria-hidden="true">free forever</span>
+
+    <!-- Blan, what he says, and how the game is going -->
+    <div class="fb-stage">
+      <div class="fb-blan" id="fbBlan"><img id="fbImg" src="assets/mascot/jeans.webp" alt="Blan, waiting for a snack"></div>
+      <div class="fb-status">
+        <p class="fb-bubble" id="fbBubble" role="status" aria-live="polite">Psst… I’m hungry. Pick a snack!</p>
+        <div class="fb-meter" id="fbMeter">
+          <div class="fb-meter-top"><i class="fb-bolt" aria-hidden="true"></i><span class="fb-meter-title">Creative Energy</span><output id="fbEnergy">0%</output></div>
+          <div class="fb-battery" id="fbBattery" aria-hidden="true"></div>
+        </div>
+        <div class="fb-album">
+          <span class="fb-album-title">Snacks Collected</span>
+          <b id="fbCount">0/9</b>
+          <ul class="fb-slots" id="fbSlots" aria-hidden="true"></ul>
+        </div>
+        <button class="btn btn-ink fb-again" id="fbAgain" type="button" hidden>Play Again</button>
       </div>
-      <div class="tray" id="tray" aria-live="polite"><span class="tray-flap">PUSH</span></div>
     </div>
-    <img class="snacks-blan" src="assets/mascot/wow.webp" alt="" loading="lazy">
+
+    <!-- the vending machine -->
+    <div class="vend">
+      <img class="vend-plant vend-plant-l" src="assets/snacks/plant.webp" alt="" loading="lazy" aria-hidden="true">
+      <img class="vend-plant vend-plant-r" src="assets/snacks/plant.webp" alt="" loading="lazy" aria-hidden="true">
+      <div class="vend-unit">
+        <div class="vend-top" aria-hidden="true">
+          <svg class="vend-gable" viewBox="0 0 200 100" preserveAspectRatio="none" focusable="false">
+            <path class="roof" d="M4 100V40L30 4H170L196 40V100Z"/>
+            <rect class="label" x="4" y="46" width="192" height="52"/>
+            <path class="crease" d="M4 40H196M30 4V40M170 4V40"/>
+          </svg>
+          <i class="vend-lamps"><i></i><i></i><i></i></i>
+          <i class="vend-arrow"></i>
+          <p class="vend-sign">SNACK-O-MATIC</p>
+        </div>
+        <div class="vend-shell">
+          <div class="vend-body">
+            <div class="vend-window">
+              <div class="vend-grid" id="vendGrid"></div>
+              <i class="vend-glare" aria-hidden="true"></i>
+            </div>
+            <div class="vend-side">
+              <output class="vend-screen" id="vendScreen">PICK A SNACK</output>
+              <div class="vend-keys" id="vendKeys"></div>
+              <button class="vend-push" id="vendPush" type="button" disabled>PUSH</button>
+              <span class="vend-coin" aria-hidden="true">free forever</span>
+            </div>
+          </div>
+          <div class="vend-base">
+            <div class="vend-dispenser" id="vendDispenser" aria-hidden="true"></div>
+            <i class="vend-return" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="vend-feet" aria-hidden="true"><i></i><i></i></div>
+      </div>
+    </div>
   </section>
 
   <!-- 6 · IDENTITY: a messy desk -->
@@ -327,18 +373,17 @@
   </section>
 
   <!-- 10 · PRICE LIST -->
-  <section class="pricing" id="pricing" data-name="Price list" data-swatch="#2845f0">
+  <section class="pricing" id="pricing" data-name="Build Your Brief" data-swatch="#2845f0">
     <header class="price-head">
       <div>
-        <h2 class="display">Price <em>list</em></h2>
-        <p>Pick a service, choose a size, and watch your order slip fill up.</p>
+        <h2 class="display">Build Your <em>Brief.</em></h2>
+        <p id="briefIntro">Pick what you need, build your brief, and <span class="brief-loop">let’s make it happen.<svg class="brief-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span></p>
       </div>
       <div class="price-peek" aria-hidden="true"><img src="assets/scenes/price.webp" width="700" height="671" alt="" loading="lazy"></div>
       <div class="price-head-side">
-        <span class="price-sample" id="priceSample" hidden>Sample prices, ask for a final quote</span>
-        <div class="view-switch" role="group" aria-label="How to see the prices">
-          <button type="button" data-view="pick" aria-pressed="true">Pick &amp; mix</button>
-          <button type="button" data-view="all" aria-pressed="false">All prices</button>
+        <div class="view-switch" role="group" aria-label="How to see the services">
+          <button type="button" data-view="pick" aria-pressed="true">Build a Brief</button>
+          <button type="button" data-view="all" aria-pressed="false">All Services</button>
         </div>
       </div>
     </header>
@@ -353,35 +398,66 @@
             <h3 id="offerName"></h3>
             <p id="offerLine"></p>
           </div>
-          <fieldset class="sizes" id="sizes"><legend class="sr">Package size</legend></fieldset>
+          <fieldset class="sizes" id="sizes" hidden><legend class="sr">Package</legend></fieldset>
           <ul class="includes" id="includes"></ul>
           <div class="offer-foot">
-            <div>
-              <p class="offer-price" id="offerPrice" aria-live="polite"></p>
+            <div class="offer-count">
+              <p class="offer-label" id="offerLabel">Quantity</p>
+              <div class="qty qty-big">
+                <button type="button" id="qtyLess" aria-label="One less">−</button>
+                <output id="qtyNum" aria-live="polite">1</output>
+                <button type="button" id="qtyMore" aria-label="One more">+</button>
+              </div>
               <p class="offer-meta" id="offerMeta"></p>
             </div>
-            <button type="button" class="add-btn" id="addBtn">Add to order <span aria-hidden="true">+</span></button>
+            <button type="button" class="add-btn" id="addBtn">Add to Brief <span aria-hidden="true">+</span></button>
           </div>
         </div>
       </article>
 
       <div class="matrix-wrap" id="matrixWrap"><table class="matrix" id="matrix"></table></div>
 
-      <aside class="slip" id="slip" aria-label="Your order">
+      <aside class="slip" id="slip" aria-label="Your project brief">
         <div class="slot-bar" aria-hidden="true"></div>
         <div class="paper">
-          <header><strong>blancanvas</strong><span>order slip · <time id="slipDate"></time></span></header>
+          <header><strong>blancanvas</strong><span>your project brief · <time id="slipDate"></time></span></header>
           <ul class="slip-lines" id="slipLines"></ul>
-          <fieldset class="addons" id="addons"><legend>Extras</legend></fieldset>
-          <p class="slip-total"><span>Estimate</span><output id="slipTotal" aria-live="polite"></output></p>
+          <div class="brief-fields">
+            <label><span>Brand / Business Name <small>optional</small></span><input id="briefBrand" type="text" autocomplete="organization" maxlength="80"></label>
+            <label><span>Preferred Deadline <small>optional</small></span><button type="button" class="date-field" id="briefDeadline" aria-haspopup="dialog"><span id="deadlineText">Pick a date</span></button></label>
+          </div>
+          <fieldset class="addons" id="addons"><legend>Additional Requirements <small>optional</small></legend><textarea id="briefNotes" rows="2" maxlength="600" aria-label="Additional Requirements"></textarea></fieldset>
+          <p class="slip-total"><span>Selected Services</span><output id="slipCount" aria-live="polite">0</output></p>
           <div class="slip-actions" id="slipActions">
-            <button type="button" class="send-order" id="sendOrder">Send this order</button>
-            <button type="button" class="copy-order" id="copyOrder">Copy</button>
+            <button type="button" class="send-order" id="sendOrder">Send via WhatsApp</button>
+            <button type="button" class="copy-order" id="copyOrder">Copy Brief</button>
+            <button type="button" class="copy-order" id="resetBrief">Reset Brief</button>
           </div>
           <p class="slip-status" id="slipStatus" role="status"></p>
         </div>
       </aside>
     </div>
+    <p class="brief-note">Every project is unique. Pricing is discussed privately.</p>
+
+    <!-- the calendar for the preferred deadline -->
+    <dialog class="date-dialog" id="datePop" aria-label="Choose a preferred deadline">
+      <div class="dp">
+        <div class="dp-head"><span>Preferred Deadline</span><span class="dp-nav"><button type="button" id="dpPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" id="dpNext" aria-label="Next month"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></span></div>
+        <div class="dp-card">
+          <div class="dp-bar">
+            <select id="dpMonth" aria-label="Month"></select>
+            <select id="dpYear" aria-label="Year"></select>
+          </div>
+          <div class="dp-week" aria-hidden="true"><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span></div>
+          <div class="dp-grid" id="dpGrid" role="grid" aria-label="Days"></div>
+          <div class="dp-actions">
+            <button type="button" class="dp-ok" id="dpOk">Confirm</button>
+            <button type="button" class="dp-no" id="dpNo">Cancel</button>
+            <button type="button" class="dp-clear" id="dpClear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </section>
 
   <!-- 12 · CONTACT US -->
@@ -484,6 +560,7 @@
 <script src="js/core.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>
+<script src="js/feedblan.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/universe.js"></script>

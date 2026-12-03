@@ -23,61 +23,34 @@ window.BLAN = {
     ]
   },
 
-  /* PRICE LIST: every price, duration and revision count below is a SAMPLE.
-     Put your real numbers here, then set `sample` to false to remove the "sample prices" tags.
-     Each service needs one plan per tier, in the same order as `tiers`. */
-  pricing: {
-    sample: true,
-    currency: 'IDR',
-    locale: 'id-ID',
-    tiers: [
-      { name: 'Sketch', line: 'One clear idea' },
-      { name: 'Studio', line: 'Room to explore', pick: true },
-      { name: 'Splash', line: 'The whole world' }
-    ],
+  /* THE BRIEF BUILDER (the Services page). Pick what you need, set how many, and the brief fills up. There are no prices here on
+     purpose: they are agreed privately in chat. `deliverables` is what each one is, `imgs` the pictures that fan out on the card, `icon` and `tint` the little picture on its button.
+     Monthly Packages has `packages: true` and uses the three packages below instead of deliverables. */
+  brief: {
     services: [
-      { id: 'poster', name: 'Poster design', line: 'Event, campaign and art posters.',
-        imgs: ['assets/work/poster-jazz.webp', 'assets/work/poster-robot.webp', 'assets/work/poster-rain.webp'],
-        plans: [
-          { price: 350000, days: 3, revisions: 1, includes: ['1 concept', '1 poster size', 'Print and screen files'] },
-          { price: 750000, days: 5, revisions: 2, includes: ['2 concepts', '3 sizes', 'Custom lettering', 'Print and screen files'] },
-          { price: 1500000, days: 8, revisions: 3, includes: ['3 concepts', 'Full size set', 'Custom illustration', 'Animated version'] }
-        ] },
-      { id: 'packaging', name: 'Packaging', line: 'Boxes, cans, labels and pouches.',
-        imgs: ['assets/work/pack-fizz.webp', 'assets/work/pack-moon.webp', 'assets/work/pack-zap.webp'],
-        plans: [
-          { price: 1200000, days: 7, revisions: 1, includes: ['1 product', '1 concept', 'Print-ready dieline'] },
-          { price: 2800000, days: 12, revisions: 2, includes: ['Up to 3 variants', '2 concepts', 'Dielines', '3D mockups'] },
-          { price: 5500000, days: 20, revisions: 3, includes: ['Up to 6 variants', 'Mascot or illustration', 'Mockups and shelf view', 'Print supervision notes'] }
-        ] },
-      { id: 'identity', name: 'Brand identity', line: 'Logos, colours, type and the rules.',
-        imgs: ['assets/work/id-orbit.webp', 'assets/work/id-kopi.webp', 'assets/work/id-bloom.webp'],
-        plans: [
-          { price: 1500000, days: 7, revisions: 2, includes: ['Logo', 'Colour palette', 'Type pairing'] },
-          { price: 3500000, days: 14, revisions: 3, includes: ['Logo system', 'Mini brand guide', 'Business stationery', 'Social templates'] },
-          { price: 7500000, days: 25, revisions: 4, includes: ['Full identity system', 'Complete brand guide', 'Packaging or merch set', 'Launch kit'] }
-        ] },
-      { id: 'character', name: 'Character & mascot', line: 'A face and a personality for your brand.',
-        imgs: ['assets/work/char-noodle.webp', 'assets/work/char-pip.webp', 'assets/work/char-gusto.webp'],
-        plans: [
-          { price: 600000, days: 5, revisions: 1, includes: ['1 character', '1 pose', 'Transparent files'] },
-          { price: 1600000, days: 10, revisions: 2, includes: ['1 character', '5 poses', 'Expression sheet', 'Sticker pack'] },
-          { price: 3200000, days: 18, revisions: 3, includes: ['Character family', '10 poses', 'Character guide', 'Short animation'] }
-        ] },
-      { id: 'editorial', name: 'Editorial', line: 'Magazines, zines, books and reports.',
-        imgs: ['assets/work/mag-hunger.webp', 'assets/work/mag-hands.webp', 'assets/work/mag-noise.webp'],
-        plans: [
-          { price: 500000, days: 4, revisions: 1, includes: ['1 cover design', 'Print-ready file'] },
-          { price: 1750000, days: 10, revisions: 2, includes: ['Cover', 'Up to 16 pages', 'Layout grid and styles'] },
-          { price: 4000000, days: 20, revisions: 3, includes: ['Cover', 'Up to 48 pages', 'Illustrated openers', 'Digital edition'] }
-        ] }
+      { id: 'feed', icon: 'assets/services/s1.webp', tint: '#ffe9a8', name: 'Feed Design', detail: 'Single post', line: 'Single post designs for your social media feed.',
+        imgs: ['assets/work/pack-feed.webp', 'assets/work/concept-feed.webp', 'assets/work/deck-feed.webp'], deliverables: ['Single post design', 'Soft file'] },
+      { id: 'carousel', icon: 'assets/services/s2.webp', tint: '#cfe3ff', name: 'Carousel Design', detail: '4 slides per carousel', line: 'Swipeable carousels that tell a story slide by slide.',
+        imgs: ['assets/work/pack-feed.webp', 'assets/work/pack-story.webp', 'assets/work/concept-all.webp'], deliverables: ['4 slides per carousel', 'Soft file'] },
+      { id: 'story', icon: 'assets/services/s3.webp', tint: '#ffd9cf', name: 'Instastory Design', detail: 'Single story', line: 'Vertical story designs made for small screens.',
+        imgs: ['assets/work/pack-story.webp', 'assets/work/concept-story.webp', 'assets/work/deck-story.webp'], deliverables: ['Single story design', 'Soft file'] },
+      { id: 'banner', icon: 'assets/services/s4.webp', tint: '#d6f5e3', name: 'Social Media Banner', line: 'Banners and covers for your social media profiles.',
+        imgs: ['assets/work/pack-web.webp', 'assets/work/concept-web.webp', 'assets/work/deck-web.webp'], deliverables: ['Social media banner design', 'Soft file'] },
+      { id: 'poster', icon: 'assets/services/s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
+        imgs: ['assets/work/poster-jazz.webp', 'assets/work/poster-robot.webp', 'assets/work/poster-rain.webp'], deliverables: ['Poster design', 'Soft file'] },
+      { id: 'logo', icon: 'assets/services/s6.webp', tint: '#ffe0c2', name: 'Logo Design', detail: '2 logo concepts', line: 'A mark for your brand, with two concepts to choose from.',
+        imgs: ['assets/work/id-kopi.webp', 'assets/work/id-orbit.webp', 'assets/work/id-bloom.webp'], deliverables: ['2 logo concepts', 'Soft file'] },
+      { id: 'card', icon: 'assets/services/s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
+        imgs: ['assets/work/id-orbit.webp', 'assets/work/id-kopi.webp', 'assets/work/pack-all.webp'], deliverables: ['Business card design', 'Soft file'] },
+      { id: 'monthly', icon: 'assets/services/s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
+        imgs: ['assets/work/pack-all.webp', 'assets/work/deck-all.webp', 'assets/work/concept-all.webp'], deliverables: [] },
+      { id: 'custom', icon: 'assets/services/s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
+        imgs: ['assets/work/concept-all.webp', 'assets/work/pack-all.webp', 'assets/work/deck-all.webp'], deliverables: ['A design made to your own request'] }
     ],
-    // `percent` is added on the services total; `price` is a flat amount.
-    addons: [
-      { id: 'rush', name: 'Rush delivery', percent: 30 },
-      { id: 'source', name: 'Source files', price: 250000 },
-      { id: 'revision', name: 'Extra revision round', price: 150000 },
-      { id: 'social', name: 'Social media kit', price: 400000 }
+    packages: [
+      { name: 'Basic', line: '6 Feed Designs', includes: ['6 Feed Designs per month', 'Soft file', '2 revisions per week'] },
+      { name: 'Standard', line: '12 Feed Designs', includes: ['12 Feed Designs per month', '1 bonus Instagram Story per month', 'Soft file', '2 revisions per week'] },
+      { name: 'Premium', line: '18 Feed Designs', includes: ['18 Feed Designs per month', '2 bonus Instagram Stories per month', 'Soft file', '2 revisions per week'] }
     ]
   },
 
@@ -87,12 +60,12 @@ window.BLAN = {
     blan: ['assets/scenes/behind.webp', 'The person behind the canvas'],
     universe: ['assets/mascot/paint.webp', 'Five worlds in orbit'],
     posters: ['assets/work/poster-jazz.webp', 'Posters you can throw'],
-    snacks: ['assets/work/pack-feed.webp', 'Designs from a vending machine'],
+    snacks: ['assets/mascot/feed-love.webp', 'Snacks for Blan'],
     desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
     creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
     designdeck: ['assets/work/concept-feed.webp', 'A deck of designs to flip'],
     mags: ['assets/work/mag-hunger.webp', 'A magazine that turns'],
-    pricing: ['assets/work/pack-moon.webp', 'Services, packages and prices'],
+    pricing: ['assets/work/pack-all.webp', 'Build your project brief'],
     contact: ['assets/scenes/call.webp', 'Let’s make something'],
     journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
   },
@@ -151,31 +124,6 @@ window.BLAN = {
           magic: 'Type does the illustrating: umbrellas, puddles and one very cosy cat.' }
       ]
     },
-    snacks: {
-      label: 'Pick Your Flavor', kind: 'Design menu', color: '#ffc414', thumb: 'assets/work/pack-feed.webp',
-      projects: [
-        { code: 'A1', title: 'Feed Design', img: 'assets/work/pack-feed.webp', mood: 'neat, scroll-stopping',
-          alt: 'Phone showing a grid of colourful social media posts, with three post cards beside it',
-          spark: 'A feed is read as one picture first. Every post has to work alone and as part of the grid.',
-          mess: 'Colours, layouts and rhythm get shuffled until nine squares stop arguing.',
-          magic: 'A system of shapes and colours that keeps the brand recognisable at a glance.' },
-        { code: 'A2', title: 'Story Design', img: 'assets/work/pack-story.webp', mood: 'tall, quick, lively',
-          alt: 'Three phones fanned out, each showing a bold vertical story design',
-          spark: 'A story gets a few seconds, so one idea has to land before the next tap.',
-          mess: 'Big shapes, safe zones and thumbs in the way: all tested on a real screen.',
-          magic: 'Vertical layouts with a clear focal point and room for stickers and links.' },
-        { code: 'B1', title: 'Web Design', img: 'assets/work/pack-web.webp', mood: 'friendly, clickable',
-          alt: 'Laptop and phone showing the same colourful website layout',
-          spark: 'A website should feel like a place: easy to enter and fun to look around.',
-          mess: 'Wireframes first, then the same page squeezed and stretched for every screen.',
-          magic: 'Playful visuals on a tidy structure that works on laptop and phone alike.' },
-        { code: 'B2', title: 'All Works', img: 'assets/work/pack-all.webp', mood: 'a bit of everything',
-          alt: 'Flat lay of a poster, laptop, phone, business cards, stickers, packaging and a sketchbook',
-          spark: 'Can’t choose? This is the whole menu on one table.',
-          mess: 'Sketches, mock-ups and stickers all fighting for the same desk.',
-          magic: 'One creative voice across screens, print and everything in between.' }
-      ]
-    },
     desk: {
       label: 'Name Tags', kind: 'Brand identity', color: '#17a862', thumb: 'assets/work/id-orbit.webp',
       projects: [
@@ -222,7 +170,7 @@ window.BLAN = {
       ]
     },
     mags: {
-      label: 'Page Turners', kind: 'Editorial design', color: '#ff77b7', thumb: 'assets/work/mag-hunger.webp',
+      label: 'Page Turners', kind: 'Editorial design', color: '#9b6bff', thumb: 'assets/work/mag-hunger.webp',
       projects: [
         { title: 'Doodle 01: Hands', img: 'assets/work/mag-hands.webp', mood: 'inky fingers',
           alt: 'Magazine cover with a collage of a hand drawing itself',
@@ -254,18 +202,14 @@ window.BLAN = {
   /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the back are worked out
      from `portfolio.designs` below, so nothing here is typed in by hand. */
   deck: [
-    { fold: '#ffc414', tag: 'Social Media:', category: 'feed', code: 'A1', title: 'Feed Design', mood: 'Social Media · Feeds', img: 'assets/work/concept-feed.webp', button: 'Explore Feeds',
-      alt: 'Abstract golden silk in soft waves',
-      spark: 'A little creativity in every scroll.' },
-    { fold: '#ff4b2b', tag: 'Social Media:', category: 'story', code: 'A2', title: 'Instastory Design', mood: 'Social Media · Stories', img: 'assets/work/concept-story.webp', button: 'Explore Stories',
-      alt: 'Abstract red satin ribbons crossing over each other',
-      spark: 'Small screens, big impressions.' },
-    { fold: '#2fbf7a', tag: 'Websites:', category: 'web', code: 'B1', title: 'Web Design', mood: 'Websites · Digital Experiences', img: 'assets/work/concept-web.webp', button: 'Explore Websites',
-      alt: 'Abstract green silk in sweeping waves',
-      spark: 'Digital spaces with a little more personality.' },
-    { fold: '#ff77b7', tag: 'Portfolio:', category: 'all', code: 'B2', title: 'All Work', mood: 'The Complete Collection', img: 'assets/work/concept-all.webp', button: 'Explore All',
-      alt: 'Abstract pink silk in layered waves',
-      spark: 'A little bit of everything I’ve created.' }
+    { tint: '#ffc414', category: 'feed', badge: 'Most Loved', from: 'Social Media', fromSub: 'blan artboard', to: 'Feed Design', toSub: 'blan finishing',
+      note: 'A little creativity in every scroll.', button: 'View Details' },
+    { tint: '#ff4b2b', category: 'story', badge: 'Quick Hit', from: 'Social Media', fromSub: 'blan artboard', to: 'Instastory Design', toSub: 'blan story mode',
+      note: 'Small screens, big impressions.', button: 'View Details' },
+    { tint: '#2fbf7a', category: 'web', badge: 'Pixel Perfect', from: 'Websites', fromSub: 'blan artboard', to: 'Web Design', toSub: 'blan browser time',
+      note: 'Digital spaces with a little more personality.', button: 'View Details' },
+    { tint: '#ff77b7', category: 'all', badge: 'Full Set', from: 'Everything', fromSub: 'blan artboard', to: 'All Work', toSub: 'blan studio',
+      note: 'A little bit of everything I’ve created.', button: 'View Details' }
   ],
 
   /* PUBLISHED DESIGNS. Add one line per finished design and the Design Deck counts update by themselves:
@@ -277,12 +221,33 @@ window.BLAN = {
     designs: []
   },
 
+  /* FEED BLAN! (the vending machine game). Nine snacks in a 3 x 3 grid, read left to right, top to bottom: A1 A2 A3, B1 B2 B3, C1 C2 C3.
+     `pose` is the picture of Blan after eating it (a file in assets/mascot), `anim` the little dance (jitter, bounce, float, chomp,
+     slurp, fizz, shiver, wiggle), and `lines` the things he might say. One is picked at random. */
+  feed: {
+    start: 'Psst… I’m hungry. Pick a snack!',
+    idle: ['Still hungry… what else?', 'My creativity tank is waiting.', 'Another one? Please?'],
+    done: '9 out of 9! I’m officially full of ideas. Thank you!',
+    idlePose: 'jeans', donePose: 'feed-love',
+    items: [
+      { name: 'Coffee', pose: 'feed-buzz', anim: 'jitter', lines: ['Caffeine unlocked. I can see colours in HEX now!', 'One sip and my brain opened 47 tabs.', 'Is it normal to vibrate? Asking for a deadline.'] },
+      { name: 'Donut', pose: 'feed-love', anim: 'bounce', lines: ['Sweet! Now every layer is perfectly aligned.', 'A donut is just a circle tool with sprinkles.', 'Sprinkles on top, creativity on tap!'] },
+      { name: 'Matcha', pose: 'feed-zen', anim: 'float', lines: ['Zen mode: on. Even the kerning feels calm.', 'Matcha moment. Ctrl+Z for stress.', 'Breathe in, export out.'] },
+      { name: 'Pizza', pose: 'feed-chew', anim: 'chomp', lines: ['Pizza first, brand guidelines later.', 'Cheese pull level: infinite.', 'Best triangle tool ever made.'] },
+      { name: 'Noodles', pose: 'feed-chew', anim: 'slurp', lines: ['Slurp! Long noodles, longer to-do list.', 'Noodles: the original vector path.', 'Slurping at 60 frames per second.'] },
+      { name: 'Soda', pose: 'wow', anim: 'fizz', lines: ['BURP! Pardon my pixels.', 'Fizzy ideas incoming!', 'That hit like a hard refresh.'] },
+      { name: 'Ice Cream', pose: 'feed-freeze', anim: 'shiver', lines: ['Brain freeze! My ideas are in cold storage.', 'Too cold, too good. Save as: cone.psd.', 'Ooh, my forehead just lost its layers.'] },
+      { name: 'Burger', pose: 'feed-chew', anim: 'chomp', lines: ['A stack of layers I actually enjoy organising.', 'Big burger, bigger ideas.', 'Bun, patty, cheese. Grouped and named!'] },
+      { name: 'Cookies', pose: 'feed-love', anim: 'wiggle', lines: ['Crunch! Chips are just tiny dots of joy.', 'Cookies: the best kind of cache.', 'Accept all cookies. Yes, all of them.'] }
+    ]
+  },
+
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
     posters: { img: 'jeans', lines: ['Grab the top poster and yeet it sideways.', 'The fish in the hat says hello.'] },
-    snacks: { img: 'wow', lines: ['Letter first, then number. Or just tap a design.', 'B2 is the whole menu. Go big.'] },
+    snacks: { img: 'wow', lines: ['Letter, number, then PUSH.', 'Try them all. Blan is always hungry.'] },
     desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
-    designdeck: { img: 'jump', lines: ['Flip a card. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
+    designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     creatures: { img: 'jump', lines: ['Flip them over. Captain Rubbit is shy.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Tap the cover to turn the page.', 'Issue 03 is best read loudly.'] }
   }

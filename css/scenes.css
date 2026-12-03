@@ -25,40 +25,6 @@
 .stack-info h3 { font-weight: 800; font-stretch: 80%; font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1; }
 .stack-info p { max-width: 36ch; }
 
-/* ================= 5 · VENDING MACHINE ================= */
-/* words on top, Blan filling the rest of the left column, the machine on the right */
-.snacks { --bg: var(--sun); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr); grid-template-rows: auto 1fr; grid-template-areas: "head machine" "blan machine"; align-items: start; gap: 1.2rem 2.5rem; }
-.snacks .world-head { grid-area: head; container-type: inline-size; }
-.snacks .machine { grid-area: machine; }
-.snacks .display { font-family: var(--chunk); font-weight: 400; font-stretch: normal; line-height: 1.05; font-size: min(18.5cqi, 13svh, 7.4rem); }
-/* sized by the room left over: never so small it gets lost, never taller than two thirds of the screen */
-.snacks-blan { grid-area: blan; align-self: end; justify-self: center; width: 100%; height: 100%; min-height: min(48svh, 420px); max-height: min(64svh, 700px); margin-bottom: -1.2rem; contain: size; object-fit: contain; object-position: 64% bottom; filter: drop-shadow(0 16px 14px rgb(0 0 0 / .22)); pointer-events: none; }
-.machine { display: grid; grid-template-columns: minmax(0, 1fr) 190px; grid-template-areas: "glass panel" "tray tray"; gap: 1.1rem; width: 100%; max-width: clamp(520px, 80svh, 800px); justify-self: end; padding: clamp(.9rem, 2vw, 1.6rem); background: var(--tomato); border: 4px solid var(--ink); border-radius: 44px 44px 18px 18px; box-shadow: 14px 14px 0 var(--ink); }
-.glass { grid-area: glass; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; padding: .9rem; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / .55) 41% 47%, transparent 48%), #d9ecff; border: 4px solid var(--ink); border-radius: 24px; }
-.slot { display: flex; flex-direction: column; gap: .45rem; padding: 0 0 .5rem; border: 0; border-bottom: 7px solid var(--ink); background: none; }
-.slot-art { display: block; overflow: hidden; border-radius: 14px; border: 2.5px solid var(--ink); }
-.slot img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: scale .35s var(--spring), rotate .35s var(--spring); }
-.slot:hover img { scale: 1.1; rotate: -3deg; }
-.slot-code { display: flex; align-items: center; gap: .5rem; text-align: left; line-height: 1.1; }
-.slot-code b { padding: .1rem .45rem; background: var(--ink); color: var(--paper); border-radius: 6px; }
-.slot-code small { font-weight: 700; font-size: .85rem; }
-.slot.vending .slot-art { animation: vend .8s ease-in forwards; }
-@keyframes vend { 10%, 30%, 50% { translate: -5px 0; rotate: -3deg; } 20%, 40% { translate: 5px 0; rotate: 3deg; } 100% { translate: 0 130%; rotate: 20deg; opacity: 0; } }
-.panel { grid-area: panel; display: flex; flex-direction: column; gap: 1rem; align-items: stretch; }
-.screen { display: grid; place-items: center; min-height: 86px; padding: .5rem; text-align: center; font: 800 1.15rem/1.2 ui-monospace, Menlo, monospace; color: var(--lime); background: var(--ink); border-radius: 12px; }
-.keys { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
-.key { aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); font: 800 1.8rem/1 var(--sans); box-shadow: 0 6px 0 var(--ink); }
-.key:active { translate: 0 6px; box-shadow: none; }
-.coin { margin-top: auto; align-self: center; font: 1.3rem/1 var(--hand); padding: .5rem .9rem; background: var(--sun); border: 3px solid var(--ink); border-radius: 99px; rotate: -6deg; }
-.tray { grid-area: tray; position: relative; display: grid; place-items: center; min-height: 138px; padding: .8rem; background: var(--ink); border-radius: 16px; }
-.tray-flap { color: rgb(255 254 251 / .45); font-weight: 800; font-size: 1.6rem; letter-spacing: .5em; }
-.tray:has(.drop) .tray-flap { display: none; }
-.drop { display: flex; align-items: center; gap: 1rem; width: min(100%, 420px); padding: .6rem; text-align: left; background: var(--paper); border: 0; border-radius: 14px; animation: drop .7s cubic-bezier(.3, 1.7, .5, 1); }
-.drop img { width: 100px; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-.drop span { display: flex; flex-direction: column; }
-.drop b { font: 400 1.3rem/1.4 var(--chunk); }
-.drop small { font: 1.15rem/1.2 var(--hand); }
-@keyframes drop { from { translate: 0 -140px; rotate: -14deg; opacity: 0; } }
 
 /* ================= 6 · DESK ================= */
 .desk-world { --bg: var(--leaf); }
@@ -106,7 +72,7 @@
 .back .pill { min-height: 36px; padding-inline: .75rem; font-size: .8rem; }
 
 /* ================= 8 · MAGAZINE ================= */
-.mags { --bg: var(--pink); display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 6.5rem; padding-bottom: 2rem; overflow-x: clip; }
+.mags { --bg: #9b6bff; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 6.5rem; padding-bottom: 2rem; overflow-x: clip; }
 .mags .world-head { align-items: center; text-align: center; gap: .6rem; }
 .mags .world-head p { max-width: 60ch; }
 .mags .display { font: 400 clamp(3rem, min(9vw, 12svh), 8rem)/1.1 var(--chunk); color: var(--paper); }
@@ -135,11 +101,6 @@
   .stack-wrap { grid-area: stack; }
   .stack-info { grid-area: info; }
   .stack { width: min(380px, 48vw); }
-  /* one column: Blan stands beside the words, above the machine */
-  .snacks { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "head blan" "machine machine"; }
-  .snacks .world-head { align-self: center; }
-  .snacks-blan { width: clamp(130px, 22vw, 210px); height: clamp(320px, 46vw, 440px); min-height: 0; max-height: none; margin: 0 2vw 0 0; object-position: bottom; }
-  .machine { justify-self: center; }
   .hand-of-cards { flex-wrap: wrap; row-gap: 2rem; }
   .card { width: min(270px, 40vw); rotate: calc(var(--fan) * 2deg); translate: 0; }
 }
@@ -157,17 +118,6 @@
   .stack { width: min(340px, 72vw); margin-top: 1rem; }
   .stack-info { align-items: center; text-align: center; }
 
-  .snacks { gap: .6rem; }
-  .snacks .display { font-size: min(21cqi, 5rem); }
-  .snacks .world-head p { max-width: 20ch; }
-  .snacks-blan { width: clamp(78px, 26vw, 150px); height: clamp(230px, 68vw, 340px); margin-right: 0; }
-  .machine { grid-template-columns: minmax(0, 1fr); grid-template-areas: "glass" "panel" "tray"; box-shadow: 8px 8px 0 var(--ink); margin-top: 1rem; }
-  .glass { gap: .6rem; padding: .6rem; }
-  .slot-code small { font-size: .74rem; }
-  .panel { display: grid; grid-template-columns: 1fr; }
-  .screen { min-height: 58px; }
-  .keys { grid-template-columns: repeat(4, 1fr); }
-  .coin { display: none; }
 
   .desk-world .world-head { grid-template-columns: 1fr; justify-items: start; }
   .desk { height: 1120px; }

@@ -1,96 +1,99 @@
-/* The price list: pick a service and a size, or read the whole table. Both feed one order slip. */
+/* The brief builder: pick what you need, set how many, and watch your project brief fill up. Both views feed one brief.
+   Nothing here talks about money: prices are agreed privately in chat. */
 (() => {
   const B = window.Blancanvas;
   const { $, $$, el, calm, clamp, blip, confetti } = B;
-  const P = BLAN.pricing, C = BLAN.contact;
-
-  const money = new Intl.NumberFormat(P.locale, { style: 'currency', currency: P.currency, maximumFractionDigits: 0 });
-  const fmt = (n) => money.format(n).replace(/ /g, ' ');
+  const P = BLAN.brief, C = BLAN.contact;
   const body = $('#priceBody');
+  const LIMIT = 99, MONTHS = 12;
 
   let service = 0;
-  let tier = Math.max(0, P.tiers.findIndex((t) => t.pick));
-  const order = []; // { s: service index, t: tier index, qty }
-  const extras = new Set();
+  let pkg = 0;
+  let amount = 1;   // how many, or how many months for a monthly package
+  const order = []; // { s: service index, p: package index or -1, qty, note }
 
-  $('#priceSample').hidden = !P.sample;
+  const isMonthly = (s) => Boolean(s.packages);
+  const planOf = (l) => (l.p >= 0 ? P.packages[l.p] : null);
+  const unitWord = (l) => (l.p >= 0 ? (l.qty === 1 ? 'month' : 'months') : '');
+  const detailOf = (l) => {
+    const s = P.services[l.s];
+    return l.p >= 0 ? `${planOf(l).name} package · ${l.qty} ${unitWord(l)}` : '';
+  };
+  const needsOf = (l) => (l.p >= 0 ? planOf(l).includes : P.services[l.s].deliverables);
 
   /* ---------- service menu ---------- */
   const menu = $('#services');
   P.services.forEach((s, i) => {
     const b = el('button', { type: 'button', class: 'dish' },
-      el('img', { src: s.imgs[0], alt: '', loading: 'lazy' }),
-      el('span', {}, el('b', { text: s.name }), el('small', { text: `from ${fmt(Math.min(...s.plans.map((p) => p.price)))}` })),
+      el('img', { class: 'icon', src: s.icon, alt: '', loading: 'lazy', style: `--tile: ${s.tint}` }),
+      el('span', {}, el('b', { text: s.name })),
       el('i', { text: '→', 'aria-hidden': 'true' }));
-    b.addEventListener('click', () => { service = i; show(true); });
+    b.addEventListener('click', () => { service = i; pkg = 0; amount = 1; show(true); });
     menu.append(b);
   });
 
-  /* ---------- package sizes ---------- */
+  /* ---------- monthly package choices (only shown for Monthly Packages) ---------- */
   const sizes = $('#sizes');
-  const sizeInputs = P.tiers.map((t, i) => {
-    const input = el('input', { type: 'radio', name: 'size', value: String(i), checked: i === tier });
-    const price = el('small');
-    const label = el('label', {}, input, el('span', {}, el('b', { text: t.name }), price));
-    if (t.pick) label.append(el('em', { text: 'Blan’s pick' }));
-    input.addEventListener('change', () => { tier = i; show(false); });
+  const sizeInputs = P.packages.map((p, i) => {
+    const input = el('input', { type: 'radio', name: 'size', value: String(i), checked: i === pkg });
+    const label = el('label', {}, input, el('span', {}, el('b', { text: p.name }), el('small', { text: p.line })));
+    input.addEventListener('change', () => { pkg = i; show(false); });
     sizes.append(label);
-    return { input, price };
+    return input;
   });
 
-  // The big number counts from the old price to the new one.
-  const priceNode = $('#offerPrice');
-  let shown = 0, frame = 0;
-  function roll(to) {
-    cancelAnimationFrame(frame);
-    if (calm.matches || !shown) { shown = to; priceNode.textContent = fmt(to); return; }
-    const from = shown, start = performance.now();
-    const step = (now) => {
-      const k = clamp((now - start) / 420, 0, 1), eased = 1 - (1 - k) ** 3;
-      shown = Math.round((from + (to - from) * eased) / 1000) * 1000;
-      if (k === 1) shown = to;
-      priceNode.textContent = fmt(shown);
-      if (k < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-  }
-
-  const art = $('#offerArt');
+  /* ---------- the middle panel ---------- */
+  const art = $('#offerArt'), qtyNum = $('#qtyNum'), qtyLess = $('#qtyLess'), qtyMore = $('#qtyMore');
   function show(newService) {
-    const s = P.services[service], plan = s.plans[tier];
+    const s = P.services[service], monthly = isMonthly(s);
     $$('.dish', menu).forEach((b, i) => b.setAttribute('aria-pressed', i === service));
-    if (newService || !art.children.length) {
-      art.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' })));
-    }
-    // A bigger package fans out more pieces of work.
-    [...art.children].forEach((img, i) => img.classList.toggle('in', i <= tier));
-    art.dataset.count = tier + 1;
+    if (newService || !art.children.length) art.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' })));
+    [...art.children].forEach((img) => img.classList.add('in'));
+    art.dataset.count = art.children.length;
     $('#offerName').textContent = s.name;
     $('#offerLine').textContent = s.line;
-    sizeInputs.forEach((x, i) => { x.input.checked = i === tier; x.price.textContent = fmt(s.plans[i].price); });
-    $('#includes').replaceChildren(...plan.includes.map((t) => el('li', { text: t })));
-    $('#offerMeta').textContent = `about ${plan.days} working days · ${plan.revisions} revision${plan.revisions > 1 ? 's' : ''}`;
-    roll(plan.price);
+    sizes.hidden = !monthly;
+    sizeInputs.forEach((input, i) => { input.checked = i === pkg; });
+    const items = monthly ? P.packages[pkg].includes : s.deliverables;
+    $('#includes').replaceChildren(...items.map((t) => el('li', { text: t })));
+    $('#offerLabel').textContent = monthly ? 'Package duration' : 'Quantity';
+    qtyNum.textContent = monthly ? `${amount} ${amount === 1 ? 'month' : 'months'}` : String(amount);
+    qtyNum.classList.toggle('long', monthly);
+    $('#offerMeta').textContent = monthly ? 'Pick a package, then how many months.' : '';
   }
+  const bump = (delta) => {
+    const monthly = isMonthly(P.services[service]);
+    amount = clamp(amount + delta, 1, monthly ? MONTHS : LIMIT);
+    show(false);
+  };
+  qtyLess.addEventListener('click', () => bump(-1));
+  qtyMore.addEventListener('click', () => bump(1));
 
-  /* ---------- the full table ---------- */
+  /* ---------- the all-services view ---------- */
   const table = $('#matrix');
-  table.append(el('caption', { class: 'sr', text: 'All services and package prices. Press a price to add it to your order.' }));
+  table.append(el('caption', { class: 'sr', text: 'All services. Press a button to add one to your brief.' }));
   table.append(el('thead', {}, el('tr', {},
     el('th', { scope: 'col', text: 'Service' }),
-    ...P.tiers.map((t) => el('th', { scope: 'col' }, el('b', { text: t.name }), el('small', { text: t.line }))))));
+    el('th', { scope: 'col' }, el('b', { text: 'What you get' })),
+    el('th', { scope: 'col' }, el('b', { text: 'Add' })))));
   const tbody = el('tbody');
   P.services.forEach((s, i) => {
-    const row = el('tr', {}, el('th', { scope: 'row' }, el('img', { src: s.imgs[0], alt: '', loading: 'lazy' }), el('span', { text: s.name })));
-    s.plans.forEach((plan, t) => {
-      const b = el('button', { type: 'button', 'aria-label': `Add ${s.name}, ${P.tiers[t].name}, ${fmt(plan.price)}` },
-        el('b', { text: fmt(plan.price) }), el('small', { text: `${plan.days} days · ${plan.revisions} rev.` }), el('i', { text: '+', 'aria-hidden': 'true' }));
-      b.addEventListener('click', () => add(i, t, b));
-      const cell = el('td', {}, b);
-      cell.dataset.tier = P.tiers[t].name;
-      row.append(cell);
-    });
-    tbody.append(row);
+    const what = el('td', { class: 'what' }, ...(isMonthly(s) ? P.packages.map((p) => el('span', {}, el('b', { text: `${p.name}: ` }), p.line)) : s.deliverables.map((d) => el('span', { text: d }))));
+    what.dataset.tier = 'What you get';
+    const add = el('td', { class: 'add' });
+    add.dataset.tier = 'Add';
+    if (isMonthly(s)) {
+      P.packages.forEach((p, k) => {
+        const b = el('button', { type: 'button', 'aria-label': `Add Monthly Packages, ${p.name}` }, el('b', { text: p.name }), el('i', { text: '+', 'aria-hidden': 'true' }));
+        b.addEventListener('click', () => addLine(i, k, 1, b));
+        add.append(b);
+      });
+    } else {
+      const b = el('button', { type: 'button', 'aria-label': `Add ${s.name} to brief` }, el('b', { text: 'Add to Brief' }), el('i', { text: '+', 'aria-hidden': 'true' }));
+      b.addEventListener('click', () => addLine(i, -1, 1, b));
+      add.append(b);
+    }
+    tbody.append(el('tr', {}, el('th', { scope: 'row' }, el('img', { class: 'icon', src: s.icon, alt: '', loading: 'lazy', style: `--tile: ${s.tint}` }), el('span', { text: s.name })), what, add));
   });
   table.append(tbody);
 
@@ -100,99 +103,178 @@
     B.requestScroll();
   }));
 
-  /* ---------- order slip ---------- */
-  const lines = $('#slipLines'), total = $('#slipTotal'), status = $('#slipStatus');
+  /* ---------- the project brief (the slip) ---------- */
+  const lines = $('#slipLines'), count = $('#slipCount'), status = $('#slipStatus');
+  const brand = $('#briefBrand'), deadline = $('#briefDeadline'), notes = $('#briefNotes');
+  let due = ''; // the preferred deadline as YYYY-MM-DD, or nothing
+  const sendBtn = $('#sendOrder'), copyBtn = $('#copyOrder'), resetBtn = $('#resetBrief');
   $('#slipDate').textContent = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date());
-
-  P.addons.forEach((a) => {
-    const input = el('input', { type: 'checkbox', value: a.id });
-    input.addEventListener('change', () => { input.checked ? extras.add(a.id) : extras.delete(a.id); render(); });
-    $('#addons').append(el('label', {}, input,
-      el('span', {}, el('b', { text: a.name }), el('small', { text: a.percent ? `+${a.percent}%` : `+${fmt(a.price)}` }))));
-  });
-
-  const subtotal = () => order.reduce((n, l) => n + P.services[l.s].plans[l.t].price * l.qty, 0);
-  const extraCost = (a) => (a.percent ? Math.round(subtotal() * a.percent / 100) : a.price);
-  // Extras only count once there is something to add them to.
-  const grandTotal = () => (order.length ? subtotal() + P.addons.filter((a) => extras.has(a.id)).reduce((n, a) => n + extraCost(a), 0) : 0);
 
   function stepper(line, index, delta, label, text) {
     const b = el('button', { type: 'button', text, 'aria-label': `${label} ${P.services[line.s].name}` });
     b.addEventListener('click', () => {
-      line.qty += delta;
-      if (line.qty < 1) order.splice(index, 1);
-      line.qty = Math.min(line.qty, 20);
+      line.qty = clamp(line.qty + delta, 1, line.p >= 0 ? MONTHS : LIMIT);
       render();
       // Rebuilding the list would drop keyboard focus, so hand it back.
-      const again = lines.children[Math.min(index, order.length - 1)]?.querySelectorAll('button')[delta > 0 ? 1 : 0];
-      (again || $('#addBtn')).focus({ preventScroll: true });
+      lines.children[index]?.querySelectorAll('.qty button')[delta > 0 ? 1 : 0]?.focus({ preventScroll: true });
     });
     return b;
   }
+  function remove(index) {
+    order.splice(index, 1);
+    render();
+    (lines.children[Math.min(index, order.length - 1)]?.querySelector('.drop') || $('#addBtn')).focus({ preventScroll: true });
+    blip(300, 0.08);
+  }
 
+  // The notes box starts as one line and grows with what is typed.
+  const fit = (box) => { box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight + 2, 110)}px`; };
   function render() {
     lines.replaceChildren(...order.map((l, i) => {
       const s = P.services[l.s];
-      const li = el('li', {},
-        el('div', {}, el('b', { text: s.name }), el('small', { text: `${P.tiers[l.t].name} · ${fmt(s.plans[l.t].price * l.qty)}` })),
-        el('span', { class: 'qty' }, stepper(l, i, -1, 'One less', '−'), el('output', { text: String(l.qty) }), stepper(l, i, 1, 'One more', '+')));
-      return li;
+      const gone = el('button', { type: 'button', class: 'drop', text: '×', 'aria-label': `Remove ${s.name}` });
+      gone.addEventListener('click', () => remove(i));
+      // A box for notes about this one: size, theme, the words on it, anything you already know.
+      const note = el('textarea', { class: 'line-note', rows: '1', maxlength: '300', placeholder: 'Notes: size, theme, text…', 'aria-label': `Notes for ${s.name}` });
+      note.value = l.note || '';
+      note.addEventListener('input', () => { l.note = note.value; fit(note); });
+      return el('li', {},
+        el('div', {}, el('b', { text: s.name }), detailOf(l) ? el('small', { text: detailOf(l) }) : ''),
+        el('span', { class: 'qty' }, stepper(l, i, -1, 'One less', '−'), el('output', { text: String(l.qty) }), stepper(l, i, 1, 'One more', '+'), gone),
+        note);
     }));
-    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'assets/mascot/think.webp', alt: '' }), el('p', { text: 'Your slip is blank. Add a service to start.' })));
-    total.textContent = fmt(grandTotal());
-    $('#sendOrder').disabled = $('#copyOrder').disabled = !order.length;
-    const wa = $('#waOrder');
-    if (wa) wa.toggleAttribute('aria-disabled', !order.length);
+    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'assets/mascot/think.webp', alt: '' }), el('p', { text: 'Your brief is blank. Add a service to get started!' })));
+    $$('.line-note', lines).forEach(fit);
+    count.textContent = String(order.length);
+    sendBtn.disabled = copyBtn.disabled = !order.length;
+    resetBtn.disabled = !order.length && !brand.value && !due && !notes.value;
   }
 
-  function add(s, t, from) {
-    const found = order.find((l) => l.s === s && l.t === t);
-    if (found) found.qty = Math.min(found.qty + 1, 20); else order.push({ s, t, qty: 1 });
+  function addLine(s, p, qty, from) {
+    const found = order.find((l) => l.s === s && l.p === p);
+    const cap = p >= 0 ? MONTHS : LIMIT;
+    if (found) found.qty = Math.min(found.qty + qty, cap); else order.push({ s, p, qty, note: '' });
     render();
     lines.lastElementChild?.scrollIntoView({ block: 'nearest' });
-    status.textContent = `${P.services[s].name} (${P.tiers[t].name}) added. Estimate ${fmt(grandTotal())}.`;
+    const name = P.services[s].name;
+    status.textContent = `${name}${p >= 0 ? ` (${P.packages[p].name})` : ''} added. ${order.length} selected.`;
     blip(660, 0.12);
     const r = from.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top, 28);
     $('#slip').classList.remove('printed'); void $('#slip').offsetWidth; $('#slip').classList.add('printed');
   }
-  // On phones the slip sits further down, so the button itself confirms the tap.
+  // On phones the brief sits further down, so the button itself confirms the tap.
   const addBtn = $('#addBtn');
   let confirming;
   addBtn.addEventListener('click', () => {
-    add(service, tier, addBtn);
+    addLine(service, isMonthly(P.services[service]) ? pkg : -1, amount, addBtn);
     clearTimeout(confirming);
-    addBtn.firstChild.textContent = 'Added to your slip ';
-    confirming = setTimeout(() => { addBtn.firstChild.textContent = 'Add to order '; }, 1500);
+    addBtn.firstChild.textContent = 'Added to your brief ';
+    confirming = setTimeout(() => { addBtn.firstChild.textContent = 'Add to Brief '; }, 1500);
   });
+  [brand, notes].forEach((f) => f.addEventListener('input', render));
 
-  function summary() {
-    const rows = order.map((l) => `- ${P.services[l.s].name}, ${P.tiers[l.t].name} x${l.qty}: ${fmt(P.services[l.s].plans[l.t].price * l.qty)}`);
-    const plus = P.addons.filter((a) => extras.has(a.id)).map((a) => `- ${a.name}: ${fmt(extraCost(a))}`);
-    return ['Hi Blancanvas, I would like to order:', ...rows, ...(plus.length ? ['', 'Extras:', ...plus] : []), '', `Estimate: ${fmt(grandTotal())}`,
-      ...(P.sample ? ['(sample prices)'] : [])].join('\n');
-  }
-
-  $('#sendOrder').addEventListener('click', () => {
-    status.textContent = 'Your mail app should open with the order ready to send.';
-    location.href = `mailto:${C.email}?subject=${encodeURIComponent('Order request')}&body=${encodeURIComponent(summary())}`;
-  });
-  $('#copyOrder').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(summary()); status.textContent = 'Order copied. Paste it into any chat.'; }
-    catch { status.textContent = 'Copying is blocked here. Use “Send this order” instead.'; }
-  });
-
-  // A WhatsApp button appears only when a real number is configured.
-  if (!/x/i.test(C.whatsapp) && /\d{8,}/.test(C.whatsapp.replace(/\D/g, ''))) {
-    // A button rather than a link, so the number never shows on hover.
-    const wa = el('button', { type: 'button', id: 'waOrder', class: 'wa-order', text: 'Order via WhatsApp' });
-    wa.toggleAttribute('aria-disabled', !order.length);
-    wa.addEventListener('click', () => {
-      if (!order.length) { status.textContent = 'Add a service first.'; return; }
-      window.open(`https://wa.me/${C.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(summary())}`, '_blank', 'noopener');
+  /* ---------- the message ---------- */
+  const when = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`));
+  function message() {
+    const out = ['Hi Blancanvas! I would like to start a project. Here is my brief:', ''];
+    if (brand.value.trim()) out.push(`Brand / Business: ${brand.value.trim()}`);
+    if (due) out.push(`Preferred deadline: ${when(due)}`);
+    if (brand.value.trim() || due) out.push('');
+    out.push('Selected services:');
+    order.forEach((l, i) => {
+      const s = P.services[l.s];
+      const head = l.p >= 0 ? `${s.name}, ${planOf(l).name} package for ${l.qty} ${unitWord(l)}` : `${s.name} x${l.qty}`;
+      out.push(`${i + 1}. ${head}`, ...needsOf(l).map((d) => `   - ${d}`));
+      if ((l.note || '').trim()) out.push(`   Notes: ${l.note.trim().replace(/\s*\n\s*/g, ' ')}`);
     });
-    $('#slipActions').prepend(wa);
+    if (notes.value.trim()) out.push('', 'Additional requirements:', notes.value.trim());
+    out.push('', 'Looking forward to hearing from you. Thank you!');
+    return out.join('\n');
   }
+
+  const number = C.whatsapp.replace(/\D/g, '');
+  const live = !/x/i.test(C.whatsapp) && /\d{8,}/.test(number);
+  sendBtn.addEventListener('click', () => {
+    if (!order.length) { status.textContent = 'Add a service first.'; return; }
+    if (!live) { status.textContent = 'WhatsApp is not set up yet. Use Copy Brief and paste it into any chat.'; return; }
+    // The number stays out of the page: the chat only opens on click, with the message ready but not sent.
+    window.open(`https://wa.me/${number}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
+    status.textContent = 'WhatsApp should open with your brief ready to send.';
+  });
+  copyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(message()); status.textContent = 'Brief copied. Paste it into any chat.'; }
+    catch { status.textContent = 'Copying is blocked here. Use Send via WhatsApp instead.'; }
+  });
+  resetBtn.addEventListener('click', () => {
+    order.length = 0;
+    brand.value = notes.value = '';
+    setDue('');
+    render();
+    status.textContent = 'Brief cleared.';
+    blip(260, 0.1);
+  });
+
+  /* ---------- the calendar for the preferred deadline ---------- */
+  const pop = $('#datePop'), grid = $('#dpGrid'), monthSel = $('#dpMonth'), yearSel = $('#dpYear');
+  const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
+  let view = { y: 0, m: 0 }, picked = '';
+  const thisYear = new Date().getFullYear();
+  NAMES.forEach((n, i) => monthSel.append(el('option', { value: String(i), text: n.slice(0, 3) })));
+  for (let y = thisYear; y <= thisYear + 3; y++) yearSel.append(el('option', { value: String(y), text: String(y) }));
+
+  function setDue(value) {
+    due = value;
+    $('#deadlineText').textContent = value ? when(value) : 'Pick a date';
+    deadline.classList.toggle('set', Boolean(value));
+    render();
+  }
+  function drawMonth() {
+    monthSel.value = String(view.m); yearSel.value = String(view.y);
+    const first = new Date(view.y, view.m, 1), lead = (first.getDay() + 6) % 7; // weeks start on Monday
+    const days = new Date(view.y, view.m + 1, 0).getDate(), t = today();
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(el('span', { class: 'out' }));
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(view.y, view.m, d), key = iso(date), past = date < t;
+      const b = el('button', { type: 'button', text: String(d), 'aria-label': when(key), 'aria-pressed': String(key === picked) });
+      if (past) b.disabled = true;
+      if (key === picked) b.classList.add('on');
+      if (key === iso(t)) b.classList.add('today');
+      b.addEventListener('click', () => { picked = key; drawMonth(); });
+      cells.push(b);
+    }
+    while (cells.length % 7) cells.push(el('span', { class: 'out' }));
+    grid.replaceChildren(...cells);
+    $('#dpPrev').disabled = view.y === thisYear && view.m <= new Date().getMonth();
+  }
+  const moveMonth = (delta) => {
+    const d = new Date(view.y, view.m + delta, 1);
+    if (d.getFullYear() < thisYear || d.getFullYear() > thisYear + 3) return;
+    view = { y: d.getFullYear(), m: d.getMonth() };
+    drawMonth();
+  };
+  deadline.addEventListener('click', () => {
+    picked = due;
+    const start = due ? new Date(`${due}T12:00:00`) : new Date();
+    view = { y: Math.max(start.getFullYear(), thisYear), m: start.getMonth() };
+    drawMonth();
+    pop.showModal();
+    (grid.querySelector('.on, .today:not(:disabled), button:not(:disabled)') || $('#dpNo')).focus({ preventScroll: true });
+  });
+  $('#dpPrev').addEventListener('click', () => moveMonth(-1));
+  $('#dpNext').addEventListener('click', () => moveMonth(1));
+  monthSel.addEventListener('change', () => { view.m = Number(monthSel.value); drawMonth(); });
+  yearSel.addEventListener('change', () => { view.y = Number(yearSel.value); drawMonth(); });
+  $('#dpOk').addEventListener('click', () => { setDue(picked); pop.close(); deadline.focus({ preventScroll: true }); blip(520, 0.1); });
+  $('#dpNo').addEventListener('click', () => { pop.close(); deadline.focus({ preventScroll: true }); });
+  $('#dpClear').addEventListener('click', () => { picked = ''; setDue(''); pop.close(); deadline.focus({ preventScroll: true }); });
+
+  // The loop round "let's make it happen." is drawn the first time the line scrolls into view.
+  const intro = $('#briefIntro');
+  if (intro) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { intro.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.8 }).observe(intro);
 
   show(true);
   render();
