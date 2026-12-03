@@ -1,10 +1,10 @@
-/* ================= THE DESIGN DECK: concept cards =================
-   Only the deck on page two (#deckCards). Each card is a clean white concept card: a rounded header of abstract silk with a notch
-   that carries the case code, a big bold title and a quiet grey line underneath. The row is staggered, a little abstract but orderly.
-   The flip, the shuffle and the Explore buttons are untouched. */
+/* ================= THE DESIGN DECK: four boarding-pass tickets =================
+   Only page two (#designdeck). Each ticket has just three colours: its own tint, warm cream and ink. There is no flipping:
+   everything is printed on the front. They print in one by one, a little pointer rides along the route, and the title is
+   circled by hand the first time the tickets scroll into view. */
 #designdeck { position: relative; overflow: hidden; }
 #designdeck > * { position: relative; z-index: 1; }
-/* abstract shapes drifting behind the cards: a ring, a disc and a scatter of dots */
+/* abstract shapes drifting behind the tickets: a ring, a disc and a scatter of dots */
 #designdeck::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(circle at 5% 84%, transparent 0 150px, rgb(255 255 255 / .28) 151px 153px, transparent 154px),
@@ -13,47 +13,77 @@
     radial-gradient(circle at 88% 78%, rgb(255 196 20 / .9) 0 9px, transparent 10px),
     radial-gradient(circle at 12% 24%, rgb(255 75 43 / .9) 0 7px, transparent 8px),
     radial-gradient(circle, rgb(255 255 255 / .16) 1.2px, transparent 1.8px) 0 0 / 28px 28px; }
+#designdeck .world-head p { color: #fffaf0; text-shadow: 0 2px 0 rgb(16 28 99 / .35); }
 
-#deckCards { gap: clamp(1rem, 2.2vw, 2rem); padding-top: 2rem; padding-bottom: 6rem; align-items: flex-start; }
-#deckCards .card { --fold: #ffc414; --tilt: 0deg; position: relative; width: clamp(220px, 21vw, 300px); aspect-ratio: 4 / 5; container-type: inline-size; rotate: var(--tilt); translate: none; }
-#deckCards .card:nth-child(1) { --tilt: -2deg; }
-#deckCards .card:nth-child(2) { --tilt: 1.6deg; margin-top: 3.6rem; }
-#deckCards .card:nth-child(3) { --tilt: -1deg; margin-top: 1.2rem; }
-#deckCards .card:nth-child(4) { --tilt: 2.2deg; margin-top: 4.8rem; }
-#deckCards .card:hover, #deckCards .card:focus-within { rotate: 0deg; translate: 0 -14px; z-index: 5; }
+#deckCards { display: grid; grid-template-columns: repeat(2, minmax(0, 520px)); justify-content: center; align-items: start; gap: 2.4rem 3rem; margin-inline: 0; padding: 2.2rem 0 5rem; overflow: visible; scroll-snap-type: none; }
 
-/* the front: a white card */
-#deckCards .front { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 32px; background: #fff; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .55), 0 3px 0 rgb(0 0 0 / .08); }
-#deckCards .front img { position: absolute; left: 10px; top: 10px; right: 10px; width: auto; height: 50cqw; flex: none; border-radius: 24px; object-fit: cover; transition: scale .8s var(--spring); }
-#deckCards .card:hover .front img { scale: 1.04; }
-#deckCards .cc-over { position: absolute; z-index: 2; left: 10px; top: 10px; right: 10px; height: 50cqw; overflow: hidden; border-radius: 24px; pointer-events: none; }
-#deckCards .cc-tag { position: absolute; left: 14px; top: 14px; padding: .4rem .85rem; border-radius: 12px; background: rgb(255 255 255 / .26); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font: 600 .95rem/1 var(--sans); text-shadow: 0 1px 6px rgb(0 0 0 / .18); }
-/* the notch cut out of the header, with a soft curve where it meets the silk */
-#deckCards .cc-case { position: absolute; right: 0; bottom: 0; display: flex; align-items: baseline; gap: .55rem; padding: .6rem 1.1rem 0 1.3rem; border-top-left-radius: 22px; background: #fff; }
-#deckCards .cc-case::before { content: ""; position: absolute; left: -22px; bottom: 0; width: 22px; height: 22px; background: radial-gradient(circle at 0 0, transparent 21px, #fff 22px); }
-#deckCards .cc-case small { color: #9aa1b8; font: 500 .95rem/1 var(--sans); }
-#deckCards .cc-case b { color: #1b2038; font: 800 1.9rem/1 var(--sans); letter-spacing: -.02em; }
+/* ---------- a ticket ---------- */
+.tkt { --tint: #ffc414; --tilt: 0deg; position: relative; rotate: var(--tilt); filter: drop-shadow(0 22px 22px rgb(0 0 0 / .32));
+  transition: rotate .45s var(--spring), translate .45s var(--spring), scale .4s var(--spring), opacity .3s;
+  animation: tk-print .95s var(--spring) backwards; animation-delay: calc(var(--i) * 150ms + .1s); }
+.tkt:nth-child(1) { --tilt: -1.2deg; }
+.tkt:nth-child(2) { --tilt: 1deg; margin-top: 2.6rem; }
+.tkt:nth-child(3) { --tilt: .8deg; }
+.tkt:nth-child(4) { --tilt: -1.4deg; margin-top: 2.6rem; }
+.tkt:hover, .tkt:focus-within { rotate: 0deg; translate: 0 -8px; }
+@keyframes tk-print { from { translate: 0 -46px; opacity: 0; clip-path: inset(0 0 100% 0); } }
+#deckCards.gather .tkt { scale: .92; opacity: .55; rotate: calc((var(--i) - 1.5) * 5deg); }
 
-/* the words: big title, quiet line at the foot */
-#deckCards .name { flex: 1; display: flex; flex-direction: column; padding: calc(50cqw + 1.3rem) 1.5rem 1.35rem; }
-#deckCards .name b { color: #1b2038; font: 800 10.4cqw/1.04 var(--sans); letter-spacing: -.025em; }
-#deckCards .name small { margin-top: auto; padding-right: 3.2rem; color: #9aa1b8; font: 500 .98rem/1.3 var(--sans); }
-#deckCards .front::after { content: "↻"; position: absolute; right: 16px; bottom: 14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #f0f2f8; color: #1b2038; font-size: 1.15rem; line-height: 1; transition: rotate .5s var(--spring), background-color .2s; }
-#deckCards .card:hover .front::after { rotate: 180deg; background: var(--fold); }
+/* the paper: a tinted top, a cream stub, and a round bite out of each side where they meet */
+.tk-paper { --stub: 108px; --bite: 17px; display: grid; grid-template-rows: minmax(0, 1fr) var(--stub); border-radius: 28px; overflow: hidden; background: #fffaf0; color: var(--ink);
+  -webkit-mask: radial-gradient(circle var(--bite) at 0 calc(100% - var(--stub)), #0000 96%, #000), radial-gradient(circle var(--bite) at 100% calc(100% - var(--stub)), #0000 96%, #000);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle var(--bite) at 0 calc(100% - var(--stub)), #0000 96%, #000), radial-gradient(circle var(--bite) at 100% calc(100% - var(--stub)), #0000 96%, #000);
+  mask-composite: intersect; }
+.tk-top { padding: 1.3rem 1.5rem 1.5rem; background: var(--tint); }
+.tk-top header { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+.tk-brand { font: 600 1.3rem/1 var(--sans); letter-spacing: -.01em; }
+.tk-badge { padding: .4rem 1rem; border-radius: 99px; background: #fffaf0; font: 650 .9rem/1 var(--sans); transition: rotate .35s var(--spring); }
+.tkt:hover .tk-badge { rotate: -4deg; }
 
-/* the other side: the same white card */
-#deckCards .back { padding: 22px; border: 0; border-top: 12px solid var(--fold); border-radius: 32px; background: #fff; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .55), 0 3px 0 rgb(0 0 0 / .08); }
-#deckCards .back h3 { color: #1b2038; font: 800 1.55rem/1.1 var(--sans); letter-spacing: -.02em; }
-#deckCards .back p { color: #5b627c; }
+.tk-route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: start; gap: 0 1.6rem; margin-top: 1.5rem; }
+.tk-end b { display: block; font: 800 clamp(1.15rem, 1.8vw, 1.5rem)/1.1 var(--sans); letter-spacing: -.015em; }
+.tk-end small { display: block; margin-top: .45rem; font: 500 .92rem/1.2 var(--sans); opacity: .62; }
+.tk-right { text-align: right; }
+.tk-right small { margin-top: .85rem; }
+.tk-hl { position: relative; display: inline-block; padding: 0 .1rem; }
+.tk-ring { position: absolute; left: -10px; right: -10px; top: -7px; bottom: -7px; width: calc(100% + 20px); height: calc(100% + 14px); overflow: visible; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.tk-ring path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#deckCards.drawn .tk-ring path { animation: tk-scribble 1.1s cubic-bezier(.5, .1, .3, 1) forwards; animation-delay: calc(var(--i) * .22s + .7s); }
+@keyframes tk-scribble { to { stroke-dashoffset: 0; } }
+
+/* the middle: a dashed route, a pointer riding along it, and one line of words */
+.tk-mid { --run: 54px; position: relative; display: flex; flex-direction: column; align-items: center; width: clamp(104px, 14vw, 136px); text-align: center; }
+.tk-mid::before { content: ""; position: absolute; left: -1.5rem; right: -1.5rem; top: 15px; border-top: 2px dashed rgb(23 19 26 / .38); }
+.tk-ico { position: relative; width: 31px; height: 31px; padding: 5px; border-radius: 50%; background: var(--tint); fill: var(--ink); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; animation: tk-ride 3.6s ease-in-out infinite; }
+@keyframes tk-ride { 0%, 100% { translate: calc(var(--run) * -1) 0; rotate: -8deg; } 50% { translate: var(--run) 0; rotate: 8deg; } }
+.tk-mid p { margin: .55rem 0 0; font: 550 .85rem/1.3 var(--sans); opacity: .78; text-wrap: balance; }
+
+/* the stub: two numbers and the button */
+.tk-stub { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.5rem; border-top: 2px dashed rgb(23 19 26 / .3); }
+.tk-stub dl { display: flex; gap: 1.8rem; margin: 0; }
+.tk-stub dt { font: 500 .85rem/1.2 var(--sans); opacity: .55; }
+.tk-stub dd { margin: .2rem 0 0; font: 800 1.7rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.tk-btn { flex: none; padding: .85rem 1.5rem; border: 0; border-radius: 12px; background: var(--ink); color: #fffaf0; font: 700 1rem/1 var(--sans); box-shadow: 0 4px 0 rgb(0 0 0 / .28); transition: translate .2s var(--spring), box-shadow .2s; }
+.tk-btn:hover { translate: 0 -2px; box-shadow: 0 6px 0 rgb(0 0 0 / .28); }
+.tk-btn:active { translate: 0 3px; box-shadow: 0 1px 0 rgb(0 0 0 / .28); }
 
 @media (max-width: 1000px) {
-  #deckCards .card { width: min(300px, 40vw); }
-  #deckCards .card:nth-child(n) { margin-top: 0; }
-  #deckCards .card:nth-child(even) { margin-top: 1.6rem; }
+  #deckCards { grid-template-columns: minmax(0, 520px); gap: 2rem; padding-bottom: 4rem; }
+  .tkt:nth-child(n) { margin-top: 0; }
 }
-@media (max-width: 760px) {
-  #deckCards { padding-top: 1.6rem; padding-bottom: 3rem; }
-  #deckCards .card { width: 72vw; max-width: 300px; }
-  #deckCards .card:nth-child(even) { margin-top: 0; }
+@media (max-width: 560px) {
+  .tk-paper { --stub: 92px; --bite: 14px; }
+  .tk-top { padding: 1.1rem 1.1rem 1.2rem; }
+  .tk-route { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem 1rem; margin-top: 1.2rem; }
+  .tk-mid { --run: 90px; grid-column: 1 / -1; grid-row: 2; width: auto; }
+  .tk-mid::before { left: 0; right: 0; }
+  .tk-stub { padding: 0 1.1rem; }
+  .tk-stub dl { gap: 1.1rem; }
+  .tk-stub dd { font-size: 1.4rem; }
+  .tk-btn { padding: .75rem 1.1rem; font-size: .92rem; }
 }
-@media (prefers-reduced-motion: reduce) { #deckCards .front img, #deckCards .front::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tkt, .tk-ico { animation: none; }
+  .tk-ring path { stroke-dashoffset: 0; animation: none !important; }
+}

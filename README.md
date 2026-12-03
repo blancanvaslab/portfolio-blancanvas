@@ -55,7 +55,7 @@ the browser console reports the two missing files.
 | What | Where |
 | --- | --- |
 | Check the contact details (email, socials, location). The WhatsApp number is shown with its last six digits hidden; "Coming Soon" switches it off | `contact` in `js/content.js` |
-| Prices, durations, revisions and extras. All are **sample numbers**; set `sample: false` once they are yours. A WhatsApp order button appears when `contact.whatsapp` holds a real number | `pricing` in `js/content.js` |
+| Services (the brief builder) | Nine services and three monthly packages in `BLAN.brief`. No prices anywhere: they are agreed privately. The brief is sent to WhatsApp as a prefilled message |
 | Work experience: the four jobs are **sample entries**; replace them, then set `sample: false` | `experience` in `js/content.js` |
 | Real projects: the 18 included ones are **concept samples** | `worlds` in `js/content.js`, images in `assets/work/` |
 | The "concept samples" notes | footer and the `file-tag` line in `index.html` |
@@ -73,7 +73,7 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Home | An artboard: the greeting split either side of Blan and a door left ajar. Letters drag, the selection box stretches “Creativity!”, the swatch card remixes colours, the sticky note flips through client quotes, and the door opens on the way to the work |
 | Universe | A spinnable orbit that leads to each world |
 | Social Canvas | Posters: throw the stack |
-| Pick Your Flavor | Design catalogue (feed, story, web, all works): a vending machine with codes |
+| Feed Blan! | A vending-machine mini game: pick one of nine snacks, press PUSH and Blan reacts. Words live in `BLAN.feed` |
 | Name Tags | Identity: a draggable desk |
 | Creature Feature | Characters: flip and shuffle trading cards |
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |

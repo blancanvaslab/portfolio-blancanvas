@@ -98,61 +98,6 @@
     lay();
   })();
 
-  /* ==================== DESIGN CATALOGUE: vending machine ==================== */
-  (() => {
-    const shelves = $('#shelves'), keys = $('#keys'), screen = $('#screen'), tray = $('#tray');
-    const list = W.snacks.projects;
-    let typed = '', busy = false;
-    list.forEach((p) => {
-      const b = el('button', { type: 'button', class: 'slot', 'aria-label': `${p.code}: ${p.title}` },
-        el('span', { class: 'slot-art' }, el('img', { src: p.img, alt: '', loading: 'lazy' })),
-        el('span', { class: 'slot-code' }, el('b', { text: p.code }), el('small', { text: p.title })));
-      b.dataset.code = p.code;
-      b.addEventListener('click', () => vend(p.code));
-      shelves.append(b);
-    });
-    ['A', 'B', '1', '2'].forEach((k) => {
-      const b = el('button', { type: 'button', class: 'key', text: k });
-      b.addEventListener('click', () => press(k));
-      keys.append(b);
-    });
-    function press(k) {
-      if (busy) return;
-      if (/[AB]/.test(k)) { typed = k; screen.textContent = `${k} _`; return; }
-      if (!typed) { screen.textContent = 'LETTER FIRST!'; return; }
-      vend(typed + k);
-    }
-    function vend(code) {
-      const i = list.findIndex((p) => p.code === code);
-      if (busy || i < 0) return;
-      busy = true; typed = '';
-      const p = list[i], slot = $(`.slot[data-code="${code}"]`, shelves);
-      screen.textContent = `${code} … whirr`;
-      slot.classList.add('vending');
-      blip(90, 0.5, 'sawtooth', 1.3);
-      setTimeout(() => {
-        slot.classList.remove('vending');
-        $('.drop', tray)?.remove();
-        const drop = el('button', { type: 'button', class: 'drop' },
-          el('img', { src: p.img, alt: '' }),
-          el('span', {}, el('b', { text: p.title }), el('small', { text: 'tap to read its story' })));
-        drop.addEventListener('click', () => openFile('snacks', i));
-        tray.append(drop);
-        // On phones the tray can sit below the keypad, so bring the snack into view.
-        tray.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
-        screen.textContent = 'ENJOY!';
-        blip(160, 0.15, 'square', 0.6);
-        const r = tray.getBoundingClientRect();
-        confetti(r.left + r.width / 2, r.top + 20, 40);
-        busy = false;
-      }, calm.matches ? 0 : 800);
-    }
-    $('.snacks').addEventListener('keydown', (e) => {
-      const k = e.key.toUpperCase();
-      if (['A', 'B', '1', '2'].includes(k)) press(k);
-    });
-  })();
-
   /* ==================== IDENTITY: the messy desk ==================== */
   (() => {
     const desk = $('#deskTop'), btn = $('#tidyBtn');
@@ -323,25 +268,61 @@
     });
     return [row('Design Count', 'designs'), row('Projects', 'project'), row('Brands', 'brand')];
   };
-  const explore = (p) => {
-    const b = el('button', { type: 'button', class: 'pill pill-ink', text: p.button });
-    b.addEventListener('click', () => {
-      $('#snacks').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
-      // Once the machine is in view, pick this category's slot.
-      setTimeout(() => $(`.slot[data-code="${p.code}"]`)?.click(), calm.matches ? 0 : 750);
+  /* The Design Deck: four boarding-pass tickets. No flipping: everything is printed on the front, and the numbers are read from BLAN.portfolio. */
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+  const ring = () => {
+    // the same hand-drawn loop as the footer line
+    const s = svg('svg', { class: 'tk-ring', viewBox: '0 0 200 60', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    s.append(svg('path', { pathLength: '1', d: 'M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31' }));
+    return s;
+  };
+  const pointer = () => {
+    const s = svg('svg', { class: 'tk-ico', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' });
+    s.append(svg('path', { d: 'M5 3.5 5 19.5 9.2 16 11.8 21.4 14.6 20.1 12 14.8 17.6 14.6Z' }));
+    return s;
+  };
+  const deckHand = $('#deckCards');
+  const tickets = BLAN.deck.map((p, i) => {
+    const stats = deckStats(p);
+    const values = stats.slice(0, 2).map(({ label, read }) => {
+      const dd = el('dd');
+      return { dd, read, node: el('div', {}, el('dt', { text: label === 'Design Count' ? 'Design count' : label }), dd) };
     });
-    return b;
-  };
-  // Each card is a concept card: the header silk is the card's image; the tag and the case notch sit on top of it.
-  const concept = (card, p) => {
-    card.style.setProperty('--fold', p.fold);
-    card.querySelector('.front').prepend(el('div', { class: 'cc-over', 'aria-hidden': 'true' },
-      el('b', { class: 'cc-tag', text: p.tag }),
-      el('div', { class: 'cc-case' }, el('small', { text: 'case' }), el('b', { text: p.code }))));
-  };
-  const refreshDeck = dealDeck('#deckCards', '#deckShuffle', BLAN.deck, { stats: deckStats, action: explore, decorate: concept });
-  refreshDeck();
-  addEventListener('blancanvas:portfolio', refreshDeck);
+    const more = el('button', { type: 'button', class: 'tk-btn', text: p.button });
+    more.addEventListener('click', () => $('#posters').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }));
+    const t = el('article', { class: 'tkt', 'aria-label': `${p.from}: ${p.to}` },
+      el('div', { class: 'tk-paper' },
+        el('div', { class: 'tk-top' },
+          el('header', {}, el('b', { class: 'tk-brand', text: 'Blancanvas' }), el('span', { class: 'tk-badge', text: p.badge })),
+          el('div', { class: 'tk-route' },
+            el('div', { class: 'tk-end' }, el('b', { text: p.from }), el('small', { text: p.fromSub })),
+            el('div', { class: 'tk-mid' }, pointer(), el('p', { text: p.note })),
+            el('div', { class: 'tk-end tk-right' }, el('b', { class: 'tk-hl' }, el('span', { text: p.to }), ring()), el('small', { text: p.toSub })))),
+        el('div', { class: 'tk-stub' }, el('dl', {}, ...values.map((v) => v.node)), more)));
+    t.style.setProperty('--tint', p.tint);
+    t.style.setProperty('--i', i);
+    t.style.order = i;
+    deckHand.append(t);
+    return { t, values };
+  });
+  const refreshTickets = () => tickets.forEach(({ values }) => values.forEach(({ dd, read }) => { dd.textContent = read().value; }));
+  refreshTickets();
+  addEventListener('blancanvas:portfolio', refreshTickets);
+  // The loops are drawn the first time the tickets scroll into view.
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { deckHand.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.25 }).observe(deckHand);
+  $('#deckShuffle').addEventListener('click', () => {
+    const before = tickets.map(({ t }) => +t.style.order);
+    let next;
+    do { next = [...before].sort(() => Math.random() - 0.5); } while (next.every((v, i) => v === before[i]));
+    deckHand.classList.add('gather');
+    setTimeout(() => {
+      tickets.forEach(({ t }, i) => { t.style.order = next[i]; });
+      // Keep reading and keyboard order in step with what is on screen.
+      [...tickets].sort((x, y) => x.t.style.order - y.t.style.order).forEach(({ t }) => deckHand.append(t));
+      deckHand.classList.remove('gather');
+    }, calm.matches ? 0 : 420);
+  });
 
   dealDeck('#cards', '#shuffleBtn', W.creatures.projects);
 
