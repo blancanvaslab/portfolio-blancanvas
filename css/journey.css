@@ -7,7 +7,6 @@
 .journey-intro { max-width: 46ch; font-size: clamp(1rem, min(1.35vw, 2.3svh), 1.5rem); line-height: 1.45; color: rgb(255 243 223 / .85); text-wrap: balance; }
 .journey-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .3rem 1rem; }
 .journey-hint { font: clamp(1.05rem, 2.4svh, 1.35rem)/1.3 var(--hand); color: #ffc414; }
-.journey-sample { padding: .08rem .7rem; border: 1.5px dashed rgb(255 243 223 / .45); border-radius: 99px; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 
 /* ---------- the track ---------- */
 .jobs { display: flex; gap: clamp(.8rem, 1.5vw, 1.5rem); min-width: 0; padding: 12px var(--gut) 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: none; cursor: grab; }
@@ -64,6 +63,8 @@
 .job-back .job-when { padding: .45rem 0; border-block: 1.5px solid rgb(26 18 6 / .18); color: var(--card-accent); }
 .job-back .when-line em { background: var(--card); color: var(--card-ink); }
 .job-about { font-size: clamp(.86rem, calc(var(--card-h) * .031), 1.18rem); line-height: 1.45; }
+.job-skills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .1rem 0 0; padding: 0; list-style: none; }
+.job-skills li { padding: .2rem .65rem; border: 1.5px solid rgb(26 18 6 / .55); border-radius: 99px; background: var(--card); font-weight: 650; font-size: clamp(.7rem, calc(var(--card-h) * .021), .85rem); line-height: 1.2; }
 .job-back .job-turn { margin-top: auto; align-self: flex-end; }
 .job-back .job-turn i { width: 34px; height: 34px; background: var(--card-ink); color: var(--card); }
 

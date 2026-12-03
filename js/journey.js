@@ -6,24 +6,28 @@
   const track = $('#jobs'), last = $('.job-next', track);
   const bar = $('#slidebar'), range = $('#jobsRange'), prev = $('#jobsPrev'), next = $('#jobsNext');
 
-  $('#journeySample').hidden = !X.sample;
-
   /* ---------- dates: "02,25 - 11,26" becomes a little timeline with the length worked out ---------- */
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function when(period) {
-    const m = period.match(/(\d{1,2})\s*,\s*(\d{2})\D+(\d{1,2})\s*,\s*(\d{2})/);
+    const m = period.match(/(\d{1,2})\s*,\s*(\d{2})\s*[-–]\s*(?:(present)|(\d{1,2})\s*,\s*(\d{2}))/i);
     // Anything written another way is shown exactly as typed.
-    if (!m || m[1] < 1 || m[1] > 12 || m[3] < 1 || m[3] > 12) return el('p', { class: 'job-when plain', text: period });
-    const [m1, y1, m2, y2] = m.slice(1).map(Number);
+    if (!m || m[1] < 1 || m[1] > 12 || (!m[3] && (m[4] < 1 || m[4] > 12))) return el('p', { class: 'job-when plain', text: period });
+    const [m1, y1] = [Number(m[1]), Number(m[2])];
+    const now = new Date(), ongoing = Boolean(m[3]);
+    // Still working there: the end is this month, so the length grows by itself.
+    const [m2, y2] = ongoing ? [now.getMonth() + 1, now.getFullYear() - 2000] : [Number(m[4]), Number(m[5])];
     const months = (y2 - y1) * 12 + (m2 - m1) + 1;
     const years = Math.floor(months / 12), rest = months % 12;
-    const length = [years && `${years} yr${years > 1 ? 's' : ''}`, rest && `${rest} mo${rest > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+    const length = [years && `${years} yr${years > 1 ? 's' : ''}`, rest && `${rest} mo${rest > 1 ? 's' : ''}`].filter(Boolean).join(' ') || '1 mo';
     const point = (month, year) => el('span', { class: 'when-point' },
       el('b', { text: MONTHS[month - 1] }), el('strong', { text: String(2000 + year) }));
+    const end = ongoing
+      ? el('span', { class: 'when-point' }, el('b', { text: 'Until' }), el('strong', { text: 'PRESENT' }))
+      : point(m2, y2);
     return el('p', { class: 'job-when' },
       point(m1, y1),
       el('span', { class: 'when-line' }, el('span', { class: 'sr', text: ' to ' }), el('em', { text: length })),
-      point(m2, y2));
+      end);
   }
 
   X.jobs.forEach((job, i) => {
@@ -38,8 +42,7 @@
       el('img', { class: 'job-figure', src: pose, alt: '', loading: 'lazy', draggable: false }),
       el('div', { class: 'job-info' },
         el('h3', { text: job.company }),
-        el('p', { class: 'job-role', text: job.role }),
-        el('p', { class: 'job-place', text: job.address })),
+        el('p', { class: 'job-role', text: job.role })),
       toBack);
     const back = el('div', { class: 'job-face job-back' },
       el('p', { class: 'job-kicker', text: 'About This Role' }),
@@ -47,7 +50,8 @@
       el('p', { class: 'job-where', text: job.company }),
       when(job.period),
       el('p', { class: 'job-about', text: job.about }),
-      el('p', { class: 'job-place', text: job.address }),
+      job.skills?.length ? el('ul', { class: 'job-skills', 'aria-label': 'Skills' }, ...job.skills.map((s) => el('li', { text: s }))) : '',
+      job.address && job.address !== '-' ? el('p', { class: 'job-place', text: job.address }) : '',
       toFront);
     back.inert = true;
 
