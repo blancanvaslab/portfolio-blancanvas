@@ -97,21 +97,31 @@ window.BLAN = {
     journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
   },
 
-  /* WORK EXPERIENCE ("Where I've Been"). Every company, date, address and description below is a
-     SAMPLE. Put your real history here (newest first), then set `sample` to false to remove the tag.
-     Write `period` as MM,YY - MM,YY; the page shows it as month names and works out the length.
-     `art` picks the pose: studio (tablet), social (phone), web (laptop), print (posters). */
+  /* WORK EXPERIENCE ("Where I've Been"), newest first.
+     `period` is written MM,YY - MM,YY. For a job you still have, end it with the word present (02,26 - present): the page then
+     shows PRESENT and keeps the length up to date. Both the first and the last month count, so 01,26 - 10,26 is 10 months.
+     `address` and `skills` are optional: leave an address out and none is shown. The address and the skills appear on the back.
+     `art` picks the pose: studio (tablet and stylus), writer (laptop and notebook), social (smartphone), swatch (colour swatches and
+     drafts), ui (laptop showing a website), web (laptop), print (posters). */
   experience: {
-    sample: true,
     jobs: [
-      { company: 'Warna Creative House', role: 'Graphic & Web Designer', period: '02,25 - 11,26', address: 'Jl. Contoh No. 12, Semarang', art: 'studio',
-        about: 'Designed campaign visuals and landing pages from first sketch to hand-off, keeping each client consistent across print, social and web.' },
-      { company: 'Lumen Social Lab', role: 'Social Media Designer', period: '03,23 - 01,25', address: 'Jl. Contoh No. 27, Yogyakarta', art: 'social',
-        about: 'Planned and designed weekly feeds, stories and reel covers, turning content calendars into a recognisable voice for several brands.' },
-      { company: 'Pixel Lantern Digital', role: 'Junior Web Designer', period: '06,22 - 02,23', address: 'Jl. Contoh No. 8, Surabaya', art: 'web',
-        about: 'Built page layouts and interface parts, prepared responsive mock-ups and worked beside developers until pages matched the design.' },
-      { company: 'Kertas Biru Print Lab', role: 'Design Intern', period: '01,22 - 05,22', address: 'Jl. Contoh No. 3, Madiun', art: 'print',
-        about: 'Prepared print-ready files, assisted on poster and packaging mock-ups, and learned how colour behaves once it leaves the screen.' }
+      { company: 'Trims Creative', role: 'Freelance Graphic Designer', period: '01,26 - 10,26', art: 'studio',
+        about: 'Created strategic social media designs and cross-platform content to strengthen brand identity and expand audience reach.',
+        skills: ['Social Media Design', 'Content Strategy', 'Visual Identity'] },
+      { company: 'Blancanvas.lab', role: 'Freelance SEO Content Writer', period: '02,26 - 06,26', art: 'writer',
+        about: 'Crafted informative and soft-selling articles, successfully ranking 4 out of 6 campaigns on the first page of Google Search.',
+        skills: ['SEO Writing', 'Content Writing', 'Soft Selling'] },
+      { company: 'Circle Phones', role: 'Graphic Designer', period: '08,24 - 11,24', art: 'social',
+        address: 'Jl. Kyai Saleh, Mugassari, Semarang Sel, Kota Semarang',
+        about: 'Designed digital marketing assets and developed content plans to support offline sales and strengthen brand identity.',
+        skills: ['Digital Marketing Design', 'Content Planning', 'Brand Identity'] },
+      { company: 'PT Parcelin Creative Indonesia', role: 'Graphic Design Intern', period: '10,23 - 12,23', art: 'swatch',
+        address: 'Jl. Soekarno Hatta No.46, Kalicari, Kec. Pedurungan, Kota Semarang',
+        about: 'Contributed to strengthening the company’s visual identity through strategic internal design execution.',
+        skills: ['Graphic Design', 'Visual Identity', 'Internal Design'] },
+      { company: 'Visit Indonesia', role: 'UI Design Intern', period: '10,21 - 01,22', art: 'ui',
+        about: 'Redesigned the website interface to create a modern, fresh look and improve the overall user experience.',
+        skills: ['UI Design', 'Web Redesign', 'User Experience'] }
     ]
   },
 
