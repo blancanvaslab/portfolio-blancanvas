@@ -7,8 +7,11 @@ import { Script } from 'node:vm';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
 const publicEntries = ['index.html', 'assets', 'css', 'js'];
+const mediaExtension = /\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v)$/i;
+const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?assets\/[^"'`\n]*\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v)(?:[?#][^"'`\n]*)?(?:["'`)])/i;
 
 const html = await readFile(join(root, 'index.html'), 'utf8');
+if (localMediaReference.test(html)) throw new Error('Local media reference in index.html. Use the public URL from media-manifest.json.');
 const references = new Set();
 for (const match of html.matchAll(/\b(?:src|href)\s*=\s*["'](?:\.\/|\/)?((?:assets|css|js)\/[^"'?#]+)(?:[?#][^"']*)?["']/gi)) {
   references.add(match[1]);
@@ -27,9 +30,28 @@ for (const entry of scripts) {
   new Script(source, { filename });
 }
 
+// Prevent new local media references from silently undoing the CDN migration.
+for (const directory of ['js', 'css', 'assets/sites']) {
+  const entries = await readdir(join(root, directory), { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.(js|css|html)$/.test(entry.name)) continue;
+    const filename = join(entry.parentPath, entry.name);
+    const source = await readFile(filename, 'utf8');
+    if (localMediaReference.test(source)) {
+      throw new Error(`Local media reference in ${filename}. Upload with tools/upload-media.py and use its public URL.`);
+    }
+  }
+}
+for (const reference of references) {
+  if (mediaExtension.test(reference)) throw new Error(`Local media reference in index.html: ${reference}`);
+}
+
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 for (const entry of publicEntries) {
-  await cp(join(root, entry), join(output, entry), { recursive: true });
+  await cp(join(root, entry), join(output, entry), {
+    recursive: true,
+    filter: (source) => !mediaExtension.test(source),
+  });
 }
 console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);

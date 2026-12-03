@@ -108,3 +108,31 @@ sh tools/build-assets.sh
 ```
 
 Shareable animations are in `assets/gif/`.
+
+## Hosted images and animations
+
+Public media URLs use `https://img.adhityaalba.com/blancanvas/`. HTML images,
+social metadata, preloads, CSS backgrounds/cursors and JavaScript image sources
+all use that host. Fonts and the embedded sample HTML sites remain local.
+Original artwork remains in `assets/`, `art-source/` and `Karakter/`; media files
+are excluded from `dist/` because the deployed page loads them from Alba Storage.
+
+`media-manifest.json` records each local file, its public URL, source/upload
+SHA-256 hashes, content type and CORS response. PNG/JPEG routes currently return
+404 from the storage CDN, so those files use pixel-verified lossless WebP copies
+(ImageMagick is required). Original WebP, GIF and SVG files are uploaded unchanged.
+
+To upload new media, provide `ALBA_API_KEY` only in your shell environment and run:
+
+```bash
+python3 tools/upload-media.py
+```
+
+The uploader checks the destination before POST, reuses identical contents, and
+refuses to overwrite different contents. Every successful upload is downloaded
+and hash-checked before it is recorded. Interrupted runs can be resumed with the
+same command; never put the API key in browser code or commit it. Use the public
+URL from the manifest when editing the page, then run `node build.mjs`. The build
+rejects local media references in the page, browser scripts and stylesheets.
+For a changed image, choose a new source filename or explicitly manage the
+existing asset through the storage API before updating its manifest entry.

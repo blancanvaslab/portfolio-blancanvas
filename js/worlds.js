@@ -127,7 +127,7 @@
     });
     // Loose bits that are only there to be pushed around.
     [['s7', 28, 4], ['s3', 56, 76], ['s1', 90, 66]].forEach(([s, x, y]) => {
-      const t = el('img', { class: 'trinket', src: `assets/stickers/${s}.webp`, alt: '', draggable: false, loading: 'lazy' });
+      const t = el('img', { class: 'trinket', src: `https://img.adhityaalba.com/blancanvas/assets-stickers-${s}.webp`, alt: '', draggable: false, loading: 'lazy' });
       t.style.left = `${x}%`; t.style.top = `${y}%`;
       desk.append(t);
       let from;

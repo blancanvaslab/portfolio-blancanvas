@@ -9,17 +9,18 @@
   const COLORS = [[PAPER, 'white'], ['#ff4b2b', 'tomato'], ['#2845f0', 'cobalt'], ['#ffc414', 'sunflower'], ['#ff77b7', 'bubblegum'], ['#17a862', 'leaf'], [INK, 'ink']];
   const PATTERNS = [['plain', 'Plain'], ['dots', 'Dots'], ['stripes', 'Stripes'], ['burst', 'Sunburst'], ['grid', 'Grid']];
   const STICKERS = ['sun', 'bolt', 'eyes', 'heart', 'splat', 'sprout', 'pencil', 'wow bubble', 'rainbow']
-    .map((n, i) => ({ src: `assets/stickers/s${i + 1}.webp`, label: `${n} sticker`, size: 300 }))
+    .map((n, i) => ({ src: `https://img.adhityaalba.com/blancanvas/assets-stickers-s${i + 1}.webp`, label: `${n} sticker`, size: 300 }))
     .concat([['pencil', '3D pencil'], ['tube', 'paint tube'], ['scissors', 'scissors'], ['brush', 'paint brush'], ['swatches', 'swatch fan'], ['splat', 'green splat']]
-      .map(([n, label]) => ({ src: `assets/tools/${n}.webp`, label, size: 340 })));
+      .map(([n, label]) => ({ src: `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`, label, size: 340 })));
   const POSES = [['wave', 'waving'], ['jump', 'jumping'], ['paint', 'painting'], ['wow', 'amazed'], ['sit', 'sketching'], ['think', 'thinking'], ['jeans', 'arms crossed'], ['cream', 'in cream trousers'], ['phone', 'on the phone'], ['fly', 'flying']]
-    .map(([n, label]) => ({ src: `assets/mascot/${n}.webp`, label: `Blan ${label}`, size: 760 }));
+    .map(([n, label]) => ({ src: `https://img.adhityaalba.com/blancanvas/assets-mascot-${n}.webp`, label: `Blan ${label}`, size: 760 }));
   const ALL = [...STICKERS, ...POSES];
 
   const cache = new Map();
   function image(src) {
     if (!cache.has(src)) {
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.src = src;
       img.addEventListener('load', () => { draw(); });
       cache.set(src, img);
@@ -151,7 +152,7 @@
     critic.textContent = pick(NOTES[mood]);
     const pose = { empty: 'think', crowd: 'wow', mute: 'think', alone: 'think', nice: 'jump' }[mood];
     const h = BLAN.heads[pose];
-    criticImg.src = `assets/mascot/${pose}.webp`;
+    criticImg.src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${pose}.webp`;
     criticImg.style.width = `${(h.w / h.s) * 100}%`;
     criticImg.style.left = `${(-h.x / h.s) * 100}%`;
   }
@@ -329,7 +330,7 @@
   }
 
   /* ---------- starters ---------- */
-  const S = (n) => `assets/stickers/s${n}.webp`, M = (n) => `assets/mascot/${n}.webp`, T = (n) => `assets/tools/${n}.webp`;
+  const S = (n) => `https://img.adhityaalba.com/blancanvas/assets-stickers-s${n}.webp`, M = (n) => `https://img.adhityaalba.com/blancanvas/assets-mascot-${n}.webp`, T = (n) => `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`;
   const STARTERS = {
     'Hello card': () => {
       bg = '#ffc414'; pattern = 'burst'; ink = '#2845f0';

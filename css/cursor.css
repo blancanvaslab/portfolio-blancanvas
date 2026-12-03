@@ -1,51 +1,51 @@
 /* ================= DESKTOP CURSOR: a bold arrow, and hands for things you can use =================
    Only where there is a mouse or trackpad. The images are native cursors (32px, sharp on retina),
    so there is no lag and they stay on top of menus and pop-ups. Drawn by tools/cursors.mjs.
-   Each rule has two lines: a plain PNG for every browser, then the retina pair where supported. */
+   Each rule has two lines: a lossless WebP cursor, then the retina pair where supported. */
 @media (hover: hover) and (pointer: fine) {
   html, body, body *, body *::before, body *::after, ::backdrop {
-    cursor: url("../assets/cursor/point.png") 5 4, auto !important;
-    cursor: -webkit-image-set(url("../assets/cursor/point.png") 1x, url("../assets/cursor/point@2x.png") 2x) 5 4, auto !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-point.png.webp") 5 4, auto !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-point.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-point-2x.png.webp") 2x) 5 4, auto !important;
   }
 
   /* anything that can be pressed: the arrow becomes a yellow pointing hand, with sparks */
   html body :is(a[href], button:not(:disabled), summary, label, select, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], .book),
   html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book) * {
-    cursor: url("../assets/cursor/snap.png") 6 5, pointer !important;
-    cursor: -webkit-image-set(url("../assets/cursor/snap.png") 1x, url("../assets/cursor/snap@2x.png") 2x) 6 5, pointer !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 6 5, pointer !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap-2x.png.webp") 2x) 6 5, pointer !important;
   }
   html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book):active,
   html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book):active * {
-    cursor: url("../assets/cursor/press.png") 7 7, pointer !important;
-    cursor: -webkit-image-set(url("../assets/cursor/press.png") 1x, url("../assets/cursor/press@2x.png") 2x) 7 7, pointer !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-press.png.webp") 7 7, pointer !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-press.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-press-2x.png.webp") 2x) 7 7, pointer !important;
   }
 
   /* anything that can be picked up: an open hand */
   html body :is(.ch, .grip, .orbit, .orbit *:not(a, button, a *, button *), .poster, .poster *, .photo, .photo *, .trinket, .trinket *, .jobs, .jobs *:not(button, a, button *, a *), .send:not(.off) .send-pill, .send:not(.off) .send-pill *, input[type="range"]):not(#_) {
-    cursor: url("../assets/cursor/grab.png") 16 16, grab !important;
-    cursor: -webkit-image-set(url("../assets/cursor/grab.png") 1x, url("../assets/cursor/grab@2x.png") 2x) 16 16, grab !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-grab.png.webp") 16 16, grab !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-grab.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-grab-2x.png.webp") 2x) 16 16, grab !important;
   }
   html body input[type="range"]:not(#_)::-webkit-slider-thumb {
-    cursor: url("../assets/cursor/grab.png") 16 16, grab !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-grab.png.webp") 16 16, grab !important;
   }
   /* ...and a closed orange fist while it is held */
   html body :is(.ch, .grip, .orbit, .orbit *:not(a, button, a *, button *), .poster, .poster *, .photo, .photo *, .trinket, .trinket *, .jobs, .jobs *:not(button, a, button *, a *), .send:not(.off) .send-pill, .send:not(.off) .send-pill *, input[type="range"]):not(#_):active,
   html body :is(.ch.held, .poster.held, .poster.held *, .photo.held, .photo.held *, .jobs.dragging, .jobs.dragging *):not(#_) {
-    cursor: url("../assets/cursor/held.png") 16 16, grabbing !important;
-    cursor: -webkit-image-set(url("../assets/cursor/held.png") 1x, url("../assets/cursor/held@2x.png") 2x) 16 16, grabbing !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-held.png.webp") 16 16, grabbing !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-held.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-held-2x.png.webp") 2x) 16 16, grabbing !important;
   }
 
   /* experience cards turn over on a click, so they snap until the row is actually being dragged */
   html body .jobs:not(.dragging) .job-card:not(#_),
   html body .jobs:not(.dragging) .job-card:not(#_) * {
-    cursor: url("../assets/cursor/snap.png") 6 5, pointer !important;
-    cursor: -webkit-image-set(url("../assets/cursor/snap.png") 1x, url("../assets/cursor/snap@2x.png") 2x) 6 5, pointer !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 6 5, pointer !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap-2x.png.webp") 2x) 6 5, pointer !important;
   }
 
   /* the arcade controls on the loading screen */
   html body .loader :is(.crt, .crt *, .joy, .joy *, .arc-keys i):not(#_) {
-    cursor: url("../assets/cursor/snap.png") 6 5, pointer !important;
-    cursor: -webkit-image-set(url("../assets/cursor/snap.png") 1x, url("../assets/cursor/snap@2x.png") 2x) 6 5, pointer !important;
+    cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 6 5, pointer !important;
+    cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap-2x.png.webp") 2x) 6 5, pointer !important;
   }
 
   /* typing keeps the familiar text cursor */

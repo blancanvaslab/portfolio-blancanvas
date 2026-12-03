@@ -1,0 +1,2777 @@
+{
+  "baseUrl": "https://img.adhityaalba.com/blancanvas/",
+  "assets": {
+    "art-source/cursor/point.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-cursor-point.svg",
+      "sha256": "206e0ae8527ee3935adf0000031f060194c8e884a1a7780eec4470569e7884ee",
+      "sourceSha256": "206e0ae8527ee3935adf0000031f060194c8e884a1a7780eec4470569e7884ee",
+      "conversion": null,
+      "bytes": 1152,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "art-source/cursor/press.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-cursor-press.svg",
+      "sha256": "3ca04dde14f57f8c756a81d68a96da30ee6031e0c472b62a4c5b05c7fe53d285",
+      "sourceSha256": "3ca04dde14f57f8c756a81d68a96da30ee6031e0c472b62a4c5b05c7fe53d285",
+      "conversion": null,
+      "bytes": 1230,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "art-source/cursor/snap.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-cursor-snap.svg",
+      "sha256": "4a5dc5f9a73661410da4618aefc1d8e400cfd2f9d8f7949243fff8cd0063be98",
+      "sourceSha256": "4a5dc5f9a73661410da4618aefc1d8e400cfd2f9d8f7949243fff8cd0063be98",
+      "conversion": null,
+      "bytes": 1234,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "art-source/cursor/held.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-cursor-held.svg",
+      "sha256": "2fcf8e2f1d84eddc7d8aca5e60bb670cf65d1f3dfb6d3d333e9b6efb48ddbb61",
+      "sourceSha256": "2fcf8e2f1d84eddc7d8aca5e60bb670cf65d1f3dfb6d3d333e9b6efb48ddbb61",
+      "conversion": null,
+      "bytes": 1240,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "art-source/cursor/grab.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-cursor-grab.svg",
+      "sha256": "bd945d07c355359c1b311a93cd0cf84a96a28d0e9a346abfa7affa458ec2cb03",
+      "sourceSha256": "bd945d07c355359c1b311a93cd0cf84a96a28d0e9a346abfa7affa458ec2cb03",
+      "conversion": null,
+      "bytes": 1251,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/grunge.svg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-grunge.svg",
+      "sha256": "b8bf2a735695811587f25d17fda427fa0f547040f02be3e7f965fe4b708a5ba2",
+      "sourceSha256": "b8bf2a735695811587f25d17fda427fa0f547040f02be3e7f965fe4b708a5ba2",
+      "conversion": null,
+      "bytes": 1670,
+      "contentType": "image/svg+xml",
+      "cors": "*"
+    },
+    "assets/services/s7.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s7.webp",
+      "sha256": "8d1e2594e4907f7d6f51a45765f8efe314d8d8dd4b58b90f5fbc8a6815870168",
+      "sourceSha256": "8d1e2594e4907f7d6f51a45765f8efe314d8d8dd4b58b90f5fbc8a6815870168",
+      "conversion": null,
+      "bytes": 5396,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s4.webp",
+      "sha256": "f2c2c0ff8e22296e232f716b49aefb5386d71190d1c1378a31fa5695d4b1fd37",
+      "sourceSha256": "f2c2c0ff8e22296e232f716b49aefb5386d71190d1c1378a31fa5695d4b1fd37",
+      "conversion": null,
+      "bytes": 6172,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s6.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s6.webp",
+      "sha256": "9b3e8ce76926133ad5020f9a22dc5be0e162472a559ef93f73e583971fa326ab",
+      "sourceSha256": "9b3e8ce76926133ad5020f9a22dc5be0e162472a559ef93f73e583971fa326ab",
+      "conversion": null,
+      "bytes": 6454,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s9.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s9.webp",
+      "sha256": "c59b8606d90038c617a4fc474c9730586e939bd460d2c41b342a75d4d042e928",
+      "sourceSha256": "c59b8606d90038c617a4fc474c9730586e939bd460d2c41b342a75d4d042e928",
+      "conversion": null,
+      "bytes": 6640,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s1.webp",
+      "sha256": "45411f4ceb7e17703d8c593bf836ef2d995508ed73f70790c0439577bd95a5c5",
+      "sourceSha256": "45411f4ceb7e17703d8c593bf836ef2d995508ed73f70790c0439577bd95a5c5",
+      "conversion": null,
+      "bytes": 6856,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s4.webp",
+      "sha256": "d75027c807aecf8a2ceb4750001326b87e2ff7e0bbd158b9daa4411ea2d97f8c",
+      "sourceSha256": "d75027c807aecf8a2ceb4750001326b87e2ff7e0bbd158b9daa4411ea2d97f8c",
+      "conversion": null,
+      "bytes": 7062,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s7.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s7.webp",
+      "sha256": "ded8dfae7f85e8e9e7a19dd49cb3160299e88f5eb9bf954b8a47ecf68e3795f3",
+      "sourceSha256": "ded8dfae7f85e8e9e7a19dd49cb3160299e88f5eb9bf954b8a47ecf68e3795f3",
+      "conversion": null,
+      "bytes": 7164,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s3.webp",
+      "sha256": "3fef3373615dc592e04a87ab337083d1295c2275a98008bceb10f2a1126bfcdd",
+      "sourceSha256": "3fef3373615dc592e04a87ab337083d1295c2275a98008bceb10f2a1126bfcdd",
+      "conversion": null,
+      "bytes": 7250,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s1.webp",
+      "sha256": "4057006a80bcb2a7c3ea583c278b2df12a920082e65a1be468a2ff243ffc5475",
+      "sourceSha256": "4057006a80bcb2a7c3ea583c278b2df12a920082e65a1be468a2ff243ffc5475",
+      "conversion": null,
+      "bytes": 8066,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s8.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s8.webp",
+      "sha256": "fb37e71b132e96c5b9af753b8f657beebbdd4321d3b1f577cfb79d0f2a95cda8",
+      "sourceSha256": "fb37e71b132e96c5b9af753b8f657beebbdd4321d3b1f577cfb79d0f2a95cda8",
+      "conversion": null,
+      "bytes": 8658,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s5.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s5.webp",
+      "sha256": "847eb6bcf5426ec484f3185de148931654c2c4e9be2036d2fce2a7bdc7b8cb03",
+      "sourceSha256": "847eb6bcf5426ec484f3185de148931654c2c4e9be2036d2fce2a7bdc7b8cb03",
+      "conversion": null,
+      "bytes": 8816,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s2.webp",
+      "sha256": "b97a353e57238aed61e84abaf9003c3d4e67eaf672e73aa31b959608363b3b72",
+      "sourceSha256": "b97a353e57238aed61e84abaf9003c3d4e67eaf672e73aa31b959608363b3b72",
+      "conversion": null,
+      "bytes": 8988,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s8.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s8.webp",
+      "sha256": "d57eabe74895bffb0dae68e71d971bfb22394703135acd56a42f8a7b552895f5",
+      "sourceSha256": "d57eabe74895bffb0dae68e71d971bfb22394703135acd56a42f8a7b552895f5",
+      "conversion": null,
+      "bytes": 9576,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s2.webp",
+      "sha256": "2f81219bf7ce5c1b90c27342384ba3d58e47be7518f5dede0e8867cfcec6ffc3",
+      "sourceSha256": "2f81219bf7ce5c1b90c27342384ba3d58e47be7518f5dede0e8867cfcec6ffc3",
+      "conversion": null,
+      "bytes": 10020,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/blink.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-blink.webp",
+      "sha256": "b1fdc940a1b97a4627fae1cc92e76bc35f6da89da0d227b371d1f40c9e3e6996",
+      "sourceSha256": "b1fdc940a1b97a4627fae1cc92e76bc35f6da89da0d227b371d1f40c9e3e6996",
+      "conversion": null,
+      "bytes": 10130,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/s5.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-s5.webp",
+      "sha256": "057bc533a9741d58e99c6a85d39995d170b0c0bd83e2b4d856647640349710ea",
+      "sourceSha256": "057bc533a9741d58e99c6a85d39995d170b0c0bd83e2b4d856647640349710ea",
+      "conversion": null,
+      "bytes": 10150,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/mouse.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-mouse.webp",
+      "sha256": "d0dec264feb764a216fb12b5cd8c858e2f499bc5fd7d77e110995b8da2f631cc",
+      "sourceSha256": "d0dec264feb764a216fb12b5cd8c858e2f499bc5fd7d77e110995b8da2f631cc",
+      "conversion": null,
+      "bytes": 10318,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s3.webp",
+      "sha256": "b19652b9fdfa516b707ade18257ae924a8f993019f7103295de4988a39150dbc",
+      "sourceSha256": "b19652b9fdfa516b707ade18257ae924a8f993019f7103295de4988a39150dbc",
+      "conversion": null,
+      "bytes": 10470,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/lamp.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-lamp.webp",
+      "sha256": "4bb4a04fb19f54c33afa48baf244b51bdfe87df08b72670fe0b2180831220da7",
+      "sourceSha256": "4bb4a04fb19f54c33afa48baf244b51bdfe87df08b72670fe0b2180831220da7",
+      "conversion": null,
+      "bytes": 11620,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/pin.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-pin.webp",
+      "sha256": "45dd84feb24c85a4c906c2160044e29371d2da58494cffaedbc7806d44e21e6d",
+      "sourceSha256": "45dd84feb24c85a4c906c2160044e29371d2da58494cffaedbc7806d44e21e6d",
+      "conversion": null,
+      "bytes": 11912,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s9.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s9.webp",
+      "sha256": "e12e87957145504cf3beced8460892969ca0665ae4edd5f0cc8c06a835d7b7d7",
+      "sourceSha256": "e12e87957145504cf3beced8460892969ca0665ae4edd5f0cc8c06a835d7b7d7",
+      "conversion": null,
+      "bytes": 12040,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/email.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-email.webp",
+      "sha256": "b68582a9126563a208e5f60ea4b3adbd3cc5d3f7b51292d655cbf5ce284de9bc",
+      "sourceSha256": "b68582a9126563a208e5f60ea4b3adbd3cc5d3f7b51292d655cbf5ce284de9bc",
+      "conversion": null,
+      "bytes": 12320,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/services/s6.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s6.webp",
+      "sha256": "b3e34869ec1a727e9a64c14e1e8aafc67a902a4ca5b9171d15f08a74ef21f8eb",
+      "sourceSha256": "b3e34869ec1a727e9a64c14e1e8aafc67a902a4ca5b9171d15f08a74ef21f8eb",
+      "conversion": null,
+      "bytes": 12792,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/whatsapp.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-whatsapp.webp",
+      "sha256": "45377023c792b960f3f5d54af3c8522d81466a4da4deab2c93689ecb8870299a",
+      "sourceSha256": "45377023c792b960f3f5d54af3c8522d81466a4da4deab2c93689ecb8870299a",
+      "conversion": null,
+      "bytes": 13194,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/linkedin.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-linkedin.webp",
+      "sha256": "586d7395b56e5e4b7a00b60c21e8d4465f5eb78e117bcb5f9e13c0451fa734c1",
+      "sourceSha256": "586d7395b56e5e4b7a00b60c21e8d4465f5eb78e117bcb5f9e13c0451fa734c1",
+      "conversion": null,
+      "bytes": 14270,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/pencil.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-pencil.webp",
+      "sha256": "f92435ae1d6faf86374ee2fa2ae44b1ea857fef02b5562f1048a5fe2019084e0",
+      "sourceSha256": "f92435ae1d6faf86374ee2fa2ae44b1ea857fef02b5562f1048a5fe2019084e0",
+      "conversion": null,
+      "bytes": 15378,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/behance.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-behance.webp",
+      "sha256": "6421555ad12fa79ba81a794058ac15ca0a09587247caf2a5f80b2173857f2fe3",
+      "sourceSha256": "6421555ad12fa79ba81a794058ac15ca0a09587247caf2a5f80b2173857f2fe3",
+      "conversion": null,
+      "bytes": 15590,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/instagram.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-instagram.webp",
+      "sha256": "db4e954bb65051611ce0aa6a2ff7eba472179cd7911ce80194e573c6a90e42f0",
+      "sourceSha256": "db4e954bb65051611ce0aa6a2ff7eba472179cd7911ce80194e573c6a90e42f0",
+      "conversion": null,
+      "bytes": 15974,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/reach/instagram.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-reach-instagram.webp",
+      "sha256": "a504a6e0bf38d0e7ac53464d941060f49766d0f0c13015fb3785783f3e7d8c7a",
+      "sourceSha256": "a504a6e0bf38d0e7ac53464d941060f49766d0f0c13015fb3785783f3e7d8c7a",
+      "conversion": null,
+      "bytes": 16148,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/tube.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-tube.webp",
+      "sha256": "76cb7b0c2fafca861cfda7c1836119158209e7067ea2ae4fa801cf92edd01f52",
+      "sourceSha256": "76cb7b0c2fafca861cfda7c1836119158209e7067ea2ae4fa801cf92edd01f52",
+      "conversion": null,
+      "bytes": 16926,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/email.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-email.webp",
+      "sha256": "28a91125e7ab5c95edb461a6719cb5112d3777e47be2aaa0b8d21778ea946e20",
+      "sourceSha256": "28a91125e7ab5c95edb461a6719cb5112d3777e47be2aaa0b8d21778ea946e20",
+      "conversion": null,
+      "bytes": 17852,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/pencil.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-pencil.webp",
+      "sha256": "70c72d2f20743f157d0876ee347e385cb4fbac69a368c9951c5af37dad84553f",
+      "sourceSha256": "70c72d2f20743f157d0876ee347e385cb4fbac69a368c9951c5af37dad84553f",
+      "conversion": null,
+      "bytes": 18016,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/deck-feed.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-deck-feed.webp",
+      "sha256": "82c76535c614b5c70657dfde4da473f949fd59f9726cd0eadc9fd2a494a16cee",
+      "sourceSha256": "82c76535c614b5c70657dfde4da473f949fd59f9726cd0eadc9fd2a494a16cee",
+      "conversion": null,
+      "bytes": 18602,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/tube.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-tube.webp",
+      "sha256": "958dbc5f78f8b56bed31decc8ff8cffa4f75bad8455787af02cded30db28c311",
+      "sourceSha256": "958dbc5f78f8b56bed31decc8ff8cffa4f75bad8455787af02cded30db28c311",
+      "conversion": null,
+      "bytes": 18862,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/earth.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-earth.webp",
+      "sha256": "b884de8a90cf22b7dbf10d3f5a53e70b61ef13e2bd309736bacf13b0ca98c78f",
+      "sourceSha256": "b884de8a90cf22b7dbf10d3f5a53e70b61ef13e2bd309736bacf13b0ca98c78f",
+      "conversion": null,
+      "bytes": 18882,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/concept-web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp",
+      "sha256": "2c8ffc1fc0c7d79cbc79172770e7cb0f3a7594fb10bae6dfc7b000a115ffb9ad",
+      "sourceSha256": "2c8ffc1fc0c7d79cbc79172770e7cb0f3a7594fb10bae6dfc7b000a115ffb9ad",
+      "conversion": null,
+      "bytes": 19138,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/concept-feed.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp",
+      "sha256": "706967ef0e0f1a137ef9fbf3521ec7f8b4e7a4ddf796d3743f23971fe7f17eea",
+      "sourceSha256": "706967ef0e0f1a137ef9fbf3521ec7f8b4e7a4ddf796d3743f23971fe7f17eea",
+      "conversion": null,
+      "bytes": 19402,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s3.webp",
+      "sha256": "b4d50f6a8b40d7b1a1a342da178e6922d9cde388c05f91bae7b2f440385d006d",
+      "sourceSha256": "b4d50f6a8b40d7b1a1a342da178e6922d9cde388c05f91bae7b2f440385d006d",
+      "conversion": null,
+      "bytes": 20046,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/poster-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-poster-1.webp",
+      "sha256": "cd6e0e72c0942cfdec4d989ccdff3f32657d1095c78a9c73d0bcac54e6d7fb50",
+      "sourceSha256": "cd6e0e72c0942cfdec4d989ccdff3f32657d1095c78a9c73d0bcac54e6d7fb50",
+      "conversion": null,
+      "bytes": 20144,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s2.webp",
+      "sha256": "2278b8c74ab9459cc8726050212786560ce9f9526e567c314bc924957086e018",
+      "sourceSha256": "2278b8c74ab9459cc8726050212786560ce9f9526e567c314bc924957086e018",
+      "conversion": null,
+      "bytes": 20824,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/behance.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-behance.webp",
+      "sha256": "52bbcfd5c1754b94a274220fb7a1c2a71f00392771061669767033424c56d5a8",
+      "sourceSha256": "52bbcfd5c1754b94a274220fb7a1c2a71f00392771061669767033424c56d5a8",
+      "conversion": null,
+      "bytes": 21078,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/pad.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-pad.webp",
+      "sha256": "86762b1f51d11d908725973aa289cad2dcb49e6128742f5cf549e0ebe6de078e",
+      "sourceSha256": "86762b1f51d11d908725973aa289cad2dcb49e6128742f5cf549e0ebe6de078e",
+      "conversion": null,
+      "bytes": 21268,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/plane.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-plane.webp",
+      "sha256": "d3191d51551273fc162551b21575e53938f1e74d7766cd728b9fe32a4e241079",
+      "sourceSha256": "d3191d51551273fc162551b21575e53938f1e74d7766cd728b9fe32a4e241079",
+      "conversion": null,
+      "bytes": 21414,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/deck-web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-deck-web.webp",
+      "sha256": "1dabce700bc29867005ba02c43e6ed09e3133960936ddb5ebdf73ecb52874ab1",
+      "sourceSha256": "1dabce700bc29867005ba02c43e6ed09e3133960936ddb5ebdf73ecb52874ab1",
+      "conversion": null,
+      "bytes": 21614,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/cap.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-cap.webp",
+      "sha256": "e611b9138c995d95b8cf306ddc76c52fb4599a7fc98676810bd4e513b7a9f628",
+      "sourceSha256": "e611b9138c995d95b8cf306ddc76c52fb4599a7fc98676810bd4e513b7a9f628",
+      "conversion": null,
+      "bytes": 21630,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/mug.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-mug.webp",
+      "sha256": "0003ffa0a8195509c911d5c7cb1f51df9be5da57f67c5ba3d252efb83ae3e983",
+      "sourceSha256": "0003ffa0a8195509c911d5c7cb1f51df9be5da57f67c5ba3d252efb83ae3e983",
+      "conversion": null,
+      "bytes": 21644,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/concept-story.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-concept-story.webp",
+      "sha256": "995d0b441ed0a803f489afc6d154fda94fbc6d8ab0519cbbe4dd9c8583268c47",
+      "sourceSha256": "995d0b441ed0a803f489afc6d154fda94fbc6d8ab0519cbbe4dd9c8583268c47",
+      "conversion": null,
+      "bytes": 21648,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/plant.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-plant.webp",
+      "sha256": "f3f28d900a12f5fe892352bde781665d3e97219f33ccf15d7138227a0bcc3a7a",
+      "sourceSha256": "f3f28d900a12f5fe892352bde781665d3e97219f33ccf15d7138227a0bcc3a7a",
+      "conversion": null,
+      "bytes": 22100,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/linkedin.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-linkedin.webp",
+      "sha256": "1127c9a3c6f259ab72d6c1783d2590da0b81afd4ce7180d22700a4ee3e11549a",
+      "sourceSha256": "1127c9a3c6f259ab72d6c1783d2590da0b81afd4ce7180d22700a4ee3e11549a",
+      "conversion": null,
+      "bytes": 22576,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/char-rubbit.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-rubbit.webp",
+      "sha256": "a4da4e5f1b3f5c695379715ce722e0c52e80d8b106d4a7286b9bb06ea69c4265",
+      "sourceSha256": "a4da4e5f1b3f5c695379715ce722e0c52e80d8b106d4a7286b9bb06ea69c4265",
+      "conversion": null,
+      "bytes": 22716,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/brush.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-brush.webp",
+      "sha256": "87afbc2e71ae1fb2a75430fa625d25bc9a2d3ab2b4d4aa327cb68884243e1a9d",
+      "sourceSha256": "87afbc2e71ae1fb2a75430fa625d25bc9a2d3ab2b4d4aa327cb68884243e1a9d",
+      "conversion": null,
+      "bytes": 22998,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/deck-story.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-deck-story.webp",
+      "sha256": "d0f7d9020b4c7f9daa588dbf0aa1e47b542f34beea32fd7ff48b5d5f01382f09",
+      "sourceSha256": "d0f7d9020b4c7f9daa588dbf0aa1e47b542f34beea32fd7ff48b5d5f01382f09",
+      "conversion": null,
+      "bytes": 23190,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/char-noodle.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp",
+      "sha256": "9ba4d8c63860e4df219d739bb9679fb48d4644fd0424a324d9061ab6eae4ff2a",
+      "sourceSha256": "9ba4d8c63860e4df219d739bb9679fb48d4644fd0424a324d9061ab6eae4ff2a",
+      "conversion": null,
+      "bytes": 23384,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/splat.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-splat.webp",
+      "sha256": "6cc325443bd41228bad3dc6dddd9a979a1382d3e63d8380f7d7e679e941c7945",
+      "sourceSha256": "6cc325443bd41228bad3dc6dddd9a979a1382d3e63d8380f7d7e679e941c7945",
+      "conversion": null,
+      "bytes": 23448,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/velo-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-velo-4.webp",
+      "sha256": "476192630e171e097416118d14401090701d86aa5b3a9c81ee97dd2102197a1c",
+      "sourceSha256": "476192630e171e097416118d14401090701d86aa5b3a9c81ee97dd2102197a1c",
+      "conversion": null,
+      "bytes": 23854,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/concept-all.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-concept-all.webp",
+      "sha256": "a431dafd02dd3be217306572ccd080546b0d9e93dd54ef2c18ae3a6fe41c805c",
+      "sourceSha256": "a431dafd02dd3be217306572ccd080546b0d9e93dd54ef2c18ae3a6fe41c805c",
+      "conversion": null,
+      "bytes": 24024,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/scissors.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-scissors.webp",
+      "sha256": "f19b9f5ae2755df29cec3502238829d5a0f2bf57790be0fccae39f4a32135743",
+      "sourceSha256": "f19b9f5ae2755df29cec3502238829d5a0f2bf57790be0fccae39f4a32135743",
+      "conversion": null,
+      "bytes": 24030,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/tools/swatches.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-tools-swatches.webp",
+      "sha256": "b9ed3de98ec2f137aceaded3c5f15c81a979426bebeab0d7eb38f5215055541a",
+      "sourceSha256": "b9ed3de98ec2f137aceaded3c5f15c81a979426bebeab0d7eb38f5215055541a",
+      "conversion": null,
+      "bytes": 24490,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nimbus-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-2.webp",
+      "sha256": "530ab6ea0a1af68d7188099e7f71d96deae35c851d4ab4ac387cd3c7b9107fbd",
+      "sourceSha256": "530ab6ea0a1af68d7188099e7f71d96deae35c851d4ab4ac387cd3c7b9107fbd",
+      "conversion": null,
+      "bytes": 24610,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/planets/whatsapp.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-planets-whatsapp.webp",
+      "sha256": "4a4f7d6eaa6a2ed3050da098754b3dab033f4bc559d34fa74480a40b711072c0",
+      "sourceSha256": "4a4f7d6eaa6a2ed3050da098754b3dab033f4bc559d34fa74480a40b711072c0",
+      "conversion": null,
+      "bytes": 24910,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/story/story-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-story-story-1.webp",
+      "sha256": "74f6243e605e6e7b6045767020a0eb55b1891c053c224878a406659d9184ba45",
+      "sourceSha256": "74f6243e605e6e7b6045767020a0eb55b1891c053c224878a406659d9184ba45",
+      "conversion": null,
+      "bytes": 25020,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/bolt.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-bolt.webp",
+      "sha256": "8642a3e9174e448dbbf04d5dd85aa57189d18d37e6ee053f461cff10728da0e0",
+      "sourceSha256": "8642a3e9174e448dbbf04d5dd85aa57189d18d37e6ee053f461cff10728da0e0",
+      "conversion": null,
+      "bytes": 25058,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nari-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nari-4.webp",
+      "sha256": "78ac890d827de4c08fe8c4327c301ce15120eb61a2edd4c46bfa247c312e71b8",
+      "sourceSha256": "78ac890d827de4c08fe8c4327c301ce15120eb61a2edd4c46bfa247c312e71b8",
+      "conversion": null,
+      "bytes": 27228,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s6.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s6.webp",
+      "sha256": "30411d05b5c4d61d8b9f08f3e4793bbee44e47629258547b5d5d6f7978fe9548",
+      "sourceSha256": "30411d05b5c4d61d8b9f08f3e4793bbee44e47629258547b5d5d6f7978fe9548",
+      "conversion": null,
+      "bytes": 28192,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/places/social.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-places-social.webp",
+      "sha256": "5958638d0b4177d8e5503e086fdd37680bd7566079cdef6ed37caf1fd8d1fa26",
+      "sourceSha256": "5958638d0b4177d8e5503e086fdd37680bd7566079cdef6ed37caf1fd8d1fa26",
+      "conversion": null,
+      "bytes": 28762,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nimbus-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-4.webp",
+      "sha256": "86ca97587d76ec3c5d3e52517ae49772e304f14b61c46981dd6b752bd5a2fb53",
+      "sourceSha256": "86ca97587d76ec3c5d3e52517ae49772e304f14b61c46981dd6b752bd5a2fb53",
+      "conversion": null,
+      "bytes": 29450,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/velo-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-velo-2.webp",
+      "sha256": "208bf289556dc280c59ea81ecdb1b996e2bf075f3a436b1a6fa1aab832f57361",
+      "sourceSha256": "208bf289556dc280c59ea81ecdb1b996e2bf075f3a436b1a6fa1aab832f57361",
+      "conversion": null,
+      "bytes": 29688,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s1.webp",
+      "sha256": "008fd5f80ca86358af1448d586499d72cafdb9ab63ac97cc37e19ca0ca272aa1",
+      "sourceSha256": "008fd5f80ca86358af1448d586499d72cafdb9ab63ac97cc37e19ca0ca272aa1",
+      "conversion": null,
+      "bytes": 31330,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nimbus-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-1.webp",
+      "sha256": "ae4b6bbb0ca89bb5cf3cb0da492df8ac8c28a7d48ca0f25fbbe3e544700c54b4",
+      "sourceSha256": "ae4b6bbb0ca89bb5cf3cb0da492df8ac8c28a7d48ca0f25fbbe3e544700c54b4",
+      "conversion": null,
+      "bytes": 32228,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s4.webp",
+      "sha256": "bf5ac343e79d36b3163d891ece24ee081afebccb1a7c3fb0e18cca0d3ce7979b",
+      "sourceSha256": "bf5ac343e79d36b3163d891ece24ee081afebccb1a7c3fb0e18cca0d3ce7979b",
+      "conversion": null,
+      "bytes": 32516,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/velo-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-velo-3.webp",
+      "sha256": "5c5c74a56094c96e7615d823d2cd1217b134df02ad1feb801609dfc36230e346",
+      "sourceSha256": "5c5c74a56094c96e7615d823d2cd1217b134df02ad1feb801609dfc36230e346",
+      "conversion": null,
+      "bytes": 32826,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/places/web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-places-web.webp",
+      "sha256": "a18406993424f7d71c8a18e8294d827e02bda73ea6ac03578aad647b61ac5449",
+      "sourceSha256": "a18406993424f7d71c8a18e8294d827e02bda73ea6ac03578aad647b61ac5449",
+      "conversion": null,
+      "bytes": 33956,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/lockers.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-lockers.webp",
+      "sha256": "81e0acc25e70bbd88f35be975eb12460ec5a9b63547876027c830b60d0e2af00",
+      "sourceSha256": "81e0acc25e70bbd88f35be975eb12460ec5a9b63547876027c830b60d0e2af00",
+      "conversion": null,
+      "bytes": 34336,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/places/studio.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-places-studio.webp",
+      "sha256": "23d59377b83a6a29510f7d3832aa3bd0ebad46d8beb02467cb10c60dc6d7a85d",
+      "sourceSha256": "23d59377b83a6a29510f7d3832aa3bd0ebad46d8beb02467cb10c60dc6d7a85d",
+      "conversion": null,
+      "bytes": 34746,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/char-pip.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-pip.webp",
+      "sha256": "1278af8eb730b0e45b47533c3d10162e27563e7769bddefd8bf7c3f75becca06",
+      "sourceSha256": "1278af8eb730b0e45b47533c3d10162e27563e7769bddefd8bf7c3f75becca06",
+      "conversion": null,
+      "bytes": 34840,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/keyboard.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-keyboard.webp",
+      "sha256": "a67a3d099de2fd0dfacc12c095f7b0ba2da38ec553641cf4ef7e16f9915a3e1f",
+      "sourceSha256": "a67a3d099de2fd0dfacc12c095f7b0ba2da38ec553641cf4ef7e16f9915a3e1f",
+      "conversion": null,
+      "bytes": 34888,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/places/print.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-places-print.webp",
+      "sha256": "da063485a2392b3ab3b022d933c067f8afd4f8ee74326d039d6d0beba1860ed8",
+      "sourceSha256": "da063485a2392b3ab3b022d933c067f8afd4f8ee74326d039d6d0beba1860ed8",
+      "conversion": null,
+      "bytes": 34912,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/pixel-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-pixel-1.webp",
+      "sha256": "bee54efaae854790cf8d35b76a74414fbc516550d8cd28f78f0e78918f01e5ea",
+      "sourceSha256": "bee54efaae854790cf8d35b76a74414fbc516550d8cd28f78f0e78918f01e5ea",
+      "conversion": null,
+      "bytes": 35582,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s8.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s8.webp",
+      "sha256": "b436e04799710c1380d0bdc27097a851e865a5c401b82fe714c4073a07f33a55",
+      "sourceSha256": "b436e04799710c1380d0bdc27097a851e865a5c401b82fe714c4073a07f33a55",
+      "conversion": null,
+      "bytes": 36022,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-feed.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp",
+      "sha256": "dbeb96bee3edc3c0d4a135c3219c2e02734a3d691aa2d7c2afc43776d7433819",
+      "sourceSha256": "dbeb96bee3edc3c0d4a135c3219c2e02734a3d691aa2d7c2afc43776d7433819",
+      "conversion": null,
+      "bytes": 37450,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/yuzu-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-2.webp",
+      "sha256": "b3e70e897feacefa63c279e0db71475c347df46aa3d295ea0db2b478219f7eb9",
+      "sourceSha256": "b3e70e897feacefa63c279e0db71475c347df46aa3d295ea0db2b478219f7eb9",
+      "conversion": null,
+      "bytes": 38596,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/cabinet.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-cabinet.webp",
+      "sha256": "0479cee236471d04edcf07e8dcc9b173e26b36e3bf15a47788bfaa3e61db5c8b",
+      "sourceSha256": "0479cee236471d04edcf07e8dcc9b173e26b36e3bf15a47788bfaa3e61db5c8b",
+      "conversion": null,
+      "bytes": 39498,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nari-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nari-1.webp",
+      "sha256": "ac8afc17954534b42237ff8d0b041a29228b7e42ad71a043ad137e12b107cec2",
+      "sourceSha256": "ac8afc17954534b42237ff8d0b041a29228b7e42ad71a043ad137e12b107cec2",
+      "conversion": null,
+      "bytes": 39942,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/deck-all.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-deck-all.webp",
+      "sha256": "b4aa11e2ca37250b8b74e2fda73e8c1f116447372d9407b36370c832bf192922",
+      "sourceSha256": "b4aa11e2ca37250b8b74e2fda73e8c1f116447372d9407b36370c832bf192922",
+      "conversion": null,
+      "bytes": 40138,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s5.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s5.webp",
+      "sha256": "d0ac6ae1cd9d2961a4fc275f2365ac0d34eb77b4ee1d1a78166923b3ffaa4c4d",
+      "sourceSha256": "d0ac6ae1cd9d2961a4fc275f2365ac0d34eb77b4ee1d1a78166923b3ffaa4c4d",
+      "conversion": null,
+      "bytes": 40614,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s9.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s9.webp",
+      "sha256": "fb6768b162d6c8c2a015f4fd97126b9d58d1cadcde1bac3eee2c25d34fec299c",
+      "sourceSha256": "fb6768b162d6c8c2a015f4fd97126b9d58d1cadcde1bac3eee2c25d34fec299c",
+      "conversion": null,
+      "bytes": 41866,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/poster-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-poster-2.webp",
+      "sha256": "ae7127ea1eed32c3260d1fb72cc3b577e43f65300c08f0e4120220fcad0da7cf",
+      "sourceSha256": "ae7127ea1eed32c3260d1fb72cc3b577e43f65300c08f0e4120220fcad0da7cf",
+      "conversion": null,
+      "bytes": 46726,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stickers/s7.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stickers-s7.webp",
+      "sha256": "576f7364efe50575281841a3d7cec2265e488bf0231145f5cbe24ff973ab04cb",
+      "sourceSha256": "576f7364efe50575281841a3d7cec2265e488bf0231145f5cbe24ff973ab04cb",
+      "conversion": null,
+      "bytes": 47088,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-tea.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-tea.webp",
+      "sha256": "afe69c0f45a1d7743ed4d5041ab124f262f6beddb50a51e818681c50dde3ef24",
+      "sourceSha256": "afe69c0f45a1d7743ed4d5041ab124f262f6beddb50a51e818681c50dde3ef24",
+      "conversion": null,
+      "bytes": 47166,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/price.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-price.webp",
+      "sha256": "50452aad4ac7fdb96328bf31dd184771b72b68ff22a6487a73d55a20409aa50f",
+      "sourceSha256": "50452aad4ac7fdb96328bf31dd184771b72b68ff22a6487a73d55a20409aa50f",
+      "conversion": null,
+      "bytes": 47638,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-story.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-story.webp",
+      "sha256": "54c8b5c1d94644835583e54381064c58e84c6278aa2226132bc14d024b22d549",
+      "sourceSha256": "54c8b5c1d94644835583e54381064c58e84c6278aa2226132bc14d024b22d549",
+      "conversion": null,
+      "bytes": 48018,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/call.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp",
+      "sha256": "91c377f291c259db2b75d26d2f917d7c527c05ad4b5e7733d4a65c0dccc933f4",
+      "sourceSha256": "91c377f291c259db2b75d26d2f917d7c527c05ad4b5e7733d4a65c0dccc933f4",
+      "conversion": null,
+      "bytes": 51150,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-web.webp",
+      "sha256": "305f54754814fde60a2099dcec88c21d5b9bceeea87ac974d969752d69110f93",
+      "sourceSha256": "305f54754814fde60a2099dcec88c21d5b9bceeea87ac974d969752d69110f93",
+      "conversion": null,
+      "bytes": 52992,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/feed-zen.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-feed-zen.webp",
+      "sha256": "f0f381c4276d5e8d0cab63a6592305a95096621d2a435aa6917b22b51ce899a0",
+      "sourceSha256": "f0f381c4276d5e8d0cab63a6592305a95096621d2a435aa6917b22b51ce899a0",
+      "conversion": null,
+      "bytes": 53156,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/handset.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-handset.webp",
+      "sha256": "6146cffd9abfe2f43b460d4da65a6f42a08870dd3f296c191094966c8f4afc1a",
+      "sourceSha256": "6146cffd9abfe2f43b460d4da65a6f42a08870dd3f296c191094966c8f4afc1a",
+      "conversion": null,
+      "bytes": 54372,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/feed-freeze.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-feed-freeze.webp",
+      "sha256": "0915a14232917363a99a5f79f4f4417324aecc74d5fc5e4752d272aea3d30d8b",
+      "sourceSha256": "0915a14232917363a99a5f79f4f4417324aecc74d5fc5e4752d272aea3d30d8b",
+      "conversion": null,
+      "bytes": 56006,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/story/story-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-story-story-2.webp",
+      "sha256": "39b77cd71b54407bcf3c56e9b1b7e25839ddc96f49e8717e05ec2de589202ca4",
+      "sourceSha256": "39b77cd71b54407bcf3c56e9b1b7e25839ddc96f49e8717e05ec2de589202ca4",
+      "conversion": null,
+      "bytes": 56354,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/velo-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp",
+      "sha256": "322d4cf41f304bd2f26b6bdd7caf126a31eedd47e22138999285d5a11f66a3c3",
+      "sourceSha256": "322d4cf41f304bd2f26b6bdd7caf126a31eedd47e22138999285d5a11f66a3c3",
+      "conversion": null,
+      "bytes": 57394,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/feed-buzz.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-feed-buzz.webp",
+      "sha256": "0120bff4958f8b679b0c4b1326a730da2ec9d0c30e6d8ccb9b410671a7563ec7",
+      "sourceSha256": "0120bff4958f8b679b0c4b1326a730da2ec9d0c30e6d8ccb9b410671a7563ec7",
+      "conversion": null,
+      "bytes": 57404,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/feed-love.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-feed-love.webp",
+      "sha256": "724bcc8fe2b8e3cbcb08924701b4cd8b634544849565d27ce0b0d8fab6979288",
+      "sourceSha256": "724bcc8fe2b8e3cbcb08924701b4cd8b634544849565d27ce0b0d8fab6979288",
+      "conversion": null,
+      "bytes": 57406,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/char-gusto.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-gusto.webp",
+      "sha256": "5387c06fc2a705d64ac5adec150bc54f6086615d9eb1a209c31fc6eacdf86485",
+      "sourceSha256": "5387c06fc2a705d64ac5adec150bc54f6086615d9eb1a209c31fc6eacdf86485",
+      "conversion": null,
+      "bytes": 58718,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/yuzu-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-4.webp",
+      "sha256": "490acb7ec65d5bcaf3e842b7e57735fdfc9b94ddf4e058eea14821e97279a554",
+      "sourceSha256": "490acb7ec65d5bcaf3e842b7e57735fdfc9b94ddf4e058eea14821e97279a554",
+      "conversion": null,
+      "bytes": 58966,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-zap.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-zap.webp",
+      "sha256": "38f8ee167e21624caf877b3be7fe75f0d8a614a3363f15046ab02d60dce6e80d",
+      "sourceSha256": "38f8ee167e21624caf877b3be7fe75f0d8a614a3363f15046ab02d60dce6e80d",
+      "conversion": null,
+      "bytes": 61444,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/feed-chew.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-feed-chew.webp",
+      "sha256": "5911943ef7798f10a676d5e5e602692d4346b0a4d49607d8c7e19f8a03052b26",
+      "sourceSha256": "5911943ef7798f10a676d5e5e602692d4346b0a4d49607d8c7e19f8a03052b26",
+      "conversion": null,
+      "bytes": 61890,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-web.webp",
+      "sha256": "29aea955fc03f8b663328356e756f81551b9453e2df60c4d8dfa1f34ae0f9c2d",
+      "sourceSha256": "29aea955fc03f8b663328356e756f81551b9453e2df60c4d8dfa1f34ae0f9c2d",
+      "conversion": null,
+      "bytes": 61990,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/playground.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp",
+      "sha256": "c261c299763e0745f33a6e27584fd586fea0646d2c3bac7a434fd9edba9f7746",
+      "sourceSha256": "c261c299763e0745f33a6e27584fd586fea0646d2c3bac7a434fd9edba9f7746",
+      "conversion": null,
+      "bytes": 62120,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/upup.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-upup.webp",
+      "sha256": "04ad3a74a75bf50b0fc088fa34ed0b0f8e97895b40b92552e5b49f42d89c927f",
+      "sourceSha256": "04ad3a74a75bf50b0fc088fa34ed0b0f8e97895b40b92552e5b49f42d89c927f",
+      "conversion": null,
+      "bytes": 62500,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/writer.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-writer.webp",
+      "sha256": "c029bdd992224d65a197c2c2289c497395386ca87f8bfddc948c7c2231bf4850",
+      "sourceSha256": "c029bdd992224d65a197c2c2289c497395386ca87f8bfddc948c7c2231bf4850",
+      "conversion": null,
+      "bytes": 62962,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/snacks/plant.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-snacks-plant.webp",
+      "sha256": "92038f905d247625aa89dfc951fe3a4c8cab88c1822e4cc039f8c182dcb12efd",
+      "sourceSha256": "92038f905d247625aa89dfc951fe3a4c8cab88c1822e4cc039f8c182dcb12efd",
+      "conversion": null,
+      "bytes": 63234,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-all.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp",
+      "sha256": "238342759e05ec83b45de3c197531b43e8abb45176ffd27afeb6e5fbd681c7c0",
+      "sourceSha256": "238342759e05ec83b45de3c197531b43e8abb45176ffd27afeb6e5fbd681c7c0",
+      "conversion": null,
+      "bytes": 64524,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nari-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nari-3.webp",
+      "sha256": "d6860385a6aba42ad3c7c769b2b0ccaa6b8d865e93a5858c8a35bbb1e29983d0",
+      "sourceSha256": "d6860385a6aba42ad3c7c769b2b0ccaa6b8d865e93a5858c8a35bbb1e29983d0",
+      "conversion": null,
+      "bytes": 65638,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/social.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-social.webp",
+      "sha256": "8e19d15cdbc3cdfbe5e084df64a53c4869cddd8e5b0f8392a1d5c1cfad244344",
+      "sourceSha256": "8e19d15cdbc3cdfbe5e084df64a53c4869cddd8e5b0f8392a1d5c1cfad244344",
+      "conversion": null,
+      "bytes": 65978,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/studio.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-studio.webp",
+      "sha256": "5507b5f245ae1d37192d86b5d31901dee8e2ebbca8b226d67d404ca2cb0c91f3",
+      "sourceSha256": "5507b5f245ae1d37192d86b5d31901dee8e2ebbca8b226d67d404ca2cb0c91f3",
+      "conversion": null,
+      "bytes": 66258,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/folder-feed.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-folder-feed.webp",
+      "sha256": "d351276dfddc23fbea5fa9894bbabf85919302ddbf2541baa27ec15513262dcc",
+      "sourceSha256": "d351276dfddc23fbea5fa9894bbabf85919302ddbf2541baa27ec15513262dcc",
+      "conversion": null,
+      "bytes": 67054,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/ui.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-ui.webp",
+      "sha256": "b60efae658b75f6d263f4a6ba16ae20360bab935b0d72b2e38b2b31e29f91582",
+      "sourceSha256": "b60efae658b75f6d263f4a6ba16ae20360bab935b0d72b2e38b2b31e29f91582",
+      "conversion": null,
+      "bytes": 68720,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/swatch.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-swatch.webp",
+      "sha256": "033009ac4856234f075a8d655a0bf9eca08af9092d77932dfcf56935c215dab1",
+      "sourceSha256": "033009ac4856234f075a8d655a0bf9eca08af9092d77932dfcf56935c215dab1",
+      "conversion": null,
+      "bytes": 69180,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/yuzu-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-1.webp",
+      "sha256": "20876afbb7c5a730b52abfc226bd6a4977e5e9c549cf6705910b4944bf547bf1",
+      "sourceSha256": "20876afbb7c5a730b52abfc226bd6a4977e5e9c549cf6705910b4944bf547bf1",
+      "conversion": null,
+      "bytes": 69752,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/roles/print.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-roles-print.webp",
+      "sha256": "bc4a578219fc9d62602e9ab8e9356753019de12d11e342f348e2ca402f09a82b",
+      "sourceSha256": "bc4a578219fc9d62602e9ab8e9356753019de12d11e342f348e2ca402f09a82b",
+      "conversion": null,
+      "bytes": 70498,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/folder-story.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-folder-story.webp",
+      "sha256": "f1a126d0ec582a5c03fdd11459826b9ea4d3e9c5d67ca6ba1349789a0d38786b",
+      "sourceSha256": "f1a126d0ec582a5c03fdd11459826b9ea4d3e9c5d67ca6ba1349789a0d38786b",
+      "conversion": null,
+      "bytes": 71816,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/gif/blan-blink.gif": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-gif-blan-blink.gif",
+      "sha256": "dd7dc0f915b2444be3515922ab58f30b435b125aa78a51a82e29b01817e45238",
+      "sourceSha256": "dd7dc0f915b2444be3515922ab58f30b435b125aa78a51a82e29b01817e45238",
+      "conversion": null,
+      "bytes": 72965,
+      "contentType": "image/gif",
+      "cors": "*"
+    },
+    "assets/stories/pixel-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-pixel-2.webp",
+      "sha256": "b82775bcf576230d996efcf20a986347701d1311cfd08975bb13fcbae6c5ab52",
+      "sourceSha256": "b82775bcf576230d996efcf20a986347701d1311cfd08975bb13fcbae6c5ab52",
+      "conversion": null,
+      "bytes": 73578,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/fly.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-fly.webp",
+      "sha256": "721074ab95d376444f32d0d588f123da368bba4fc6d9e24b62a2daf88762a4af",
+      "sourceSha256": "721074ab95d376444f32d0d588f123da368bba4fc6d9e24b62a2daf88762a4af",
+      "conversion": null,
+      "bytes": 74392,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nari-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nari-2.webp",
+      "sha256": "89a73ff5190c94e092fed4b3f06c42f95dee2cb066673ebe69d1dada1dbd048d",
+      "sourceSha256": "89a73ff5190c94e092fed4b3f06c42f95dee2cb066673ebe69d1dada1dbd048d",
+      "conversion": null,
+      "bytes": 74818,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/home-mobile.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-home-mobile.webp",
+      "sha256": "0c722be96de0dbb0bab38943c889438f14ea663fa92a1e267a41d8819b73b4eb",
+      "sourceSha256": "0c722be96de0dbb0bab38943c889438f14ea663fa92a1e267a41d8819b73b4eb",
+      "conversion": null,
+      "bytes": 74960,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/poster-rain.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-poster-rain.webp",
+      "sha256": "4b519fb82fd0eeec0a5eebde5912b83a81e271f48e53e01d5109b018907061b7",
+      "sourceSha256": "4b519fb82fd0eeec0a5eebde5912b83a81e271f48e53e01d5109b018907061b7",
+      "conversion": null,
+      "bytes": 77324,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/folder-web.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-folder-web.webp",
+      "sha256": "140228e09613b8beab3e02c9e39bfc4c05fd7ac1c1646eddbdb6de7d6fef262d",
+      "sourceSha256": "140228e09613b8beab3e02c9e39bfc4c05fd7ac1c1646eddbdb6de7d6fef262d",
+      "conversion": null,
+      "bytes": 77450,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/poster-robot.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-poster-robot.webp",
+      "sha256": "1ea333a7746a45a870716c3b1c82bcfc472891dde15dfb4defda3fd68effaa92",
+      "sourceSha256": "1ea333a7746a45a870716c3b1c82bcfc472891dde15dfb4defda3fd68effaa92",
+      "conversion": null,
+      "bytes": 78348,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-fizz.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-fizz.webp",
+      "sha256": "6d3a4631ceac05ed58c622da7704b3055097405bcd5b45faaa5f3a99717ac49a",
+      "sourceSha256": "6d3a4631ceac05ed58c622da7704b3055097405bcd5b45faaa5f3a99717ac49a",
+      "conversion": null,
+      "bytes": 80168,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/think.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-think.webp",
+      "sha256": "4df47d5f3ce14418b304373dd4d2c7a7e78f7d0c6e1ae8c454699aeb7e39bae6",
+      "sourceSha256": "4df47d5f3ce14418b304373dd4d2c7a7e78f7d0c6e1ae8c454699aeb7e39bae6",
+      "conversion": null,
+      "bytes": 83582,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/pixel-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-pixel-4.webp",
+      "sha256": "d20fe6ad4984c5f4b428f53ef16b31acbc3727ff01954796c082feb191d4d182",
+      "sourceSha256": "d20fe6ad4984c5f4b428f53ef16b31acbc3727ff01954796c082feb191d4d182",
+      "conversion": null,
+      "bytes": 85714,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/phone.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-phone.webp",
+      "sha256": "7282b33096337cb9f4ac19e47bdc14e17a7667fa27a5b4e2b213bbe166e9a386",
+      "sourceSha256": "7282b33096337cb9f4ac19e47bdc14e17a7667fa27a5b4e2b213bbe166e9a386",
+      "conversion": null,
+      "bytes": 86826,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/traveler.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-traveler.webp",
+      "sha256": "b8fd4b7a764721a80129964b3d0a1014313c3cac9891bd35cd77f832490b1441",
+      "sourceSha256": "b8fd4b7a764721a80129964b3d0a1014313c3cac9891bd35cd77f832490b1441",
+      "conversion": null,
+      "bytes": 87452,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/wave-b.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-wave-b.webp",
+      "sha256": "fde52b41b8c6d30c3fac002d2494dea417ec038755a2ef925f7fa3a218a08c58",
+      "sourceSha256": "fde52b41b8c6d30c3fac002d2494dea417ec038755a2ef925f7fa3a218a08c58",
+      "conversion": null,
+      "bytes": 88600,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/wow.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-wow.webp",
+      "sha256": "84e11c40a793f3f200ad6f7d485d0a9e78a3ae2021eefdff483993e2a397df79",
+      "sourceSha256": "84e11c40a793f3f200ad6f7d485d0a9e78a3ae2021eefdff483993e2a397df79",
+      "conversion": null,
+      "bytes": 88808,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/wave.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-wave.webp",
+      "sha256": "17bf5318ec7ed9aab4d0d73fb0684bbdc70ddb325d05765e7fbfafa4c73542a6",
+      "sourceSha256": "17bf5318ec7ed9aab4d0d73fb0684bbdc70ddb325d05765e7fbfafa4c73542a6",
+      "conversion": null,
+      "bytes": 89302,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/swipe-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp",
+      "sha256": "937bd42deeabb251d83f739ecddabb48976e7f6694c94a42dc360953e277d636",
+      "sourceSha256": "937bd42deeabb251d83f739ecddabb48976e7f6694c94a42dc360953e277d636",
+      "conversion": null,
+      "bytes": 90670,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/pack-moon.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-pack-moon.webp",
+      "sha256": "a2f5ecb726e6d8093ccda6e33727f8bb56c5f66493333990b583e276b064e377",
+      "sourceSha256": "a2f5ecb726e6d8093ccda6e33727f8bb56c5f66493333990b583e276b064e377",
+      "conversion": null,
+      "bytes": 91604,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/ride.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-ride.webp",
+      "sha256": "221a8ceba184cd04dd0e09321447a7573ad847774a4ace033de862b8dcc533c1",
+      "sourceSha256": "221a8ceba184cd04dd0e09321447a7573ad847774a4ace033de862b8dcc533c1",
+      "conversion": null,
+      "bytes": 92268,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/jump.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-jump.webp",
+      "sha256": "40469bce3b919ee31a472ba0a70f2b6d2f5f4fe1741654f08f803a4aeae1d8ed",
+      "sourceSha256": "40469bce3b919ee31a472ba0a70f2b6d2f5f4fe1741654f08f803a4aeae1d8ed",
+      "conversion": null,
+      "bytes": 92406,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/screen/shot-clay.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-screen-shot-clay.webp",
+      "sha256": "21bfd51614c8a3213400c1e50b3b50fbe9a1d44cf0b79bafeecbc80ac32fb595",
+      "sourceSha256": "21bfd51614c8a3213400c1e50b3b50fbe9a1d44cf0b79bafeecbc80ac32fb595",
+      "conversion": null,
+      "bytes": 97344,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/sit.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-sit.webp",
+      "sha256": "eebd860cb46227900114a0753b0441af498005ee40454bc8a4371e24b5a611ca",
+      "sourceSha256": "eebd860cb46227900114a0753b0441af498005ee40454bc8a4371e24b5a611ca",
+      "conversion": null,
+      "bytes": 97986,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/dot.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-dot.webp",
+      "sha256": "58834a429a53f657cfb089b39e433a76a1df5cc780035991021ebefb0310bea0",
+      "sourceSha256": "58834a429a53f657cfb089b39e433a76a1df5cc780035991021ebefb0310bea0",
+      "conversion": null,
+      "bytes": 98788,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/yuzu-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-3.webp",
+      "sha256": "9e086d903c01946e037a68a0d0b5a210cd300e764550594f7b74a0721745ca8f",
+      "sourceSha256": "9e086d903c01946e037a68a0d0b5a210cd300e764550594f7b74a0721745ca8f",
+      "conversion": null,
+      "bytes": 101730,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/paint.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp",
+      "sha256": "6457240784281c22e54e8e6c659ac789b8bb772017e6ad5e4e8a05a9a19d0f21",
+      "sourceSha256": "6457240784281c22e54e8e6c659ac789b8bb772017e6ad5e4e8a05a9a19d0f21",
+      "conversion": null,
+      "bytes": 103172,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/nimbus-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-3.webp",
+      "sha256": "e4f37ecbb483efc9345aa9ba983771b56637cb1f89d6b5b9bd3160454587471d",
+      "sourceSha256": "e4f37ecbb483efc9345aa9ba983771b56637cb1f89d6b5b9bd3160454587471d",
+      "conversion": null,
+      "bytes": 104182,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/folder-all.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-folder-all.webp",
+      "sha256": "5913d438be74cadb7255d2f5984a395324a3eb387208211ef7aa846cbbfc5333",
+      "sourceSha256": "5913d438be74cadb7255d2f5984a395324a3eb387208211ef7aa846cbbfc5333",
+      "conversion": null,
+      "bytes": 105760,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/stories/pixel-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-stories-pixel-3.webp",
+      "sha256": "c3b65fbbc264dec1dfcb2239b25818be187d366cb603bf9a95e65c138bbdbb28",
+      "sourceSha256": "c3b65fbbc264dec1dfcb2239b25818be187d366cb603bf9a95e65c138bbdbb28",
+      "conversion": null,
+      "bytes": 106000,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/id-kopi.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp",
+      "sha256": "829cd085133db9e82df7a6e258fc58015d1d367bd7fe8f20e3a1c9bd30d33854",
+      "sourceSha256": "829cd085133db9e82df7a6e258fc58015d1d367bd7fe8f20e3a1c9bd30d33854",
+      "conversion": null,
+      "bytes": 106964,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/swipe-1.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp",
+      "sha256": "833c75b90d4b383953b83eeebae0013441bd6875d9458a9b53dad0fbf8c038f5",
+      "sourceSha256": "833c75b90d4b383953b83eeebae0013441bd6875d9458a9b53dad0fbf8c038f5",
+      "conversion": null,
+      "bytes": 111140,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/gif/blan-wave.gif": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-gif-blan-wave.gif",
+      "sha256": "fb7d4da94922ab4eba3c2bef0b92f1538b027e3c7d965661e6b712171068c2a5",
+      "sourceSha256": "fb7d4da94922ab4eba3c2bef0b92f1538b027e3c7d965661e6b712171068c2a5",
+      "conversion": null,
+      "bytes": 111804,
+      "contentType": "image/gif",
+      "cors": "*"
+    },
+    "art-source/unused-open-tabs/home-desktop.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-unused-open-tabs-home-desktop.webp",
+      "sha256": "f6de74c3e5eaf326ba52763b91b9459b7a127e5ff3bc3540662eeb770e1caa51",
+      "sourceSha256": "f6de74c3e5eaf326ba52763b91b9459b7a127e5ff3bc3540662eeb770e1caa51",
+      "conversion": null,
+      "bytes": 112226,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/id-bloom.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-id-bloom.webp",
+      "sha256": "f5dc308e6f286276ebc13c0f5e3b3de6d998b58091cc343c668102dd927c0fd4",
+      "sourceSha256": "f5dc308e6f286276ebc13c0f5e3b3de6d998b58091cc343c668102dd927c0fd4",
+      "conversion": null,
+      "bytes": 113118,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/mag-hunger.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-mag-hunger.webp",
+      "sha256": "d0d6ce4a803bb8f91d325de5be0a7a87d8dc37e860123e40fbfb696146112fb8",
+      "sourceSha256": "d0d6ce4a803bb8f91d325de5be0a7a87d8dc37e860123e40fbfb696146112fb8",
+      "conversion": null,
+      "bytes": 119522,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/story/story-3.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-story-story-3.webp",
+      "sha256": "b2bb1aead6bbd3272ed969568a38a8789e5171251981b3f768c3639ef9be370f",
+      "sourceSha256": "b2bb1aead6bbd3272ed969568a38a8789e5171251981b3f768c3639ef9be370f",
+      "conversion": null,
+      "bytes": 122408,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/story/story-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-story-story-4.webp",
+      "sha256": "2f646c4eae880d1b0c534638138045e834b5c68a6056c88952ddffb04a8f9793",
+      "sourceSha256": "2f646c4eae880d1b0c534638138045e834b5c68a6056c88952ddffb04a8f9793",
+      "conversion": null,
+      "bytes": 123800,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/swipe-4.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp",
+      "sha256": "938464e5ee9cef3776b9eb412aaf124fde548015d0b647c0c105e3b8592756b7",
+      "sourceSha256": "938464e5ee9cef3776b9eb412aaf124fde548015d0b647c0c105e3b8592756b7",
+      "conversion": null,
+      "bytes": 129868,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/swipe-2.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp",
+      "sha256": "0da5ac471b0b756cacd7252241218208e0a6221f5dd548458f7bac524fee49e3",
+      "sourceSha256": "0da5ac471b0b756cacd7252241218208e0a6221f5dd548458f7bac524fee49e3",
+      "conversion": null,
+      "bytes": 130714,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/sky.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-sky.webp",
+      "sha256": "c455483bfb31edf5573e2ec459b5d912b83bc78be84ef8275c9bfd9a38e46913",
+      "sourceSha256": "c455483bfb31edf5573e2ec459b5d912b83bc78be84ef8275c9bfd9a38e46913",
+      "conversion": null,
+      "bytes": 136872,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/behind.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp",
+      "sha256": "aa31322decad0d788d032381281abff6e026874f1a25f67ce1b8c1eddb08d0d4",
+      "sourceSha256": "aa31322decad0d788d032381281abff6e026874f1a25f67ce1b8c1eddb08d0d4",
+      "conversion": null,
+      "bytes": 139424,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/invite.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-invite.webp",
+      "sha256": "79916d411592da6cd818f44d6d26f738a82ca5ebb47769a4251bd7603a131b27",
+      "sourceSha256": "79916d411592da6cd818f44d6d26f738a82ca5ebb47769a4251bd7603a131b27",
+      "conversion": null,
+      "bytes": 144090,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/moon.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-moon.webp",
+      "sha256": "f03205a47a2c0ddd331bca70b31dd1e57c3d6cde1bde880e5536de436a96e984",
+      "sourceSha256": "f03205a47a2c0ddd331bca70b31dd1e57c3d6cde1bde880e5536de436a96e984",
+      "conversion": null,
+      "bytes": 152906,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/id-orbit.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp",
+      "sha256": "ab4060f242b12d915709090f4165fd014d1e5b3745ac744aea8e023d16f286b1",
+      "sourceSha256": "ab4060f242b12d915709090f4165fd014d1e5b3745ac744aea8e023d16f286b1",
+      "conversion": null,
+      "bytes": 166708,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/cream.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-cream.webp",
+      "sha256": "e8f551dfeaf529f9534d434b4890a034f21e4d54809c314d66cd7f5e80783a2f",
+      "sourceSha256": "e8f551dfeaf529f9534d434b4890a034f21e4d54809c314d66cd7f5e80783a2f",
+      "conversion": null,
+      "bytes": 184862,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/mag-hands.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-mag-hands.webp",
+      "sha256": "7fd82d9f8e5e3e870a2aa6de7be70a4f4a565a9d76c635438a485b223a23dc48",
+      "sourceSha256": "7fd82d9f8e5e3e870a2aa6de7be70a4f4a565a9d76c635438a485b223a23dc48",
+      "conversion": null,
+      "bytes": 214558,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/mascot/jeans.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp",
+      "sha256": "d353ca84521432d7a5ff110407ea2fa73a885696c5e5114938bd0375c6d0ff5f",
+      "sourceSha256": "d353ca84521432d7a5ff110407ea2fa73a885696c5e5114938bd0375c6d0ff5f",
+      "conversion": null,
+      "bytes": 220812,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/footer/surf.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-footer-surf.webp",
+      "sha256": "0af0935e815158f02137e463483b128a4256023e6d72e178b108fc9a1b80074c",
+      "sourceSha256": "0af0935e815158f02137e463483b128a4256023e6d72e178b108fc9a1b80074c",
+      "conversion": null,
+      "bytes": 233546,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/portal.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-portal.webp",
+      "sha256": "d69860c6bc5a145492c87481dc24d852568f678713dfc17bef701cbab10a2033",
+      "sourceSha256": "d69860c6bc5a145492c87481dc24d852568f678713dfc17bef701cbab10a2033",
+      "conversion": null,
+      "bytes": 236958,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/scenes/planet.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-scenes-planet.webp",
+      "sha256": "6aa1fbc1ad89ac9ce037bf5a59d3cfa6e1cf628d258d630d56a52820bd6ad92f",
+      "sourceSha256": "6aa1fbc1ad89ac9ce037bf5a59d3cfa6e1cf628d258d630d56a52820bd6ad92f",
+      "conversion": null,
+      "bytes": 244626,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/poster-jazz.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp",
+      "sha256": "a1b74fdea8f9eee1c18e1d37e5467fa2d6cc8e1c67a24c79d66df9d561a591de",
+      "sourceSha256": "a1b74fdea8f9eee1c18e1d37e5467fa2d6cc8e1c67a24c79d66df9d561a591de",
+      "conversion": null,
+      "bytes": 250822,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/mag-noise.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-mag-noise.webp",
+      "sha256": "c136fd2a0b0b986768ea95e7a7435326b26fb66be56163dfe8078f8e4de710b1",
+      "sourceSha256": "c136fd2a0b0b986768ea95e7a7435326b26fb66be56163dfe8078f8e4de710b1",
+      "conversion": null,
+      "bytes": 266288,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/work/poster-market.webp": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-work-poster-market.webp",
+      "sha256": "80d59ca55e715086aaea8b15db546b04d65e72f947c1d8b07f0165c5a7f4e68c",
+      "bytes": 279450,
+      "contentType": "image/webp",
+      "cors": "*",
+      "sourceSha256": "80d59ca55e715086aaea8b15db546b04d65e72f947c1d8b07f0165c5a7f4e68c",
+      "conversion": null
+    },
+    "assets/gif/blan-fly.gif": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-gif-blan-fly.gif",
+      "sha256": "1132dec857f708d98f8b06c353f0036a651bd2c31ff5d91c7c5b6681cfde6647",
+      "sourceSha256": "1132dec857f708d98f8b06c353f0036a651bd2c31ff5d91c7c5b6681cfde6647",
+      "conversion": null,
+      "bytes": 451546,
+      "contentType": "image/gif",
+      "cors": "*"
+    },
+    "assets/cursor/held.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-held.png.webp",
+      "sha256": "e7b29c5e52388a1a56b53e2be6b4e51c042b78ef267d85c51bc99b6fb31bbb03",
+      "sourceSha256": "91e63f23f6b4cde2f0f4eadb1e5385b1725a44bc24abef9eac44d14afe81337a",
+      "conversion": "lossless-webp",
+      "bytes": 642,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/grab.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-grab.png.webp",
+      "sha256": "494b20f2e924543ef902727f2b379bf6f5586abd8965ddade9cd7a7cbcdb1935",
+      "sourceSha256": "a354e4a5c390a548295e25f910f8b27cfbb10123b99eaba8228f3935e4217cf4",
+      "conversion": "lossless-webp",
+      "bytes": 756,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/press.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-press.png.webp",
+      "sha256": "c4f737ca4665f82ae121d74924cf25572f98e69a405c38c468fed4491c662753",
+      "sourceSha256": "387e2ef216f1d1736b32492cb1335b415bdb7feb6a29d5aa3d8e807b6933c6b7",
+      "conversion": "lossless-webp",
+      "bytes": 742,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/point.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-point.png.webp",
+      "sha256": "3ca1e8d2455aeb8832ddbd60aeb08c8759fed9977884adfbe6a38dfbc551bf7f",
+      "sourceSha256": "7b28751bc9b78b039dff6dbf95115eb66ca6b6b740164dd8eb3e398ea119ec89",
+      "conversion": "lossless-webp",
+      "bytes": 858,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/snap.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp",
+      "sha256": "9bb11fe8c5f8fa5ee96cc2485e8186e25e442add44da146d96a6d3acbf2b896c",
+      "sourceSha256": "84786ef4c9df3518a8e5f03d47bd6d79dfdf7dfd5fa14ee53c14dfd532a6721e",
+      "conversion": "lossless-webp",
+      "bytes": 840,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/held@2x.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-held-2x.png.webp",
+      "sha256": "fb761d4fc97862a94e31c544ef76769722e3045876823b01cf2b1dd09847d19a",
+      "sourceSha256": "e8f3c83dae9468110cda47d0e3046fecdce003070c0604993191800b3ab7bf44",
+      "conversion": "lossless-webp",
+      "bytes": 1246,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/grab@2x.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-grab-2x.png.webp",
+      "sha256": "112ef9acabb68d8ea786ef18088f36b5ab1160740451462a18cea2b02b919e33",
+      "sourceSha256": "54787436036f240b0fddd0baf78484198183460c447c3a40f4ac92a168b3214c",
+      "conversion": "lossless-webp",
+      "bytes": 1374,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/press@2x.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-press-2x.png.webp",
+      "sha256": "24e973d22a939f9081f3a9bc8ec2f936b23adf12cdbce0b2b87797efc0a66d74",
+      "sourceSha256": "b3253b931419eff9c15bb0a3c214a1f50730e8b808c9b98d62a4d9e0d0d43c42",
+      "conversion": "lossless-webp",
+      "bytes": 1452,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/point@2x.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-point-2x.png.webp",
+      "sha256": "daab052eada0197d9093e9a3057d2f9fbfa3443eb1ca8dc081c47a351c99022e",
+      "sourceSha256": "40758fcb203b6cdf5a94fbad8fbfc9e0210b6ec9641cbe9c37108a3e3187b6a3",
+      "conversion": "lossless-webp",
+      "bytes": 1526,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/cursor/snap@2x.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-cursor-snap-2x.png.webp",
+      "sha256": "99c6eca4aca4cd371e28b719bc50c2898688d3acfdd1a10e90389d9f665c30e1",
+      "sourceSha256": "09c6f7bc3843f776c4ac7b9bce308c7163b394b0c2cf2d58d1a33538b825249e",
+      "conversion": "lossless-webp",
+      "bytes": 1686,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/loader/runner.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-loader-runner.png.webp",
+      "sha256": "3f9a5cf0d1b39702bbc649219fa8b33f84afbf09a0c15595a1915539cf080c6f",
+      "sourceSha256": "3eb72d63ecb5c38e92a19dd83d3c10c8fc8c5acc30da6cc6531fb176340bdf95",
+      "conversion": "lossless-webp",
+      "bytes": 3886,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/favicon.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-favicon.png.webp",
+      "sha256": "667b3e854782377ba1803bccc7ac9947f476f5abda8973f0176d7487584083a5",
+      "sourceSha256": "8d6ed59814fd2f4a66757e00db4a6d0bf9e7b78094d042a1110e4a582db113b3",
+      "conversion": "lossless-webp",
+      "bytes": 32448,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "assets/social.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/assets-social.jpg.webp",
+      "sha256": "76a22257a80314584a6e7610fbcc0941350056a69a1fcf16a7a40ea34e8cb859",
+      "sourceSha256": "7e44be042c13e95b37bdfbf7ccef896be71bb2089aff4699afa5a76cbb4da201",
+      "conversion": "lossless-webp",
+      "bytes": 685688,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-velo-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-velo-2.jpg.webp",
+      "sha256": "260cbb7b881f828d14a96960928ca0981d941be0d100e329c714a8cd3a7ed2eb",
+      "sourceSha256": "be38f8c2a7307f9833f2eb3b34de2b2a0411d4ea36e775d294c7174f8609c258",
+      "conversion": "lossless-webp",
+      "bytes": 479178,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nimbus-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nimbus-2.jpg.webp",
+      "sha256": "c730a9187fd45c110e5cd2ebe88c5445bf4975994cf4e0732fb9f623bf5847c5",
+      "sourceSha256": "5216d13fc6444ce9afaf7b660f1ba15dfd4b70a54eea91da1f1753ffa6468636",
+      "conversion": "lossless-webp",
+      "bytes": 586526,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-velo-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-velo-4.jpg.webp",
+      "sha256": "cb9f4ff963c2156d38976ad5e8f004a4c928c2a1133abedf683cc83143e35fca",
+      "sourceSha256": "3e3487b49996f2c2b83bc0a27c9dd0131498f5e46f1d6b52e0ee3fe56077c08e",
+      "conversion": "lossless-webp",
+      "bytes": 570090,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/deck-web.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-deck-web.jpg.webp",
+      "sha256": "9440baf149915e4d8e47877b41ed9417a8e4713ee55864793d2d4f13187b55e9",
+      "sourceSha256": "983bb40ac571c8377c58ad9f652b0ca124786c69c21a6d239cd2e11abc3215f6",
+      "conversion": "lossless-webp",
+      "bytes": 615714,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-ride.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-ride.jpg.webp",
+      "sha256": "ff5ba6cf7ecb3e5615ac20ccf03b887f85e80d80ddae1f96af068156709f1995",
+      "sourceSha256": "261d9ee83b0b68c3e48c5e459016610a552a3ecc460e252ed3c4aae018353725",
+      "conversion": "lossless-webp",
+      "bytes": 619820,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-writer.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-writer.jpg.webp",
+      "sha256": "2b390e64a2950d3e332db7c24bb49110c37ae4e98bf2a05eaf266621d54f9497",
+      "sourceSha256": "a19e55e420d4c65f18614c0e1643bc79590df5c21029544033724d28b69c56be",
+      "conversion": "lossless-webp",
+      "bytes": 565594,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-blink-head.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-blink-head.jpg.webp",
+      "sha256": "039e50694b026f387af11afa22abb73e2952bd551d69b77c89faa735c1f27210",
+      "sourceSha256": "712ad795f2403b7fa829449a7306ef42fa7cb9d7f4512f7ae7e6b45d7331f235",
+      "conversion": "lossless-webp",
+      "bytes": 711640,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-swatch.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-swatch.jpg.webp",
+      "sha256": "7b67871b7384e0ff9de138af39ba6e2bdc138fa075974bb2a8d130a1f4f1ed6e",
+      "sourceSha256": "a91da5caea54cf81f288b8413c7a221fba8e4cbf4a6a556c8f0a650a3b455703",
+      "conversion": "lossless-webp",
+      "bytes": 559582,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/story-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-story-1.jpg.webp",
+      "sha256": "b6de6f04b00627be91a9143e34912353d8e1788308e0e07a8ec933feaa3bd199",
+      "sourceSha256": "3204e45f38854a34fd21bde505f89cde016086d037066d64b1a3f265d7b96637",
+      "conversion": "lossless-webp",
+      "bytes": 613266,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-fly.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-fly.jpg.webp",
+      "sha256": "b4fdf9efc3b2407a4b9f39ba20d92f46419f4ae8b1ed8536e977eadea04fa849",
+      "sourceSha256": "aa44376e43405fad9d9e911e40088c75a6eb75ad86160c5d8e73295d49d626d8",
+      "conversion": "lossless-webp",
+      "bytes": 634218,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-velo-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-velo-3.jpg.webp",
+      "sha256": "46a8509f042f1c6315637ab4023077e690b183b4fd91199cc28361bc9dd97388",
+      "sourceSha256": "30a0897e88dfc7892464784d3928a56bc0ef95bced5d119303a33fb4ab5ee3f3",
+      "conversion": "lossless-webp",
+      "bytes": 615390,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-jump.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-jump.jpg.webp",
+      "sha256": "4a2bfbf42ae45ac777a99f2d780ce179d7fa089e6e9cfe21b373e3e32577fc20",
+      "sourceSha256": "32ad1532ca8afc89751ed249f9f92486a052abf08e940237ec4e9c216c726d15",
+      "conversion": "lossless-webp",
+      "bytes": 618124,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-wow.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-wow.jpg.webp",
+      "sha256": "55e4ba290a89efaa466464cf943d4a5c7ed26a72fcacf0f76bbd7387888714df",
+      "sourceSha256": "fa004068144511f6f54c5eacfaffa05fe6efbab6bbbd6d758ac960e9e9d826da",
+      "conversion": "lossless-webp",
+      "bytes": 618220,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/char-noodle.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-noodle.jpg.webp",
+      "sha256": "07a396335b9d715f91dc324f5ecdce0d5c537848d7a29ea56230458cb3dfccef",
+      "sourceSha256": "ca174713766189c7c5b641442e3e555689c5ec720ac1dd4d86b28d3531c7c718",
+      "conversion": "lossless-webp",
+      "bytes": 670566,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-ui.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-ui.jpg.webp",
+      "sha256": "c47dce3783435275001c0e8fbad62272ca62c10212d031fe2b2636aaca7955ab",
+      "sourceSha256": "32e260090670e25335d9cada200e538db4b26cc0b86dad41b9fa79f1e7407423",
+      "conversion": "lossless-webp",
+      "bytes": 602368,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-think.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-think.jpg.webp",
+      "sha256": "44594a4e776c620249f8f080dcf87e3265fe19fa0a96552b925ec5794d01b024",
+      "sourceSha256": "95689b7e6739787d667911bf63f7e670a84daf9e744a448690dc7a940e3ace88",
+      "conversion": "lossless-webp",
+      "bytes": 629240,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-price.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-price.jpg.webp",
+      "sha256": "b0811d098d4fe3fd628e3ebe935f5a842d6968102dfc32a29cd93183650d4372",
+      "sourceSha256": "b0685a0839a97781216db9805e250fabe5e244aebb9637235b85e86ca0a4b155",
+      "conversion": "lossless-webp",
+      "bytes": 649716,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/deck-feed.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-deck-feed.jpg.webp",
+      "sha256": "68520bdaf343e6959d2d8fa24af0276b09938785089431afd069d0a49d773f44",
+      "sourceSha256": "8a37c095ca3c11b6ab94b139ef86a6763e0787011a0d09afc3ca9c7cbd24146a",
+      "conversion": "lossless-webp",
+      "bytes": 668590,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/deck-story.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-deck-story.jpg.webp",
+      "sha256": "ffa83093f50e06e3c8d94f2373a6e70148d0553a0f4c4a564afeed1bdb387f76",
+      "sourceSha256": "ba38a667bd9fad5748f66077a1e9d717cb4ddc1048cfc8e6c6218c02e62af52a",
+      "conversion": "lossless-webp",
+      "bytes": 675928,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/snacks-sheet.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-snacks-sheet.jpg.webp",
+      "sha256": "73fae3b5c7dd20c2a2a4da2988d97a6edb8ff65eb92764fdb1ff5f86b2db2e08",
+      "sourceSha256": "a4d2212531ba13ed6e1a3068a98793bdf0cab011cf18412a330918a629cc9e3f",
+      "conversion": "lossless-webp",
+      "bytes": 726880,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nimbus-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nimbus-4.jpg.webp",
+      "sha256": "cd862a6c9fb57ef24ff39b1a5b6050ade4de0ea6c874bf14c016a9ceff46b3f3",
+      "sourceSha256": "825fe3bdc1028e77db112c4a3d562cad05db2034631b72ee93bba87d50180f1e",
+      "conversion": "lossless-webp",
+      "bytes": 687058,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-wave.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-wave.jpg.webp",
+      "sha256": "0e95cae0cf30a3d872e4007b3428ac0bcfb860ca567b47c3a833fdfbf26738ec",
+      "sourceSha256": "19bd51d038af6b3bb54021278e60f13b74dea4663b38b3263a905d99fbdf444c",
+      "conversion": "lossless-webp",
+      "bytes": 664880,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-phone.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-phone.jpg.webp",
+      "sha256": "1d13b83d1d44c987f65c24aa635c6b31e40d49659f9c48a36c04141842f32542",
+      "sourceSha256": "53671acf94b777497d64f27afa3c03cbab33266ca9a5718a649ca7e6b74862fe",
+      "conversion": "lossless-webp",
+      "bytes": 667644,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/char-rubbit.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-rubbit.jpg.webp",
+      "sha256": "e5f53f8be366b36aa3786db10e28ac6e5375e54e16d4715378e595f7d90f1de8",
+      "sourceSha256": "981d40573e35178fc5dfe83364c4aaf6911a0772d8a2238321f2917bcdfbf8b7",
+      "conversion": "lossless-webp",
+      "bytes": 701452,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-feed.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-feed.jpg.webp",
+      "sha256": "12a176ee1a5881b34b29468e94aa1bf6c957ffd75ceb8cba10f815d6f9d72590",
+      "sourceSha256": "3f184a9cb923b9930084c0391049ce76a8cd33ab25f546ac40402a5a31b8063a",
+      "conversion": "lossless-webp",
+      "bytes": 678260,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/char-pip.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-pip.jpg.webp",
+      "sha256": "fabc277293b2b3ab20a582af84d45dd0181b4c9bb676e3ef965bd6eb2f8e9d9b",
+      "sourceSha256": "1733967f263b4dc92ca1d292652809b783057a7ea36c7aac0d156d233f9f16aa",
+      "conversion": "lossless-webp",
+      "bytes": 735420,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-paint.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-paint.jpg.webp",
+      "sha256": "3cb2ea93c78fa41a531f2ebe616c71e632ca2e9237cafe15a13488c92220228b",
+      "sourceSha256": "b6a3f6b647294968d91167e5f58b7bc099ac4dfcf7c68a7675a91142245cb0a7",
+      "conversion": "lossless-webp",
+      "bytes": 722394,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-sit.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-sit.jpg.webp",
+      "sha256": "593246e8f5078fea8a82fafcd9eb2ebf9551a1b3ada4f2c996900cb2a57609da",
+      "sourceSha256": "73823ffdc669ec4ac7090c55e1e08eb5f6e6ef75716f4b22ba78259364e0a450",
+      "conversion": "lossless-webp",
+      "bytes": 697790,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-yuzu-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-yuzu-2.jpg.webp",
+      "sha256": "df9cd970e51f98876700b4905e3e79cb78593c7b66fc779c104e92595c2745ac",
+      "sourceSha256": "b5bf25a6bc9e00daee21d9ef2f261715cfa268e95032e357af4516d657bb41f9",
+      "conversion": "lossless-webp",
+      "bytes": 685432,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nimbus-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nimbus-1.jpg.webp",
+      "sha256": "9702f2f439578a57bbe89f1864e5cf5462ec6ed09f95915c54f6b8cd260a1d84",
+      "sourceSha256": "67fdeda82e2a1a7491908c0cf18cf1e57fd4a4392457b1e8b55bc909cef2054b",
+      "conversion": "lossless-webp",
+      "bytes": 712480,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nari-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nari-1.jpg.webp",
+      "sha256": "5e72c83697fd4ff528f048f4be50d733ac444f3f137fe1a89dc6ed91cbbbc2ec",
+      "sourceSha256": "cc7c8013d59611a590819bf7f253b0a1b0507ff079a657423a7d1ae957ef25a6",
+      "conversion": "lossless-webp",
+      "bytes": 685136,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-pixel-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-pixel-1.jpg.webp",
+      "sha256": "9588f81301c954d15e0c11d1810c5c0bb8de34d84b7a0d5d17c0435bacdc9c74",
+      "sourceSha256": "3d964f07a475137841a43a9f8c17e809dad5ceb63c54f69ba283028bd625b816",
+      "conversion": "lossless-webp",
+      "bytes": 679992,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/service-icons.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-service-icons.jpg.webp",
+      "sha256": "1893e5999a11f6df362dad5c964b36a8dd106ddc12fa7cadbce45ad23b5aeec7",
+      "sourceSha256": "ccee8ed7cd0a8551012c21ba4b67d26f2bc1c6522d9de19778efdc1d847e700e",
+      "conversion": "lossless-webp",
+      "bytes": 752288,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/char-gusto.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-gusto.jpg.webp",
+      "sha256": "71157ee0f5db827f3a6aa9e24d7ab52772935fc45e2b5bc930299cb2defe5e71",
+      "sourceSha256": "f8998a92c7849b776c0a9a158870b9dff266577311f6832ec403ec33966170c0",
+      "conversion": "lossless-webp",
+      "bytes": 745064,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/feed-freeze.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-feed-freeze.jpg.webp",
+      "sha256": "329243f6f0b69a88b2af329efbc5ef9f2c8c9ff9b821f70b3bb88bdace238ba8",
+      "sourceSha256": "dc6d7ee9a2dd6844352bf0c8b3c01d794bdb599463031777b8e20b8c1a85c44c",
+      "conversion": "lossless-webp",
+      "bytes": 690750,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/feed-buzz.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-feed-buzz.jpg.webp",
+      "sha256": "4eac9625db1e4dd5dbf45122af087ab7a7013b3afe0dc74b4850dabf60808a84",
+      "sourceSha256": "b4386e34751bb6321c6a6a9adbe872bff69f320c0a2bc0bd0382ca2b4f537d15",
+      "conversion": "lossless-webp",
+      "bytes": 714150,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/concept-feed.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-concept-feed.jpg.webp",
+      "sha256": "c15b2e69534965b31d0b5b907966b51336b3f98edf69d6bac4809c20940e04cf",
+      "sourceSha256": "b72563d0fd8343b8912c332cc0c59f6df30cf093f71f951b121764f412c4675e",
+      "conversion": "lossless-webp",
+      "bytes": 859372,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/concept-web.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-concept-web.jpg.webp",
+      "sha256": "de3e5ae1a790668dc5d6c7ed1e333d2fd184a76920ac4ad490bb7972ea44bf58",
+      "sourceSha256": "d0574a4356f98e11a44a7ba8bbf308e5159fd8a4840e05352ff51c55d380975f",
+      "conversion": "lossless-webp",
+      "bytes": 831690,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/screen-shot-clay.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-screen-shot-clay.jpg.webp",
+      "sha256": "9183ebbbeec810136f23b078dad458f505dfa99f993e2ebd327c60a25ff1908f",
+      "sourceSha256": "dca934c3998492102192f62e46bd7032ea0f03670aba331cd20b02099d4718f4",
+      "conversion": "lossless-webp",
+      "bytes": 666524,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-call.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-call.jpg.webp",
+      "sha256": "a0949c1e74ef78a553e46d2a433c93509e84265e5a8682de7166c21b1a72cb27",
+      "sourceSha256": "d65415f7738820643dd9b4f037986b4aef3b3db0d2319ac44e76c43abeac29fc",
+      "conversion": "lossless-webp",
+      "bytes": 761266,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-web.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-web.jpg.webp",
+      "sha256": "62801e7007c404f3f3c59e681fd3a9e12ccb9f01d4f8e6bed368148e96c572a4",
+      "sourceSha256": "191382a8bf87ad167938d2a7f1a2a07fb40867399ebadd86aab5759a7b569a8c",
+      "conversion": "lossless-webp",
+      "bytes": 740050,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/folder-feed.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-folder-feed.jpg.webp",
+      "sha256": "12508a92487719636b47be4ea4e0e0011588fdf0a21373d42977626e637b36e5",
+      "sourceSha256": "aa6b530e41b1b1376332a7a45c69038b822999d56983b71d3123b39087950d4a",
+      "conversion": "lossless-webp",
+      "bytes": 733856,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-yuzu-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-yuzu-4.jpg.webp",
+      "sha256": "7a9de287560e5b2c8e7a73596c62b3ae7d6262d8bd98ada2ebd043940a870b61",
+      "sourceSha256": "51da3471596426f15a0f0b0e77747d1e74ba978805cdf41d22af0899f5bf4a8c",
+      "conversion": "lossless-webp",
+      "bytes": 727016,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/feed-zen.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-feed-zen.jpg.webp",
+      "sha256": "8bd354ecc6547ea484d6bd6ffc7845c3dbec8ebdf159a96e7fab2e29533243bd",
+      "sourceSha256": "c82dc6f8070eaa844e83952f786dae788825ffd3232d2efa90ef8340d891001b",
+      "conversion": "lossless-webp",
+      "bytes": 765370,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-all.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-all.jpg.webp",
+      "sha256": "fec94bfd52a17f8f674fed7cc45be5db38f2976ec0f7aeeac2d95fca59855892",
+      "sourceSha256": "5d8a24f22bf7f49e1c697c37b5c3dff5cb27ba104f9bd7bb367e7e49d4c9d5a2",
+      "conversion": "lossless-webp",
+      "bytes": 752064,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-tea.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-tea.jpg.webp",
+      "sha256": "25a542ca6f9745b8ec1b40854223dbe863612ccca7b1d3d8a7cbc2fa9d8b1ab9",
+      "sourceSha256": "2ddc815ef1b4b3c786b4f3bc9a7eef3a1aaa2562c547e7ac0925357c16feccf0",
+      "conversion": "lossless-webp",
+      "bytes": 783608,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/feed-love.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-feed-love.jpg.webp",
+      "sha256": "be730e56d79727f460a2f940851f82cda23cc5b3a1da826934692cdb59a11805",
+      "sourceSha256": "65a99ef1409fbf700f465e2084e8daf87b4c9c500c1a424169d9e2853c0beaac",
+      "conversion": "lossless-webp",
+      "bytes": 778224,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/feed-chew.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-feed-chew.jpg.webp",
+      "sha256": "f7c5212ffb8de9a8c817bafe534df148501ae56aebceff9e284ec6eee40bc1e2",
+      "sourceSha256": "127d86abc81b321f1372b6402b1172162dbf759673cb7e5341f2803992b9da96",
+      "conversion": "lossless-webp",
+      "bytes": 773988,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/concept-all.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-concept-all.jpg.webp",
+      "sha256": "0e1cdfc02c106deb49055e6664d04f298108737dbb5c8b65cb6ca8f5867e035a",
+      "sourceSha256": "f2bb1552c0b84691a747b977b583fbab7c30a29cbd6529a1fb094628fd723f3a",
+      "conversion": "lossless-webp",
+      "bytes": 853810,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/folder-story.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-folder-story.jpg.webp",
+      "sha256": "fbda4cf4dfc4295fbb47f582539b18583e11ca60a70894657bc302965fd44ad5",
+      "sourceSha256": "c1627c06d4fe0b1dd7efb74d64b8714ba4c7d7f3d53c8fd2476f177e6951816e",
+      "conversion": "lossless-webp",
+      "bytes": 784544,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/story-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-story-2.jpg.webp",
+      "sha256": "dae65ab2dbfa4153a2195596694d279e6655732729e157003ca56ec1df83c150",
+      "sourceSha256": "0a30c494ac7d6cde8e2b355dfa15cfea80c643c0b904d5f49e975f88f9913565",
+      "conversion": "lossless-webp",
+      "bytes": 813722,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nari-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nari-4.jpg.webp",
+      "sha256": "454c42817aea3a606a44544a908e3bb286243d6108b26a7c7cf65c1c3e66ec5e",
+      "sourceSha256": "c057ea6c4b64d2ecda810901ecce67b4c0790d93832c76d64d1a8f661fa85ff2",
+      "conversion": "lossless-webp",
+      "bytes": 763754,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/screen-props.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-screen-props.jpg.webp",
+      "sha256": "b8cd4e2c8671d5411599bdafe13446301916ef87fb797c3a0bbdcaeaa75646a9",
+      "sourceSha256": "45e08b173dd45bf72d7156b567d703821de5a9a5966c94c11fe9bdd664c39822",
+      "conversion": "lossless-webp",
+      "bytes": 821942,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/folder-web.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-folder-web.jpg.webp",
+      "sha256": "607e4dc5bd2ead81deac1d56f2d31f3c5cefd6d52ae87b3d086fb5702cd5fa06",
+      "sourceSha256": "d7cbd657ad06c9caf5fe0c16d96f31f8285364758f2e0b0af96e0e7e0543208c",
+      "conversion": "lossless-webp",
+      "bytes": 805236,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-velo-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-velo-1.jpg.webp",
+      "sha256": "8de93e170f9d8bc37f72529203b4add0f2bd6f9f6ab748607d4c3a1e15b65aff",
+      "sourceSha256": "3e2a8f25981998b29705d57a262230d8b7280b70e8e9c339d58fa409a4062830",
+      "conversion": "lossless-webp",
+      "bytes": 871642,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-wave-b.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-wave-b.jpg.webp",
+      "sha256": "72eee4a68c9c5d07d4938ccc9cbb6aef9f77370fb041400e1a8c13068885229a",
+      "sourceSha256": "2887efc962bbfa0b91131867b7d07c0713104eddbd6cf3dc198d32563162f128",
+      "conversion": "lossless-webp",
+      "bytes": 833908,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/screen-poster-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-screen-poster-1.jpg.webp",
+      "sha256": "2ed6adc7154b906c0744128da9ae4525b1542ce36a6467bb0b08617d270764b1",
+      "sourceSha256": "099bd0916e446c02c8d30e84ba420a690a1d734fd60537530d0f6a262122b686",
+      "conversion": "lossless-webp",
+      "bytes": 875538,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pixel-plant.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pixel-plant.jpg.webp",
+      "sha256": "59841d1a881970355d814b623dc8a4701d510e8cad36074b56ce79f94d1396c5",
+      "sourceSha256": "4c99ac2d727027705d739cf9f475b85548a2b49ba854ea72eef8f9cb6d566b99",
+      "conversion": "lossless-webp",
+      "bytes": 817752,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/poster-rain.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-poster-rain.jpg.webp",
+      "sha256": "b7fb3bb98064655d404f37a2a036e9ee57ed0ea1b9386b1009c37a2cc6906a6c",
+      "sourceSha256": "4b1282463f29f1d2c938f8ff09e8a08783700fd4ee6ce0b4161efa370b5c8519",
+      "conversion": "lossless-webp",
+      "bytes": 748944,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-story.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-story.jpg.webp",
+      "sha256": "7308dac44c5e2b648fd382587a982e0382d7b84b860c448bd28780e029a47c1f",
+      "sourceSha256": "ac75db1534f48e58967783670b1d696fb0e77656fe3ffaa14ca8a0e10312569c",
+      "conversion": "lossless-webp",
+      "bytes": 911126,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/deck-all.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-deck-all.jpg.webp",
+      "sha256": "640d5291deba215adf906b27e1d4894ab817f2b7037d1a5b643331084bd731c3",
+      "sourceSha256": "c2d2403cbc1a7ea8bff066e666631f9f27e6722cdad7cbe493621f2e94d58272",
+      "conversion": "lossless-webp",
+      "bytes": 883606,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-zap.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-zap.jpg.webp",
+      "sha256": "266e00bd36e71d6ae22d40fecd50af2cb095e0c65192d0d1a37f2cb4a6edd071",
+      "sourceSha256": "f47b1c45ed409ccec4ac8234664fa8df455fdbf31e91c0b24b9975f17a271260",
+      "conversion": "lossless-webp",
+      "bytes": 915502,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-yuzu-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-yuzu-1.jpg.webp",
+      "sha256": "3c5f7120820e325799299001d2e9bedcace2f2c42a00a4ac556e2b3b9c1eb3c6",
+      "sourceSha256": "46368f52c8d18357ece5f8cc3c9b6cf1360752426dbbc703d1d98e41bcfbc8e1",
+      "conversion": "lossless-webp",
+      "bytes": 932258,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/concept-story.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-concept-story.jpg.webp",
+      "sha256": "1a90a17504194d4faa2286bec6b3f27d0aef4c16dd0e7f498e3d241bf2ab12ba",
+      "sourceSha256": "dd8a96f372ebaec13ce5830110cf2097024d27705afe704c5121a35b22fbf192",
+      "conversion": "lossless-webp",
+      "bytes": 973328,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/folder-all.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-folder-all.jpg.webp",
+      "sha256": "2bdf402f24f820e09c25c8d6c27ac8e1a09655132ca76191b01d4713443e7791",
+      "sourceSha256": "19c3b8f947dc842fe832d5a447dc0e634aba679382aa520b6b88146122522e3d",
+      "conversion": "lossless-webp",
+      "bytes": 823120,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-fizz.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-fizz.jpg.webp",
+      "sha256": "5d78f5d589cc9fbfe0ff9e13da36424d5b79d04c5c8d8ad310ee074578243b5f",
+      "sourceSha256": "b6ae0157b8e4b38592581d538111d20dd13ef3b675bfd00482cf8af38a6d0c7f",
+      "conversion": "lossless-webp",
+      "bytes": 951728,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/handset.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-handset.jpg.webp",
+      "sha256": "b9114b3718d1202abcd0dd4a254685e4127c88b0f287d09071b8916f3cd249c5",
+      "sourceSha256": "92fb33cfdf0bbd0176f9f679af2580449eb44ceee84db76870fd2894841f9d11",
+      "conversion": "lossless-webp",
+      "bytes": 992250,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/swipe-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-swipe-3.jpg.webp",
+      "sha256": "b1bdf8a4ed37948c87deb7f88166e2cd6aae1e74ee1cc60569a09314db86c9a4",
+      "sourceSha256": "4d84925e680ef2939bd240b9d78da52e0a219c6926eb5afcfcc355d58afc3fe8",
+      "conversion": "lossless-webp",
+      "bytes": 929840,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-pixel-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-pixel-2.jpg.webp",
+      "sha256": "14e003e83e7315df6eaed3825b0fccbec1ad092fa0fc9d75bf2f4b9e75204e86",
+      "sourceSha256": "9ad70e529056accd2d779088f3a8d75f21fb0251ba97d2238a81ca64b32f6cff",
+      "conversion": "lossless-webp",
+      "bytes": 947496,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nari-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nari-3.jpg.webp",
+      "sha256": "50c7a7ab4e613df17671eaf5e560ede11922e617dff08d5e9876148764c5c7f9",
+      "sourceSha256": "abddb8a7967d3fe792f9a7309faa8855d18fedc7241df036e6b897411bdc01d6",
+      "conversion": "lossless-webp",
+      "bytes": 981284,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/pack-moon.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-moon.jpg.webp",
+      "sha256": "6c7080d5de34b61f552399429984c705b4346ed614e4cd1872da8c167c5255b9",
+      "sourceSha256": "71b42bcabf9c19e82eb29944b6902a29e0494f16018f4e16a8032d07926500c0",
+      "conversion": "lossless-webp",
+      "bytes": 988266,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/screen-poster-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-screen-poster-2.jpg.webp",
+      "sha256": "352d40eb30113edf14cd4779bd7d78f460a2432ab261c4f8143c3650d5c8b956",
+      "sourceSha256": "1b1c7d6f30e1063a851849999fa9185c203932d7f1861a75bd5ca034cb1aef59",
+      "conversion": "lossless-webp",
+      "bytes": 1033026,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/mag-hunger.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-mag-hunger.jpg.webp",
+      "sha256": "86dcb616fe712b4b0814994c8ff425b01147f476b3ce4fa9ebdcfc228a792e43",
+      "sourceSha256": "768aea247c629286db848fd98df706981aa01ec137efb1743a2c4e934fa9130d",
+      "conversion": "lossless-webp",
+      "bytes": 883804,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-yuzu-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-yuzu-3.jpg.webp",
+      "sha256": "dc8b5883089ea984cea3af4e558ca8e3dd641197f147176b3d82c15e91d32a62",
+      "sourceSha256": "ff1bd85b0498cb1ef7f7c06714ae623313e7fb125279e6b7cfa042707807f2f2",
+      "conversion": "lossless-webp",
+      "bytes": 1036098,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nimbus-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nimbus-3.jpg.webp",
+      "sha256": "c21a8720c2f8fc7ffe1f00ec7199b75ca65d8d16eba0536e8f8925bc71ae5abb",
+      "sourceSha256": "931fa46f40ae79ed5e01e19b519bfe94dd8bc6f4ce8412613879ee252f81aa93",
+      "conversion": "lossless-webp",
+      "bytes": 981692,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-nari-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-nari-2.jpg.webp",
+      "sha256": "b198f357497c2f7f571f5bd075cbb62b019a49684f71a7d92b069cef3334fae0",
+      "sourceSha256": "c50f00c830c239813a7ba9804af64e248916d4aa3ea9c939a1cfea5e3bdf747a",
+      "conversion": "lossless-webp",
+      "bytes": 1019880,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/swipe-1.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-swipe-1.jpg.webp",
+      "sha256": "5af791d89e752362f1213e617f72c30db5ee2a01148c893fa8f293e97caf066d",
+      "sourceSha256": "d1d9552a1d38cde9c83be39a1f17e02d64e61222342dcf6b8b8d0b2b7f367997",
+      "conversion": "lossless-webp",
+      "bytes": 998572,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/poster-robot.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-poster-robot.jpg.webp",
+      "sha256": "88750d42086c0d20d433729c3462537c5eb4251504cd5deb2df9e65a6172f087",
+      "sourceSha256": "ec5e1c0b01fcbcf9120aac6b7fe693c7b075a296b7072959099d2540a9c5682e",
+      "conversion": "lossless-webp",
+      "bytes": 1044530,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-pixel-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-pixel-4.jpg.webp",
+      "sha256": "1f313e10c04934588c96bbf0967a5963f1aed1a5477fb52468951a44074a5fc7",
+      "sourceSha256": "54f064bfc80492c47bc779ae645553b48cd3faa9edf28d19a50efd44fa431cff",
+      "conversion": "lossless-webp",
+      "bytes": 1025744,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/story-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-story-4.jpg.webp",
+      "sha256": "b7e7b838357105e094e67406f6cdeb1ce1285e0e356e26c5558a5037d8831320",
+      "sourceSha256": "d896dcae1282dd7092aa85ce78428499f3c6cbf0f5a07f7cc41393acb986809b",
+      "conversion": "lossless-webp",
+      "bytes": 1118096,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/story-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-story-3.jpg.webp",
+      "sha256": "ac9bcf2cfa061e457ca59e9bad49da1538e114af9eb423d5d19af80c53d4c718",
+      "sourceSha256": "4562748d1224ab9400ebc81dd4149a19c6b4126edcccc813b993e1e377ba50e9",
+      "conversion": "lossless-webp",
+      "bytes": 1167394,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stories/story-pixel-3.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stories-story-pixel-3.jpg.webp",
+      "sha256": "4d24dc418eaeac81e9b29ce166f877919925678d1c022d4c3910cf38ae4fe445",
+      "sourceSha256": "2124284c2acd94b5077b0f3d1650cec20b354bd9cdc50d45b455e8f93a660532",
+      "conversion": "lossless-webp",
+      "bytes": 1116988,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/id-kopi.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-id-kopi.jpg.webp",
+      "sha256": "024a2d56465b2cfa62057c32ecda7d81d94d09700e5617f8018b9af28b0cc10b",
+      "sourceSha256": "0ebe2ef9d6ab893456a74796421bdbc6f8f3ab3dbebd683283a35154a3ed26e7",
+      "conversion": "lossless-webp",
+      "bytes": 1116172,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/swipe-2.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-swipe-2.jpg.webp",
+      "sha256": "0cabe4dd0620ccc82675a3f4b06e783c7ac78df6659c59ec7feb4b21324c241a",
+      "sourceSha256": "2b2b5daa1d174422e7c31308d477427e636cdb68ae51ebf1869efc59375ca052",
+      "conversion": "lossless-webp",
+      "bytes": 985270,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/swipe-4.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-swipe-4.jpg.webp",
+      "sha256": "2c357ae6bdd557b6d3dd8e797b7e2506a49a3f3d872c099e4cef66ccb1935843",
+      "sourceSha256": "f8f2d386444945e11ce64af3a6b108e24953571958841e72f5279cd3141c4079",
+      "conversion": "lossless-webp",
+      "bytes": 1120144,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/id-bloom.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-id-bloom.jpg.webp",
+      "sha256": "c5eafcd26a0cc5679f09d09c7e543eeb4c564ff107deb0b262af337b55f2329b",
+      "sourceSha256": "88bf8a659384a8f9bbd6fdbae531975fbc4c5aeb155b3976c405983948ef191b",
+      "conversion": "lossless-webp",
+      "bytes": 1188912,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/id-orbit.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-id-orbit.jpg.webp",
+      "sha256": "203add3aee97f3f5fc64fdb80d21be1fd2bdbb231e897dff594a617b4db5be9a",
+      "sourceSha256": "17f96aee0c58e7b594f11b58f492304d444e5c5e96bc35cf69d3af77e61b0f21",
+      "conversion": "lossless-webp",
+      "bytes": 1214596,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/mag-hands.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-mag-hands.jpg.webp",
+      "sha256": "53c61181dcc8f6aaf1746060c7ba7e917e18b5fcf42273da1f2d21d8ff397036",
+      "sourceSha256": "7e630939cdd58df1eca1e8700c05e862129f76f0492c6a245057c7d7c031e942",
+      "conversion": "lossless-webp",
+      "bytes": 1247438,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/portal.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-portal.jpg.webp",
+      "sha256": "b2b499329c79e182c75e0107d2b49e4b95e3b8b7ed1634317d994a8b00b78b8e",
+      "sourceSha256": "2a0a0db61eb9eaad711b58c0226fe1b1c8ea7fe60828b20c3aee5b8641708121",
+      "conversion": "lossless-webp",
+      "bytes": 1342372,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "Karakter/Pria Bergaya Bertopi dan Celana Krem.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/Karakter-Pria-Bergaya-Bertopi-dan-Celana-Krem.png.webp",
+      "sha256": "48c4e1a0c40f91a8475a2385162b2c232071d3cc84123d234d2242cfbe869260",
+      "sourceSha256": "3a586f124ddb216a191051a5d87b45d9a5c26e93d9894dfd6f2dbac6823d958a",
+      "conversion": "lossless-webp",
+      "bytes": 717514,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/mag-noise.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-mag-noise.jpg.webp",
+      "sha256": "941ae86b4abff653b0b15c02d3547c28b64cfa7fdaef5ae1bbbfb27183ec41c4",
+      "sourceSha256": "3db85350f250a3ff7a2c0a911341dbbe2b34df7f4666ecb606436779c5af914c",
+      "conversion": "lossless-webp",
+      "bytes": 1554576,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/poster-jazz.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-poster-jazz.jpg.webp",
+      "sha256": "bd0dc1b232064a9d831c1067fa512087e8cee919dbc5d523e57b4f727901ec91",
+      "sourceSha256": "06688c54160c1b72095cec593be85a0ea7db49a3d170804538f9fdc1f63e8ebf",
+      "conversion": "lossless-webp",
+      "bytes": 1573038,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/poster-market.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-poster-market.jpg.webp",
+      "sha256": "1080c87540df2255fa4376f201bdd33de906ac964e368c36ba6b499960f22ede",
+      "sourceSha256": "6c1984e4cebf302b60596dabdb32f0e54412b57efdb5b7ddc12e1785a2ec5261",
+      "conversion": "lossless-webp",
+      "bytes": 1495524,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "Karakter/Karakter Kartun dengan Jeans Sobek.png": {
+      "url": "https://img.adhityaalba.com/blancanvas/Karakter-Karakter-Kartun-dengan-Jeans-Sobek.png.webp",
+      "sha256": "2214909d695c0a8eed39ee9daa0e0d98dd1dd381798d49021fa6f3856bf48d78",
+      "sourceSha256": "48ea69f9c8cea846459eb32547b154d79a528930cac26724b42ec9af41798110",
+      "conversion": "lossless-webp",
+      "bytes": 822184,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/arcade-cabinet.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-arcade-cabinet.jpg.webp",
+      "sha256": "bf7d7be9993a10141ec45257d031842563d9fc96c0b684024c751b671c2ff63b",
+      "sourceSha256": "a07d0e40ad6324c5b5f3e28767ebbaf6616c87f6739f0d9394c6a6762545da35",
+      "conversion": "lossless-webp",
+      "bytes": 2507876,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-web.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-web.jpg.webp",
+      "sha256": "18a3bf833e09b730da82f41459d30e7635f3debbbe12049ed42ea5f1b31d3456",
+      "sourceSha256": "d7f7350aaff53ff4f2808ae7f999d9fd3cc2a1889bc79d2c02819e2505274406",
+      "conversion": "lossless-webp",
+      "bytes": 2455548,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-invite.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-invite.jpg.webp",
+      "sha256": "52d2c1e5d1f614523817a43fdc745e8e5cdfcb8e1cdcab1a1ab2a2e88190417a",
+      "sourceSha256": "b47fb8018cb651b584e89ad6e123639aef6db78149bea21a1a1c7ed958953e7a",
+      "conversion": "lossless-webp",
+      "bytes": 2595796,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-studio.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-studio.jpg.webp",
+      "sha256": "4b74d29f8df1a60521e0c7219c72cfd06267319a2eb0bef72458cd1f584a50f6",
+      "sourceSha256": "f668e2d44c450871e563f04f99d9747b029a1aca4ad7a807ea2404f220124669",
+      "conversion": "lossless-webp",
+      "bytes": 2450730,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-dot.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-dot.jpg.webp",
+      "sha256": "e60792b93949680e02fcc29a1e35e1431bd7aefeb12f12991d83b2a14cd6be6a",
+      "sourceSha256": "994c14c07decb27d3ec3b8bf996ed19553db7889a2bbf5165dd21479d0365683",
+      "conversion": "lossless-webp",
+      "bytes": 2632158,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-travel.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-travel.jpg.webp",
+      "sha256": "843f7616e2a01600ca7968122047d7f50c50727aa4d11996a8f266b270f289d8",
+      "sourceSha256": "794847d1309a29b7a923e91abb4eddb0665ac6ef314b6b3383ebc99ad9c43650",
+      "conversion": "lossless-webp",
+      "bytes": 2541482,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-social.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-social.jpg.webp",
+      "sha256": "dc13a0a92c1b71c6a183fbd9fd8c21f6f940c605c75c713142888b8e9c89b316",
+      "sourceSha256": "8ff7b782e50b2f8093418e82a454af031ec60c9519edbd4c0346455d6081d9a7",
+      "conversion": "lossless-webp",
+      "bytes": 2750326,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/arcade-runner.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-arcade-runner.jpg.webp",
+      "sha256": "c578a883632a9a1557ed8046161594ac390e2ab3a6e31087768e55c1eba6193f",
+      "sourceSha256": "7121e99085ccbebc621f28896fdca6ad8c4441fd6c0d304dffa9713d83855179",
+      "conversion": "lossless-webp",
+      "bytes": 2642678,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/planets.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-planets.jpg.webp",
+      "sha256": "716d4be8318ce1c4487566951663741fa5ea783b980e603bef5971d0be6581b0",
+      "sourceSha256": "0a7701294b9099ccfdffe64a969fffb5095ca66378d26c20148866e76890b2c6",
+      "conversion": "lossless-webp",
+      "bytes": 2892846,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/stickers.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-stickers.jpg.webp",
+      "sha256": "e07ed28fb988cb2d03bcbb5b65981f759bce9117836937de720623375ad35283",
+      "sourceSha256": "4ef3c8f17b6dd7a057858fdb28c6d1be2cf996f7bbe9dc7cc102d5e15e27be60",
+      "conversion": "lossless-webp",
+      "bytes": 2616360,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/role-print.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-role-print.jpg.webp",
+      "sha256": "4bf4e5be6f948be42a559ad923892dcb81856d4dc41b6d799a458c13025c2af1",
+      "sourceSha256": "e5fa634a68191e818332227d363492abcd0c5e72fad704ed85ab27e37f7f6f1b",
+      "conversion": "lossless-webp",
+      "bytes": 2912710,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-upup.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-upup.jpg.webp",
+      "sha256": "639273aa60896496ca3e3301d46b75d6ffae9eabfbb3f1ddf317a3d1d6fecfae",
+      "sourceSha256": "c9a8a193c1cf34dae56b1dfef47e661648de612575702c15d719d14c7a89e50e",
+      "conversion": "lossless-webp",
+      "bytes": 2865688,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/reach-icons.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-reach-icons.jpg.webp",
+      "sha256": "5268e0c39a93c809b3ecc434189baf96cfc5e0147b1f9b5601291dc418ae72ed",
+      "sourceSha256": "2fc4c763d22a9810b5aee91654255ad32b0518a3a985629616b8c32946d894fc",
+      "conversion": "lossless-webp",
+      "bytes": 3005752,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/playground.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-playground.jpg.webp",
+      "sha256": "4955b61215102b998ad6f0fac73056bd30a49f8a3f7c563e032d3b9192f25270",
+      "sourceSha256": "9f96731fdb0d86e78d538a693eadfc5442125ea9e262721fe21bd6298f658878",
+      "conversion": "lossless-webp",
+      "bytes": 3000038,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-moon.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-moon.jpg.webp",
+      "sha256": "f1e9626c40e08fe12b7d1cfe4472800c43dcfbb8e59e1a0d33f0da316ec2c6e2",
+      "sourceSha256": "e22c05206d2b88aa4ac3a90af2f683c8763a6e619e501bbfcc9f28873bb353e9",
+      "conversion": "lossless-webp",
+      "bytes": 3155404,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/tools3d.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-tools3d.jpg.webp",
+      "sha256": "58db13ab5e7d0b6db6ee74a67f2faaf8719016c2424e44463f12b5cf02e027f0",
+      "sourceSha256": "ed9819b8b816c4dfa361ff06706a05be8ba4df08b7b0cfa31aaf2d03df915e36",
+      "conversion": "lossless-webp",
+      "bytes": 3139734,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/footer-surf.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-footer-surf.jpg.webp",
+      "sha256": "2e7388ca518020f18e760a6719420b40c84b46006f849ceb59fa3ba29983c766",
+      "sourceSha256": "fa06c872fe75a22b4c31680c9666eb4fb713fda6c12a216a725d4f5e41b8cd2d",
+      "conversion": "lossless-webp",
+      "bytes": 2988336,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-behind.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-behind.jpg.webp",
+      "sha256": "16bed6636ac7a70adf562a6a35370a9ecb97eede54ae76dbc50026e3936c1f04",
+      "sourceSha256": "fec293a608c20e1705dd88ff5638df2397850b577a443e6617176776c6d770b7",
+      "conversion": "lossless-webp",
+      "bytes": 3148886,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/places.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-places.jpg.webp",
+      "sha256": "4f2181b2d900c7bd4f5092b50320f5a5696da69f9e6eb35f14f43a180e6c5d2f",
+      "sourceSha256": "d342a55a95754a13c0ace943bd4026cda98602036c2c0a9305ca55cf945b9fdf",
+      "conversion": "lossless-webp",
+      "bytes": 3419742,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/arcade-stickers.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-arcade-stickers.jpg.webp",
+      "sha256": "ac0fff58a6d90403b23a213cb4d0aedb3b0ea2af2e477870e4da86c2c0a574cc",
+      "sourceSha256": "585087e1d1bb150f7782ea51ea626cf1ef3c585513ccfcfa535fb73fa4356473",
+      "conversion": "lossless-webp",
+      "bytes": 3212654,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/blan-planet.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-blan-planet.jpg.webp",
+      "sha256": "6e78da9793e1b887da471afe24a598cc18743b2a40f2b68ff70059402046f473",
+      "sourceSha256": "b43f8ac4a945f4dafd54f25beb418522fa68d581dff532bc2859f71b00bea525",
+      "conversion": "lossless-webp",
+      "bytes": 3696564,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/arcade-lockers.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-arcade-lockers.jpg.webp",
+      "sha256": "f3776144e49846621d422d535af0bdb71cf76819ac2ccd2e0330978c5a6b40ec",
+      "sourceSha256": "358c03ff8c3d6f3ccd541d3c0cc3d2687fbac9d2f7d63853ef8620b98122258b",
+      "conversion": "lossless-webp",
+      "bytes": 3742872,
+      "contentType": "image/webp",
+      "cors": "*"
+    },
+    "art-source/sky.jpg": {
+      "url": "https://img.adhityaalba.com/blancanvas/art-source-sky.jpg.webp",
+      "sha256": "942f01c5466df3e4fd4aa950ca081e99b5af90b418b43de5e9e3b2599a23cc9a",
+      "sourceSha256": "8779465d8091f739bec8dfb46b6084d9a01d0c180ab37f5e648a114b9296a40d",
+      "conversion": "lossless-webp",
+      "bytes": 4066304,
+      "contentType": "image/webp",
+      "cors": "*"
+    }
+  }
+}
