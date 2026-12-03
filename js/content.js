@@ -59,12 +59,13 @@ window.BLAN = {
     canvas: ['assets/mascot/jeans.webp', 'Hello, creativity!'],
     blan: ['assets/scenes/behind.webp', 'The person behind the canvas'],
     universe: ['assets/mascot/paint.webp', 'Five worlds in orbit'],
-    posters: ['assets/work/poster-jazz.webp', 'Posters you can throw'],
+    posters: ['assets/work/swipe-1.webp', 'Feeds to swipe through'],
     snacks: ['assets/mascot/feed-love.webp', 'Snacks for Blan'],
     desk: ['assets/work/id-orbit.webp', 'Identities on a messy desk'],
     creatures: ['assets/work/char-noodle.webp', 'Characters as trading cards'],
     designdeck: ['assets/work/concept-feed.webp', 'A deck of designs to flip'],
-    mags: ['assets/work/mag-hunger.webp', 'A magazine that turns'],
+    mags: ['assets/stories/velo-1.webp', 'Instagram Stories in a book'],
+    chapters: ['assets/work/concept-web.webp', 'Websites, one chapter at a time'],
     pricing: ['assets/work/pack-all.webp', 'Build your project brief'],
     contact: ['assets/scenes/call.webp', 'Let’s make something'],
     journey: ['assets/scenes/traveler.webp', 'Work experience, card by card']
@@ -99,29 +100,31 @@ window.BLAN = {
   },
 
   worlds: {
+    /* SWIPE SOCIETY (the stack of cards). These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
+       feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
-      label: 'Social Canvas', kind: 'Poster design', color: '#ff4b2b', thumb: 'assets/work/poster-market.webp',
+      label: 'Swipe Society', kind: 'Feed design', color: '#ff4b2b', thumb: 'assets/work/swipe-1.webp',
       projects: [
-        { title: 'Jazz Under the Mango Trees', img: 'assets/work/poster-jazz.webp', mood: 'warm, brassy, slightly sticky',
-          alt: 'Poster of a saxophone growing into a mango tree full of musicians',
-          spark: 'A night concert in a garden. The stage was a tree, so the tree became the instrument.',
-          mess: 'Early versions had so many mangoes that the saxophone vanished. Fruit was negotiated down.',
-          magic: 'Three inks, heavy grain, and lettering that sways like it can hear the bass.' },
-        { title: 'Tiny Robot Film Night', img: 'assets/work/poster-robot.webp', mood: 'shy and buttery',
-          alt: 'Collage poster of a small robot hugging a popcorn bucket in a projector beam',
-          spark: 'Outdoor cinema for small humans. The host should be someone their size.',
-          mess: 'The robot went through four heads. The popcorn bucket stayed from sketch one.',
-          magic: 'Cut-paper shapes and a single beam that points the eye straight at the snacks.' },
-        { title: 'Sunday Market of Odd Things', img: 'assets/work/poster-market.webp', mood: 'crowded on purpose',
-          alt: 'Dense illustrated market poster with a walking cactus and a fish selling buttons',
-          spark: 'A market where you find what you weren’t looking for. The poster should work the same way.',
-          mess: 'Sixty doodled vendors auditioned. The fish with the hat refused to leave.',
-          magic: 'A maximal frame that rewards a second look, with a clear title path through the noise.' },
-        { title: 'Rainy Season Reading Club', img: 'assets/work/poster-rain.webp', mood: 'quiet, splashy',
-          alt: 'Typographic poster where letters become umbrellas and puddles, with a cat reading inside the letter O',
-          spark: 'What if the letters were the ones trying to stay dry?',
-          mess: 'The rain was too polite, then far too loud. Thin diagonals settled it.',
-          magic: 'Type does the illustrating: umbrellas, puddles and one very cosy cat.' }
+        { title: 'Slow Mornings', img: 'assets/work/swipe-1.webp', mood: 'warm, cosy, creamy',
+          alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
+          spark: 'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.',
+          mess: 'Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
+          magic: 'A warm palette and one type style tie every tile together.' },
+        { title: 'Street Future', img: 'assets/work/swipe-2.webp', mood: 'loud, black and lime',
+          alt: 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date',
+          spark: 'Sample feed: a streetwear drop that reads as a poster wall.',
+          mess: 'Big type and busy collage kept stealing the show from the sneakers.',
+          magic: 'Black, lime and white only, so the grid hits hard from far away.' },
+        { title: 'Glow From Within', img: 'assets/work/swipe-3.webp', mood: 'soft, calm, pastel',
+          alt: 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes',
+          spark: 'Sample feed: a skincare brand that feels like a slow breath.',
+          mess: 'Too many products made it clinical; quiet quote tiles gave it room to rest.',
+          magic: 'Pastel blocks alternate with photos so the eye always has a place to land.' },
+        { title: 'Roam Far', img: 'assets/work/swipe-4.webp', mood: 'bright, playful, bold',
+          alt: 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps',
+          spark: 'Sample feed: a travel brand that wants you to pack tonight.',
+          mess: 'Postcards, maps and tips all shouted at once until colour blocks took turns.',
+          magic: 'Primary colours and chunky type make every tile read in half a second.' }
       ]
     },
     desk: {
@@ -169,24 +172,47 @@ window.BLAN = {
           magic: 'A paper cape and a trail of crumbs tell the whole sad, brave story.' }
       ]
     },
+    /* STORY TIME! (the book). One book per brand or project, one page per Instagram Story.
+       These five books are SAMPLES made as placeholders, so each page and the cover say so. To use your own work:
+       replace, add, remove or reorder items in `collections`; the tabs, the book and the page counter follow the list.
+       A collection takes:
+         brand, project, industry   the words on the cover, the tab and the note under the book
+         color, ink, accent         the cover colour, the text colour on it, and a small accent
+         sample                     true shows the "Sample" stamp and tags; delete it for real work
+         stories                    the pages: { img, alt }. Use 9:16 pictures (1080 x 1920 is ideal); they are shown whole, never cropped */
     mags: {
-      label: 'Page Turners', kind: 'Editorial design', color: '#9b6bff', thumb: 'assets/work/mag-hunger.webp',
-      projects: [
-        { title: 'Doodle 01: Hands', img: 'assets/work/mag-hands.webp', mood: 'inky fingers',
-          alt: 'Magazine cover with a collage of a hand drawing itself',
-          spark: 'An issue about making things should start with the tool we forget: the hand.',
-          mess: 'Scanned scribbles, torn proofs and a suspicious amount of tape.',
-          magic: 'Cobalt and tomato collage with a masthead that holds the pile together.' },
-        { title: 'Doodle 02: Hunger', img: 'assets/work/mag-hunger.webp', mood: 'golden, slurpy',
-          alt: 'Magazine cover with a fried egg sun above noodle hills',
-          spark: 'Appetite as a landscape you could row across.',
-          mess: 'The egg was a moon for a week. Breakfast won.',
-          magic: 'A strict white frame around a very delicious horizon.' },
-        { title: 'Doodle 03: Noise', img: 'assets/work/mag-noise.webp', mood: 'turn it UP',
-          alt: 'Magazine cover crowded with megaphones and shouting mouths',
-          spark: 'Can a printed page be too loud? Let’s find out.',
-          mess: 'The masthead was redrawn in zigzags until it could be heard.',
-          magic: 'Pink, lime and black halftone, stacked like a wall of speakers.' }
+      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/stories/velo-1.webp',
+      collections: [
+        { brand: 'Velo Motors', project: 'Electric launch', industry: 'Automotive', color: '#1d4bff', ink: '#ffffff', accent: '#c6ff3d', sample: true,
+          stories: [
+            { img: 'assets/stories/velo-1.webp', alt: 'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.' },
+            { img: 'assets/stories/velo-2.webp', alt: 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range' },
+            { img: 'assets/stories/velo-3.webp', alt: 'Story: a car with four colour swatches and the headline Pick your colour' },
+            { img: 'assets/stories/velo-4.webp', alt: 'Story: car front view with a Book a test drive button' } ] },
+        { brand: 'Nari Studio', project: 'Fall drop 01', industry: 'Fashion', color: '#c8714a', ink: '#fff6ea', accent: '#15131a', sample: true,
+          stories: [
+            { img: 'assets/stories/nari-1.webp', alt: 'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01' },
+            { img: 'assets/stories/nari-2.webp', alt: 'Story: a lookbook of three illustrated outfits' },
+            { img: 'assets/stories/nari-3.webp', alt: 'Story: bold 30% off sale typography on terracotta' },
+            { img: 'assets/stories/nari-4.webp', alt: 'Story: the quote Wear your mood beside a line drawing of a dress' } ] },
+        { brand: 'Yuzu Fizz', project: 'Summer flavours', industry: 'Food & Beverage', color: '#ffc414', ink: '#15131a', accent: '#ff6a2b', sample: true,
+          stories: [
+            { img: 'assets/stories/yuzu-1.webp', alt: 'Story: a soda can bursting with citrus and the headline Fizz Time' },
+            { img: 'assets/stories/yuzu-2.webp', alt: 'Story: a flavour menu with yuzu, lychee and peach' },
+            { img: 'assets/stories/yuzu-3.webp', alt: 'Story: a poll asking which can, A or B' },
+            { img: 'assets/stories/yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] },
+        { brand: 'Pixel Pulse', project: 'Season 2 launch', industry: 'Gaming', color: '#2a1458', ink: '#ffffff', accent: '#32e6ff', sample: true,
+          stories: [
+            { img: 'assets/stories/pixel-1.webp', alt: 'Story: a pixel hero leaping over neon platforms with the headline Press Start' },
+            { img: 'assets/stories/pixel-2.webp', alt: 'Story: a Cup Night tournament bracket of eight teams' },
+            { img: 'assets/stories/pixel-3.webp', alt: 'Story: a character select screen with four pixel heroes' },
+            { img: 'assets/stories/pixel-4.webp', alt: 'Story: Version 2.0 patch notes with a pixel hero and sword' } ] },
+        { brand: 'Nimbus Mobile', project: '11.11 mega sale', industry: 'Commercial', color: '#6cc4f4', ink: '#0d2b45', accent: '#ff5a4d', sample: true,
+          stories: [
+            { img: 'assets/stories/nimbus-1.webp', alt: 'Story: a smartphone floating among clouds with the headline New phone, new you' },
+            { img: 'assets/stories/nimbus-2.webp', alt: 'Story: three phone features, camera, battery and 5G' },
+            { img: 'assets/stories/nimbus-3.webp', alt: 'Story: 11.11 mega sale with a countdown strip' },
+            { img: 'assets/stories/nimbus-4.webp', alt: 'Story: two hands passing a phone with a Swipe up button' } ] }
       ]
     }
   },
@@ -244,11 +270,43 @@ window.BLAN = {
 
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
-    posters: { img: 'jeans', lines: ['Grab the top poster and yeet it sideways.', 'The fish in the hat says hello.'] },
+    posters: { img: 'jeans', lines: ['Grab the top feed and yeet it sideways.', 'Swipe left, swipe right, repeat.'] },
     snacks: { img: 'wow', lines: ['Letter, number, then PUSH.', 'Try them all. Blan is always hungry.'] },
     desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
     designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     creatures: { img: 'jump', lines: ['Flip them over. Captain Rubbit is shy.', 'Shuffle! Nobody likes a fixed order.'] },
-    mags: { img: 'sit', lines: ['Tap the cover to turn the page.', 'Issue 03 is best read loudly.'] }
+    mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
+    chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'] }
+  },
+
+  /* WEB CHAPTERS: one website per chapter. These four are PLACEHOLDERS until real projects arrive.
+     Add, remove or reorder items freely: the chapters, the progress numbers and the scroll length all follow this list.
+     Each project takes:
+       title, kind, year, desc   the words in the chapter
+       url                       the page shown in the preview (a path in this site, or a full https:// address)
+       host                      what the address bar shows (optional; otherwise it is taken from url)
+       mode                      'live' = the page is embedded in an iframe (default)
+                                 'shot' = a tall screenshot you can scroll, for sites that refuse to be embedded
+       shot                      the tall screenshot for mode 'shot' (any width, the whole page top to bottom)
+       thumb                     a picture for the chapter when the page cannot be shown live (optional)
+       live                      a full address; adds an "Open live site" button to the preview
+       bg, accent, ink           the chapter's colours: background, accent (offsets, outlines) and text
+       deco                      the chapter's little decorations: 'bloom', 'kopi', 'orbit' or 'clay'
+       sample                    true shows a "Sample" tag; delete it for a real project */
+  chapters: {
+    projects: [
+      { title: 'Bloom & Co.', kind: 'Florist website', year: '2025', sample: true, deco: 'bloom', bg: '#ffd3e6', accent: '#ff3d8b', ink: '#3b1126',
+        desc: 'A cheerful shop site where every petal is a button.',
+        url: 'assets/sites/bloom.html', host: 'bloomandco.example', mode: 'live' },
+      { title: 'Kopi Kilat', kind: 'Coffee brand site', year: '2025', sample: true, deco: 'kopi', bg: '#ffd84d', accent: '#e8452c', ink: '#2a1608',
+        desc: 'Fast coffee, slow Sundays, one very bold homepage.',
+        url: 'assets/sites/kopi.html', host: 'kopikilat.example', mode: 'live' },
+      { title: 'Orbit Studio', kind: 'Agency landing page', year: '2024', sample: true, deco: 'orbit', bg: '#2538e6', accent: '#5fffd0', ink: '#f2f4ff',
+        desc: 'A little studio site that orbits around its work.',
+        url: 'assets/sites/orbit.html', host: 'orbitstudio.example', mode: 'live' },
+      { title: 'Clay Club', kind: 'Shop redesign', year: '2024', sample: true, deco: 'clay', bg: '#f2a27f', accent: '#2f5d46', ink: '#2b1a12',
+        desc: 'A ceramic shop shown as a scrollable screenshot, with a link to open the real thing.',
+        shot: 'assets/screen/shot-clay.webp', thumb: 'assets/screen/shot-clay.webp', host: 'clayclub.example', mode: 'shot', live: 'https://example.com' }
+    ]
   }
 };

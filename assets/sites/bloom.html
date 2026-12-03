@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom &amp; Co. (placeholder website)</title>
+<!-- PLACEHOLDER website for the "Web Chapters" section. Replace the project in js/content.js with a real one. -->
+<style>
+  :root { --ink: #3b1126; --paper: #fff1f7; --pink: #ff5fa2; --blush: #ffc2dc; --leaf: #2f8f5b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 500 17px/1.55 Georgia, "Times New Roman", serif; }
+  a { color: inherit; }
+  nav { display: flex; justify-content: center; align-items: center; gap: 2.6rem; padding: 1.4rem 5vw; font: 700 .8rem/1 "Avenir Next", Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+  nav b { font: italic 400 1.9rem/1 Georgia, serif; letter-spacing: 0; text-transform: none; }
+  .hero { position: relative; display: grid; justify-items: center; text-align: center; padding: 5vw 6vw 9vw; overflow: hidden; }
+  .hero h1 { margin: 0; font: italic 400 clamp(3.4rem, 12vw, 9rem)/.88 Georgia, serif; letter-spacing: -.03em; }
+  .hero h1 em { color: var(--pink); }
+  .hero p { max-width: 30ch; margin: 1.6rem 0 2rem; font-size: 1.25rem; }
+  .btn { display: inline-block; padding: 1rem 2rem; border-radius: 99px; background: var(--ink); color: var(--paper); font: 700 .85rem/1 "Avenir Next", Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; }
+  .petal { position: absolute; width: 22vw; aspect-ratio: 1; border-radius: 50% 50% 50% 0; background: var(--blush); rotate: var(--r); opacity: .9; }
+  .petal.a { left: -4vw; top: 12vw; --r: 20deg; } .petal.b { right: -3vw; top: 4vw; --r: 160deg; background: var(--pink); width: 16vw; } .petal.c { right: 14vw; bottom: 2vw; --r: 250deg; width: 10vw; background: #ffe3ef; }
+  .arches { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.6rem; padding: 3vw 6vw 8vw; }
+  .arch { aspect-ratio: 3 / 4; border-radius: 999px 999px 18px 18px; padding: 2rem 1.4rem; display: flex; flex-direction: column; justify-content: flex-end; background: var(--c); }
+  .arch h3 { margin: 0; font: italic 400 2rem/1 Georgia, serif; } .arch small { font: 700 .75rem/1.6 "Avenir Next", Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+  .arch i { display: block; width: 46%; aspect-ratio: 1; margin: 0 auto auto; border-radius: 50%; background: radial-gradient(circle, #ffe14d 0 14%, transparent 15%), conic-gradient(var(--pink) 0 12.5%, #fff 0 25%, var(--pink) 0 37.5%, #fff 0 50%, var(--pink) 0 62.5%, #fff 0 75%, var(--pink) 0 87.5%, #fff 0); }
+  .quote { margin: 0; padding: 9vw 12vw; background: var(--ink); color: var(--paper); text-align: center; font: italic 400 clamp(2rem, 5vw, 3.8rem)/1.1 Georgia, serif; }
+  .quote small { display: block; margin-top: 1.4rem; font: 700 .8rem/1 "Avenir Next", Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--blush); }
+  .visit { padding: 9vw 6vw; text-align: center; } .visit h2 { margin: 0 0 1rem; font: italic 400 clamp(2.4rem, 7vw, 5rem)/1 Georgia, serif; }
+  footer { padding: 2.4rem 6vw; background: var(--blush); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 700 .8rem/1 "Avenir Next", Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<nav><span>Shop</span><span>Weddings</span><b>Bloom &amp; Co.</b><span>Workshops</span><span>Visit</span></nav>
+<header class="hero"><i class="petal a"></i><i class="petal b"></i><i class="petal c"></i>
+  <h1>Flowers that say it <em>loudly.</em></h1>
+  <p>Same-day bouquets, zero boring petals.</p>
+  <a class="btn" href="#a">See this week</a></header>
+<section class="arches" id="a">
+  <article class="arch" style="--c:#ffd3e6"><i></i><small>No. 01</small><h3>Peony Parade</h3></article>
+  <article class="arch" style="--c:#ffe9a8"><i></i><small>No. 02</small><h3>Sunny Side</h3></article>
+  <article class="arch" style="--c:#cfeedd"><i></i><small>No. 03</small><h3>Wild Meadow</h3></article>
+</section>
+<blockquote class="quote">“It arrived and the whole office stopped talking.”<small>Placeholder review</small></blockquote>
+<section class="visit"><h2>Come say hello.</h2><p>Open daily, 8 to 6. Smells amazing.</p><a class="btn" href="#a">Order flowers</a></section>
+<footer><span>Bloom &amp; Co.</span><span>Placeholder project, not a real shop</span></footer>
+</body>
+</html>

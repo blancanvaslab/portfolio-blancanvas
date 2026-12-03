@@ -21,7 +21,8 @@
 .poster.held { transition: none; cursor: grabbing; }
 .stack-nav { display: flex; gap: 1.2rem; }
 .stack-info { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; min-height: 22rem; justify-content: center; }
-.stack-info .count { font: 400 clamp(3rem, 6vw, 5.5rem)/1.2 var(--chunk); color: var(--sun); }
+/* centred on the cards themselves: the padding cancels out the arrows that sit under the stack */
+.stack-info { padding-bottom: 5.6rem; min-height: 0; }
 .stack-info h3 { font-weight: 800; font-stretch: 80%; font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1; }
 .stack-info p { max-width: 36ch; }
 
@@ -72,12 +73,13 @@
 .back .pill { min-height: 36px; padding-inline: .75rem; font-size: .8rem; }
 
 /* ================= 8 · MAGAZINE ================= */
-.mags { --bg: #9b6bff; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 6.5rem; padding-bottom: 2rem; overflow-x: clip; }
+.mags { --bg: #fffefb; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding-top: 6.5rem; padding-bottom: 8rem; overflow-x: clip; }
 .mags .world-head { align-items: center; text-align: center; gap: .6rem; }
 .mags .world-head p { max-width: 60ch; }
-.mags .display { font: 400 clamp(3rem, min(9vw, 12svh), 8rem)/1.1 var(--chunk); color: var(--paper); }
+.mags .display { font: 400 clamp(3rem, min(9vw, 12svh), 8rem)/1.1 var(--chunk); color: #17161a; }
 .book-wrap { display: flex; align-items: center; justify-content: center; gap: clamp(.5rem, 2vw, 2rem); width: 100%; }
-.book { position: relative; width: min(860px, 74vw, max(540px, calc((100svh - 350px) * 1.5))); aspect-ratio: 3 / 2; perspective: 2200px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* a spread is two 9:16 story pages side by side, so the book is 9:8 */
+.book { position: relative; width: min(760px, 74vw, max(440px, calc((100svh - 460px) * 1.125))); aspect-ratio: 9 / 8; perspective: 2200px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .base-left, .base-right { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--paper); container-type: inline-size; }
 .base-left { left: 0; border-radius: 10px 0 0 10px; box-shadow: -14px 22px 30px -18px rgb(0 0 0 / .5); }
 .base-right { right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; border-radius: 0 10px 10px 0; box-shadow: 14px 22px 30px -18px rgb(0 0 0 / .5); }
@@ -85,14 +87,57 @@
 .leaf.turned { transform: rotateY(-180deg); }
 .leaf-face { position: absolute; inset: 0; overflow: hidden; background: var(--paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; container-type: inline-size; }
 .leaf-front { border-radius: 0 10px 10px 0; box-shadow: inset 6px 0 14px -8px rgb(0 0 0 / .5); }
-.leaf-front img { width: 100%; height: 100%; object-fit: cover; }
-.leaf-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .25), rgb(255 255 255 / .18) 3%, transparent 9%); }
+.leaf-front::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(0 0 0 / .25), rgb(255 255 255 / .18) 3%, transparent 9%); }
 .leaf-back { transform: rotateY(180deg); border-radius: 10px 0 0 10px; }
 .spread-text { display: flex; flex-direction: column; justify-content: center; gap: 4cqw; height: 100%; padding: 9cqw; font-size: max(.8rem, 4.4cqw); line-height: 1.45; background: linear-gradient(270deg, rgb(0 0 0 / .1), transparent 12%); }
 .spread-text h3 { font-weight: 800; font-stretch: 76%; font-size: 21cqw; line-height: .9; color: var(--cobalt); }
 .book-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.4rem; text-align: center; }
 .book-note h3 { font: 400 1.5rem/1.4 var(--chunk); }
 .note-spark { display: none; }
+
+/* ---- Story Time!: the pages of the book are 9:16 Instagram Stories ---- */
+.book { transition: opacity .28s, translate .28s, scale .28s; }
+.book.swap { opacity: 0; translate: 0 14px; scale: .96; }
+.book-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; max-width: min(1000px, 94vw); }
+.book-tab { gap: .55rem; min-height: 40px; padding: .25rem .95rem; font-size: .92rem; }
+.book-tab i { width: .8rem; height: .8rem; border: 1.5px solid var(--ink); border-radius: 50%; }
+.book-tab.pill-ink i { border-color: var(--paper); }
+.page { position: absolute; inset: 0; overflow: hidden; }
+.page-story { background: var(--paper); }
+.page-story img { width: 100%; height: 100%; object-fit: contain; }
+.page-tag { position: absolute; left: 3.5cqw; bottom: 3.5cqw; padding: .5cqw 2.4cqw; border: .5cqw solid var(--ink); border-radius: 99px; background: var(--paper); font: 700 3.4cqw/1.4 var(--sans); letter-spacing: .02em; }
+.page-zoom { position: absolute; right: 3.5cqw; bottom: 3.5cqw; display: grid; place-items: center; width: 11cqw; height: 11cqw; padding: 0; border: .6cqw solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0 1cqw 0 var(--ink); transition: translate .2s var(--spring), box-shadow .2s; }
+.page-zoom svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.page-zoom:hover, .page-zoom:focus-visible { translate: 0 -.8cqw; box-shadow: 0 1.8cqw 0 var(--ink); }
+/* the cover and the closing page take the colours of the collection */
+.page-cover, .page-thanks { display: flex; flex-direction: column; justify-content: space-between; padding: 9cqw 8cqw; background: var(--bk, var(--cobalt)); color: var(--bk-ink, #fff); }
+.page-cover::before { content: ""; position: absolute; right: -22cqw; top: 18cqw; width: 70cqw; aspect-ratio: 1; border: .8cqw solid var(--bk-ac, #ffc414); border-radius: 50%; opacity: .55; }
+.page-cover::after { content: ""; position: absolute; left: -10cqw; bottom: 20cqw; width: 34cqw; aspect-ratio: 1; border-radius: 50%; background: var(--bk-ac, #ffc414); opacity: .9; }
+.cv-ind { position: relative; z-index: 1; align-self: flex-start; margin: 0; padding: 1.4cqw 4cqw; border: .6cqw solid currentColor; border-radius: 99px; font: 700 4cqw/1.2 var(--sans); }
+.cv-mid { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3cqw; }
+.page-cover h3, .page-thanks h3 { font: 400 17cqw/.95 var(--chunk); text-wrap: balance; }
+.cv-proj { margin: 0; font: 800 6.4cqw/1.1 var(--sans); font-stretch: 80%; }
+.cv-count { position: relative; z-index: 1; margin: 0; font: 400 7cqw/1 var(--hand); }
+.cv-stamp { position: absolute; z-index: 2; right: 7cqw; top: 8cqw; margin: 0; padding: 1cqw 3.4cqw; border: .7cqw dashed currentColor; border-radius: 1.4cqw; font: 800 4.4cqw/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; rotate: 8deg; }
+.page-thanks { align-items: flex-start; justify-content: center; gap: 4cqw; }
+.page-thanks p { margin: 0; font-size: 5cqw; }
+.page-thanks .hand { font-size: 8cqw; }
+.brand-h { font-size: 15cqw !important; font-family: var(--chunk); font-weight: 400 !important; font-stretch: normal !important; line-height: 1 !important; }
+.book-count { margin: 0; padding: .3rem 1rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); font: 700 1rem/1.4 var(--sans); color: var(--ink); }
+.book-sample { margin: 0; font-size: .9rem; font-weight: 650; color: var(--ink); opacity: .75; }
+
+/* the big story */
+.story-view { width: min(560px, 94vw); max-width: none; max-height: 96svh; padding: 0; border: 3px solid var(--ink); border-radius: 28px; background: var(--world, var(--sun)); overflow: auto; overscroll-behavior: contain; }
+.story-view[open] { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: clamp(1rem, 3svh, 1.6rem) 1rem 1.2rem; animation: unfold .45s var(--spring); }
+.story-view::backdrop { background: rgb(21 19 26 / .78); }
+.story-close { position: absolute; right: 12px; top: 12px; z-index: 2; }
+.story-art { margin: 1.8rem 0 0; }
+.story-art img { display: block; width: min(86vw, calc(70svh * .5625), 400px); aspect-ratio: 9 / 16; height: auto; object-fit: contain; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 22px 36px -16px rgb(0 0 0 / .55); rotate: -1deg; }
+.story-meta { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
+.story-cap { margin: 0; font-size: 1.15rem; } .story-cap b { font: 400 1.5rem/1.2 var(--chunk); }
+.story-sub { margin: 0; display: flex; align-items: center; justify-content: center; gap: .7rem; font-weight: 650; }
+.story-sub .file-tag { margin: 0; background: var(--paper); }
+.story-meta .file-nav { justify-content: center; margin: 0; padding: .3rem 0 0; }
 
 /* ================= SMALLER SCREENS ================= */
 @media (max-width: 1100px) {
@@ -116,7 +161,7 @@
   .posters { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stack" "info"; justify-items: center; }
   .posters .world-head { justify-self: start; }
   .stack { width: min(340px, 72vw); margin-top: 1rem; }
-  .stack-info { align-items: center; text-align: center; }
+  .stack-info { align-items: center; text-align: center; padding-bottom: 0; }
 
 
   .desk-world .world-head { grid-template-columns: 1fr; justify-items: start; }
@@ -131,8 +176,11 @@
   .gather .card { rotate: calc(var(--fan) * -6deg); translate: 0 20px; }
 
   .mags { padding-top: 6rem; }
-  .book-wrap { flex-wrap: wrap; }
-  .book { order: -1; width: min(78vw, 380px); aspect-ratio: 3 / 4; }
+  /* one 9:16 story page at a time */
+  .book-wrap { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 1.1rem 1.4rem; }
+  #pagePrev { grid-row: 2; grid-column: 1; justify-self: end; }
+  #pageNext { grid-row: 2; grid-column: 2; justify-self: start; }
+  .book { grid-row: 1; grid-column: 1 / -1; justify-self: center; width: min(66vw, 400px, max(170px, calc((100svh - 120px) * .5625))); aspect-ratio: 9 / 16; }
   .base-left, .leaf-back { display: none; }
   .base-right, .leaf { left: 0; width: 100%; }
   .base-right { border-radius: 10px; }
@@ -143,3 +191,41 @@
   .back p { font-size: 1rem; }
   .stats { font-size: .9rem; gap: .5rem .7rem; }
 }
+/* phones: the collection tabs sit in one row you can swipe */
+@media (max-width: 760px) {
+  .book-tabs { flex-wrap: nowrap; justify-content: safe center; width: 100%; max-width: none; padding: 4px var(--gut) 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .book-tabs::-webkit-scrollbar { display: none; }
+  .book-tab { flex: none; }
+}
+
+/* ---- paper cut: two sheets, a yellow one behind the black page, cut by hand along the top ---- */
+.mags::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 66px; margin-bottom: -2px; z-index: 3; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20600%2064%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M0%2070%20L0%2024.4%20L3%2024.2%20L6%2024.0%20L9%2023.9%20L12%2024.0%20L15%2024.2%20L18%2024.7%20L21%2025.3%20L24%2026.0%20L27%2026.7%20L30%2027.4%20L33%2027.9%20L36%2028.2%20L39%2028.0%20L42%2027.5%20L45%2026.6%20L48%2025.4%20L51%2023.8%20L54%2022.0%20L57%2020.2%20L60%2018.4%20L63%2016.7%20L66%2015.2%20L69%2014.1%20L72%2013.4%20L75%2013.0%20L78%2012.9%20L81%2013.1%20L84%2013.4%20L87%2013.8%20L90%2014.1%20L93%2014.4%20L96%2014.4%20L99%2014.3%20L102%2013.9%20L105%2013.3%20L108%2012.7%20L111%2012.0%20L114%2011.3%20L117%2010.9%20L120%2010.6%20L123%2010.6%20L126%2010.9%20L129%2011.5%20L132%2012.3%20L135%2013.2%20L138%2014.2%20L141%2015.1%20L144%2015.8%20L147%2016.2%20L150%2016.2%20L153%2015.9%20L156%2015.3%20L159%2014.3%20L162%2013.0%20L165%2011.7%20L168%2010.3%20L171%209.0%20L174%207.9%20L177%207.1%20L180%206.6%20L183%206.5%20L186%206.6%20L189%207.1%20L192%207.8%20L195%208.5%20L198%209.3%20L201%2010.0%20L204%2010.5%20L207%2010.9%20L210%2011.0%20L213%2011.0%20L216%2010.9%20L219%2010.8%20L222%2010.7%20L225%2010.9%20L228%2011.2%20L231%2011.9%20L234%2012.9%20L237%2014.2%20L240%2015.8%20L243%2017.6%20L246%2019.4%20L249%2021.3%20L252%2023.0%20L255%2024.4%20L258%2025.5%20L261%2026.2%20L264%2026.5%20L267%2026.4%20L270%2025.9%20L273%2025.2%20L276%2024.4%20L279%2023.5%20L282%2022.7%20L285%2022.1%20L288%2021.6%20L291%2021.4%20L294%2021.5%20L297%2021.7%20L300%2022.1%20L303%2022.5%20L306%2022.8%20L309%2023.0%20L312%2023.0%20L315%2022.8%20L318%2022.3%20L321%2021.5%20L324%2020.6%20L327%2019.6%20L330%2018.7%20L333%2017.9%20L336%2017.2%20L339%2016.9%20L342%2016.9%20L345%2017.3%20L348%2018.0%20L351%2019.0%20L354%2020.1%20L357%2021.3%20L360%2022.4%20L363%2023.3%20L366%2024.0%20L369%2024.3%20L372%2024.2%20L375%2023.8%20L378%2023.0%20L381%2022.0%20L384%2020.8%20L387%2019.5%20L390%2018.3%20L393%2017.1%20L396%2016.2%20L399%2015.5%20L402%2015.0%20L405%2014.8%20L408%2014.6%20L411%2014.5%20L414%2014.4%20L417%2014.1%20L420%2013.7%20L423%2013.0%20L426%2012.1%20L429%2010.9%20L432%209.5%20L435%208.1%20L438%206.7%20L441%205.4%20L444%204.3%20L447%203.6%20L450%203.3%20L453%203.4%20L456%203.9%20L459%204.8%20L462%206.0%20L465%207.3%20L468%208.8%20L471%2010.2%20L474%2011.5%20L477%2012.5%20L480%2013.3%20L483%2013.8%20L486%2014.0%20L489%2013.9%20L492%2013.7%20L495%2013.5%20L498%2013.3%20L501%2013.2%20L504%2013.4%20L507%2013.7%20L510%2014.3%20L513%2015.0%20L516%2015.9%20L519%2016.8%20L522%2017.7%20L525%2018.4%20L528%2018.9%20L531%2019.1%20L534%2019.0%20L537%2018.5%20L540%2017.8%20L543%2016.9%20L546%2015.9%20L549%2014.9%20L552%2014.1%20L555%2013.5%20L558%2013.2%20L561%2013.3%20L564%2013.8%20L567%2014.6%20L570%2015.8%20L573%2017.2%20L576%2018.6%20L579%2020.1%20L582%2021.5%20L585%2022.6%20L588%2023.5%20L591%2024.1%20L594%2024.4%20L597%2024.5%20L600%2024.4%20L600%2070%20Z%22%20fill=%22%2315131a%22%20opacity=%22.16%22/%3E%3Cpath%20d=%22M0%2070%20L0%2027.9%20L3%2027.7%20L6%2027.5%20L9%2027.4%20L12%2027.5%20L15%2027.7%20L18%2028.2%20L21%2028.8%20L24%2029.5%20L27%2030.2%20L30%2030.9%20L33%2031.4%20L36%2031.7%20L39%2031.5%20L42%2031.0%20L45%2030.1%20L48%2028.9%20L51%2027.3%20L54%2025.5%20L57%2023.7%20L60%2021.9%20L63%2020.2%20L66%2018.7%20L69%2017.6%20L72%2016.9%20L75%2016.5%20L78%2016.4%20L81%2016.6%20L84%2016.9%20L87%2017.3%20L90%2017.6%20L93%2017.9%20L96%2017.9%20L99%2017.8%20L102%2017.4%20L105%2016.8%20L108%2016.2%20L111%2015.5%20L114%2014.8%20L117%2014.4%20L120%2014.1%20L123%2014.1%20L126%2014.4%20L129%2015.0%20L132%2015.8%20L135%2016.7%20L138%2017.7%20L141%2018.6%20L144%2019.3%20L147%2019.7%20L150%2019.7%20L153%2019.4%20L156%2018.8%20L159%2017.8%20L162%2016.5%20L165%2015.2%20L168%2013.8%20L171%2012.5%20L174%2011.4%20L177%2010.6%20L180%2010.1%20L183%2010.0%20L186%2010.1%20L189%2010.6%20L192%2011.3%20L195%2012.0%20L198%2012.8%20L201%2013.5%20L204%2014.0%20L207%2014.4%20L210%2014.5%20L213%2014.5%20L216%2014.4%20L219%2014.3%20L222%2014.2%20L225%2014.4%20L228%2014.7%20L231%2015.4%20L234%2016.4%20L237%2017.7%20L240%2019.3%20L243%2021.1%20L246%2022.9%20L249%2024.8%20L252%2026.5%20L255%2027.9%20L258%2029.0%20L261%2029.7%20L264%2030.0%20L267%2029.9%20L270%2029.4%20L273%2028.7%20L276%2027.9%20L279%2027.0%20L282%2026.2%20L285%2025.6%20L288%2025.1%20L291%2024.9%20L294%2025.0%20L297%2025.2%20L300%2025.6%20L303%2026.0%20L306%2026.3%20L309%2026.5%20L312%2026.5%20L315%2026.3%20L318%2025.8%20L321%2025.0%20L324%2024.1%20L327%2023.1%20L330%2022.2%20L333%2021.4%20L336%2020.7%20L339%2020.4%20L342%2020.4%20L345%2020.8%20L348%2021.5%20L351%2022.5%20L354%2023.6%20L357%2024.8%20L360%2025.9%20L363%2026.8%20L366%2027.5%20L369%2027.8%20L372%2027.7%20L375%2027.3%20L378%2026.5%20L381%2025.5%20L384%2024.3%20L387%2023.0%20L390%2021.8%20L393%2020.6%20L396%2019.7%20L399%2019.0%20L402%2018.5%20L405%2018.3%20L408%2018.1%20L411%2018.0%20L414%2017.9%20L417%2017.6%20L420%2017.2%20L423%2016.5%20L426%2015.6%20L429%2014.4%20L432%2013.0%20L435%2011.6%20L438%2010.2%20L441%208.9%20L444%207.8%20L447%207.1%20L450%206.8%20L453%206.9%20L456%207.4%20L459%208.3%20L462%209.5%20L465%2010.8%20L468%2012.3%20L471%2013.7%20L474%2015.0%20L477%2016.0%20L480%2016.8%20L483%2017.3%20L486%2017.5%20L489%2017.4%20L492%2017.2%20L495%2017.0%20L498%2016.8%20L501%2016.7%20L504%2016.9%20L507%2017.2%20L510%2017.8%20L513%2018.5%20L516%2019.4%20L519%2020.3%20L522%2021.2%20L525%2021.9%20L528%2022.4%20L531%2022.6%20L534%2022.5%20L537%2022.0%20L540%2021.3%20L543%2020.4%20L546%2019.4%20L549%2018.4%20L552%2017.6%20L555%2017.0%20L558%2016.7%20L561%2016.8%20L564%2017.3%20L567%2018.1%20L570%2019.3%20L573%2020.7%20L576%2022.1%20L579%2023.6%20L582%2025.0%20L585%2026.1%20L588%2027.0%20L591%2027.6%20L594%2027.9%20L597%2028.0%20L600%2027.9%20L600%2070%20Z%22%20fill=%22%23ffc414%22/%3E%3Cpath%20d=%22M0%2070%20L0%2039.3%20L3%2038.9%20L6%2038.6%20L9%2038.6%20L12%2038.7%20L15%2039.0%20L18%2039.4%20L21%2039.7%20L24%2039.8%20L27%2039.7%20L30%2039.3%20L33%2038.7%20L36%2037.9%20L39%2037.1%20L42%2036.3%20L45%2035.7%20L48%2035.5%20L51%2035.6%20L54%2036.1%20L57%2037.0%20L60%2038.1%20L63%2039.2%20L66%2040.3%20L69%2041.1%20L72%2041.4%20L75%2041.3%20L78%2040.6%20L81%2039.4%20L84%2037.8%20L87%2036.0%20L90%2034.1%20L93%2032.2%20L96%2030.6%20L99%2029.4%20L102%2028.5%20L105%2027.9%20L108%2027.7%20L111%2027.6%20L114%2027.6%20L117%2027.6%20L120%2027.5%20L123%2027.2%20L126%2026.8%20L129%2026.4%20L132%2026.0%20L135%2025.8%20L138%2025.8%20L141%2026.3%20L144%2027.1%20L147%2028.4%20L150%2029.9%20L153%2031.7%20L156%2033.5%20L159%2035.1%20L162%2036.4%20L165%2037.4%20L168%2037.8%20L171%2037.7%20L174%2037.1%20L177%2036.3%20L180%2035.3%20L183%2034.3%20L186%2033.5%20L189%2032.9%20L192%2032.8%20L195%2033.1%20L198%2033.8%20L201%2034.7%20L204%2035.7%20L207%2036.8%20L210%2037.8%20L213%2038.5%20L216%2039.0%20L219%2039.3%20L222%2039.3%20L225%2039.3%20L228%2039.3%20L231%2039.4%20L234%2039.8%20L237%2040.3%20L240%2041.1%20L243%2041.9%20L246%2042.8%20L249%2043.6%20L252%2044.0%20L255%2044.1%20L258%2043.6%20L261%2042.6%20L264%2041.1%20L267%2039.2%20L270%2037.1%20L273%2034.8%20L276%2032.7%20L279%2030.9%20L282%2029.6%20L285%2028.7%20L288%2028.3%20L291%2028.3%20L294%2028.6%20L297%2029.1%20L300%2029.7%20L303%2030.1%20L306%2030.4%20L309%2030.4%20L312%2030.3%20L315%2030.0%20L318%2029.6%20L321%2029.3%20L324%2029.2%20L327%2029.3%20L330%2029.7%20L333%2030.3%20L336%2031.1%20L339%2031.9%20L342%2032.7%20L345%2033.3%20L348%2033.5%20L351%2033.4%20L354%2032.9%20L357%2032.0%20L360%2030.9%20L363%2029.8%20L366%2028.7%20L369%2027.9%20L372%2027.6%20L375%2027.7%20L378%2028.4%20L381%2029.6%20L384%2031.2%20L387%2033.0%20L390%2034.9%20L393%2036.8%20L396%2038.4%20L399%2039.6%20L402%2040.5%20L405%2041.1%20L408%2041.3%20L411%2041.4%20L414%2041.4%20L417%2041.4%20L420%2041.5%20L423%2041.8%20L426%2042.2%20L429%2042.6%20L432%2043.0%20L435%2043.2%20L438%2043.2%20L441%2042.7%20L444%2041.9%20L447%2040.6%20L450%2039.1%20L453%2037.3%20L456%2035.5%20L459%2033.9%20L462%2032.6%20L465%2031.6%20L468%2031.2%20L471%2031.3%20L474%2031.9%20L477%2032.7%20L480%2033.7%20L483%2034.7%20L486%2035.5%20L489%2036.1%20L492%2036.2%20L495%2035.9%20L498%2035.2%20L501%2034.3%20L504%2033.3%20L507%2032.2%20L510%2031.2%20L513%2030.5%20L516%2030.0%20L519%2029.7%20L522%2029.7%20L525%2029.7%20L528%2029.7%20L531%2029.6%20L534%2029.2%20L537%2028.7%20L540%2027.9%20L543%2027.1%20L546%2026.2%20L549%2025.4%20L552%2025.0%20L555%2024.9%20L558%2025.4%20L561%2026.4%20L564%2027.9%20L567%2029.8%20L570%2031.9%20L573%2034.2%20L576%2036.3%20L579%2038.1%20L582%2039.4%20L585%2040.3%20L588%2040.7%20L591%2040.7%20L594%2040.4%20L597%2039.9%20L600%2039.3%20L600%2070%20Z%22%20fill=%22%2315131a%22%20opacity=%22.2%22/%3E%3Cpath%20d=%22M0%2070%20L0%2042.8%20L3%2042.4%20L6%2042.1%20L9%2042.1%20L12%2042.2%20L15%2042.5%20L18%2042.9%20L21%2043.2%20L24%2043.3%20L27%2043.2%20L30%2042.8%20L33%2042.2%20L36%2041.4%20L39%2040.6%20L42%2039.8%20L45%2039.2%20L48%2039.0%20L51%2039.1%20L54%2039.6%20L57%2040.5%20L60%2041.6%20L63%2042.7%20L66%2043.8%20L69%2044.6%20L72%2044.9%20L75%2044.8%20L78%2044.1%20L81%2042.9%20L84%2041.3%20L87%2039.5%20L90%2037.6%20L93%2035.7%20L96%2034.1%20L99%2032.9%20L102%2032.0%20L105%2031.4%20L108%2031.2%20L111%2031.1%20L114%2031.1%20L117%2031.1%20L120%2031.0%20L123%2030.7%20L126%2030.3%20L129%2029.9%20L132%2029.5%20L135%2029.3%20L138%2029.3%20L141%2029.8%20L144%2030.6%20L147%2031.9%20L150%2033.4%20L153%2035.2%20L156%2037.0%20L159%2038.6%20L162%2039.9%20L165%2040.9%20L168%2041.3%20L171%2041.2%20L174%2040.6%20L177%2039.8%20L180%2038.8%20L183%2037.8%20L186%2037.0%20L189%2036.4%20L192%2036.3%20L195%2036.6%20L198%2037.3%20L201%2038.2%20L204%2039.2%20L207%2040.3%20L210%2041.3%20L213%2042.0%20L216%2042.5%20L219%2042.8%20L222%2042.8%20L225%2042.8%20L228%2042.8%20L231%2042.9%20L234%2043.3%20L237%2043.8%20L240%2044.6%20L243%2045.4%20L246%2046.3%20L249%2047.1%20L252%2047.5%20L255%2047.6%20L258%2047.1%20L261%2046.1%20L264%2044.6%20L267%2042.7%20L270%2040.6%20L273%2038.3%20L276%2036.2%20L279%2034.4%20L282%2033.1%20L285%2032.2%20L288%2031.8%20L291%2031.8%20L294%2032.1%20L297%2032.6%20L300%2033.2%20L303%2033.6%20L306%2033.9%20L309%2033.9%20L312%2033.8%20L315%2033.5%20L318%2033.1%20L321%2032.8%20L324%2032.7%20L327%2032.8%20L330%2033.2%20L333%2033.8%20L336%2034.6%20L339%2035.4%20L342%2036.2%20L345%2036.8%20L348%2037.0%20L351%2036.9%20L354%2036.4%20L357%2035.5%20L360%2034.4%20L363%2033.3%20L366%2032.2%20L369%2031.4%20L372%2031.1%20L375%2031.2%20L378%2031.9%20L381%2033.1%20L384%2034.7%20L387%2036.5%20L390%2038.4%20L393%2040.3%20L396%2041.9%20L399%2043.1%20L402%2044.0%20L405%2044.6%20L408%2044.8%20L411%2044.9%20L414%2044.9%20L417%2044.9%20L420%2045.0%20L423%2045.3%20L426%2045.7%20L429%2046.1%20L432%2046.5%20L435%2046.7%20L438%2046.7%20L441%2046.2%20L444%2045.4%20L447%2044.1%20L450%2042.6%20L453%2040.8%20L456%2039.0%20L459%2037.4%20L462%2036.1%20L465%2035.1%20L468%2034.7%20L471%2034.8%20L474%2035.4%20L477%2036.2%20L480%2037.2%20L483%2038.2%20L486%2039.0%20L489%2039.6%20L492%2039.7%20L495%2039.4%20L498%2038.7%20L501%2037.8%20L504%2036.8%20L507%2035.7%20L510%2034.7%20L513%2034.0%20L516%2033.5%20L519%2033.2%20L522%2033.2%20L525%2033.2%20L528%2033.2%20L531%2033.1%20L534%2032.7%20L537%2032.2%20L540%2031.4%20L543%2030.6%20L546%2029.7%20L549%2028.9%20L552%2028.5%20L555%2028.4%20L558%2028.9%20L561%2029.9%20L564%2031.4%20L567%2033.3%20L570%2035.4%20L573%2037.7%20L576%2039.8%20L579%2041.6%20L582%2042.9%20L585%2043.8%20L588%2044.2%20L591%2044.2%20L594%2043.9%20L597%2043.4%20L600%2042.8%20L600%2070%20Z%22%20fill=%22%2317161a%22/%3E%3C/svg%3E") repeat-x bottom / 600px 66px; }
+@media (max-width: 760px) { .mags::before { height: 46px; background-size: 400px 46px; } }
+
+/* the thinking face after the headline gives a little head tilt now and then */
+.mags .display .emo { display: inline-block; margin-left: .1em; font: normal 400 .78em/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; transform-origin: 50% 80%; animation: emo-think 4.2s ease-in-out infinite; }
+@keyframes emo-think { 0%, 55%, 100% { rotate: 0deg; translate: 0 0; } 65% { rotate: -14deg; translate: -2px -3px; } 78% { rotate: 10deg; } 90% { rotate: -4deg; } }
+@media (prefers-reduced-motion: reduce) { .mags .display .emo { animation: none; } }
+
+/* ---- Story Time!: one black page, like the footer, with a flat yellow headline ---- */
+.mags { --bg: #17161a; padding-bottom: 8rem; gap: 1.6rem; color: #fff4dc; background:
+  linear-gradient(180deg, var(--bg), transparent 120px),
+  radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px,
+  var(--bg); }
+.mags .display { color: #ffc414; text-shadow: none; }
+.mags .display .emo { text-shadow: none; }
+.mags .world-head p { font-weight: 600; color: #fff4dc; }
+.book-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; width: 100%; }
+.book-stage .book { color: var(--ink); }
+.book-stage .round { box-shadow: 0 4px 0 #ffc414; border-color: #17161a; }
+.book-stage .book-note h3 { color: #fff4dc; }
+.book-stage .book-note .hand { color: #ffc414; }
+.book-stage .book-sample, .book-stage .note-spark { color: #fff4dc; opacity: .75; }
+.book-count { background: #ffc414; color: #17161a; }
+/* the collection tabs: the hand-written face, yellow on black; the open one is filled yellow */
+.mags .book-tab { background: transparent; color: #ffc414; border-color: #ffc414; box-shadow: none; font: 400 1.25rem/1 var(--hand); min-height: 44px; padding: .2rem 1.1rem; }
+.mags .book-tab:hover:not(:disabled) { box-shadow: none; background: rgb(255 196 20 / .14); }
+.mags .book-tab.pill-ink { background: #ffc414; color: #17161a; }
+.mags .book-tab i { border-color: #ffc414; }
+.mags .book-tab.pill-ink i { border-color: #17161a; }
+@media (max-width: 760px) { .mags { padding-bottom: 6.5rem; } }

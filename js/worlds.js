@@ -70,7 +70,6 @@
       });
       const i = order[0], p = list[i];
       info.replaceChildren(
-        el('p', { class: 'count', text: `${i + 1}/${list.length}` }),
         el('h3', { text: p.title }),
         el('p', { class: 'hand', text: p.mood }),
         el('p', { text: p.spark }),
@@ -321,51 +320,133 @@
       // Keep reading and keyboard order in step with what is on screen.
       [...tickets].sort((x, y) => x.t.style.order - y.t.style.order).forEach(({ t }) => deckHand.append(t));
       deckHand.classList.remove('gather');
+      deckHand.scrollTo({ left: 0, behavior: calm.matches ? 'auto' : 'smooth' }); // on a phone, back to the first ticket
     }, calm.matches ? 0 : 420);
   });
 
   dealDeck('#cards', '#shuffleBtn', W.creatures.projects);
 
-  /* ==================== EDITORIAL: page turning ==================== */
+  /* ==================== STORY TIME!: a book of Instagram Stories ====================
+     Every page is one 9:16 story. Wide screens show a spread (two pages), narrow ones one page at a time, and the book is rebuilt
+     when the window crosses that line. The collections live in BLAN.worlds.mags.collections. */
   (() => {
-    const book = $('#book'), note = $('#bookNote'), list = W.mags.projects;
+    const book = $('#book'), note = $('#bookNote'), tabs = $('#bookTabs');
     const prev = $('#pagePrev'), next = $('#pageNext');
-    const page = (i) => el('div', { class: 'spread-text' },
-      el('p', { class: 'hand', text: `inside issue 0${i + 1}` }),
-      el('h3', { text: list[i].title.split(': ')[1] }),
-      el('p', { text: list[i].spark }),
-      el('p', { text: list[i].magic }));
-    let turned = 0;
-    const left = el('div', { class: 'base-left' }, page(0));
-    const right = el('div', { class: 'base-right' },
-      el('p', { class: 'display', text: 'fin.' }), el('p', { text: 'That’s every issue. Turn back for another read.' }));
-    book.append(left, right);
-    const leaves = list.map((p, i) => {
-      const front = el('div', { class: 'leaf-face leaf-front' }, el('img', { src: p.img, alt: p.alt, loading: 'lazy', draggable: false }));
-      const back = el('div', { class: 'leaf-face leaf-back' },
-        i + 1 < list.length ? page(i + 1) : el('div', { class: 'spread-text' }, el('p', { class: 'hand', text: 'the end' }), el('h3', { text: 'Close the mag' })));
-      const leaf = el('div', { class: 'leaf' }, front, back);
-      book.append(leaf);
-      return leaf;
-    });
+    const cols = W.mags.collections || [];
+    if (!cols.length) return;
+    const single = matchMedia('(max-width: 1100px)');
+    const view = $('#storyView');
+    let ci = 0, turned = 0, pages = [], leaves = [], c = cols[0];
+    const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+
+    /* ---- the pages ---- */
+    const coverPage = (col) => {
+      const n = col.stories.length;
+      return el('div', { class: 'page page-cover' },
+        el('p', { class: 'cv-ind', text: col.industry || 'Stories' }),
+        el('div', { class: 'cv-mid' }, el('h3', { text: col.brand }), el('p', { class: 'cv-proj', text: col.project })),
+        el('p', { class: 'cv-count', text: `${n} ${n === 1 ? 'story' : 'stories'}` }),
+        col.sample ? el('p', { class: 'cv-stamp', text: 'Sample' }) : '');
+    };
+    const storyPage = (col, i) => {
+      const s = col.stories[i];
+      const zoom = el('button', { type: 'button', class: 'page-zoom', 'aria-label': `View story ${i + 1} of ${col.stories.length} larger` });
+      zoom.innerHTML = svg;
+      zoom.addEventListener('click', (e) => { e.stopPropagation(); openStory(i); });
+      return el('div', { class: 'page page-story' },
+        el('img', { src: s.img, alt: s.alt || `${col.brand} story ${i + 1}`, loading: 'lazy', draggable: false }),
+        col.sample ? el('span', { class: 'page-tag', text: 'Sample' }) : '', zoom);
+    };
+    const thanksPage = (col) => el('div', { class: 'page page-thanks' },
+      el('p', { class: 'hand', text: 'that was' }), el('h3', { text: col.brand }), el('p', { text: col.project }),
+      col.sample ? el('p', { class: 'cv-stamp', text: 'Sample' }) : '');
+    const insidePage = (col) => el('div', { class: 'spread-text' },
+      el('p', { class: 'hand', text: 'story time with' }),
+      el('h3', { class: 'brand-h', text: col.brand }),
+      el('p', { text: `${col.project} · ${col.industry}` }),
+      el('p', { text: col.sample ? 'Sample stories, made as placeholders. Not real client work.' : `${col.stories.length} stories.` }));
+
+    function buildPages() {
+      const list = [{ k: 'cover' }, ...c.stories.map((_, i) => ({ k: 'story', i }))];
+      if (!single.matches && list.length % 2) list.push({ k: 'thanks' });
+      return list;
+    }
+    const make = (pg) => (pg.k === 'cover' ? coverPage(c) : pg.k === 'story' ? storyPage(c, pg.i) : thanksPage(c));
+
+    function mount(keep = 0) {
+      c = cols[ci];
+      book.replaceChildren();
+      book.style.setProperty('--bk', c.color);
+      book.style.setProperty('--bk-ink', c.ink || '#fff');
+      book.style.setProperty('--bk-ac', c.accent || '#ffc414');
+      pages = buildPages();
+      const left = single.matches ? null : el('div', { class: 'base-left' }, insidePage(c));
+      const right = el('div', { class: 'base-right' },
+        el('p', { class: 'display', text: 'fin.' }), el('p', { text: 'That’s every story in this book. Turn back, or pick another one above.' }));
+      if (left) book.append(left);
+      book.append(right);
+      // spread: a leaf carries two pages (front, back); single: a leaf carries one
+      const per = single.matches ? 1 : 2;
+      const n = Math.ceil(pages.length / per);
+      leaves = [];
+      for (let l = 0; l < n; l++) {
+        const f = pages[l * per], bk = per === 2 ? pages[l * per + 1] : null;
+        const leaf = el('div', { class: 'leaf' },
+          el('div', { class: 'leaf-face leaf-front' }, make(f)),
+          el('div', { class: 'leaf-face leaf-back' }, bk ? make(bk) : ''));
+        book.append(leaf);
+        leaves.push(leaf);
+      }
+      turned = clamp(single.matches ? keep : Math.floor(keep / 2), 0, leaves.length);
+      render();
+    }
+
+    /* ---- what is on show ---- */
+    const shownPages = () => {
+      if (single.matches) return [pages[turned]].filter(Boolean);
+      return [turned > 0 ? pages[2 * turned - 1] : null, pages[2 * turned]].filter(Boolean);
+    };
+    const keepIndex = () => (single.matches ? turned : turned * 2);
     function render() {
       leaves.forEach((l, i) => {
         const done = i < turned;
         l.classList.toggle('turned', done);
-        l.style.zIndex = done ? i + 1 : list.length - i + 1;
-        l.setAttribute('aria-hidden', i !== turned);
+        l.style.zIndex = done ? i + 1 : leaves.length - i + 1;
+        l.setAttribute('aria-hidden', i !== turned && i !== turned - 1);
       });
       prev.disabled = turned === 0;
-      next.disabled = turned === list.length;
-      if (turned < list.length) {
-        const p = list[turned];
-        note.replaceChildren(el('h3', { text: p.title }), el('p', { class: 'hand', text: p.mood }),
-          el('p', { class: 'note-spark', text: p.spark }), fileButton('mags', turned));
-      } else {
-        note.replaceChildren(el('h3', { text: 'The end' }), el('p', { text: 'Turn back to reread.' }));
-      }
+      next.disabled = turned === leaves.length;
+      const N = c.stories.length;
+      const nums = shownPages().filter((p) => p.k === 'story').map((p) => p.i + 1);
+      let count;
+      if (turned >= leaves.length) count = 'The end';
+      else if (!nums.length) count = `Cover · ${N} ${N === 1 ? 'story' : 'stories'}`;
+      else if (nums.length === 1) count = `Story ${nums[0]} of ${N}`;
+      else count = `Stories ${nums[0]}–${nums[1]} of ${N}`;
+      note.replaceChildren(
+        el('h3', { text: `${c.brand}: ${c.project}` }),
+        el('p', { class: 'hand', text: c.industry }),
+        el('p', { class: 'book-count', text: count }),
+        c.sample ? el('p', { class: 'book-sample', text: 'Sample stories, not my own work' }) : '',
+        el('p', { class: 'note-spark', text: 'Tap the middle of a story to see it big.' }));
+      $$('.book-tab', tabs).forEach((t, i) => { t.classList.toggle('pill-ink', i === ci); t.setAttribute('aria-pressed', i === ci); });
     }
-    const go = (d) => { turned = clamp(turned + d, 0, list.length); blip(700, 0.12, 'sine', 0.5); render(); };
+
+    /* ---- the tabs ---- */
+    cols.forEach((col, i) => {
+      const t = el('button', { type: 'button', class: 'pill book-tab', 'aria-pressed': i === 0 }, el('i', { 'aria-hidden': 'true' }), col.brand);
+      t.firstChild.style.background = col.color;
+      t.addEventListener('click', () => {
+        if (i === ci) return;
+        ci = i;
+        blip(520, 0.12, 'sine', 0.5);
+        book.classList.add('swap');
+        setTimeout(() => { mount(0); book.classList.remove('swap'); }, calm.matches ? 0 : 280);
+      });
+      tabs.append(t);
+    });
+
+    const go = (d) => { turned = clamp(turned + d, 0, leaves.length); blip(700, 0.12, 'sine', 0.5); render(); };
     prev.addEventListener('click', () => go(-1));
     next.addEventListener('click', () => go(1));
     let swiped = false;
@@ -377,13 +458,47 @@
         if (moved && Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
       }
     });
+    // A click on the middle of a story opens it big. Anywhere else turns the page, as it always did.
     book.addEventListener('click', (e) => {
       if (swiped) { swiped = false; return; }
       const r = book.getBoundingClientRect();
-      const single = matchMedia('(max-width: 760px)').matches;
-      if (single) go(turned === list.length ? -list.length : 1);
-      else go(e.clientX > r.left + r.width / 2 ? 1 : -1);
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (single.matches) {
+        const pg = pages[turned];
+        const mid = x > r.width * 0.2 && x < r.width * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
+        if (pg && pg.k === 'story' && mid) return openStory(pg.i);
+        if (turned === leaves.length) return go(-leaves.length);
+        return go(x < r.width * 0.2 ? -1 : 1);
+      }
+      const right = x > r.width / 2;
+      const pg = right ? pages[2 * turned] : (turned > 0 ? pages[2 * turned - 1] : null);
+      const px = right ? x - r.width / 2 : x, pw = r.width / 2;
+      const mid = px > pw * 0.2 && px < pw * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
+      if (pg && pg.k === 'story' && mid) return openStory(pg.i);
+      go(right ? 1 : -1);
     });
-    render();
+    single.addEventListener('change', () => mount(keepIndex()));
+
+    /* ---- the big story ---- */
+    let sv = 0;
+    function openStory(i) {
+      const N = c.stories.length;
+      sv = (i + N) % N;
+      const s = c.stories[sv];
+      view.style.setProperty('--world', c.color);
+      const img = $('#svImg'); img.src = s.img; img.alt = s.alt || `${c.brand} story ${sv + 1}`;
+      $('#svBrand').textContent = c.brand;
+      $('#svProject').textContent = c.project;
+      $('#svCount').textContent = `Story ${sv + 1} of ${N}`;
+      view.querySelector('.file-tag').hidden = !c.sample;
+      if (!view.open) view.showModal();
+    }
+    $('#svPrev').addEventListener('click', () => openStory(sv - 1));
+    $('#svNext').addEventListener('click', () => openStory(sv + 1));
+    view.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') openStory(sv - 1);
+      if (e.key === 'ArrowRight') openStory(sv + 1);
+    });
+    mount(0);
   })();
 })();

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <!-- A tileable grunge texture, drawn with noise filters: fine ink specks, big faded stains and scratches. Dark ink on transparent. -->
+  <defs>
+    <filter id="specks" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="11" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .09  0 0 0 0 .08  0 0 0 0 .1  16 0 0 0 -10.6"/>
+    </filter>
+    <filter id="dust" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="2" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .09  0 0 0 0 .08  0 0 0 0 .1  22 0 0 0 -15"/>
+    </filter>
+    <filter id="stains" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" seed="23" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .2  0 0 0 0 .16  0 0 0 0 .1  6 0 0 0 -3.1"/>
+    </filter>
+    <filter id="scratch" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .5" numOctaves="2" seed="8" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .09  0 0 0 0 .08  0 0 0 0 .1  26 0 0 0 -18.2"/>
+    </filter>
+  </defs>
+  <rect width="640" height="640" filter="url(#stains)" opacity=".08"/>
+  <rect width="640" height="640" filter="url(#scratch)" opacity=".11"/>
+  <rect width="640" height="640" filter="url(#specks)" opacity=".14"/>
+  <rect width="640" height="640" filter="url(#dust)" opacity=".2"/>
+</svg>

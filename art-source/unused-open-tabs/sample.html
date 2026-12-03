@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample website (placeholder)</title>
+<!-- PLACEHOLDER website used by the "On My Screen" section until real projects are added.
+     Colours and words come from the address: sample.html?n=Name&h=Headline&a=ink&b=paper&c=accent&t=tagline -->
+<style>
+  :root { --a: #17161a; --b: #fff6e5; --c: #ff4b2b; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--b); color: var(--a); font: 500 16px/1.5 "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+  a { color: inherit; }
+  nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 6vw; position: sticky; top: 0; background: var(--b); border-bottom: 2px solid var(--a); z-index: 2; }
+  nav b { font-size: 1.25rem; letter-spacing: -.02em; }
+  nav span { display: flex; gap: 1.2rem; font-size: .85rem; font-weight: 700; }
+  .hero { padding: 9vw 6vw 7vw; display: grid; gap: 2rem; }
+  .hero h1 { margin: 0; font-size: clamp(2.6rem, 11vw, 6.5rem); line-height: .9; letter-spacing: -.04em; max-width: 12ch; }
+  .hero p { margin: 0; max-width: 34ch; font-size: 1.15rem; }
+  .btn { display: inline-block; width: fit-content; padding: .9rem 1.5rem; border: 2px solid var(--a); border-radius: 99px; background: var(--c); color: var(--a); font-weight: 800; text-decoration: none; box-shadow: 4px 4px 0 var(--a); }
+  .blob { position: relative; height: 38vw; min-height: 180px; margin: 0 6vw; border: 2px solid var(--a); border-radius: 28px; background: var(--c); overflow: hidden; }
+  .blob::before, .blob::after { content: ""; position: absolute; border: 2px solid var(--a); border-radius: 50%; }
+  .blob::before { width: 46%; aspect-ratio: 1; left: 8%; top: 18%; background: var(--b); }
+  .blob::after { width: 30%; aspect-ratio: 1; right: 10%; bottom: -8%; background: var(--a); }
+  .band { margin: 8vw 0; padding: 1.1rem 0; background: var(--a); color: var(--b); overflow: hidden; white-space: nowrap; font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+  .band i { display: inline-block; padding-right: 2rem; font-style: normal; animation: run 14s linear infinite; }
+  @keyframes run { to { transform: translateX(-100%); } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.2rem; padding: 0 6vw; }
+  .card { min-height: 260px; padding: 1.3rem; border: 2px solid var(--a); border-radius: 22px; background: var(--b); display: flex; flex-direction: column; justify-content: space-between; transition: translate .25s, box-shadow .25s; }
+  .card:hover { translate: 0 -6px; box-shadow: 0 8px 0 var(--a); }
+  .card:nth-child(2) { background: var(--c); }
+  .card:nth-child(3) { background: var(--a); color: var(--b); }
+  .card h3 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; line-height: 1; }
+  .card small { font-weight: 700; opacity: .7; }
+  .about { display: grid; gap: 1rem; padding: 9vw 6vw; max-width: 60rem; }
+  .about h2 { margin: 0; font-size: clamp(2rem, 7vw, 4rem); line-height: .95; letter-spacing: -.03em; }
+  footer { padding: 3rem 6vw; border-top: 2px solid var(--a); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-weight: 700; }
+  .flag { margin: 0 6vw 3rem; padding: .7rem 1rem; border: 2px dashed var(--a); border-radius: 12px; font-size: .85rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<nav><b id="name">Sample</b><span><a href="#a">Work</a><a href="#b">About</a><a href="#c">Contact</a></span></nav>
+<header class="hero">
+  <h1 id="head">A website that is not real yet</h1>
+  <p id="tag">This is a placeholder page. Real projects will replace it.</p>
+  <a class="btn" href="#a">See the work</a>
+</header>
+<div class="blob" aria-hidden="true"></div>
+<div class="band" aria-hidden="true"><i id="band">Placeholder · Placeholder · Placeholder · Placeholder ·</i><i aria-hidden="true">Placeholder · Placeholder · Placeholder · Placeholder ·</i></div>
+<section class="grid" id="a">
+  <article class="card"><small>01</small><h3>Fresh ideas, loudly</h3></article>
+  <article class="card"><small>02</small><h3>Small details, big feelings</h3></article>
+  <article class="card"><small>03</small><h3>Made to be scrolled</h3></article>
+</section>
+<section class="about" id="b">
+  <h2>This page scrolls inside the monitor.</h2>
+  <p>Scroll here to try it. It is a stand-in so the browser window on the monitor has something to show. Swap it for a real address in js/content.js.</p>
+  <a class="btn" href="#c">Say hello</a>
+</section>
+<div class="flag">Placeholder project · not a real client site</div>
+<footer id="c"><span id="foot">Sample</span><span>hello@example.com</span></footer>
+<script>
+  const q = new URLSearchParams(location.search), r = document.documentElement.style;
+  const hex = (v) => (/^[0-9a-f]{3,8}$/i.test(v || '') ? '#' + v : null);
+  [['a', '--a'], ['b', '--b'], ['c', '--c']].forEach(([k, p]) => { const h = hex(q.get(k)); if (h) r.setProperty(p, h); });
+  const n = q.get('n'), h = q.get('h'), t = q.get('t');
+  if (n) { document.getElementById('name').textContent = n; document.getElementById('foot').textContent = n; document.title = n + ' (placeholder)'; document.getElementById('band').textContent = (n + ' · ').repeat(6); }
+  if (h) document.getElementById('head').textContent = h;
+  if (t) document.getElementById('tag').textContent = t;
+</script>
+</body>
+</html>

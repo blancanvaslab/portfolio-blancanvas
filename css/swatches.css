@@ -72,6 +72,16 @@
   #deckCards { grid-template-columns: minmax(0, 520px); gap: 2rem; padding-bottom: 4rem; }
   .tkt:nth-child(n) { margin-top: 0; }
 }
+/* phones: the tickets sit in one row you swipe sideways, with the next one peeking in */
+@media (max-width: 760px) {
+  #deckCards { display: flex; justify-content: flex-start; align-items: flex-start; gap: 1.1rem; margin-inline: calc(var(--gut) * -1); padding: 1.4rem var(--gut) .6rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #deckCards::-webkit-scrollbar { display: none; }
+  /* the page no longer has to fill a whole screen: it ends where the tickets end */
+  #designdeck { min-height: 0; padding-bottom: 3.4rem; }
+  .tkt { flex: 0 0 min(86vw, 380px); scroll-snap-align: center; }
+  .tkt:nth-child(n) { margin-top: 0; }
+  .tkt:last-child { margin-right: calc(var(--gut) * .2); }
+}
 @media (max-width: 560px) {
   .tk-paper { --stub: 92px; --bite: 14px; }
   .tk-top { padding: 1.1rem 1.1rem 1.2rem; }

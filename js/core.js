@@ -268,7 +268,7 @@
     $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
-    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'creatures', 'designdeck'].includes(under.id));
+    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'creatures', 'designdeck', 'mags'].includes(under.id));
     scrollers.forEach((f) => f());
   }
   const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
@@ -337,4 +337,37 @@
   // the loop is drawn the first time the footer's line scrolls into view
   const footLine = document.querySelector('.foot-mark');
   if (footLine) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { footLine.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.6 }).observe(footLine);
+
+  /* ---------- arrows and turn marks as drawn icons ----------
+     The arrow characters come from whichever font a phone happens to have (thin, or even coloured emoji), so they never matched the
+     desktop. Wherever a page writes one of them as text, it is swapped for the same simple line icon on every device. */
+  const ICONS = {
+    '→': ['M4 12h15', 'm13 6 6 6-6 6'], '←': ['M20 12H5', 'm11 6-6 6 6 6'], '↗': ['M7 17 17 7', 'M8 7h9v9'],
+    '↻': ['M20 12a8 8 0 1 1-2.6-5.9', 'M20 4v5.2h-5.2'], '↺': ['M4 12a8 8 0 1 0 2.6-5.9', 'M4 4v5.2h5.2']
+  };
+  const GLYPH = /([→←↗↻↺])/;
+  const drawn = (ch) => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'gl'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+    ICONS[ch].forEach((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.append(p); });
+    return s;
+  };
+  function iconize(root) {
+    const found = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const n = walk.currentNode;
+      if (GLYPH.test(n.nodeValue) && !n.parentElement?.closest('script, style, textarea, input, [data-text]')) found.push(n);
+    }
+    found.forEach((n) => {
+      const parts = document.createDocumentFragment();
+      n.nodeValue.split(GLYPH).forEach((bit) => { if (ICONS[bit]) parts.append(drawn(bit)); else if (bit) parts.append(bit); });
+      n.replaceWith(parts);
+    });
+  }
+  iconize(document.body);
+  let pending = 0;
+  new MutationObserver(() => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => { pending = 0; iconize(document.body); });
+  }).observe(document.body, { childList: true, subtree: true });
 })();

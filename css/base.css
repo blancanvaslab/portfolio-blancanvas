@@ -121,3 +121,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* line icons that stand in for arrow characters (see js/core.js) */
+.gl { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -.14em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.round .gl, .slide-btn .gl { width: 1.15em; height: 1.15em; vertical-align: middle; }
