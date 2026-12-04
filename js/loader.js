@@ -7,9 +7,21 @@
   const startBtn = byId('startBtn'), pop = byId('pop');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const loaderArt = {
+    lockers: 'assets/loader/lockers.webp',
+    cabinet: 'assets/loader/cabinet.webp',
+    pencil: 'assets/loader/pencil.webp',
+    tube: 'assets/loader/tube.webp',
+    cap: 'assets/loader/cap.webp',
+    plane: 'assets/loader/plane.webp',
+    pad: 'assets/loader/pad.webp',
+    bolt: 'assets/loader/bolt.webp',
+    runner: 'assets/loader/runner.png'
+  };
+
   const ART = [
-    ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-loader-${n}.webp`),
-    'https://img.adhityaalba.com/blancanvas/assets-loader-runner.png.webp', 'https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp',
+    ...Object.values(loaderArt),
+    'https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp',
     ...['jeans', 'blink', 'wave', 'wave-b', 'invite', 'think', 'wow', 'jump', 'paint'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-mascot-${n}.webp`),
     'https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp',
     ...['pencil', 'tube', 'scissors', 'brush', 'swatches', 'splat'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`),
@@ -23,7 +35,7 @@
     ['Work', 'pencil', 0.16], ['About', 'cap', 0.34], ['Story', 'plane', 0.52], ['Price', 'bolt', 0.7], ['Contact', 'pad', 0.88]
   ].map(([name, art, at]) => {
     const item = make('li', byId('loot'));
-    make('img', item).src = `https://img.adhityaalba.com/blancanvas/assets-loader-${art}.webp`;
+    make('img', item).src = loaderArt[art];
     item.firstChild.alt = '';
     const chip = make('li', byId('levels'));
     chip.textContent = name;

@@ -113,9 +113,15 @@ Shareable animations are in `assets/gif/`.
 
 Public media URLs use `https://img.adhityaalba.com/blancanvas/`. HTML images,
 social metadata, preloads, CSS backgrounds/cursors and JavaScript image sources
-all use that host. Fonts and the embedded sample HTML sites remain local.
+use that host, except the nine loading-screen visuals in `assets/loader/`:
+`lockers.webp`, `cabinet.webp`, `runner.png`, `pencil.webp`, `tube.webp`,
+`cap.webp`, `plane.webp`, `pad.webp` and `bolt.webp`. These nine assets are
+loaded locally by the screen, preloads and progress tracker. The other 29 images
+preloaded by the loader remain on the CDN. Fonts and sample HTML sites remain local.
 Original artwork remains in `assets/`, `art-source/` and `Karakter/`; media files
-are excluded from `dist/` because the deployed page loads them from Alba Storage.
+are excluded from `dist/` except those nine explicitly allowed loader assets.
+The manifest retains the uploaded CDN copies for inventory; it does not decide
+which assets the page serves locally.
 
 `media-manifest.json` records each local file, its public URL, source/upload
 SHA-256 hashes, content type and CORS response. PNG/JPEG routes currently return
@@ -133,6 +139,7 @@ refuses to overwrite different contents. Every successful upload is downloaded
 and hash-checked before it is recorded. Interrupted runs can be resumed with the
 same command; never put the API key in browser code or commit it. Use the public
 URL from the manifest when editing the page, then run `node build.mjs`. The build
-rejects local media references in the page, browser scripts and stylesheets.
+rejects local media references outside the nine-file loader allowlist in the
+page, browser scripts and stylesheets.
 For a changed image, choose a new source filename or explicitly manage the
 existing asset through the storage API before updating its manifest entry.
