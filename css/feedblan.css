@@ -3,7 +3,7 @@
    The machine is a tall pixel-art style unit with a milk-carton roof, a snack window, a control column and a dispenser. */
 #snacks { --bg: var(--sun); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); grid-template-areas: "head machine" "stage machine"; align-items: start; gap: 1rem 2.5rem; }
 #snacks .world-head { grid-area: head; container-type: inline-size; }
-#snacks .display { font-family: var(--chunk); font-weight: 400; font-stretch: normal; line-height: 1.05; font-size: min(19cqi, 13svh, 7.4rem); }
+#snacks .display { font-family: var(--sans); font-weight: 700; font-stretch: 100%; line-height: .95; letter-spacing: -.03em; word-spacing: normal; font-kerning: auto; font-size: min(26cqi, 15svh, 9.6rem); }
 
 /* ---------- Blan and the status area ---------- */
 .fb-stage { grid-area: stage; align-self: end; display: grid; grid-template-columns: minmax(0, 50%) minmax(0, 1fr); gap: 0 1rem; align-items: end; }
@@ -144,7 +144,7 @@
   .vend { width: min(100%, 420px); }
 }
 @media (max-width: 760px) {
-  #snacks .display { font-size: min(21cqi, 5rem); }
+  #snacks .display { font-size: min(28cqi, 6.2rem); }
   .fb-stage { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); }
   .fb-blan img { height: clamp(260px, 72vw, 380px); }
   .fb-album { grid-template-columns: minmax(0, 1fr); }

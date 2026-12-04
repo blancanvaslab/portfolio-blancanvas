@@ -1,0 +1,7 @@
+/* The rules Lenis needs (js/motion.js). They only matter when Lenis is running: it adds the "lenis" classes to the page. */
+html.lenis, html.lenis body { height: auto; }
+/* the browser's own smooth scrolling would fight Lenis, so it steps aside */
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+/* a page being scrolled should not hand its wheel to a frame under the pointer */
+.lenis.lenis-scrolling iframe { pointer-events: none; }

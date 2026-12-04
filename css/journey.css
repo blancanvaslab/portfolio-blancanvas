@@ -44,7 +44,8 @@
 .job-when.plain { font-weight: 700; }
 
 .job-info { position: relative; padding: .7rem 4rem clamp(.8rem, 2svh, 1.2rem) clamp(.9rem, 2svh, 1.3rem); border-top: 1.5px solid rgb(26 18 6 / .22); background: var(--card-deep); }
-.job h3 { font: 700 clamp(1.15rem, calc(var(--card-h) * .046), 1.9rem)/1.08 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.02em; text-wrap: balance; }
+/* company names: the same face as "Blan is on standby" in the Contact section, the system interface font, semibold */
+.job h3 { font: 600 clamp(1.15rem, calc(var(--card-h) * .046), 1.9rem)/1.08 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; font-variation-settings: normal; letter-spacing: normal; text-wrap: balance; }
 .job-role { margin-top: .2rem; font-weight: 600; font-size: clamp(.85rem, calc(var(--card-h) * .029), 1.12rem); line-height: 1.3; }
 .job-place { display: flex; gap: .4rem; font-size: clamp(.76rem, calc(var(--card-h) * .024), .95rem); line-height: 1.35; }
 .job-place::before { content: ""; flex: none; width: .55em; height: .55em; margin-top: .38em; border: .17em solid currentColor; border-radius: 50% 50% 50% 0; rotate: -45deg; }

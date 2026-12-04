@@ -17,7 +17,7 @@
 .foot-map { grid-area: map; min-width: 0; padding-top: clamp(1.1rem, 2vw, 1.8rem); }
 .foot-title { font-size: clamp(1.1rem, 1.5vw, 1.55rem); color: var(--f-yellow); }
 .foot-ruler { position: relative; margin-top: .9rem; }
-.foot-trail { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.foot-trail { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .foot-trail li { min-width: 0; padding: 0; }
 .foot-trail a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
 /* one stretch of ruler: a tall tick, its number, and fine ticks along the bottom edge */

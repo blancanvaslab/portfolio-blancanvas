@@ -253,15 +253,6 @@
       "contentType": "image/webp",
       "cors": "*"
     },
-    "assets/services/s6.webp": {
-      "url": "https://img.adhityaalba.com/blancanvas/assets-services-s6.webp",
-      "sha256": "b3e34869ec1a727e9a64c14e1e8aafc67a902a4ca5b9171d15f08a74ef21f8eb",
-      "sourceSha256": "b3e34869ec1a727e9a64c14e1e8aafc67a902a4ca5b9171d15f08a74ef21f8eb",
-      "conversion": null,
-      "bytes": 12792,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
     "assets/reach/whatsapp.webp": {
       "url": "https://img.adhityaalba.com/blancanvas/assets-reach-whatsapp.webp",
       "sha256": "45377023c792b960f3f5d54af3c8522d81466a4da4deab2c93689ecb8870299a",
@@ -496,15 +487,6 @@
       "contentType": "image/webp",
       "cors": "*"
     },
-    "assets/work/char-rubbit.webp": {
-      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-rubbit.webp",
-      "sha256": "a4da4e5f1b3f5c695379715ce722e0c52e80d8b106d4a7286b9bb06ea69c4265",
-      "sourceSha256": "a4da4e5f1b3f5c695379715ce722e0c52e80d8b106d4a7286b9bb06ea69c4265",
-      "conversion": null,
-      "bytes": 22716,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
     "assets/tools/brush.webp": {
       "url": "https://img.adhityaalba.com/blancanvas/assets-tools-brush.webp",
       "sha256": "87afbc2e71ae1fb2a75430fa625d25bc9a2d3ab2b4d4aa327cb68884243e1a9d",
@@ -520,15 +502,6 @@
       "sourceSha256": "d0f7d9020b4c7f9daa588dbf0aa1e47b542f34beea32fd7ff48b5d5f01382f09",
       "conversion": null,
       "bytes": 23190,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
-    "assets/work/char-noodle.webp": {
-      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp",
-      "sha256": "9ba4d8c63860e4df219d739bb9679fb48d4644fd0424a324d9061ab6eae4ff2a",
-      "sourceSha256": "9ba4d8c63860e4df219d739bb9679fb48d4644fd0424a324d9061ab6eae4ff2a",
-      "conversion": null,
-      "bytes": 23384,
       "contentType": "image/webp",
       "cors": "*"
     },
@@ -718,15 +691,6 @@
       "sourceSha256": "23d59377b83a6a29510f7d3832aa3bd0ebad46d8beb02467cb10c60dc6d7a85d",
       "conversion": null,
       "bytes": 34746,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
-    "assets/work/char-pip.webp": {
-      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-pip.webp",
-      "sha256": "1278af8eb730b0e45b47533c3d10162e27563e7769bddefd8bf7c3f75becca06",
-      "sourceSha256": "1278af8eb730b0e45b47533c3d10162e27563e7769bddefd8bf7c3f75becca06",
-      "conversion": null,
-      "bytes": 34840,
       "contentType": "image/webp",
       "cors": "*"
     },
@@ -952,15 +916,6 @@
       "sourceSha256": "724bcc8fe2b8e3cbcb08924701b4cd8b634544849565d27ce0b0d8fab6979288",
       "conversion": null,
       "bytes": 57406,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
-    "assets/work/char-gusto.webp": {
-      "url": "https://img.adhityaalba.com/blancanvas/assets-work-char-gusto.webp",
-      "sha256": "5387c06fc2a705d64ac5adec150bc54f6086615d9eb1a209c31fc6eacdf86485",
-      "sourceSha256": "5387c06fc2a705d64ac5adec150bc54f6086615d9eb1a209c31fc6eacdf86485",
-      "conversion": null,
-      "bytes": 58718,
       "contentType": "image/webp",
       "cors": "*"
     },
@@ -1837,15 +1792,6 @@
       "contentType": "image/webp",
       "cors": "*"
     },
-    "art-source/char-noodle.jpg": {
-      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-noodle.jpg.webp",
-      "sha256": "07a396335b9d715f91dc324f5ecdce0d5c537848d7a29ea56230458cb3dfccef",
-      "sourceSha256": "ca174713766189c7c5b641442e3e555689c5ec720ac1dd4d86b28d3531c7c718",
-      "conversion": "lossless-webp",
-      "bytes": 670566,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
     "art-source/role-ui.jpg": {
       "url": "https://img.adhityaalba.com/blancanvas/art-source-role-ui.jpg.webp",
       "sha256": "c47dce3783435275001c0e8fbad62272ca62c10212d031fe2b2636aaca7955ab",
@@ -1927,30 +1873,12 @@
       "contentType": "image/webp",
       "cors": "*"
     },
-    "art-source/char-rubbit.jpg": {
-      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-rubbit.jpg.webp",
-      "sha256": "e5f53f8be366b36aa3786db10e28ac6e5375e54e16d4715378e595f7d90f1de8",
-      "sourceSha256": "981d40573e35178fc5dfe83364c4aaf6911a0772d8a2238321f2917bcdfbf8b7",
-      "conversion": "lossless-webp",
-      "bytes": 701452,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
     "art-source/pack-feed.jpg": {
       "url": "https://img.adhityaalba.com/blancanvas/art-source-pack-feed.jpg.webp",
       "sha256": "12a176ee1a5881b34b29468e94aa1bf6c957ffd75ceb8cba10f815d6f9d72590",
       "sourceSha256": "3f184a9cb923b9930084c0391049ce76a8cd33ab25f546ac40402a5a31b8063a",
       "conversion": "lossless-webp",
       "bytes": 678260,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
-    "art-source/char-pip.jpg": {
-      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-pip.jpg.webp",
-      "sha256": "fabc277293b2b3ab20a582af84d45dd0181b4c9bb676e3ef965bd6eb2f8e9d9b",
-      "sourceSha256": "1733967f263b4dc92ca1d292652809b783057a7ea36c7aac0d156d233f9f16aa",
-      "conversion": "lossless-webp",
-      "bytes": 735420,
       "contentType": "image/webp",
       "cors": "*"
     },
@@ -2014,15 +1942,6 @@
       "sourceSha256": "ccee8ed7cd0a8551012c21ba4b67d26f2bc1c6522d9de19778efdc1d847e700e",
       "conversion": "lossless-webp",
       "bytes": 752288,
-      "contentType": "image/webp",
-      "cors": "*"
-    },
-    "art-source/char-gusto.jpg": {
-      "url": "https://img.adhityaalba.com/blancanvas/art-source-char-gusto.jpg.webp",
-      "sha256": "71157ee0f5db827f3a6aa9e24d7ab52772935fc45e2b5bc930299cb2defe5e71",
-      "sourceSha256": "f8998a92c7849b776c0a9a158870b9dff266577311f6832ec403ec33966170c0",
-      "conversion": "lossless-webp",
-      "bytes": 745064,
       "contentType": "image/webp",
       "cors": "*"
     },
