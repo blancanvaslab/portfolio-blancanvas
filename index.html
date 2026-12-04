@@ -24,11 +24,13 @@
   <link rel="stylesheet" href="css/hero.css">
     <link rel="stylesheet" href="css/pricing.css">
   <link rel="stylesheet" href="css/about.css">
+  <link rel="stylesheet" href="css/torn.css">
   <link rel="stylesheet" href="css/journey.css">
   <link rel="stylesheet" href="css/chapters.css">
   <link rel="stylesheet" href="css/contact.css">
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/cursor.css">
+  <link rel="stylesheet" href="css/motion.css">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp">
@@ -234,7 +236,7 @@
   <!-- 8 · STORY TIME!: a page-turning book of Instagram Stories (pages are 9:16) -->
   <section class="world mags" id="mags" data-name="Story Time!" data-swatch="#17161a">
     <header class="world-head">
-      <h2 class="display">Story Time!<span class="emo" aria-hidden="true">🤔</span></h2>
+      <h2 class="display">Story Time!<img class="emo" src="assets/emoji/thinking.webp" width="306" height="320" alt="" aria-hidden="true" draggable="false"></h2>
       <p>A little collection of my Instagram Story designs.</p>
     </header>
     <div class="book-tabs" id="bookTabs" role="group" aria-label="Story collections"></div>
@@ -250,7 +252,7 @@
 
   <!-- WEB CHAPTERS: a pinned scroll. One website per chapter; the colour sweeps across as the chapters change.
        js/chapters.js builds the chapters from BLAN.chapters.projects. -->
-  <section class="chapters-world" id="chapters" data-name="Web Chapters" data-swatch="#ffd3e6" aria-labelledby="wcTitle">
+  <section class="chapters-world" id="chapters" data-name="Web Chapters" data-swatch="#f5ecdc" aria-labelledby="wcTitle">
     <div class="wc-pin" id="wcPin">
       <div class="wc-stack" id="wcStack"></div>
       <header class="wc-head">
@@ -269,7 +271,7 @@
           </div>
           <div class="wc-pview" id="wcView" data-mode="live">
             <iframe id="wcFrame" title="Website preview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="about:blank"></iframe>
-            <div class="wc-shot" id="wcShot" tabindex="0"><img id="wcShotImg" alt="Full-page screenshot of the website" draggable="false"></div>
+            <div class="wc-shot" id="wcShot" tabindex="0" data-lenis-prevent><img id="wcShotImg" alt="Full-page screenshot of the website" draggable="false"></div>
           </div>
         </div>
       </div>
@@ -353,15 +355,13 @@
     <div class="desk" id="deskTop"></div>
   </section>
 
-  <!-- 7 · CHARACTERS: trading cards -->
-  <section class="world creatures" id="creatures" data-name="Creature Cards" data-swatch="#2845f0">
-    <header class="world-head">
-      <h2 class="display">Creature<br>Feature</h2>
-      <p>Characters with jobs, flaws and snack preferences. <b>Flip a card</b> for the truth.</p>
-      <button class="pill" id="shuffleBtn" type="button">Shuffle the deck</button>
-    </header>
-    <div class="hand-of-cards" id="cards"></div>
-  </section>
+  <!-- THE TORN-PAPER STRIP: the words slide right to left; the paper stays put -->
+  <div class="torn-wrap"><div class="torn" role="img" aria-label="Good things start with a blank canvas. Behind every pixel, there&rsquo;s a person.">
+    <div class="torn-paper"><div class="torn-track" aria-hidden="true">
+      <ul class="torn-set"><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li></ul>
+      <ul class="torn-set"><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li><li>Good things start with a blank canvas</li><li>Behind every pixel, there&rsquo;s a person</li></ul>
+    </div></div>
+  </div></div>
 
   <section class="meet" id="blan" data-name="Behind the Canvas" data-swatch="#f71124">
     <div class="meet-stage">
@@ -616,6 +616,10 @@
 <script src="js/contact.js"></script>
 <script src="js/universe.js"></script>
 <script src="js/journey.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="js/vendor/lenis.min.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/cursor.js"></script>
 </body>
 </html>

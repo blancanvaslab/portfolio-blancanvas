@@ -268,7 +268,7 @@
     $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
-    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'creatures', 'designdeck', 'mags'].includes(under.id));
+    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'designdeck', 'mags'].includes(under.id));
     scrollers.forEach((f) => f());
   }
   const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };

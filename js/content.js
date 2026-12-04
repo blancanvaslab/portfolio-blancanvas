@@ -38,8 +38,6 @@ window.BLAN = {
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-web.webp'], deliverables: ['Social media banner design', 'Soft file'] },
       { id: 'poster', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-robot.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-rain.webp'], deliverables: ['Poster design', 'Soft file'] },
-      { id: 'logo', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s6.webp', tint: '#ffe0c2', name: 'Logo Design', detail: '2 logo concepts', line: 'A mark for your brand, with two concepts to choose from.',
-        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-bloom.webp'], deliverables: ['2 logo concepts', 'Soft file'] },
       { id: 'card', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp'], deliverables: ['Business card design', 'Soft file'] },
       { id: 'monthly', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
@@ -62,7 +60,6 @@ window.BLAN = {
     posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Feeds to swipe through'],
     snacks: ['https://img.adhityaalba.com/blancanvas/assets-mascot-feed-love.webp', 'Snacks for Blan'],
     desk: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'Identities on a messy desk'],
-    creatures: ['https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp', 'Characters as trading cards'],
     designdeck: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
     mags: ['https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', 'Instagram Stories in a book'],
     chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
@@ -145,31 +142,6 @@ window.BLAN = {
           spark: 'One counter sells peonies and wing nuts. The brand must love both equally.',
           mess: 'Too floral: lost the plumbers. Too steel: lost the brides.',
           magic: 'A bolt at the heart of a bloom, in forest, pink and mustard.' }
-      ]
-    },
-    creatures: {
-      label: 'Creature Feature', kind: 'Character design', color: '#2845f0', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp',
-      projects: [
-        { title: 'Pip', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-pip.webp', mood: 'paint drop · troublemaker', stats: { Chaos: 92, Snacks: 40, Courage: 75 },
-          alt: 'Pip, a glossy blue paint droplet with a roller brush',
-          spark: 'The first drop that falls on a clean floor, given legs.',
-          mess: 'Too round and it was a berry. The pointed tip made it paint.',
-          magic: 'A silhouette you can draw in one stroke and a grin that implies a plan.' },
-        { title: 'Gusto', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-gusto.webp', mood: 'storm cloud · secretly kind', stats: { Chaos: 55, Snacks: 63, Courage: 38 },
-          alt: 'Gusto, a grumpy lavender cloud in yellow rain boots',
-          spark: 'A cloud that is annoyed about having to rain.',
-          mess: 'Crossing arms on a cloud is an engineering problem.',
-          magic: 'Yellow boots: the one hint that Gusto enjoys puddles after all.' },
-        { title: 'Noodle', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp', mood: 'very long dog · artist', stats: { Chaos: 70, Snacks: 99, Courage: 51 },
-          alt: 'Noodle, a very long orange dog tied in a knot, wearing a beret',
-          spark: 'A dog so long it can only sit in cursive.',
-          mess: 'Untangling the knot in drawings took longer than tying it.',
-          magic: 'Every pose is a new loop, so the character doubles as a type-friendly shape.' },
-        { title: 'Captain Rubbit', img: 'https://img.adhityaalba.com/blancanvas/assets-work-char-rubbit.webp', mood: 'eraser · hero, shrinking', stats: { Chaos: 18, Snacks: 12, Courage: 100 },
-          alt: 'Captain Rubbit, a determined pink eraser with a paper cape',
-          spark: 'A hero who gets smaller every time they save the day.',
-          mess: 'The brow had to do all the acting. No mouth was needed beyond a frown.',
-          magic: 'A paper cape and a trail of crumbs tell the whole sad, brave story.' }
       ]
     },
     /* STORY TIME! (the book). One book per brand or project, one page per Instagram Story.
@@ -274,39 +246,43 @@ window.BLAN = {
     snacks: { img: 'wow', lines: ['Letter, number, then PUSH.', 'Try them all. Blan is always hungry.'] },
     desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
     designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
-    creatures: { img: 'jump', lines: ['Flip them over. Captain Rubbit is shy.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
     chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'] }
   },
 
-  /* WEB CHAPTERS: one website per chapter. These four are PLACEHOLDERS until real projects arrive.
+  /* WEB CHAPTERS: one website per chapter. The four chapters are real sites.
      Add, remove or reorder items freely: the chapters, the progress numbers and the scroll length all follow this list.
      Each project takes:
-       title, kind, year, desc   the words in the chapter
+       title, kind, year, desc   the words in the chapter (year is optional)
        url                       the page shown in the preview (a path in this site, or a full https:// address)
        host                      what the address bar shows (optional; otherwise it is taken from url)
        mode                      'live' = the page is embedded in an iframe (default)
                                  'shot' = a tall screenshot you can scroll, for sites that refuse to be embedded
-       shot                      the tall screenshot for mode 'shot' (any width, the whole page top to bottom)
-       thumb                     a picture for the chapter when the page cannot be shown live (optional)
-       live                      a full address; adds an "Open live site" button to the preview
+       shot                      the tall screenshot used when mode is 'shot' (any width, the page top to bottom)
+       thumb                     the picture shown in the chapter itself; it scrolls with the visitor
+       live                      a full address; adds an "Open live site" button to the preview (given by default for a full url)
        bg, accent, ink           the chapter's colours: background, accent (offsets, outlines) and text
-       deco                      the chapter's little decorations: 'bloom', 'kopi', 'orbit' or 'clay'
-       sample                    true shows a "Sample" tag; delete it for a real project */
+       deco                      the chapter's little decorations: 'thief', 'pig', 'ninja', 'bath' (or 'bloom', 'kopi', 'orbit', 'clay')
+       sample                    true shows a "Sample" tag; delete it for a real project
+     The pictures in assets/chapters/ are made by `node tools/shot-sites.mjs`. Run it again when a site changes. */
   chapters: {
     projects: [
-      { title: 'Bloom & Co.', kind: 'Florist website', year: '2025', sample: true, deco: 'bloom', bg: '#ffd3e6', accent: '#ff3d8b', ink: '#3b1126',
-        desc: 'A cheerful shop site where every petal is a button.',
-        url: 'assets/sites/bloom.html', host: 'bloomandco.example', mode: 'live' },
-      { title: 'Kopi Kilat', kind: 'Coffee brand site', year: '2025', sample: true, deco: 'kopi', bg: '#ffd84d', accent: '#e8452c', ink: '#2a1608',
-        desc: 'Fast coffee, slow Sundays, one very bold homepage.',
-        url: 'assets/sites/kopi.html', host: 'kopikilat.example', mode: 'live' },
-      { title: 'Orbit Studio', kind: 'Agency landing page', year: '2024', sample: true, deco: 'orbit', bg: '#2538e6', accent: '#5fffd0', ink: '#f2f4ff',
-        desc: 'A little studio site that orbits around its work.',
-        url: 'assets/sites/orbit.html', host: 'orbitstudio.example', mode: 'live' },
-      { title: 'Clay Club', kind: 'Shop redesign', year: '2024', sample: true, deco: 'clay', bg: '#f2a27f', accent: '#2f5d46', ink: '#2b1a12',
-        desc: 'A ceramic shop shown as a scrollable screenshot, with a link to open the real thing.',
-        shot: 'https://img.adhityaalba.com/blancanvas/assets-screen-shot-clay.webp', thumb: 'https://img.adhityaalba.com/blancanvas/assets-screen-shot-clay.webp', host: 'clayclub.example', mode: 'shot', live: 'https://example.com' }
+      { title: 'Cuthief', kind: 'Character website', deco: 'thief', bg: '#f5ecdc', accent: '#d92d20', ink: '#1d1b2e',
+        desc: 'Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.',
+        url: 'https://cuthief.xyz/', mode: 'live',
+        thumb: 'assets/chapters/cuthief.webp', shot: 'assets/chapters/cuthief.webp' },
+      { title: 'Pigogo', kind: 'Character website', deco: 'pig', bg: '#ffc7d6', accent: '#ff5c8a', ink: '#3a1d2a',
+        desc: 'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.',
+        url: 'https://pigogo.xyz/', mode: 'live',
+        thumb: 'assets/chapters/pigogo.webp', shot: 'assets/chapters/pigogo.webp' },
+      { title: 'Slownobi', kind: 'Character website', deco: 'ninja', bg: '#f1e7d1', accent: '#b53a2b', ink: '#201c18',
+        desc: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.',
+        url: 'https://slownobi.xyz/', mode: 'live',
+        thumb: 'assets/chapters/slownobi.webp', shot: 'assets/chapters/slownobi.webp' },
+      { title: 'Yomomo', kind: 'Character website', deco: 'bath', bg: '#93d4f5', accent: '#ffc84a', ink: '#17364f',
+        desc: 'All grown up, still in diapers. A sky-blue cutie, a bathtub intro, a washing-machine day and rumours you can splash, dunk and drag.',
+        url: 'https://yomomo.xyz/', mode: 'live',
+        thumb: 'assets/chapters/yomomo.webp', shot: 'assets/chapters/yomomo.webp' }
     ]
   }
 };

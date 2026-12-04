@@ -12,6 +12,10 @@ const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?(assets\/[^"'`\n]*\.(?
 const localMedia = new Set([
   ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((name) => `assets/loader/${name}.webp`),
   'assets/loader/runner.png',
+  // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
+  ...['cuthief', 'pigogo', 'slownobi', 'yomomo'].map((name) => `assets/chapters/${name}.webp`),
+  // the thinking face in the Story Time! headline: a picture, so it looks the same on every device
+  'assets/emoji/thinking.webp',
 ]);
 function checkMedia(source, filename) {
   for (const [, reference] of source.matchAll(localMediaReference)) {

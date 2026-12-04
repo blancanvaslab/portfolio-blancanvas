@@ -26,7 +26,7 @@
     'https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp',
     ...['pencil', 'tube', 'scissors', 'brush', 'swatches', 'splat'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`),
     ...Array.from({ length: 9 }, (_, i) => `https://img.adhityaalba.com/blancanvas/assets-stickers-s${i + 1}.webp`),
-    'https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-char-noodle.webp'
+    'https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp'
   ];
 
   /* ---------- the game: one thing to collect for each place waiting inside ---------- */

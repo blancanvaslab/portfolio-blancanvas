@@ -51,7 +51,11 @@
     bloom: [['flower', 77, 9, 14, 12, -40, 30], ['flower', 3, 76, 10, -18, 30, -26], ['leaf', 44, 84, 7, 20, -20, 20], ['star', 40, 6, 4, 0, 24, 24], ['flower', 76, 82, 6.5, 30, 40, -20]],
     kopi: [['steam', 70, 5, 8, 6, -18, 34], ['bean', 90, 20, 6, 30, 30, 20], ['ring', 2, 70, 20, 0, 24, -30], ['bean', 88, 78, 8, -50, -30, -20], ['bean', 44, 86, 5.5, 70, 40, -16]],
     orbit: [['orbit', 22, -4, 78, -8, 20, 20], ['planet', 88, 6, 10, 0, -50, 26], ['star', 4, 82, 5, 0, 24, -20], ['star', 52, 6, 3.2, 0, -30, 30], ['star', 90, 84, 4, 0, 30, -26]],
-    clay: [['bowl', 66, 5, 13, 8, -30, 30], ['dots', 86, 18, 9, 0, 30, 20], ['vase', 2, 62, 16, -6, 20, -26], ['wave', 40, 78, 22, 0, -30, 10], ['dots', 86, 62, 14, 0, -20, 20]]
+    clay: [['bowl', 66, 5, 13, 8, -30, 30], ['dots', 86, 18, 9, 0, 30, 20], ['vase', 2, 62, 16, -6, 20, -26], ['wave', 40, 78, 22, 0, -30, 10], ['dots', 86, 62, 14, 0, -20, 20]],
+    thief: [['star', 83, 8, 5, 0, -30, 30], ['ring', 90, 74, 9, 0, -24, -20], ['star', 40, 8, 3.4, 0, 30, 20], ['dots', 3, 70, 12, 0, 24, -20], ['star', 66, 86, 4, 0, -20, -20]],
+    pig: [['bowl', 80, 6, 13, 10, -30, 30], ['star', 44, 7, 4, 0, 24, 24], ['dots', 3, 72, 12, 0, 24, -20], ['wave', 42, 82, 20, 0, -30, 10], ['star', 90, 70, 4, 0, -24, -22]],
+    ninja: [['leaf', 84, 8, 8, 20, -40, 30], ['leaf', 3, 74, 7, -60, 30, -26], ['ring', 90, 72, 8, 0, -24, -20], ['leaf', 46, 86, 5.5, 140, -20, 20], ['dots', 38, 4, 8, 0, 30, 20]],
+    bath: [['ring', 82, 8, 11, 0, -30, 30], ['ring', 4, 70, 8, 0, 24, -24], ['star', 44, 7, 4, 0, 24, 24], ['wave', 40, 83, 22, 0, -30, 10], ['ring', 90, 66, 6, 0, -24, -20]]
   };
 
   /* ---------- build the chapters ---------- */
@@ -79,14 +83,12 @@
       deco.append(d);
     });
 
-    const giant = el('i', { class: 'wc-giant', 'aria-hidden': 'true', text: pad(i + 1) });
 
     const go = el('button', { type: 'button', class: 'wc-go' }, `Explore Website`, el('i', { 'aria-hidden': 'true' }));
     go.lastChild.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m-8 0h8v8"/></svg>';
     go.setAttribute('aria-label', `Explore Website: ${p.title}`);
     go.addEventListener('click', () => openPreview(i, go));
     const info = el('div', { class: 'wc-info' },
-      el('p', { class: 'wc-num' }, el('b', { text: pad(i + 1) }), el('span', { text: `/ ${pad(N)}` })),
       el('h3', { class: 'wc-name', text: p.title }),
       el('p', { class: 'wc-kind' }, el('span', { text: p.kind || 'Website' }), p.year ? el('small', { text: p.year }) : ''),
       el('p', { class: 'wc-desc', text: p.desc || '' }),
@@ -99,7 +101,7 @@
     if (p.sample) slide.append();
     const win = el('div', { class: 'wc-win' }, el('div', { class: 'wc-wbar' }, el('i'), el('i'), el('i'), el('span', { text: hostOf(p) })), wview);
     const wrap = el('div', { class: 'wc-view-wrap' }, win, p.sample ? el('em', { class: 'wc-sticker', text: 'Sample' }) : '');
-    slide.append(giant, deco, info, wrap);
+    slide.append(deco, info, wrap);
     stack.append(slide);
     slides.push(s);
 

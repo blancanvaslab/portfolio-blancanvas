@@ -75,11 +75,10 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Swipe Society | A stack of feed designs you throw aside. The four pictures are placeholders: replace them in `BLAN.worlds.posters` |
 | Feed Blan! | A vending-machine mini game: pick one of nine snacks, press PUSH and Blan reacts. Words live in `BLAN.feed` |
 | Name Tags | Identity: a draggable desk |
-| Creature Feature | Characters: flip and shuffle trading cards |
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
 | Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
 | Story Time! | A book of Instagram Stories: one book per brand, one 9:16 page per story, with a page counter and a big preview. The five books are samples: edit `BLAN.worlds.mags.collections` in `js/content.js` |
-| Web Chapters | Pinned scroll, one website per chapter, with the colour sweeping across between chapters and a browser preview that locks the page. The four projects are placeholders: edit `BLAN.chapters.projects` in `js/content.js` (`mode: 'live'` embeds the site, `'shot'` scrolls a tall screenshot; `bg`, `accent`, `ink`, `deco` set each chapter's look) |
+| Web Chapters | Pinned scroll, one website per chapter, with the colour sweeping across between chapters and a browser preview that locks the page. The four chapters are the real sites cuthief.xyz, pigogo.xyz, slownobi.xyz and yomomo.xyz: edit `BLAN.chapters.projects` in `js/content.js` (`mode: 'live'` embeds the site, `'shot'` scrolls a tall screenshot; `bg`, `accent`, `ink`, `deco` set each chapter's look). `node tools/shot-sites.mjs` retakes the pictures in `assets/chapters/` |
 | Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
 | Contact us | A travel-style widget: you to the studio with both local times; pick or swap a channel, then slide the plane (or tap it) to send |
 | Footer | Dark and compact: every section marked along a design ruler that follows the pointer, and a round button in the corner where Blan pops out pointing up to take you back to the top |

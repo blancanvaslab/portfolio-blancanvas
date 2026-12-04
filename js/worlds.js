@@ -157,85 +157,6 @@
     arrange();
   })();
 
-  /* ==================== CARD DECKS ==================== */
-  // One deck builder serves both hands. `extras` lets a deck bring its own back-of-card stats and button.
-  const dealDeck = (handId, shuffleId, list, extras = {}) => {
-    const hand = $(handId);
-    const painters = [];
-    const cards = list.map((p, i) => {
-      const stats = el('dl', { class: 'stats' });
-      if (extras.stats) {
-        extras.stats(p).forEach(({ label, read }) => {
-          const fill = el('i'), text = el('span');
-          const bar = el('dd', {}, fill, text);
-          painters.push(() => {
-            const { value, ratio } = read();
-            bar.style.setProperty('--v', ratio);
-            text.textContent = value;
-            bar.setAttribute('aria-label', value === 'N/A' ? 'Not available' : `${value}, ${Math.round(ratio * 100)} percent of the portfolio`);
-          });
-          stats.append(el('dt', { text: label }), bar);
-        });
-      } else {
-        for (const [k, v] of Object.entries(p.stats)) {
-          const bar = el('dd', { 'aria-label': `${v} out of 100` }, el('i'), el('span', { text: v }));
-          bar.style.setProperty('--v', v / 100);
-          stats.append(el('dt', { text: k }), bar);
-        }
-      }
-      const front = el('button', { type: 'button', class: 'face front', 'aria-label': `Flip ${p.title}'s card` },
-        el('img', { src: p.img, alt: p.alt, loading: 'lazy' }),
-        el('span', { class: 'name' }, el('b', { text: p.title }), el('small', { text: p.mood })),
-        el('i', { class: 'sheen', 'aria-hidden': 'true' }));
-      const flipBack = el('button', { type: 'button', class: 'pill', text: 'Flip back' });
-      const back = el('div', { class: 'face back' },
-        el('h3', { text: p.title }), el('p', { text: p.spark }), stats,
-        el('div', { class: 'back-actions' }, extras.action ? extras.action(p, i) : fileButton('creatures', i, 'Full story'), flipBack));
-      back.inert = true;
-      const inner = el('div', { class: 'card-inner' }, front, back);
-      const card = el('div', { class: 'card' }, inner);
-      card.style.order = i;
-      card.style.setProperty('--fan', i - (list.length - 1) / 2);
-      extras.decorate?.(card, p);
-      const flip = (on) => {
-        card.classList.toggle('flipped', on);
-        front.inert = on; back.inert = !on;
-        (on ? flipBack : front).focus({ preventScroll: true });
-      };
-      front.addEventListener('click', () => flip(true));
-      flipBack.addEventListener('click', () => flip(false));
-      card.addEventListener('pointermove', (e) => {
-        if (calm.matches || e.pointerType !== 'mouse') return;
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty('--rx', `${-y * 12}deg`);
-        card.style.setProperty('--ry', `${x * 14}deg`);
-        card.style.setProperty('--gx', `${(x + 0.5) * 100}%`);
-      });
-      card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-      hand.append(card);
-      return card;
-    });
-    $(shuffleId).addEventListener('click', () => {
-      const before = cards.map((c) => +c.style.order);
-      let next;
-      do { next = [...before].sort(() => Math.random() - 0.5); } while (next.every((v, i) => v === before[i]));
-      hand.classList.add('gather');
-      setTimeout(() => {
-        cards.forEach((c, i) => {
-          c.style.order = next[i];
-          c.style.setProperty('--fan', next[i] - (list.length - 1) / 2);
-          c.classList.remove('flipped');
-          c.querySelector('.front').inert = false; c.querySelector('.back').inert = true;
-        });
-        // Keep keyboard and reading order in step with what is on screen.
-        [...cards].sort((a, b) => a.style.order - b.style.order).forEach((c) => hand.append(c));
-        hand.classList.remove('gather');
-      }, calm.matches ? 0 : 420);
-    });
-    return () => painters.forEach((paint) => paint());
-  };
-
   /* ---- The Design Deck: its numbers come straight from BLAN.portfolio.designs, never typed in ---- */
   const tidy = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
   // Every published design counted once, however many times it is listed.
@@ -323,8 +244,6 @@
       deckHand.scrollTo({ left: 0, behavior: calm.matches ? 'auto' : 'smooth' }); // on a phone, back to the first ticket
     }, calm.matches ? 0 : 420);
   });
-
-  dealDeck('#cards', '#shuffleBtn', W.creatures.projects);
 
   /* ==================== STORY TIME!: a book of Instagram Stories ====================
      Every page is one 9:16 story. Wide screens show a spread (two pages), narrow ones one page at a time, and the book is rebuilt
