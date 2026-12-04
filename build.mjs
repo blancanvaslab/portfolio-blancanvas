@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
@@ -8,10 +8,22 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
 const publicEntries = ['index.html', 'assets', 'css', 'js'];
 const mediaExtension = /\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v)$/i;
-const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?assets\/[^"'`\n]*\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v)(?:[?#][^"'`\n]*)?(?:["'`)])/i;
+const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?(assets\/[^"'`\n]*\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v))(?:[?#][^"'`\n]*)?(?:["'`)])/gi;
+const localMedia = new Set([
+  ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((name) => `assets/loader/${name}.webp`),
+  'assets/loader/runner.png',
+]);
+function checkMedia(source, filename) {
+  for (const [, reference] of source.matchAll(localMediaReference)) {
+    if (!localMedia.has(reference)) throw new Error(`Unexpected local media in ${filename}: ${reference}. Use the public URL from media-manifest.json.`);
+  }
+}
+for (const reference of localMedia) {
+  if (!statSync(join(root, reference), { throwIfNoEntry: false })?.isFile()) throw new Error(`Missing loading screen asset: ${reference}`);
+}
 
 const html = await readFile(join(root, 'index.html'), 'utf8');
-if (localMediaReference.test(html)) throw new Error('Local media reference in index.html. Use the public URL from media-manifest.json.');
+checkMedia(html, 'index.html');
 const references = new Set();
 for (const match of html.matchAll(/\b(?:src|href)\s*=\s*["'](?:\.\/|\/)?((?:assets|css|js)\/[^"'?#]+)(?:[?#][^"']*)?["']/gi)) {
   references.add(match[1]);
@@ -37,13 +49,11 @@ for (const directory of ['js', 'css', 'assets/sites']) {
     if (!entry.isFile() || !/\.(js|css|html)$/.test(entry.name)) continue;
     const filename = join(entry.parentPath, entry.name);
     const source = await readFile(filename, 'utf8');
-    if (localMediaReference.test(source)) {
-      throw new Error(`Local media reference in ${filename}. Upload with tools/upload-media.py and use its public URL.`);
-    }
+    checkMedia(source, filename);
   }
 }
 for (const reference of references) {
-  if (mediaExtension.test(reference)) throw new Error(`Local media reference in index.html: ${reference}`);
+  if (mediaExtension.test(reference) && !localMedia.has(reference)) throw new Error(`Unexpected local media reference in index.html: ${reference}`);
 }
 
 await rm(output, { recursive: true, force: true });
@@ -51,7 +61,7 @@ await mkdir(output);
 for (const entry of publicEntries) {
   await cp(join(root, entry), join(output, entry), {
     recursive: true,
-    filter: (source) => !mediaExtension.test(source),
+    filter: (source) => !mediaExtension.test(source) || localMedia.has(relative(root, source)),
   });
 }
 console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);
