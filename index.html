@@ -30,7 +30,6 @@
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/cursor.css">
   <link rel="stylesheet" href="css/motion.css">
-  <link rel="stylesheet" href="css/notblank.css">
   <link rel="stylesheet" href="css/swipe.css">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp">
@@ -272,36 +271,6 @@
         <button class="pill pill-ink wc-btn" id="wcBack" type="button">← Back to Showcase</button>
         <button class="pill wc-btn" id="wcNext" type="button">Next Section ↓</button>
       </div>
-    </div>
-  </section>
-
-  <!-- NOT SO BLANK ANYMORE.: the website tells how it was made. A quiet laptop plays a short loop; the button plays the full story.
-       The laptop is a small 3D scene that loads only when the visitor gets near (js/notblank.js, js/notblank-engine.mjs). -->
-  <section class="nb" id="notblank" data-name="Not So Blank Anymore." data-swatch="#ffc414" data-state="intro" aria-labelledby="nbTitle">
-    <div class="nb-copy">
-      <div class="nb-words nb-words-a">
-        <h2 class="display nb-title" id="nbTitle"><span class="nb-bold">Not So Blank</span> <span class="nb-hand">Anymore.</span></h2>
-        <p class="nb-body">It started with nothing. Now, you&rsquo;re exploring it.</p>
-      </div>
-      <div class="nb-words nb-words-b" aria-hidden="true">
-        <p class="display nb-title nb-end-title"><span class="nb-bold">And here</span> <span class="nb-hand">you are.</span></p>
-        <p class="nb-body">You&rsquo;re looking at it right now.</p>
-      </div>
-    </div>
-
-    <!-- the laptop: a still picture first, the live 3D scene on top of it once it has loaded -->
-    <div class="nb-stage" id="nbStage">
-      <div class="nb-still" aria-hidden="true">
-        <img class="nb-laptop" src="assets/notblank/poster-0.webp" width="1215" height="934" alt="" loading="lazy" decoding="async">
-      </div>
-      <canvas class="nb-canvas" id="nbCanvas" aria-hidden="true"></canvas>
-    </div>
-
-    <div class="nb-act">
-      <button class="nb-cta" id="nbCta" type="button" aria-describedby="nbMicro">
-        <i class="nb-play" aria-hidden="true"></i><span id="nbCtaText">See How It Happened</span>
-      </button>
-      <p class="nb-micro" id="nbMicro">15 seconds of creativity.</p>
     </div>
   </section>
 
@@ -615,7 +584,6 @@
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/motion.js"></script>
-<script src="js/notblank.js"></script>
 <script src="js/cursor.js"></script>
 </body>
 </html>

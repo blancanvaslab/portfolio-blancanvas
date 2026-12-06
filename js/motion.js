@@ -72,8 +72,8 @@
     history.pushState(null, '', hash);
   });
 
-  /* ---------- gentle reveals: a heading eases up into place the first time it comes into view (the headings of Where I've Been, Build Your Brief and Let's Make Something. belong to js/sectionflow.js) ---------- */
-  const heads = document.querySelectorAll('.world-head, .about-title');
+  /* ---------- gentle reveals: a heading eases up into place the first time it comes into view (the headings of Nice to Feed You, Story Time!, Behind the Canvas, Where I've Been, Build Your Brief and Let's Make Something. belong to js/sectionflow.js) ---------- */
+  const heads = document.querySelectorAll('.world-head:not(#posters .world-head):not(#mags .world-head)');
   heads.forEach((el) => {
     gsap.fromTo(el, { opacity: 0, translate: '0 44px' }, {
       opacity: 1, translate: '0 0px', duration: 1.05, ease: 'power3.out', clearProps: 'translate,opacity',

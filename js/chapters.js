@@ -172,6 +172,18 @@
   const mix = (a, b, f) => (f <= 0.001 ? a : f >= 0.999 ? b : `color-mix(in srgb, ${a}, ${b} ${pct(f)})`);
   const tone = (d, key, alt) => d[key] || (alt ? d[alt] : '');
   let pos = 0, cur = 0, tween = null, raf = 0, active = -1, lastMix = '';
+  /* On a phone the page itself moves (native touch scrolling, momentum and all), so no input is intercepted there at all: the stage is
+     sticky and the chapter position is a pure function of how far the page has scrolled through the section. Each chapter rests for a
+     stretch of scrolling (DWELL) and then glides to the next over the rest of its step, so stopping anywhere settles near a chapter,
+     a flick can never skip one, reversing is just scrolling back, and nothing is timed or locked. The wheel/keyboard rail below is the
+     desktop path and is left as it was. */
+  const nativeMQ = matchMedia('(hover: none) and (pointer: coarse), (max-width: 760px)');
+  const DWELL = 0.4;
+  let native = nativeMQ.matches && !calm.matches, stepPx = 0, lastT = -1;
+  const posAt = (offset) => {
+    const t = clamp(offset / stepPx, 0, N - 1), k = Math.min(N - 1, Math.floor(t)), f = t - k;
+    return k >= N - 1 ? N - 1 : k + smootherstep(clamp((f - DWELL) / (1 - DWELL), 0, 1));
+  };
 
   function setActive(i) {
     active = i;
@@ -274,6 +286,14 @@
     const r = section.getBoundingClientRect();
     // carried away (menu, dock) while a website was open: let the page go again
     if (previewing && (r.bottom < 0 || r.top > innerHeight)) closePreview();
+    if (native) {                                                         // scroll-linked: read once, derive everything from the offset
+      if (!stepPx) measure();
+      if (Math.abs(pin.offsetHeight * 0.85 - stepPx) > 0.5) return;      // the window just changed size: the observer below re-measures and carries the progress over
+      lastT = -r.top / stepPx;
+      const p = posAt(-r.top);
+      if (p !== pos) { pos = p; cur = Math.round(p); render(); }
+      return;
+    }
     const offset = -r.top, z = zone();
     const now = offset >= -0.5 && offset <= z + 0.5;
     if (now && !inside) {
@@ -287,7 +307,7 @@
     }
     prevOffset = offset;
   }
-  const sameRail = (e) => engaged && !busyElsewhere() && !e.ctrlKey;
+  const sameRail = (e) => !native && engaged && !busyElsewhere() && !e.ctrlKey;
   addEventListener('wheel', (e) => {
     // every wheel event is noted, held or not, so "how long has it been quiet" is always true to life
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
@@ -409,15 +429,37 @@
   addEventListener('hashchange', closePreview);
   addEventListener('pagehide', () => html.classList.remove('wc-locked'));
 
+  // the length of one step is a share of the stage's own height (100svh, which does not change when a phone's toolbar slides away)
+  function measure() { stepPx = pin.offsetHeight * 0.85; }
+  function setMode() {
+    const want = nativeMQ.matches && !calm.matches;
+    if (want === native && section.classList.contains('wc-native') === native) return;
+    native = want; engaged = false; inside = false; prevOffset = -1; tween = null; acc = 0; tDone = true;
+    section.classList.toggle('wc-native', native);
+    measure();
+    if (native) { pos = -1; update(); } else jump(clamp(Math.round(pos), 0, N - 1));
+    update();
+  }
+  nativeMQ.addEventListener && nativeMQ.addEventListener('change', setMode);
+
   /* ---------- start ---------- */
   if (calm.matches) {
     section.classList.add('calm');
     slides.forEach((s, k) => { s.slide.classList.add('is-in'); ensure(k); });
   } else {
+    section.classList.toggle('wc-native', native);
+    measure();
     setActive(0);
     render();
     scrollers.push(update);
     addEventListener('resize', () => { slides.forEach(fitMini); update(); });
+    if ('ResizeObserver' in window) new ResizeObserver(() => {
+      const before = stepPx; measure();
+      if (before === stepPx) return;
+      // the window really changed (turned sideways, resized): keep the same progress through the chapters instead of the same pixel offset
+      if (native && before && lastT > 0 && lastT < N) moveTo(lastT * stepPx);
+      update();
+    }).observe(pin);
     update();
     requestScroll();
   }
