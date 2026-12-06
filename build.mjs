@@ -14,8 +14,10 @@ const localMedia = new Set([
   'assets/loader/runner.png',
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
   ...['cuthief', 'pigogo', 'slownobi', 'yomomo'].map((name) => `assets/chapters/${name}.webp`),
-  // the thinking face in the Story Time! headline: a picture, so it looks the same on every device
-  'assets/emoji/thinking.webp',
+  // "Nice to Feed You.": two temporary concept samples (1080 x 1350 and 1080 x 1080), replace with real work in js/content.js
+  'assets/feed/sample-jazz.webp', 'assets/feed/sample-bakery.webp',
+  // "Not So Blank Anymore.": the laptop, and the real homepage in pieces (made by tools/shot-home.mjs)
+  ...['laptop-thumb', 'home', 'blank', 'layers', 'env', 'poster-0', 'poster-5', 'poster-15'].map((name) => `assets/notblank/${name}.webp`),
 ]);
 function checkMedia(source, filename) {
   for (const [, reference] of source.matchAll(localMediaReference)) {

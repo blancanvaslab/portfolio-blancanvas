@@ -1,0 +1,178 @@
+/* SECTION FLOW: three scroll-bound hand-overs between neighbouring sections.
+     1  TRACE THE JOURNEY      Behind the Canvas  <->  Where I've Been
+     2  ASSEMBLE THE BRIEF     Where I've Been    <->  Build Your Brief
+     3  OPEN THE INVITATION    Build Your Brief   <->  Let's Make Something.
+   Every state is a pure function of the scroll position, so nothing plays once and nothing is timed: scrolling back retraces the same
+   values, a reload or an anchor jump lands in the right state, and a change of direction half way simply reverses.
+   Only outer wrappers are touched, and only with transform, opacity and (for the two "reveal along a row" cases) clip-path. No layout box,
+   section height or scroll range changes. The settled state is "no inline style at all", so nothing is left behind.
+   Each property has one owner, and that owner is this file:
+     #blan .meet-stage, .about                                       leaving state only
+     #journey title, intro, hint, #jobs, #slidebar                   arriving state only
+     #pricing head parts, #offer, #matrixWrap, #services, #slip      arriving state only (nothing of the brief itself ever leaves)
+     #pricing .brief-note                                            arriving state, then a leaving state (the two are multiplied)
+     #contact title words, note, board parts, #send                  arriving state only
+   A wrapper that holds a focused text field (or the call to action while it is pressed) is never moved: it keeps its place until the field
+   loses focus, then eases once to where the scroll position says it belongs. */
+(() => {
+  const B = window.Blancanvas;
+  if (!B) return;
+  const { calm, clamp } = B;
+  const q = (s, r = document) => r.querySelector(s);
+  const blan = q('#blan'), journey = q('#journey'), pricing = q('#pricing'), contact = q('#contact');
+  if (!blan || !journey || !pricing || !contact) return;
+
+  const small = matchMedia('(max-width: 760px)');
+  const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);          // smootherstep: no kink where the motion meets the settled state
+  const win = (p, from, to) => ease(clamp((p - from) / (to - from), 0, 1));
+  const ac = new AbortController();
+  const on = (t, ev, fn, o) => t.addEventListener(ev, fn, { ...o, signal: ac.signal });
+
+  /* ---------- the headline of the last section is split into its words (typography and line structure stay as they are) ---------- */
+  const title = q('.contact-title', contact);
+  const atoms = [];
+  if (title) {
+    [...title.childNodes].forEach((n) => {                         // text becomes word + space pieces, so every word can wrap exactly as before
+      if (n.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach((s) => { if (s) frag.append(document.createTextNode(s)); });
+      n.replaceWith(frag);
+    });
+    [...title.childNodes].forEach((n) => {
+      const word = n.nodeType === 3 && n.textContent.trim(), tag = n.nodeType === 1;
+      if (!word && !tag) return;
+      const w = document.createElement('span'), i = document.createElement('span');
+      w.className = 'cf-w' + (tag && n.tagName === 'EM' ? ' cf-em' : ''); i.className = 'cf-i';
+      n.replaceWith(w); i.append(n); w.append(i);
+      atoms.push({ i, from: 0, to: 0.27, last: '' });
+    });
+  }
+
+  /* ---------- the moving parts ----------
+     in:  [progress, from, to]   the window of that progress in which the element arrives (0 hidden/offset ... 1 settled)
+     y, x, op                    where it starts: vertical and horizontal distance, opacity
+     clip                        also reveal it along its row, left to right
+     out: progress               1 while settled ... 0 when gone;  oy, oop: where it ends up (a lag, a dim)
+     guard                       never move it while a text field inside it has focus */
+  const items = [];
+  const add = (el, o) => { if (el) items.push({ el, o, last: '', frozen: false, timer: 0 }); };
+
+  // 1 · Behind the Canvas gives way: it lags a little behind the page and dims, but stays readable
+  add(q('.meet-stage', blan), { out: 'blan', oy: 30, oop: 0.55 });
+  add(q('.about', blan), { out: 'blan', oy: 16, oop: 0.5 });
+  // 1 · Where I've Been arrives: heading first, its support in reading order, then the cards along their row, then the slide bar as the route line
+  add(q('.journey-title', journey), { in: ['journey', 0.02, 0.30], y: 34, op: 0 });
+  add(q('.journey-intro', journey), { in: ['journey', 0.10, 0.38], y: 26, op: 0 });
+  add(q('.journey-meta', journey), { in: ['journey', 0.18, 0.46], y: 20, op: 0 });
+  add(q('#jobs', journey), { in: ['journey', 0.26, 0.70], y: 30, op: 0.25, clip: true });
+  add(q('#slidebar', journey), { in: ['journey', 0.50, 0.92], y: 0, op: 1, clip: true });
+  // 2 · Build Your Brief: heading, then the main surface, then the pieces aligned round it
+  add(q('.price-head .display', pricing), { in: ['pricing', 0.02, 0.30], y: 30, op: 0 });
+  add(q('#briefIntro', pricing), { in: ['pricing', 0.10, 0.38], y: 22, op: 0 });
+  add(q('.price-peek', pricing), { in: ['pricing', 0.12, 0.42], y: 24, op: 0 });
+  add(q('#offer', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
+  add(q('#matrixWrap', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
+  add(q('#services', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
+  add(q('#slip', pricing), { in: ['pricing', 0.42, 0.80], y: 14, x: 22, op: 0, guard: true });
+  add(q('.price-head-side', pricing), { in: ['pricing', 0.46, 0.76], y: 16, op: 0, guard: true });
+  // 2 and 3 · the closing line arrives with the brief, and is the only part of it that lets go on the way to the invitation
+  add(q('.brief-note', pricing), { in: ['pricing', 0.62, 0.92], y: 10, op: 0, out: 'lead', oy: -8, oop: 0.35 });
+  // 3 · Let's Make Something.: headline words, then the supporting line, then the board, then the call to action settles
+  add(q('.contact-note', contact), { in: ['contact', 0.30, 0.58], y: 14, op: 0 });
+  add(q('.isle', contact), { in: ['contact', 0.34, 0.62], y: 12, op: 0 });
+  ['.route', '.ticket', '#speed'].forEach((s, n) => add(q(s, contact), { in: ['contact', 0.34 + n * 0.04, 0.64 + n * 0.04], y: 14, op: 0 }));
+  add(q('#send', contact), { in: ['contact', 0.56, 0.90], y: 16, op: 1, guard: true, press: true });
+
+  const typing = (n) => !!n && !!n.matches && n.matches('input, textarea, select, [contenteditable]');
+  let pressed = false;
+
+  /* Which word of the headline waits for which: in reading order, a little later for each new line (read from layout, motion switched off). */
+  function sequence() {
+    if (!atoms.length) return;
+    const prev = atoms.map((a) => a.i.style.transform);
+    atoms.forEach((a) => { a.i.style.transform = ''; });
+    const tops = [];
+    atoms.forEach((a, n) => {
+      const t = Math.round(a.i.parentNode.offsetTop);
+      let k = tops.findIndex((x) => Math.abs(x - t) < 6);
+      if (k < 0) { tops.push(t); k = tops.length - 1; }
+      a.from = n * 0.075 + k * 0.05; a.to = a.from + 0.27;
+      a.i.style.transform = prev[n];
+    });
+    schedule();
+  }
+
+  function paint(it, a, l, k) {
+    const { el, o } = it, ta = 1 - a, tl = 1 - l;
+    let tf = '', op = '', cp = '';
+    if (ta > 0.0005 || tl > 0.0005) {
+      const x = (o.x || 0) * ta * (small.matches ? 0 : 1), y = ((o.y || 0) * ta + (o.oy || 0) * tl) * k;
+      tf = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const oa = o.op === undefined ? 1 : o.op + (1 - o.op) * a, ol = o.oop === undefined ? 1 : o.oop + (1 - o.oop) * l;
+      if (oa * ol < 0.9995) op = (oa * ol).toFixed(3);
+      if (o.clip && ta > 0.0005) cp = `inset(-28px ${(ta * 100).toFixed(2)}% -28px -28px)`;
+    }
+    const sig = tf + '|' + op + '|' + cp;
+    if (sig === it.last) return;
+    it.last = sig;
+    el.style.transform = tf; el.style.opacity = op; el.style.clipPath = cp;
+  }
+
+  let queued = 0, poll = 0;
+  function update() {
+    queued = 0;
+    if (calm.matches) {                                            // reduced motion: the settled layout, with no inline state anywhere
+      items.forEach((it) => { it.last = ''; const s = it.el.style; s.transform = ''; s.opacity = ''; s.clipPath = ''; s.transition = ''; });
+      atoms.forEach((a) => { a.last = ''; a.i.style.transform = ''; });
+      return;
+    }
+    const vh = innerHeight, k = small.matches ? 0.5 : 1;
+    const top = (s) => s.getBoundingClientRect().top;               // sections are never transformed, so this is pure layout
+    const jt = top(journey), pt = top(pricing), ct = top(contact);
+    const P = {
+      blan: 1 - clamp((vh - jt) / vh, 0, 1),                         // 1 while Where I've Been is still below the fold, 0 once it has taken the page
+      journey: clamp((vh * 0.97 - jt) / (vh * 0.9), 0, 1),
+      pricing: clamp((vh * 0.97 - pt) / (vh * 0.9), 0, 1),
+      lead: 1 - clamp((vh * 0.8 - ct) / (vh * 0.6), 0, 1),
+      contact: clamp((vh * 0.97 - ct) / (vh * 0.9), 0, 1),
+    };
+    const held = document.activeElement;
+    let hold = false;
+    items.forEach((it) => {
+      const { el, o } = it;
+      if ((o.press && pressed) || (o.guard && typing(held) && el.contains(held))) { it.frozen = hold = true; return; }
+      if (it.frozen) {                                               // released: ease once to where the scroll says, then hand back
+        it.frozen = false;
+        el.style.transition = 'transform .4s cubic-bezier(.2,.7,.2,1), opacity .4s linear';
+        clearTimeout(it.timer); it.timer = setTimeout(() => { el.style.transition = ''; }, 460);
+      }
+      const a = o.in ? win(P[o.in[0]], o.in[1], o.in[2]) : 1;
+      const l = o.out ? ease(P[o.out]) : 1;
+      paint(it, a, l, k);
+    });
+    clearTimeout(poll);
+    if (hold) poll = setTimeout(schedule, 200);                     // while something is held, look again now and then: the focus may leave without a scroll
+    atoms.forEach((a) => {
+      const t = 1 - win(P.contact, a.from, a.to);
+      const tf = t > 0.0005 ? `translate3d(0, ${(t * 120).toFixed(2)}%, 0)` : '';
+      if (tf !== a.last) { a.last = tf; a.i.style.transform = tf; }
+    });
+  }
+  function schedule() { if (!queued) queued = requestAnimationFrame(update); }
+
+  on(window, 'scroll', schedule, { passive: true });
+  on(window, 'resize', sequence);
+  on(window, 'load', sequence);
+  on(document, 'focusout', () => setTimeout(schedule, 0));
+  on(contact, 'pointerdown', () => { pressed = true; });
+  on(window, 'pointerup', () => { pressed = false; schedule(); });
+  on(window, 'pointercancel', () => { pressed = false; schedule(); });
+  small.addEventListener?.('change', sequence, { signal: ac.signal });
+  calm.addEventListener?.('change', schedule, { signal: ac.signal });
+  let ro = null;
+  if ('ResizeObserver' in window) { ro = new ResizeObserver(sequence); [journey, pricing, contact].forEach((e) => ro.observe(e)); }
+  document.fonts?.ready.then(sequence);
+  on(window, 'pageshow', schedule);                                // back from the back/forward cache: read the position again
+  on(window, 'pagehide', (e) => { if (e.persisted) return; cancelAnimationFrame(queued); clearTimeout(poll); ro?.disconnect(); items.forEach((it) => clearTimeout(it.timer)); ac.abort(); });
+  sequence();
+})();

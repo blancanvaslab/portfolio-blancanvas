@@ -1,0 +1,167 @@
+/* ================= SWIPE SOCIETY =================
+   Six feed designs on the yellow artboard, in three columns, as taped-up printed sheets. js/swipe.js builds the cards: click an artwork and the same sheet
+   grows downward to show the story. The artwork keeps its size and place; only the panel beneath it grows. Each column drifts with the scroll (parallax). */
+.posters { --bg: var(--sun); display: flex; flex-direction: column; align-items: center; gap: clamp(1.4rem, 3.4svh, 2.4rem); overflow: clip; color: var(--ink); isolation: isolate; }
+.world.posters { min-height: 0; padding-top: 4.8rem; padding-bottom: 6rem; }   /* the height follows the content: the cards, the hint, then a modest padding */
+.posters .world-head { position: relative; z-index: 2; align-items: center; text-align: center; gap: .6rem; }
+.posters .world-head p { max-width: 44ch; color: var(--ink); }
+/* the subtitle and its handwritten continuation read as one line, joined by a small arrow */
+.posters .world-head p.ss-sub { max-width: none; display: flex; align-items: center; justify-content: center; gap: .75em; color: var(--ink); }
+.ss-arrow { flex: none; width: 1.7em; height: auto; color: var(--ink); }
+.ss-sub-b { display: inline-block; font-size: .88em; line-height: 1.2; font-weight: 400; rotate: -2deg; translate: 0 .06em; white-space: nowrap; }
+.posters .display .ss-l1, .posters .display .ss-l2 { display: block; white-space: nowrap; }
+.posters .display .ss-l2 { margin-bottom: .22em; }   /* a clear gap before the subtitle */
+.posters .display .ss-to { display: inline-block; font: 400 .8em/1 var(--hand); letter-spacing: 0; rotate: -5deg; translate: .04em -.06em; margin-left: .08em; }
+.posters .display { line-height: .95; color: var(--ink); font-size: clamp(3rem, 6.2vw, 6rem); rotate: -3deg; text-shadow: 0 .05em 0 #d9a000; }
+
+/* the background: the Story Time yellow with an open square artboard grid (1px ink lines, about 10% opacity). Two linear gradients, static and anchored to the
+   section's top-left corner, so a taller section just reveals more grid. It never takes clicks and does not affect layout. */
+.posters::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: linear-gradient(rgb(21 19 26 / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .1) 1px, transparent 1px);
+  background-size: 40px 40px; background-position: 0 0; }
+@media (max-width: 760px) { .posters::after { background-size: 28px 28px; } }
+
+.ss-row { --ease: cubic-bezier(.16, 1, .3, 1); --ss-cg: clamp(26px, 3.4vw, 46px); position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; align-content: start; gap: clamp(1rem, 2.6vw, 2.4rem); width: min(100%, 1120px); }
+/* the column wrapper only carries the scroll translation (set by js/swipe.js); the staggered middle column starts lower */
+.ss-col { display: flex; flex-direction: column; gap: var(--ss-cg); min-width: 0; will-change: transform; }
+.ss-col:nth-child(2) { margin-top: 64px; }
+
+/* the sheet: the artwork straight inside a thin black outline, a crisp offset shadow and a strip of masking tape. The card only carries rotation and styling. */
+.ss-card { --ss-pt: 0px; --ss-pb: 0px; --ss-px: 0px; --ss-open-gap: 0px; position: relative; padding: 0; background: #000; color: var(--ink);
+  border: 3px solid #000; border-radius: 14px; box-shadow: 8px 10px 0 rgb(0 0 0 / .6); rotate: var(--rot, 0deg); transition: margin-top .6s var(--ease); }
+.ss-card::before { content: ""; position: absolute; z-index: 3; top: -15px; left: 50%; width: 96px; height: 28px; translate: -50%; rotate: var(--tape, -3deg); pointer-events: none;
+  background: rgb(214 150 24 / .86); border-inline: 2px dashed rgb(23 19 15 / .3); }
+
+/* the artwork: shown whole at its own proportions (1:1, 4:5 or the feed-grid shape), never cropped */
+.ss-art { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; border-radius: 11px; cursor: pointer; transition: border-radius .6s var(--ease); }   /* the picture sits straight inside the outline and follows its inner corners (14px outer radius - 3px border) */
+.ss-card.is-open .ss-art { border-radius: 11px 11px 0 0; }
+.ss-art img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.ss-art:focus-visible { outline: 4px solid var(--cobalt); outline-offset: 3px; }
+
+/* the panel: the same sheet grows downward. Grid rows 0fr -> 1fr (and the margins) grow it smoothly; the text arrives a moment later */
+.ss-detail { display: grid; grid-template-rows: 0fr; margin: 0 calc(-1 * var(--ss-px)); background: var(--ink); color: var(--paper); border-radius: 0 0 11px 11px; visibility: hidden;
+  transition: grid-template-rows .6s var(--ease), margin .6s var(--ease), visibility 0s .6s; }
+.ss-card.is-open .ss-detail { grid-template-rows: 1fr; margin: var(--ss-open-gap) calc(-1 * var(--ss-px)) calc(-1 * var(--ss-pb)); visibility: visible; transition: grid-template-rows .6s var(--ease), margin .6s var(--ease), visibility 0s; }
+.ss-detail-clip { min-height: 0; overflow: hidden; }
+.ss-detail-in { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; padding: 1rem 1.15rem 1.2rem; }
+.ss-detail-in > * { margin: 0; opacity: 0; translate: 0 8px; transition: opacity .25s, translate .25s; }
+.ss-card.is-open .ss-detail-in > * { opacity: 1; translate: 0 0; transition: opacity .45s var(--ease) .2s, translate .45s var(--ease) .2s; }
+.ss-card.is-open .ss-detail-in > :nth-child(2) { transition-delay: .26s; }
+.ss-card.is-open .ss-detail-in > :nth-child(3) { transition-delay: .32s; }
+.ss-card.is-open .ss-detail-in > :nth-child(4) { transition-delay: .38s; }
+.ss-kind { font: 650 .7rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: rgb(255 254 251 / .6); }
+.ss-title { font: 400 clamp(1.25rem, 1.9vw, 1.6rem)/1.15 var(--chunk); color: var(--paper); }
+.ss-desc { font: 500 .9rem/1.45 var(--sans); color: rgb(255 254 251 / .82); max-width: 34ch; }
+.ss-story { padding: .15rem 0; border: 0; background: none; color: var(--sun); font: 700 .9rem/1.3 var(--sans); text-decoration: none; cursor: pointer; }
+.ss-story:hover { color: var(--sun); text-decoration: none; }
+.ss-story:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; box-shadow: none; }
+
+
+html.ss-lock { overflow: hidden; }
+
+@media (max-width: 760px) {
+  .posters .display { font-size: min(15vw, 4.6rem); }
+  .world.posters { padding-top: 4.2rem; padding-bottom: 5rem; }
+  .posters .world-head p.ss-sub { flex-direction: column; gap: .3em; }
+  .ss-arrow { display: none; }
+  .ss-sub-b { font-size: .95em; }
+  .ss-row { grid-template-columns: 1fr; gap: 56px; width: min(100%, 360px); --ss-cg: 44px; }
+  .ss-col:nth-child(2) { margin-top: 0; }
+  .ss-card { box-shadow: 6px 8px 0 rgb(0 0 0 / .6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-card, .ss-detail, .ss-card.is-open .ss-detail, .ss-detail-in > *, .ss-card.is-open .ss-detail-in > * { transition: none; }
+  .ss-detail-in > * { translate: 0 0; }
+}
+
+/* ================= INSIDE THE FEED (the project story for this section) =================
+   A warm-cream presentation: a compact header, the artwork on a faint artboard grid with print registration marks, an editorial column of notes,
+   and a project footer. It is its own dialog (#fsStory), so nothing here touches the shared project modal used by other sections. */
+.fs { --fs-h: min(92svh, 880px); --fs-cream: #fff3df; width: min(1180px, 94vw); max-width: none; height: var(--fs-h); max-height: none; padding: 0; border: 3px solid var(--ink); border-radius: 22px; background: var(--fs-cream); color: var(--ink);
+  box-shadow: 10px 12px 0 rgb(0 0 0 / .85); overflow: hidden; overscroll-behavior: contain; }
+.fs[open] { display: block; animation: fs-in .38s var(--ease, cubic-bezier(.16, 1, .3, 1)); }
+.fs::backdrop { background: rgb(21 19 26 / .7); }
+@keyframes fs-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes fs-settle { from { opacity: 0; translate: 0 12px; } }
+.fs[open] .fs-art { animation: fs-settle .5s cubic-bezier(.16, 1, .3, 1) .06s backwards; }
+.fs[open] .fs-notes { animation: fs-settle .5s cubic-bezier(.16, 1, .3, 1) .16s backwards; }
+.fs-shell { display: flex; flex-direction: column; height: 100%; }
+
+.fs-head { flex: none; display: flex; align-items: center; gap: 1rem; padding: .7rem .9rem .7rem 1.4rem; border-bottom: 1.5px solid rgb(21 19 26 / .85); }
+.fs-label { font: 800 .72rem/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; }
+.fs-count { font: 700 .8rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--cobalt); padding-left: 1rem; border-left: 1.5px solid rgb(21 19 26 / .3); }
+.fs-close { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 1rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper); font: 700 .85rem/1 var(--sans); cursor: pointer; }
+.fs-close:hover { background: var(--sun); color: var(--ink); }
+.fs button:focus-visible, .fs .fs-stage:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+
+.fs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.fs-story { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 100%; }
+
+/* the artwork on a faint artboard grid */
+.fs-art { margin: 0; position: relative; display: grid; place-items: center; align-content: center; gap: .9rem; padding: 2rem 2rem 1.4rem; border-right: 1.5px solid rgb(21 19 26 / .85);
+  background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; background-position: 0 0; }
+.fs-proof { position: relative; margin: 14px; line-height: 0; }
+.fs-proof img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(var(--fs-h) - 235px); box-shadow: 0 14px 28px -16px rgb(0 0 0 / .5); }
+.fs-reg { position: absolute; width: 14px; height: 14px; border: 0 solid var(--ink); pointer-events: none; }
+.fs-reg.r1 { left: -12px; top: -12px; border-width: 1.5px 0 0 1.5px; }
+.fs-reg.r2 { right: -12px; top: -12px; border-width: 1.5px 1.5px 0 0; }
+.fs-reg.r3 { left: -12px; bottom: -12px; border-width: 0 0 1.5px 1.5px; }
+.fs-reg.r4 { right: -12px; bottom: -12px; border-width: 0 1.5px 1.5px 0; }
+.fs-larger { padding: .2rem 0; border: 0; background: none; color: var(--cobalt); font: 700 .85rem/1.2 var(--sans); cursor: pointer; }
+.fs-larger:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* the editorial column */
+.fs-notes { padding: 2rem 2.2rem 1.6rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.fs-kind { margin: 0; font: 800 .7rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: rgb(21 19 26 / .62); }
+.fs-title { margin: 0; font: 700 clamp(1.9rem, 3.1vw, 2.9rem)/1 var(--sans); font-stretch: 100%; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
+.fs-mood { position: relative; align-self: flex-start; margin: .2rem 0 .8rem; padding-bottom: .5rem; font: 400 1.45rem/1.1 var(--hand); color: var(--cobalt); }
+.fs-mood::after { content: ""; position: absolute; left: -2%; right: 4%; bottom: 0; height: 7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7' preserveAspectRatio='none'%3E%3Cpath d='M1 5C20 1 34 6 56 3S96 2 119 4' fill='none' stroke='%232845f0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.fs-entries { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgb(21 19 26 / .85); }
+.fs-entries li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .1rem .5rem; padding: .85rem 0; border-bottom: 1px solid rgb(21 19 26 / .25); }
+.fs-entries b { grid-row: 1 / span 2; font: 800 .8rem/1.5 var(--sans); font-variant-numeric: tabular-nums; color: var(--cobalt); }
+.fs-entries h3 { margin: 0; font: normal 600 1.15rem/1.25 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif; }   /* the the same family and weight as "Let’s bring it to life" in the contact section (its --ui stack is scoped to .contact, so it is repeated here) */
+.fs-entries p { margin: 0; font: 500 .95rem/1.5 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
+.fs-stamp { align-self: flex-start; margin: .8rem 0 0; padding: .25rem .65rem; border: 2px solid rgb(40 69 240 / .85); border-radius: 6px; color: rgb(40 69 240 / .9); font: 800 .7rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; rotate: -3deg; }
+
+/* the enlarged artwork, inside the same dialog */
+.fs-zoom { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--fs-cream); }
+.fs-zoom[hidden], .fs-story[hidden] { display: none; }
+.fs-zbar { flex: none; display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem .6rem 1.4rem; border-bottom: 1px solid rgb(21 19 26 / .25); }
+.fs-zbar button { min-width: 40px; min-height: 40px; padding: 0 .85rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); font: 700 .9rem/1 var(--sans); cursor: pointer; }
+.fs-zbar button:hover { background: var(--ink); color: var(--paper); }
+.fs-zbar .fs-zback { margin-right: auto; background: var(--ink); color: var(--paper); }
+.fs-zbar .fs-zback:hover { background: var(--sun); color: var(--ink); }
+.fs-zlevel { font: 700 .8rem/1 var(--sans); font-variant-numeric: tabular-nums; margin-right: .4rem; color: rgb(21 19 26 / .62); }
+.fs-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: none; cursor: zoom-in; user-select: none;
+  background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; }
+.fs-stage.zoomed { cursor: grab; }
+.fs-stage.panning { cursor: grabbing; }
+.fs-stage img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; transform-origin: 50% 50%; pointer-events: none; will-change: transform; }
+
+/* the project footer */
+.fs-foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; padding: .6rem 1rem; border-top: 1.5px solid rgb(21 19 26 / .85); background: var(--fs-cream); }
+.fs-nav { display: flex; flex-direction: column; gap: .15rem; min-width: 0; padding: .35rem .7rem; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.fs-next { align-items: flex-end; text-align: right; }
+.fs-nav:hover { background: rgb(255 196 20 / .45); }
+.fs-dir { font: 800 .85rem/1.1 var(--sans); }
+.fs-nav small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 .75rem/1.2 var(--sans); color: rgb(21 19 26 / .62); }
+.fs-dots { list-style: none; display: flex; gap: .35rem; margin: 0; padding: 0; }
+.fs-dots button { display: block; width: 26px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: rgb(21 19 26 / .22); cursor: pointer; transition: background .25s, width .3s var(--ease, ease); }
+.fs-dots button:hover { background: rgb(21 19 26 / .45); }
+.fs-dots button[aria-current="true"] { width: 40px; background: var(--cobalt); }
+
+@media (max-width: 760px) {
+  .fs { --fs-h: 94dvh; width: 94vw; border-radius: 18px; box-shadow: 6px 8px 0 rgb(0 0 0 / .85); }
+  .fs-head { padding-left: 1rem; }
+  .fs-story { grid-template-columns: 1fr; }
+  .fs-art { padding: 1.4rem 1.4rem 1rem; border-right: 0; border-bottom: 1.5px solid rgb(21 19 26 / .85); }
+  .fs-proof img { max-height: none; }
+  .fs-notes { padding: 1.4rem 1.2rem 1.6rem; }
+  .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
+  .fs-dots { display: none; }
+  .fs-nav small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs[open], .fs[open] .fs-art, .fs[open] .fs-notes { animation: none; }
+  .fs-dots button { transition: none; }
+}

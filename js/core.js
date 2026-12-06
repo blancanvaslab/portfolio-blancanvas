@@ -201,13 +201,62 @@
     $('#dockNow').setAttribute('aria-label', `${scenes[i].dataset.name}, section ${i + 1} of ${scenes.length}. Open the menu`);
     nextBtn.disabled = i === scenes.length - 1;
     dock.classList.toggle('at-home', i === 0);
-    // Each quick link covers every section up to the next one.
-    let active = -1;
-    quick.forEach((a, k) => { if (i >= scenes.findIndex((s) => `#${s.id}` === a.hash)) active = k; });
-    // The two pages about the designer sit among the work sections, so no link lights up there.
-    if (['blan', 'journey'].includes(scenes[i].id)) active = -1;
-    quick.forEach((a, k) => a.toggleAttribute('aria-current', k === active));
+    followScroll(i);
   }
+
+  /* ---------- the quick links: one black capsule slides under the link for the place you are in ----------
+     Work covers the first section down to the one before "Behind the Canvas"; Story, Services and Contact each cover only their own
+     section. "Where I've Been" belongs to none of them, so no link is lit there. */
+  const quickBox = $('.quick');
+  const idAt = (id) => scenes.findIndex((s) => s.id === id);
+  const quickCovers = quick.map((a) => {
+    const first = idAt(a.hash.slice(1));
+    return a.hash === '#canvas' ? (i) => i >= 0 && i < idAt('blan') : (i) => i === first;
+  });
+  const pill = el('span', { class: 'quick-pill', 'aria-hidden': 'true' });
+  const mirror = el('span', { class: 'quick-mirror' }, ...quick.map((a) => el('span', { text: a.textContent })));
+  pill.append(mirror);
+  quickBox.prepend(pill);
+  quickBox.classList.add('has-pill');
+  let lit = -1, sitting = false, navLock = false, lockTimer = 0, lockMax = 0;
+  const moveTo = (k, still) => {
+    const a = quick[k];
+    if (!a || !a.offsetWidth) return;
+    const set = () => {
+      pill.style.width = `${a.offsetWidth}px`; pill.style.height = `${a.offsetHeight}px`; pill.style.top = `${a.offsetTop}px`; pill.style.translate = `${a.offsetLeft}px 0`;
+      mirror.style.translate = `${-a.offsetLeft}px 0`; mirror.style.top = `${-a.offsetTop}px`;
+    };
+    if (still) { pill.classList.add('no-anim'); mirror.classList.add('no-anim'); set(); void pill.offsetWidth; pill.classList.remove('no-anim'); mirror.classList.remove('no-anim'); } else set();
+  };
+  function light(k, still) {
+    if (k === lit && !still) return;
+    const wasHidden = lit < 0;
+    lit = k;
+    quick.forEach((a, n) => a.toggleAttribute('aria-current', n === k));
+    if (k < 0) { pill.classList.add('off'); return; }
+    // coming back from "nothing lit": appear in place, then fade in, instead of sliding in from wherever it last was
+    moveTo(k, still || wasHidden || !sitting);
+    sitting = true;
+    pill.classList.remove('off');
+  }
+  const unlock = () => { navLock = false; clearTimeout(lockTimer); clearTimeout(lockMax); requestScroll(); };
+  function followScroll(i) {
+    if (navLock) return;
+    const k = quickCovers.findIndex((covers) => covers(i));
+    light(k);
+  }
+  // a click lights its link at once; the sections crossed on the way there do not
+  quick.forEach((a, k) => a.addEventListener('click', () => {
+    navLock = true; light(k);
+    clearTimeout(lockMax); lockMax = setTimeout(unlock, 4500);
+    clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 500); // ends early if nothing starts moving
+  }));
+  // ...and tracking resumes when the page stops, or at once when the visitor takes over
+  addEventListener('scroll', () => { if (navLock) { clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 180); } }, { passive: true });
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, (e) => { if (navLock && !(t === 'keydown' && quickBox.contains(e.target) && (e.key === 'Enter' || e.key === ' '))) unlock(); }, { passive: true }));
+  const remeasure = () => { if (lit >= 0) moveTo(lit, true); };
+  new ResizeObserver(remeasure).observe(quickBox);
+  document.fonts?.ready.then(remeasure);
   markPlace(0);
 
   /* ---------- the corner guide ---------- */
@@ -284,10 +333,12 @@
     const n = w.projects.length;
     i = (i + n) % n;
     openAt = [worldId, i];
+    const seq = w.ring || null;      // optional: only these projects are in the story's Previous / Next loop
+    const place = seq ? seq.indexOf(i) + 1 : i + 1, total = seq ? seq.length : n;
     const p = w.projects[i];
     file.style.setProperty('--world', w.color);
     const img = $('#fileImg'); img.src = p.img; img.alt = p.alt;
-    $('#fileKind').textContent = `${w.kind} · ${i + 1} of ${n}`;
+    $('#fileKind').textContent = `${w.kind} · ${place} of ${total}`;
     $('#fileTitle').textContent = p.title;
     $('#fileMood').textContent = p.mood;
     $('#fileStory').replaceChildren(...[['The spark', p.spark], ['The mess', p.mess], ['The magic', p.magic]]
@@ -295,11 +346,16 @@
     if (!file.open) file.showModal();
     file.scrollTop = 0;
   }
-  $('#filePrev').addEventListener('click', () => openFile(openAt[0], openAt[1] - 1));
-  $('#fileNext').addEventListener('click', () => openFile(openAt[0], openAt[1] + 1));
+  const step = (d) => {
+    const seq = BLAN.worlds[openAt[0]].ring;
+    if (!seq) return openFile(openAt[0], openAt[1] + d);
+    openFile(openAt[0], seq[(seq.indexOf(openAt[1]) + d + seq.length) % seq.length]);
+  };
+  $('#filePrev').addEventListener('click', () => step(-1));
+  $('#fileNext').addEventListener('click', () => step(1));
   file.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') openFile(openAt[0], openAt[1] - 1);
-    if (e.key === 'ArrowRight') openFile(openAt[0], openAt[1] + 1);
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
   });
 
   /* ---------- secret word ---------- */

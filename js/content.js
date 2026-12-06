@@ -57,9 +57,8 @@ window.BLAN = {
     canvas: ['https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp', 'Hello, creativity!'],
     blan: ['https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp', 'The person behind the canvas'],
     universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
-    posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Feeds to swipe through'],
-    snacks: ['https://img.adhityaalba.com/blancanvas/assets-mascot-feed-love.webp', 'Snacks for Blan'],
-    desk: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'Identities on a messy desk'],
+    posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Pick a design, meet the story'],
+    notblank: ['assets/notblank/laptop-thumb.webp', 'How this site came to life'],
     designdeck: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
     mags: ['https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', 'Instagram Stories in a book'],
     chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
@@ -97,61 +96,45 @@ window.BLAN = {
   },
 
   worlds: {
-    /* SWIPE SOCIETY (the stack of cards). These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
+    /* SWIPE SOCIETY (three cards side by side; click an artwork to unfold its story). `ring` lists which projects get a card (the first three) and is the order the story modal's Previous / Next follows.
+       The other fields below (cols, rows, show, colors, handle, tint) are left from the earlier deck and are not used by the cards. These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
        feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
-      label: 'Swipe Society', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
+      label: 'Nice to Feed You.', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
+      ring: [0, 1, 2, 3, 4, 5],
       projects: [
-        { title: 'Slow Mornings', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
+        { title: 'Slow Mornings', sample: true, colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
           alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
           spark: 'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.',
           mess: 'Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
           magic: 'A warm palette and one type style tie every tile together.' },
-        { title: 'Street Future', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
+        { title: 'Jazz After Dark', w: 1080, h: 1350, sample: true, img: 'assets/feed/sample-jazz.webp', mood: 'gold on midnight, art deco',
+          alt: 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line',
+          spark: 'Concept sample: a live-music night that has to feel like velvet before anyone hears a note.',
+          mess: 'Gold ornament everywhere made the poster loud; a clear frame and one hero shape calmed it.',
+          magic: 'Two colours and a strict border keep the headline readable on a small screen.' },
+        { title: 'Street Future', sample: true, colors: ['#c6ff2e', '#0b0b0b', '#f1f1f1'], handle: 'street.future', tint: '#c6ff2e', cols: [[26,270],[278,522],[530,774]], rows: [[58,322],[332,592],[598,864],[872,1134]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
           alt: 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date',
           spark: 'Sample feed: a streetwear drop that reads as a poster wall.',
           mess: 'Big type and busy collage kept stealing the show from the sneakers.',
           magic: 'Black, lime and white only, so the grid hits hard from far away.' },
-        { title: 'Glow From Within', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
+        { title: 'Fresh at 6AM', w: 1080, h: 1080, sample: true, img: 'assets/feed/sample-bakery.webp', mood: 'warm, hand-drawn, friendly',
+          alt: 'Square feed post for a bakery: a hand-drawn croissant under the headline Fresh at 6AM on cream paper',
+          spark: 'Concept sample: a neighbourhood bakery that sells the first batch of the morning.',
+          mess: 'A whole counter of pastries crowded the square; one big croissant did the talking.',
+          magic: 'One hand-drawn shape and a short headline read at thumb speed.' },
+        { title: 'Glow From Within', sample: true, colors: ['#f2b999', '#a9b89a', '#f3e9d2'], handle: 'glow.within', tint: '#ffc9b0', cols: [[0,258],[271,529],[542,800]], rows: [[32,302],[316,588],[602,876],[890,1164]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
           alt: 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes',
           spark: 'Sample feed: a skincare brand that feels like a slow breath.',
           mess: 'Too many products made it clinical; quiet quote tiles gave it room to rest.',
           magic: 'Pastel blocks alternate with photos so the eye always has a place to land.' },
-        { title: 'Roam Far', img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp', mood: 'bright, playful, bold',
+        { title: 'Roam Far', sample: true, show: 5, colors: ['#ffd23f', '#2441e0', '#e8452c'], handle: 'roam.far', tint: '#ffd23f', cols: [[26,264],[284,520],[540,776]], rows: [[48,298],[328,580],[612,862],[900,1138]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp', mood: 'bright, playful, bold',
           alt: 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps',
           spark: 'Sample feed: a travel brand that wants you to pack tonight.',
           mess: 'Postcards, maps and tips all shouted at once until colour blocks took turns.',
           magic: 'Primary colours and chunky type make every tile read in half a second.' }
       ]
     },
-    desk: {
-      label: 'Name Tags', kind: 'Brand identity', color: '#17a862', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp',
-      projects: [
-        { title: 'Kopi Kucing', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', mood: 'purring, caffeinated',
-          alt: 'Coffee shop identity on cups, bags and cards with a curled black cat mark',
-          spark: 'A coffee shop with a resident cat. The cat curls up exactly like a bean.',
-          mess: 'Ninety cats. Some looked like croissants.',
-          magic: 'A one-colour mark that stamps, embroiders and enamels without losing the nap.' },
-        { title: 'Orbit Bikes', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', mood: 'quick and cheerful',
-          alt: 'Bicycle workshop identity on a shirt, tote, bottle and stickers',
-          spark: 'Two wheels, one loop. A repair shop is where bikes come back around.',
-          mess: 'The orbit ring kept looking like a planet until it learned to hold the frame.',
-          magic: 'Cobalt and lime that read from the saddle, plus a sticker set riders actually use.' },
-        { title: 'Bloom & Bolt', img: 'https://img.adhityaalba.com/blancanvas/assets-work-id-bloom.webp', mood: 'practical, petal-soft',
-          alt: 'Identity for a flower and hardware shop with a flower-and-hex-bolt mark',
-          spark: 'One counter sells peonies and wing nuts. The brand must love both equally.',
-          mess: 'Too floral: lost the plumbers. Too steel: lost the brides.',
-          magic: 'A bolt at the heart of a bloom, in forest, pink and mustard.' }
-      ]
-    },
-    /* STORY TIME! (the book). One book per brand or project, one page per Instagram Story.
-       These five books are SAMPLES made as placeholders, so each page and the cover say so. To use your own work:
-       replace, add, remove or reorder items in `collections`; the tabs, the book and the page counter follow the list.
-       A collection takes:
-         brand, project, industry   the words on the cover, the tab and the note under the book
-         color, ink, accent         the cover colour, the text colour on it, and a small accent
-         sample                     true shows the "Sample" stamp and tags; delete it for real work
-         stories                    the pages: { img, alt }. Use 9:16 pictures (1080 x 1920 is ideal); they are shown whole, never cropped */
     mags: {
       label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp',
       collections: [
@@ -219,32 +202,10 @@ window.BLAN = {
     designs: []
   },
 
-  /* FEED BLAN! (the vending machine game). Nine snacks in a 3 x 3 grid, read left to right, top to bottom: A1 A2 A3, B1 B2 B3, C1 C2 C3.
-     `pose` is the picture of Blan after eating it (a file in assets/mascot), `anim` the little dance (jitter, bounce, float, chomp,
-     slurp, fizz, shiver, wiggle), and `lines` the things he might say. One is picked at random. */
-  feed: {
-    start: 'Psst… I’m hungry. Pick a snack!',
-    idle: ['Still hungry… what else?', 'My creativity tank is waiting.', 'Another one? Please?'],
-    done: '9 out of 9! I’m officially full of ideas. Thank you!',
-    idlePose: 'jeans', donePose: 'feed-love',
-    items: [
-      { name: 'Coffee', pose: 'feed-buzz', anim: 'jitter', lines: ['Caffeine unlocked. I can see colours in HEX now!', 'One sip and my brain opened 47 tabs.', 'Is it normal to vibrate? Asking for a deadline.'] },
-      { name: 'Donut', pose: 'feed-love', anim: 'bounce', lines: ['Sweet! Now every layer is perfectly aligned.', 'A donut is just a circle tool with sprinkles.', 'Sprinkles on top, creativity on tap!'] },
-      { name: 'Matcha', pose: 'feed-zen', anim: 'float', lines: ['Zen mode: on. Even the kerning feels calm.', 'Matcha moment. Ctrl+Z for stress.', 'Breathe in, export out.'] },
-      { name: 'Pizza', pose: 'feed-chew', anim: 'chomp', lines: ['Pizza first, brand guidelines later.', 'Cheese pull level: infinite.', 'Best triangle tool ever made.'] },
-      { name: 'Noodles', pose: 'feed-chew', anim: 'slurp', lines: ['Slurp! Long noodles, longer to-do list.', 'Noodles: the original vector path.', 'Slurping at 60 frames per second.'] },
-      { name: 'Soda', pose: 'wow', anim: 'fizz', lines: ['BURP! Pardon my pixels.', 'Fizzy ideas incoming!', 'That hit like a hard refresh.'] },
-      { name: 'Ice Cream', pose: 'feed-freeze', anim: 'shiver', lines: ['Brain freeze! My ideas are in cold storage.', 'Too cold, too good. Save as: cone.psd.', 'Ooh, my forehead just lost its layers.'] },
-      { name: 'Burger', pose: 'feed-chew', anim: 'chomp', lines: ['A stack of layers I actually enjoy organising.', 'Big burger, bigger ideas.', 'Bun, patty, cheese. Grouped and named!'] },
-      { name: 'Cookies', pose: 'feed-love', anim: 'wiggle', lines: ['Crunch! Chips are just tiny dots of joy.', 'Cookies: the best kind of cache.', 'Accept all cookies. Yes, all of them.'] }
-    ]
-  },
-
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
-    posters: { img: 'jeans', lines: ['Grab the top feed and yeet it sideways.', 'Swipe left, swipe right, repeat.'] },
-    snacks: { img: 'wow', lines: ['Letter, number, then PUSH.', 'Try them all. Blan is always hungry.'] },
-    desk: { img: 'think', lines: ['Move anything. I’ll pretend I had it organised.', '“Tidy up” is a rumour.'] },
+    posters: { img: 'jeans', lines: ['Pick a card. It unfolds into a whole story.', 'Six feeds, six moods. Tap one.'] },
+    notblank: { img: 'think', lines: ['Press the button. Watch this page get built.', 'It takes fifteen seconds. I counted.'] },
     designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
     chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'] }

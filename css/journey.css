@@ -86,9 +86,7 @@
 .slidebar input::-moz-range-track { height: 8px; border-radius: 99px; background: rgb(255 243 223 / .18); }
 .slidebar input::-moz-range-thumb { width: var(--thumb); height: 16px; border: 3px solid var(--cream); border-radius: 99px; background: var(--card); cursor: grab; }
 
-/* animate the inside of each card: moving the card itself would drag the scroll snapping with it */
-.jobs.seen .job-inner { animation: job-in .75s var(--spring) backwards; animation-delay: calc(var(--i) * 90ms + .05s); }
-@keyframes job-in { from { opacity: 0; translate: 90px 0; } }
+/* the cards arrive with the scroll position (js/sectionflow.js), not with a one-off entrance */
 
 @media (max-height: 760px) and (min-width: 761px) {
   .journey { padding: 90px 0 70px; gap: .4rem; }

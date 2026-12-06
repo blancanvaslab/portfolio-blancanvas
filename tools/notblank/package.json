@@ -1,0 +1,8 @@
+{
+  "name": "blancanvas-notblank-engine",
+  "private": true,
+  "description": "Builds js/notblank-engine.mjs (the 3D laptop for the Not So Blank Anymore. section). Only needed when engine.src.js changes: npm install, then npm run build.",
+  "type": "module",
+  "scripts": { "build": "esbuild engine.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=none --outfile=../../js/notblank-engine.mjs" },
+  "devDependencies": { "esbuild": "^0.28.2", "three": "^0.187.0" }
+}

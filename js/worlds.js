@@ -35,128 +35,6 @@
     node.addEventListener('pointercancel', up);
   }
 
-  /* ==================== POSTERS: throw the stack ==================== */
-  (() => {
-    const stack = $('#stack'), info = $('#stackInfo'), list = W.posters.projects;
-    let order = list.map((_, i) => i), busy = false;
-    const cards = list.map((p, i) => {
-      const c = el('figure', { class: 'poster', tabIndex: -1 },
-        el('img', { src: p.img, alt: p.alt, loading: 'lazy', draggable: false }));
-      stack.append(c);
-      draggable(c, {
-        move: (dx, dy) => {
-          if (order[0] !== i) return;
-          c.classList.add('held');
-          c.style.transform = `translate(${dx}px, ${dy * 0.35}px) rotate(${dx / 14}deg)`;
-        },
-        end: (dx, dy, moved, cancelled) => {
-          if (order[0] !== i) return;
-          c.classList.remove('held');
-          if (!moved) return openFile('posters', i);
-          if (!cancelled && Math.abs(dx) > Math.min(110, c.offsetWidth * 0.3)) throwTop(Math.sign(dx));
-          else lay();
-        }
-      });
-      return c;
-    });
-    function lay() {
-      order.forEach((id, depth) => {
-        const c = cards[id];
-        const tilt = [-2, 5, -7, 9][depth % 4];
-        c.style.zIndex = list.length - depth;
-        c.style.transform = `translate(${depth * 12}px, ${depth * -10}px) rotate(${tilt}deg) scale(${1 - depth * 0.03})`;
-        c.tabIndex = depth === 0 ? 0 : -1;
-        c.setAttribute('aria-hidden', depth !== 0);
-      });
-      const i = order[0], p = list[i];
-      info.replaceChildren(
-        el('h3', { text: p.title }),
-        el('p', { class: 'hand', text: p.mood }),
-        el('p', { text: p.spark }),
-        fileButton('posters', i));
-    }
-    function throwTop(dir = 1) {
-      if (busy) return;
-      busy = true;
-      const c = cards[order[0]];
-      c.style.transform = `translate(${dir * 120}%, 4%) rotate(${dir * 24}deg)`;
-      blip(520, 0.18, 'sine', 0.4);
-      setTimeout(() => { order.push(order.shift()); lay(); busy = false; }, calm.matches ? 0 : 260);
-    }
-    function back() { if (busy) return; order.unshift(order.pop()); lay(); }
-    $('#stackNext').addEventListener('click', () => throwTop(1));
-    $('#stackPrev').addEventListener('click', back);
-    stack.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') throwTop(1);
-      else if (e.key === 'ArrowLeft') back();
-      else if (e.key === 'Enter') openFile('posters', order[0]);
-      else return;
-      e.preventDefault();
-      setTimeout(() => cards[order[0]].focus({ preventScroll: true }), 300);
-    });
-    lay();
-  })();
-
-  /* ==================== IDENTITY: the messy desk ==================== */
-  (() => {
-    const desk = $('#deskTop'), btn = $('#tidyBtn');
-    // x/y are % of the desk, so the mess survives any screen size.
-    const wide = [[2, 8, -7], [36, 34, 4], [64, 4, 9]];
-    const narrow = [[1, 1, -5], [9, 35, 4], [3, 68, -3]];
-    const neat = [[1.5, 20, 0], [34.5, 20, 0], [67.5, 20, 0]];
-    const neatNarrow = [[5, 1, 0], [5, 34, 0], [5, 67, 0]];
-    const small = matchMedia('(max-width: 760px)');
-    let tidy = false, z = 5;
-    const items = W.desk.projects.map((p, i) => {
-      const card = el('figure', { class: 'photo' },
-        el('i', { class: 'tape', 'aria-hidden': 'true' }),
-        el('img', { src: p.img, alt: p.alt, loading: 'lazy', draggable: false }),
-        el('figcaption', {}, el('b', { text: p.title }), fileButton('desk', i, 'Read')));
-      desk.append(card);
-      let from;
-      draggable(card, {
-        start: () => { from = [card.offsetLeft, card.offsetTop]; card.style.zIndex = ++z; },
-        move: (dx, dy) => {
-          card.classList.add('held');
-          card.style.left = `${clamp(from[0] + dx, -card.offsetWidth * 0.3, desk.clientWidth - card.offsetWidth * 0.7) / desk.clientWidth * 100}%`;
-          card.style.top = `${clamp(from[1] + dy, -30, desk.clientHeight - card.offsetHeight * 0.6) / desk.clientHeight * 100}%`;
-        },
-        end: (dx, dy, moved) => { card.classList.remove('held'); if (!moved) openFile('desk', i); }
-      });
-      return card;
-    });
-    // Loose bits that are only there to be pushed around.
-    [['s7', 28, 4], ['s3', 56, 76], ['s1', 90, 66]].forEach(([s, x, y]) => {
-      const t = el('img', { class: 'trinket', src: `https://img.adhityaalba.com/blancanvas/assets-stickers-${s}.webp`, alt: '', draggable: false, loading: 'lazy' });
-      t.style.left = `${x}%`; t.style.top = `${y}%`;
-      desk.append(t);
-      let from;
-      draggable(t, {
-        start: () => { from = [t.offsetLeft, t.offsetTop]; t.style.zIndex = ++z; },
-        move: (dx, dy) => {
-          t.style.left = `${clamp(from[0] + dx, 0, desk.clientWidth - t.offsetWidth) / desk.clientWidth * 100}%`;
-          t.style.top = `${clamp(from[1] + dy, 0, desk.clientHeight - t.offsetHeight) / desk.clientHeight * 100}%`;
-        }
-      });
-    });
-    function arrange() {
-      const set = small.matches ? (tidy ? neatNarrow : narrow) : (tidy ? neat : wide);
-      items.forEach((c, i) => {
-        c.style.left = `${set[i][0]}%`; c.style.top = `${set[i][1]}%`;
-        c.style.setProperty('--rot', `${set[i][2]}deg`);
-      });
-      desk.classList.toggle('tidy', tidy);
-    }
-    btn.addEventListener('click', () => {
-      tidy = !tidy;
-      btn.textContent = tidy ? 'Make a mess' : 'Tidy up';
-      btn.setAttribute('aria-pressed', tidy);
-      arrange();
-    });
-    small.addEventListener('change', arrange);
-    arrange();
-  })();
-
   /* ---- The Design Deck: its numbers come straight from BLAN.portfolio.designs, never typed in ---- */
   const tidy = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
   // Every published design counted once, however many times it is listed.
@@ -222,9 +100,11 @@
         el('div', { class: 'tk-stub' }, el('dl', {}, ...values.map((v) => v.node)), more)));
     t.style.setProperty('--tint', p.tint);
     t.style.setProperty('--i', i);
-    t.style.order = i;
-    deckHand.append(t);
-    return { t, values };
+    // The slot is the outer wrapper: it is the grid item and carries the scroll motion (js/deckdeal.js); the ticket keeps its own rotation, hover and print-in.
+    const slot = el('div', { class: 'tk-slot' }, t);
+    slot.style.order = i;
+    deckHand.append(slot);
+    return { t, slot, values };
   });
   const refreshTickets = () => tickets.forEach(({ values }) => values.forEach(({ dd, read }) => { dd.textContent = read().value; }));
   refreshTickets();
@@ -232,14 +112,14 @@
   // The loops are drawn the first time the tickets scroll into view.
   new IntersectionObserver(([e], io) => { if (e.isIntersecting) { deckHand.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.25 }).observe(deckHand);
   $('#deckShuffle').addEventListener('click', () => {
-    const before = tickets.map(({ t }) => +t.style.order);
+    const before = tickets.map(({ slot }) => +slot.style.order);
     let next;
     do { next = [...before].sort(() => Math.random() - 0.5); } while (next.every((v, i) => v === before[i]));
     deckHand.classList.add('gather');
     setTimeout(() => {
-      tickets.forEach(({ t }, i) => { t.style.order = next[i]; });
+      tickets.forEach(({ slot }, i) => { slot.style.order = next[i]; });
       // Keep reading and keyboard order in step with what is on screen.
-      [...tickets].sort((x, y) => x.t.style.order - y.t.style.order).forEach(({ t }) => deckHand.append(t));
+      [...tickets].sort((x, y) => x.slot.style.order - y.slot.style.order).forEach(({ slot }) => deckHand.append(slot));
       deckHand.classList.remove('gather');
       deckHand.scrollTo({ left: 0, behavior: calm.matches ? 'auto' : 'smooth' }); // on a phone, back to the first ticket
     }, calm.matches ? 0 : 420);

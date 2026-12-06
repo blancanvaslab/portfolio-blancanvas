@@ -1,0 +1,52 @@
+/* ================= OFF THE FEED. =================
+   A copy of the Name Tags desk (same board, paper prints, tape, shadows), re-composed for single feed designs.
+   It reuses .desk-world, .desk and .photo from scenes.css and only overrides what differs. Everything is scoped to #off-the-feed. */
+#off-the-feed .world-head { grid-template-columns: auto 1fr auto; }
+#off-the-feed .world-head p b { display: block; }
+#off-the-feed .pill:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
+
+/* the board: wide and low on desktop; its height is set by the script on narrow screens */
+#ofBoard { height: clamp(470px, 43vw, 640px); overflow: hidden; }
+#ofBoard[aria-busy="true"] { cursor: progress; }
+
+/* one print: a similar width everywhere, the height follows the picture */
+#ofBoard .of-card { width: 26%; padding: 8px 8px 7px; touch-action: pan-y; cursor: grab; }
+#ofBoard .of-card:focus-visible { outline-offset: 5px; }
+#ofBoard .of-card.held { cursor: grabbing; box-shadow: 0 30px 36px -14px rgb(0 0 0 / .7); }
+#ofBoard .of-card.away .of-art { visibility: hidden; }
+.of-art { display: block; width: 100%; overflow: hidden; background: #e9e4d8; border-radius: 2px; }
+#ofBoard .of-card .of-art img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: contain; display: block; pointer-events: none; }
+#ofBoard .of-card figcaption { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 .6rem; padding-top: .45rem; }
+#ofBoard .of-card figcaption b { font: 400 clamp(.82rem, 1.25vw, 1.05rem)/1.25 var(--chunk); min-width: 0; }
+#ofBoard .of-card figcaption small { grid-column: 1; font: 600 .7rem/1.3 var(--sans); color: rgb(21 19 26 / .62); }
+.of-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: .28rem .6rem; border: 2px solid var(--ink); border-radius: 99px; font: 700 .68rem/1 var(--sans); white-space: nowrap; transition: background .2s, color .2s; }
+#ofBoard .of-card:hover .of-go, #ofBoard .of-card:focus-visible .of-go { background: var(--ink); color: var(--paper); }
+.of-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  #off-the-feed .world-head { grid-template-columns: 1fr; }
+  #ofBoard { height: auto; min-height: 480px; }
+  #ofBoard .of-card { width: 74%; padding: 9px 9px 8px; }
+  #ofBoard .of-card figcaption b { font-size: clamp(.95rem, 4vw, 1.1rem); }
+}
+
+/* ---------- the preview ---------- */
+.of-view { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--paper); overflow: hidden; }
+.of-view::backdrop { background: transparent; }
+.of-dim { position: absolute; inset: 0; background: rgb(8 24 17 / .82); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.of-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 70px 14px 84px; touch-action: none; }
+.of-fly { position: relative; box-shadow: 0 30px 70px -20px rgb(0 0 0 / .8); border: 6px solid var(--paper); border-radius: 4px; background: var(--paper); box-sizing: content-box; will-change: transform; }
+.of-zoom { width: 100%; height: 100%; transform-origin: 50% 50%; cursor: zoom-in; }
+.of-view.zoomed .of-zoom { cursor: grab; }
+.of-zoom img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.of-view.zoomed .of-fly { overflow: visible; }
+.of-cap { position: absolute; left: 50%; translate: -50% 0; max-width: calc(100% - 28px); bottom: 74px; margin: 0; padding: .3rem .8rem; border-radius: 99px; background: rgb(8 24 17 / .72); text-align: center; font: 600 .85rem/1.3 var(--sans); pointer-events: none; }
+.of-tools { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; display: flex; gap: 6px; padding: 5px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); box-shadow: 0 4px 0 rgb(0 0 0 / .35); }
+.of-tools button { min-width: 44px; min-height: 40px; padding: 0 .8rem; border-radius: 99px; color: var(--ink); font: 700 1rem/1 var(--sans); }
+.of-tools button:hover { background: var(--ink); color: var(--paper); }
+.of-close { position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); font: 700 .9rem/1 var(--sans); box-shadow: 0 4px 0 rgb(0 0 0 / .35); }
+.of-close:hover { background: var(--ink); color: var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  #ofBoard .of-card, .of-zoom { transition: none; }
+}

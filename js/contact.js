@@ -156,12 +156,7 @@
 
   /* ---------- where we are, and both clocks ---------- */
   $('#basePlace').textContent = C.cities.join(' & ');
-  $('#clockZone').textContent = C.timeLabel;
-  const face = (timeZone) => new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', ...(timeZone ? { timeZone } : {}) });
-  const tick = () => {
-    const now = new Date();
-    $('#yourTime').textContent = face().format(now);
-    $('#clock').textContent = face(C.timezone).format(now);
-  };
-  try { tick(); setInterval(tick, 1000); } catch { $('#clock').textContent = ''; }
+  const face = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: C.timezone });
+  const tick = () => { $('#studioTime').textContent = `${face.format(new Date()).replace(',', '')} ${C.timeLabel}`; };
+  try { tick(); setInterval(tick, 1000); } catch { $('.studio-time').hidden = true; }
 })();

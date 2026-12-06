@@ -9,7 +9,7 @@ const root = join(fileURLToPath(import.meta.url), '..', '..');
 const port = Number(process.env.PORT) || 4173;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2', '.otf': 'font/otf' };
+  '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.otf': 'font/otf' };
 
 createServer(async (req, res) => {
   try {
