@@ -1,13 +1,20 @@
-/* SECTION FLOW: three scroll-bound hand-overs between neighbouring sections.
+/* SECTION FLOW: scroll-bound hand-overs between neighbouring sections.
      1  TRACE THE JOURNEY      Behind the Canvas  <->  Where I've Been
      2  ASSEMBLE THE BRIEF     Where I've Been    <->  Build Your Brief
      3  OPEN THE INVITATION    Build Your Brief   <->  Let's Make Something.
+     4  UNFOLD INTO THE COLLECTION   Nice to Feed You  <->  Story Time!        (page order: feed first, stories after)
+     5  SHIFT THE FRAME              Story Time!       <->  Web Chapters
+     6  MAKE THE MARK                Web Chapters  ->  torn running text  ->  Behind the Canvas
    Every state is a pure function of the scroll position, so nothing plays once and nothing is timed: scrolling back retraces the same
    values, a reload or an anchor jump lands in the right state, and a change of direction half way simply reverses.
    Only outer wrappers are touched, and only with transform, opacity and (for the two "reveal along a row" cases) clip-path. No layout box,
    section height or scroll range changes. The settled state is "no inline style at all", so nothing is left behind.
    Each property has one owner, and that owner is this file:
-     #blan .meet-stage, .about                                       leaving state only
+     #posters head, .ss-row (transform), .ss-col (opacity only: swipe.js owns their transform)   arriving/withdrawing state
+     #mags head, tabs, .book-stage                                    arriving state from the feed, leaving state towards Web Chapters (multiplied)
+     #chapters .wc-stack, .wc-head                                    arriving state only (the depth rail inside is untouched)
+     #blan .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
+     #blan .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
      #journey title, intro, hint, #jobs, #slidebar                   arriving state only
      #pricing head parts, #offer, #matrixWrap, #services, #slip      arriving state only (nothing of the brief itself ever leaves)
      #pricing .brief-note                                            arriving state, then a leaving state (the two are multiplied)
@@ -19,8 +26,10 @@
   if (!B) return;
   const { calm, clamp } = B;
   const q = (s, r = document) => r.querySelector(s);
+  const all = (s, r = document) => [...r.querySelectorAll(s)];
   const blan = q('#blan'), journey = q('#journey'), pricing = q('#pricing'), contact = q('#contact');
-  if (!blan || !journey || !pricing || !contact) return;
+  const posters = q('#posters'), mags = q('#mags'), chapters = q('#chapters');
+  if (!blan || !journey || !pricing || !contact || !posters || !mags || !chapters) return;
 
   const small = matchMedia('(max-width: 760px)');
   const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);          // smootherstep: no kink where the motion meets the settled state
@@ -55,10 +64,28 @@
      out: progress               1 while settled ... 0 when gone;  oy, oop: where it ends up (a lag, a dim)
      guard                       never move it while a text field inside it has focus */
   const items = [];
-  const add = (el, o) => { if (el) items.push({ el, o, last: '', frozen: false, timer: 0 }); };
+  const add = (el, o) => { if (!el) return; if (o.origin) el.style.transformOrigin = o.origin; items.push({ el, o, last: '', frozen: false, timer: 0 }); };
 
+  // 4 · Nice to Feed You: the heading is unmasked, the cards come in column by column, and they withdraw the same way as Story Time! takes the page
+  add(q('#posters .world-head h2'), { in: ['pHead', 0, 0.7], y: 12, op: 0, clip: 'down' });
+  add(q('#posters .ss-sub'), { in: ['pHead', 0.25, 0.9], y: 8, op: 0 });
+  add(q('#posters .ss-row'), { in: ['postersOut', 0, 0.8], y: -22 });
+  all('#posters .ss-col').forEach((c, n) => add(c, { in: ['postersOut', 0.05 + n * 0.1, 0.55 + n * 0.1], op: 0.45 }));
+  // 4 and 5 · Story Time!: it settles in from just above its place and a little smaller; towards Web Chapters it slides sideways instead
+  add(q('#mags .world-head'), { in: ['magsIn', 0, 0.5], y: -16, op: 0.35, out: 'magsOut', ox: -26, oop: 0.7, keepX: true });
+  add(q('#bookTabs'), { in: ['magsIn', 0.08, 0.55], y: -18, op: 0.4, out: 'magsOut', ox: -34, oop: 0.65, keepX: true });
+  add(q('#mags .book-stage'), { in: ['magsIn', 0.05, 0.8], y: -34, sc: 0.965, op: 0.7, origin: '50% 0', out: 'magsOut', ox: -56, oop: 0.6, keepX: true });
+  // 5 · Web Chapters comes forward out of depth (uniform scale only, so every frame keeps its proportions)
+  add(q('#chapters .wc-stack'), { in: ['chIn', 0, 0.8], sc: 0.955, op: 0.55, origin: '50% 45%' });
+  add(q('#chapters .wc-head'), { in: ['chIn', 0.25, 0.85], x: -26, op: 0, keepX: true });
+  // 6 · Behind the Canvas is completed in reading order: the portrait steps in from its side, the headline is unmasked along its line, the rest is drawn in below it
+  add(q('.about-title', blan), { in: ['blanIn', 0.10, 0.40], x: -18, clip: true, keepX: true });
+  add(q('.about-note', blan), { in: ['blanIn', 0.22, 0.50], y: 10, clip: 'down' });
+  add(q('.about-body', blan), { in: ['blanIn', 0.30, 0.58], y: 10, clip: 'down' });
+  add(q('.about-id', blan), { in: ['blanIn', 0.40, 0.66], clip: true });
+  add(q('.cv-links', blan), { in: ['blanIn', 0.50, 0.78], y: 10, op: 0 });
   // 1 · Behind the Canvas gives way: it lags a little behind the page and dims, but stays readable
-  add(q('.meet-stage', blan), { out: 'blan', oy: 30, oop: 0.55 });
+  add(q('.meet-stage', blan), { in: ['blanIn', 0.02, 0.55], x: -28, op: 0.55, keepX: true, out: 'blan', oy: 30, oop: 0.55 });
   add(q('.about', blan), { out: 'blan', oy: 16, oop: 0.5 });
   // 1 · Where I've Been arrives: heading first, its support in reading order, then the cards along their row, then the slide bar as the route line
   add(q('.journey-title', journey), { in: ['journey', 0.02, 0.30], y: 34, op: 0 });
@@ -103,14 +130,17 @@
   }
 
   function paint(it, a, l, k) {
-    const { el, o } = it, ta = 1 - a, tl = 1 - l;
+    const { el, o } = it, ta = 1 - a, tl = 1 - l, mob = small.matches;
     let tf = '', op = '', cp = '';
     if (ta > 0.0005 || tl > 0.0005) {
-      const x = (o.x || 0) * ta * (small.matches ? 0 : 1), y = ((o.y || 0) * ta + (o.oy || 0) * tl) * k;
+      const kx = o.keepX ? (mob ? 0.5 : 1) : (mob ? 0 : 1);
+      const x = ((o.x || 0) * ta + (o.ox || 0) * tl) * kx, y = ((o.y || 0) * ta + (o.oy || 0) * tl) * k;
       tf = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const sc = (1 - (1 - (o.sc || 1)) * ta * k) * (1 - (1 - (o.osc || 1)) * tl * k);
+      if (Math.abs(sc - 1) > 0.0002) tf += ` scale(${sc.toFixed(4)})`;
       const oa = o.op === undefined ? 1 : o.op + (1 - o.op) * a, ol = o.oop === undefined ? 1 : o.oop + (1 - o.oop) * l;
       if (oa * ol < 0.9995) op = (oa * ol).toFixed(3);
-      if (o.clip && ta > 0.0005) cp = `inset(-28px ${(ta * 100).toFixed(2)}% -28px -28px)`;
+      if (o.clip && ta > 0.0005) cp = o.clip === 'down' ? `inset(-28px -28px ${(ta * 100).toFixed(2)}% -28px)` : `inset(-28px ${(ta * 100).toFixed(2)}% -28px -28px)`;
     }
     const sig = tf + '|' + op + '|' + cp;
     if (sig === it.last) return;
@@ -128,13 +158,19 @@
     }
     const vh = innerHeight, k = small.matches ? 0.5 : 1;
     const top = (s) => s.getBoundingClientRect().top;               // sections are never transformed, so this is pure layout
-    const jt = top(journey), pt = top(pricing), ct = top(contact);
+    const jt = top(journey), pt = top(pricing), ct = top(contact), st = top(posters), mt = top(mags), wt = top(chapters), bt = top(blan);
     const P = {
       blan: 1 - clamp((vh - jt) / vh, 0, 1),                         // 1 while Where I've Been is still below the fold, 0 once it has taken the page
       journey: clamp((vh * 0.97 - jt) / (vh * 0.9), 0, 1),
       pricing: clamp((vh * 0.97 - pt) / (vh * 0.9), 0, 1),
       lead: 1 - clamp((vh * 0.8 - ct) / (vh * 0.6), 0, 1),
       contact: clamp((vh * 0.97 - ct) / (vh * 0.9), 0, 1),
+      pHead: clamp((st + vh * 0.30) / (vh * 0.28), 0, 1),            // the feed's heading, as the section's top edge passes the window's top
+      postersOut: clamp((mt - vh * 0.08) / (vh * 0.84), 0, 1),       // 1 until Story Time! rises, 0 once it has taken the page
+      magsIn: clamp((vh * 0.97 - mt) / (vh * 0.9), 0, 1),
+      magsOut: 1 - clamp((vh * 0.97 - wt) / (vh * 0.9), 0, 1),
+      chIn: clamp((vh * 0.97 - wt) / (vh * 0.9), 0, 1),
+      blanIn: clamp((vh * 0.97 - bt) / (vh * 0.9), 0, 1),
     };
     const held = document.activeElement;
     let hold = false;
@@ -170,7 +206,7 @@
   small.addEventListener?.('change', sequence, { signal: ac.signal });
   calm.addEventListener?.('change', schedule, { signal: ac.signal });
   let ro = null;
-  if ('ResizeObserver' in window) { ro = new ResizeObserver(sequence); [journey, pricing, contact].forEach((e) => ro.observe(e)); }
+  if ('ResizeObserver' in window) { ro = new ResizeObserver(sequence); [journey, pricing, contact, posters, mags, chapters, blan].forEach((e) => ro.observe(e)); }
   document.fonts?.ready.then(sequence);
   on(window, 'pageshow', schedule);                                // back from the back/forward cache: read the position again
   on(window, 'pagehide', (e) => { if (e.persisted) return; cancelAnimationFrame(queued); clearTimeout(poll); ro?.disconnect(); items.forEach((it) => clearTimeout(it.timer)); ac.abort(); });
