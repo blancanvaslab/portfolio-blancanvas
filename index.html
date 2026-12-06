@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenes.css">
 <link rel="stylesheet" href="css/swatches.css">
-<link rel="stylesheet" href="css/feedblan.css">
   <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/loader.css">
@@ -31,6 +30,8 @@
   <link rel="stylesheet" href="css/footer.css">
   <link rel="stylesheet" href="css/cursor.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/notblank.css">
+  <link rel="stylesheet" href="css/swipe.css">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp">
@@ -102,7 +103,7 @@
 <header class="topbar">
   <a class="logo" href="#canvas" aria-label="Blancanvas, back to the top">blancanvas<i aria-hidden="true"></i></a>
   <nav class="quick" aria-label="Quick links">
-    <a href="#designdeck">Work</a>
+    <a href="#canvas">Work</a>
     <a href="#blan">Story</a>
     <a href="#pricing">Services</a>
     <a href="#contact">Contact</a>
@@ -217,26 +218,19 @@
     <div class="hand-of-cards" id="deckCards"></div>
   </section>
 
-  <!-- 4 · POSTERS: a stack you throw -->
-  <section class="world posters" id="posters" data-name="Swipe Society" data-swatch="#ff4b2b">
+  <!-- 4 · SWIPE SOCIETY: three feed projects side by side; click an artwork to unfold its story. js/swipe.js builds the cards from BLAN.worlds.posters -->
+  <section class="world posters" id="posters" data-name="Nice to Feed You." data-swatch="#ff4b2b" aria-labelledby="ssTitle">
     <header class="world-head">
-      <h2 class="display">Swipe Society</h2>
-      <p>Different perspectives, expressed through feed design.</p>
+      <h2 class="display" id="ssTitle"><span class="ss-l1">Nice <span class="ss-to">to</span></span> <span class="ss-l2">Feed you</span></h2>
+      <p class="ss-sub"><span class="ss-sub-a">Fresh feeds, served with personality.</span><svg class="ss-arrow" viewBox="0 0 28 12" aria-hidden="true" focusable="false"><path d="M1 6h24M20 1.5 26 6l-6 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ss-sub-b hand">Pick a design. Meet the story.</span></p>
     </header>
-    <div class="stack-wrap">
-      <div class="stack" id="stack"></div>
-      <div class="stack-nav">
-        <button class="round" id="stackPrev" type="button" aria-label="Previous feed">←</button>
-        <button class="round" id="stackNext" type="button" aria-label="Next feed">→</button>
-      </div>
-    </div>
-    <article class="stack-info" id="stackInfo" aria-live="polite"></article>
+    <div class="ss-row" id="ssRow"></div>
   </section>
 
   <!-- 8 · STORY TIME!: a page-turning book of Instagram Stories (pages are 9:16) -->
   <section class="world mags" id="mags" data-name="Story Time!" data-swatch="#17161a">
     <header class="world-head">
-      <h2 class="display">Story Time!<img class="emo" src="assets/emoji/thinking.webp" width="306" height="320" alt="" aria-hidden="true" draggable="false"></h2>
+      <h2 class="display">Story Time!</h2>
       <p>A little collection of my Instagram Story designs.</p>
     </header>
     <div class="book-tabs" id="bookTabs" role="group" aria-label="Story collections"></div>
@@ -259,7 +253,6 @@
         <h2 class="display" id="wcTitle">Web Chapters</h2>
         <p>Different ideas, different websites.</p>
       </header>
-      <nav class="wc-progress" id="wcProgress" aria-label="Chapters"></nav>
 
       <div class="wc-preview" id="wcPreview" role="dialog" aria-modal="true" aria-label="Website preview">
         <div class="wc-pwin">
@@ -282,77 +275,34 @@
     </div>
   </section>
 
-  <!-- 5 · DESIGN CATALOGUE: a vending machine -->
-  <section class="world snacks" id="snacks" data-name="Feed Blan!" data-swatch="#ffc414">
-    <header class="world-head">
-      <h2 class="display">Feed Blan!</h2>
-      <p>Creativity runs on snacks. <b>Pick one</b> and see how Blan reacts.</p>
-    </header>
-
-    <!-- Blan, what he says, and how the game is going -->
-    <div class="fb-stage">
-      <div class="fb-blan" id="fbBlan"><img id="fbImg" src="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp" alt="Blan, waiting for a snack"></div>
-      <div class="fb-status">
-        <p class="fb-bubble" id="fbBubble" role="status" aria-live="polite">Psst… I’m hungry. Pick a snack!</p>
-        <div class="fb-meter" id="fbMeter">
-          <div class="fb-meter-top"><i class="fb-bolt" aria-hidden="true"></i><span class="fb-meter-title">Creative Energy</span><output id="fbEnergy">0%</output></div>
-          <div class="fb-battery" id="fbBattery" aria-hidden="true"></div>
-        </div>
-        <div class="fb-album">
-          <span class="fb-album-title">Snacks Collected</span>
-          <b id="fbCount">0/9</b>
-          <ul class="fb-slots" id="fbSlots" aria-hidden="true"></ul>
-        </div>
-        <button class="btn btn-ink fb-again" id="fbAgain" type="button" hidden>Play Again</button>
+  <!-- NOT SO BLANK ANYMORE.: the website tells how it was made. A quiet laptop plays a short loop; the button plays the full story.
+       The laptop is a small 3D scene that loads only when the visitor gets near (js/notblank.js, js/notblank-engine.mjs). -->
+  <section class="nb" id="notblank" data-name="Not So Blank Anymore." data-swatch="#ffc414" data-state="intro" aria-labelledby="nbTitle">
+    <div class="nb-copy">
+      <div class="nb-words nb-words-a">
+        <h2 class="display nb-title" id="nbTitle"><span class="nb-bold">Not So Blank</span> <span class="nb-hand">Anymore.</span></h2>
+        <p class="nb-body">It started with nothing. Now, you&rsquo;re exploring it.</p>
+      </div>
+      <div class="nb-words nb-words-b" aria-hidden="true">
+        <p class="display nb-title nb-end-title"><span class="nb-bold">And here</span> <span class="nb-hand">you are.</span></p>
+        <p class="nb-body">You&rsquo;re looking at it right now.</p>
       </div>
     </div>
 
-    <!-- the vending machine -->
-    <div class="vend">
-      <img class="vend-plant vend-plant-l" src="https://img.adhityaalba.com/blancanvas/assets-snacks-plant.webp" alt="" loading="lazy" aria-hidden="true">
-      <img class="vend-plant vend-plant-r" src="https://img.adhityaalba.com/blancanvas/assets-snacks-plant.webp" alt="" loading="lazy" aria-hidden="true">
-      <div class="vend-unit">
-        <div class="vend-top" aria-hidden="true">
-          <svg class="vend-gable" viewBox="0 0 200 100" preserveAspectRatio="none" focusable="false">
-            <path class="roof" d="M4 100V40L30 4H170L196 40V100Z"/>
-            <rect class="label" x="4" y="46" width="192" height="52"/>
-            <path class="crease" d="M4 40H196M30 4V40M170 4V40"/>
-          </svg>
-          <i class="vend-lamps"><i></i><i></i><i></i></i>
-          <i class="vend-arrow"></i>
-          <p class="vend-sign">SNACK-O-MATIC</p>
-        </div>
-        <div class="vend-shell">
-          <div class="vend-body">
-            <div class="vend-window">
-              <div class="vend-grid" id="vendGrid"></div>
-              <i class="vend-glare" aria-hidden="true"></i>
-            </div>
-            <div class="vend-side">
-              <output class="vend-screen" id="vendScreen">PICK A SNACK</output>
-              <div class="vend-keys" id="vendKeys"></div>
-              <button class="vend-push" id="vendPush" type="button" disabled>PUSH</button>
-              <span class="vend-coin" aria-hidden="true">free forever</span>
-            </div>
-          </div>
-          <div class="vend-base">
-            <div class="vend-dispenser" id="vendDispenser" aria-hidden="true"></div>
-            <i class="vend-return" aria-hidden="true"></i>
-          </div>
-        </div>
-        <div class="vend-feet" aria-hidden="true"><i></i><i></i></div>
+    <!-- the laptop: a still picture first, the live 3D scene on top of it once it has loaded -->
+    <div class="nb-stage" id="nbStage">
+      <div class="nb-still" aria-hidden="true">
+        <img class="nb-laptop" src="assets/notblank/poster-0.webp" width="1215" height="934" alt="" loading="lazy" decoding="async">
       </div>
+      <canvas class="nb-canvas" id="nbCanvas" aria-hidden="true"></canvas>
     </div>
-  </section>
 
-  <!-- 6 · IDENTITY: a messy desk -->
-  <section class="world desk-world" id="desk" data-name="Messy Desk" data-swatch="#17a862">
-    <header class="world-head">
-      <h2 class="display">Name Tags</h2>
-      <p>Identities, spread out the way they were made. <b>Drag things around.</b> Nobody’s tidy here.</p>
-      <button class="pill pill-ink" id="tidyBtn" type="button" aria-pressed="false">Tidy up</button>
-    </header>
-    <div class="desk" id="deskTop"></div>
+    <div class="nb-act">
+      <button class="nb-cta" id="nbCta" type="button" aria-describedby="nbMicro">
+        <i class="nb-play" aria-hidden="true"></i><span id="nbCtaText">See How It Happened</span>
+      </button>
+      <p class="nb-micro" id="nbMicro">15 seconds of creativity.</p>
+    </div>
   </section>
 
   <!-- THE TORN-PAPER STRIP: the words slide right to left; the paper stays put -->
@@ -508,19 +458,20 @@
       <p class="isle"><img src="https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp" width="640" height="640" alt="Blan winking while holding a telephone handset" loading="lazy"><span>Blan is on standby</span></p>
 
       <div class="board">
-        <!-- from the visitor to the studio, each with its own local time -->
+        <!-- from the visitor to the studio, with one studio clock under it -->
         <div class="route">
+          <div class="route-main">
           <div class="leg">
             <p class="code" aria-hidden="true">YOU</p>
             <p class="place">Your idea</p>
-            <p class="when" id="yourTime"></p>
           </div>
           <svg class="route-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
           <div class="leg">
             <p class="code">BLNC</p>
             <p class="place"><span class="sr">Studio in </span><span id="basePlace"></span></p>
-            <p class="when"><span id="clock"></span> <span id="clockZone"></span></p>
           </div>
+          </div>
+          <p class="studio-time">Studio time · <time id="studioTime"></time></p>
         </div>
 
         <div class="ticket" id="ticket">
@@ -603,6 +554,48 @@
   </div>
 </dialog>
 
+<!-- INSIDE THE FEED: the project story for "Nice to Feed you". Its own dialog (not the shared #file one), filled and driven by js/swipe.js -->
+<dialog class="fs" id="fsStory" aria-labelledby="fsTitle">
+  <div class="fs-shell">
+    <header class="fs-head">
+      <span class="fs-label">Inside the feed</span>
+      <span class="fs-count" id="fsCount" aria-live="polite"></span>
+      <button class="fs-close" type="button" id="fsClose" data-close autofocus>Close <i aria-hidden="true">✕</i></button>
+    </header>
+    <div class="fs-body" id="fsBody">
+      <div class="fs-story" id="fsStoryView">
+        <figure class="fs-art" id="fsArt">
+          <div class="fs-proof"><i class="fs-reg r1" aria-hidden="true"></i><i class="fs-reg r2" aria-hidden="true"></i><i class="fs-reg r3" aria-hidden="true"></i><i class="fs-reg r4" aria-hidden="true"></i>
+            <img id="fsImg" src="data:," alt="" draggable="false"></div>
+          <button class="fs-larger" type="button" id="fsLarger">View larger <span aria-hidden="true">↗</span></button>
+        </figure>
+        <div class="fs-notes" id="fsNotes">
+          <p class="fs-kind" id="fsKind"></p>
+          <h2 class="fs-title" id="fsTitle"></h2>
+          <p class="fs-mood" id="fsMood"></p>
+          <ol class="fs-entries" id="fsEntries"></ol>
+          <p class="fs-stamp" id="fsStamp" hidden>Concept sample</p>
+        </div>
+      </div>
+      <div class="fs-zoom" id="fsZoomView" hidden>
+        <div class="fs-zbar" role="toolbar" aria-label="Artwork view">
+          <button type="button" class="fs-zback" id="fsBack">← Back to story</button>
+          <span class="fs-zlevel" id="fsLevel" aria-live="polite">Fit</span>
+          <button type="button" id="fsZout" aria-label="Zoom out">−</button>
+          <button type="button" id="fsZfit" aria-label="Reset to fit">Fit</button>
+          <button type="button" id="fsZin" aria-label="Zoom in">+</button>
+        </div>
+        <div class="fs-stage" id="fsStage" tabindex="0" aria-label="Artwork. Use plus and minus to zoom, arrow keys to move, zero to fit."><img id="fsBig" src="data:," alt="" draggable="false"></div>
+      </div>
+    </div>
+    <nav class="fs-foot" aria-label="Projects">
+      <button type="button" class="fs-nav fs-prev" id="fsPrev"><span class="fs-dir">← Previous</span><small id="fsPrevName"></small></button>
+      <ol class="fs-dots" id="fsDots"></ol>
+      <button type="button" class="fs-nav fs-next" id="fsNext"><span class="fs-dir">Next →</span><small id="fsNextName"></small></button>
+    </nav>
+  </div>
+</dialog>
+
 <canvas id="confetti" aria-hidden="true"></canvas>
 <noscript><p class="noscript">Blancanvas is a playground, so it needs JavaScript switched on.</p></noscript>
 
@@ -610,16 +603,19 @@
 <script src="js/core.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>
+<script src="js/deckdeal.js"></script>
+<script src="js/swipe.js"></script>
 <script src="js/chapters.js"></script>
-<script src="js/feedblan.js"></script>
 <script src="js/pricing.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/universe.js"></script>
 <script src="js/journey.js"></script>
+<script src="js/sectionflow.js"></script>
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
 <script src="js/vendor/lenis.min.js"></script>
 <script src="js/motion.js"></script>
+<script src="js/notblank.js"></script>
 <script src="js/cursor.js"></script>
 </body>
 </html>

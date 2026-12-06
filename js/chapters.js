@@ -1,5 +1,5 @@
 /* WEB CHAPTERS. Three jobs:
-   1. Build one chapter per project in BLAN.chapters.projects (js/content.js), plus the chapter dots.
+   1. Build one chapter per project in BLAN.chapters.projects (js/content.js), 
    2. The pinned scroll: while the visitor scrolls through the tall section, work out which chapter is active. Chapters up to and
       including it are "in" (their colour circle is open). The page inside the website picture scrolls with the visitor.
    3. The website preview: Explore Website opens the site in a browser inside the stage. The page cannot scroll while it is open;
@@ -13,7 +13,7 @@
   const N = data.length;
   section.style.setProperty('--n', N);
 
-  const pin = $('#wcPin'), stack = $('#wcStack'), progress = $('#wcProgress');
+  const pin = $('#wcPin'), stack = $('#wcStack');
   const preview = $('#wcPreview'), view = $('#wcView'), frame = $('#wcFrame'), shot = $('#wcShot'), shotImg = $('#wcShotImg');
   const address = $('#wcAddress'), load = $('#wcLoad'), openLive = $('#wcOpen'), reload = $('#wcReload');
   const back = $('#wcBack'), next = $('#wcNext');
@@ -60,8 +60,6 @@
 
   /* ---------- build the chapters ---------- */
   const slides = [];
-  const dots = [];
-  const lines = [];
   const minis = [];
   data.forEach((p, i) => {
     const colour = p.bg || p.color || '#ffd3e6', accent = p.accent || '#ff3d8b', ink = p.ink || '#15131a';
@@ -104,13 +102,6 @@
     slide.append(deco, info, wrap);
     stack.append(slide);
     slides.push(s);
-
-    // chapter dots
-    const dot = el('button', { type: 'button', class: 'wc-pb', 'aria-label': `Chapter ${i + 1}: ${p.title}` }, pad(i + 1), el('small', { text: p.title }));
-    dot.addEventListener('click', () => goTo(i));
-    dots.push(dot);
-    progress.append(dot);
-    if (i < N - 1) { const l = el('i', { class: 'wc-pl', 'aria-hidden': 'true' }); lines.push(l); progress.append(l); }
   });
 
   /* The picture of each website is only made when its chapter is near, so nothing loads before it is wanted. */
@@ -130,7 +121,7 @@
       f.setAttribute('sandbox', 'allow-scripts allow-same-origin');
       f.inert = true;
       f.addEventListener('load', () => {
-        try { const w = f.contentWindow; s.docMax = Math.max(0, w.document.documentElement.scrollHeight - w.innerHeight); drive(s, lastLp); } catch { s.docMax = 0; }
+        try { const w = f.contentWindow; s.docMax = Math.max(0, w.document.documentElement.scrollHeight - w.innerHeight); drive(s, s.lp || 0); } catch { s.docMax = 0; }
       });
       s.frame = f;
       wview.append(f);
@@ -151,7 +142,6 @@
   slides.forEach((s) => ro && ro.observe(s.wview));
 
   // moves the page inside a chapter's picture: lp runs 0 to 1 over the time the chapter is on screen
-  let lastLp = 0.5;
   function drive(s, lp) {
     if (s.img) {
       const maxY = Math.max(0, s.img.offsetHeight - s.wview.clientHeight);
@@ -161,44 +151,197 @@
     }
   }
 
-  /* ---------- which chapter is active ---------- */
-  let active = -1;
-  const step = () => innerHeight * 0.9;
+  /* ---------- the depth rail ----------
+     The chapters sit side by side on one rail, a stage wide each. pos says where the rail is: 0 is the first chapter alone, 1 the
+     second, and so on. Scrolling does not scrub pos: it TRIGGERS a move. A deliberate push (wheel, swipe or key) starts one glide to
+     the next chapter, TIME long, on one smootherstep curve, and everything that moves in it reads the same pos, so nothing can drift
+     apart: the whole rail shifts (the old chapter leaves left, the new one enters from the right), the website pictures dip to
+     about 95.5% and come back, the words trail by up to about 10px, and the stage colour is a blend of the two chapters' colours.
+       - Input is gathered first (about half a wheel notch, or 40px of swipe) so a nudge does nothing.
+       - After a move the input must go quiet, or visibly start over, before it can trigger again, so a trackpad's momentum tail never
+         skips a chapter. The same push arriving while a move runs is ignored; nothing is queued.
+       - Pushing the other way mid-move turns round from where the picture is now.
+       - Before the first and after the last chapter the page simply scrolls on.
+     The section is as tall as the stage plus a catch zone. The stage stays put across the whole zone (position: sticky), so while a
+     chapter is held the page can be moved within the zone without anything being seen to move: that is how it stops exactly on
+     arrival, and how it lets go with no dead scrolling on the way out. */
+  const TIME = 1400, LAG = 10, DIP = 0.045, NEED_WHEEL = 45, NEED_TOUCH = 40;
+  const smootherstep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+  const VARS = ['--pos', '--sc', '--lagx', '--sp'];
+  const pct = (n) => `${(n * 100).toFixed(1)}%`;
+  const mix = (a, b, f) => (f <= 0.001 ? a : f >= 0.999 ? b : `color-mix(in srgb, ${a}, ${b} ${pct(f)})`);
+  const tone = (d, key, alt) => d[key] || (alt ? d[alt] : '');
+  let pos = 0, cur = 0, tween = null, raf = 0, active = -1, lastMix = '';
+
   function setActive(i) {
     active = i;
-    slides.forEach((s, k) => {
-      s.slide.classList.toggle('is-in', k <= i);
-      s.slide.inert = k !== i || previewing;
-      dots[k].toggleAttribute('aria-current', false);
-      if (k === i) dots[k].setAttribute('aria-current', 'step'); else dots[k].removeAttribute('aria-current');
-    });
-    const p = data[i];
-    pin.style.setProperty('--ink-ch', p.ink || '#15131a');
-    pin.style.setProperty('--ac-ch', p.accent || '#ff3d8b');
-    pin.style.setProperty('--bg-ch', p.bg || p.color || '#ffd3e6');
+    slides.forEach((s, k) => { s.slide.classList.toggle('is-in', k <= i); });
+    syncInert();
     [i - 1, i, i + 1].forEach(ensure);
+  }
+  function syncInert() { slides.forEach((s, k) => { s.slide.inert = k !== active || previewing || !!tween; }); }
+  function colours() {
+    const a = Math.min(N - 1, Math.floor(pos)), b = Math.min(N - 1, a + 1), f = pos - a;
+    const key = `${a}|${b}|${f.toFixed(3)}`;
+    if (key === lastMix) return;
+    lastMix = key;
+    const A = data[a], B = data[b];
+    pin.style.setProperty('--ink-ch', mix(A.ink || '#15131a', B.ink || '#15131a', f));
+    pin.style.setProperty('--ac-ch', mix(A.accent || '#ff3d8b', B.accent || '#ff3d8b', f));
+    pin.style.setProperty('--bg-ch', mix(tone(A, 'bg', 'color') || '#ffd3e6', tone(B, 'bg', 'color') || '#ffd3e6', f));
+  }
+  function paint(s, v) {
+    const key = v.join(',');
+    if (s.key === key) return;
+    s.key = key;
+    VARS.forEach((n, j) => s.slide.style.setProperty(n, v[j]));
+    s.slide.style.visibility = v[4];
+  }
+  function clearPaint() {
+    slides.forEach((s) => { s.key = ''; VARS.forEach((n) => s.slide.style.removeProperty(n)); s.slide.style.removeProperty('visibility'); });
+    ['--ink-ch', '--ac-ch', '--bg-ch'].forEach((n) => pin.style.removeProperty(n));
+    lastMix = '';
+  }
+  function render() {
+    if (calm.matches) return;
+    const idx = clamp(Math.round(pos), 0, N - 1);
+    if (idx !== active) setActive(idx);
+    colours();
+    const bump = Math.sin(Math.PI * (pos - Math.floor(pos)));        // 0 at rest, 1 half way through a move
+    slides.forEach((s, k) => {
+      const d = k - pos, near = Math.abs(d) < 1;
+      paint(s, [pos.toFixed(4), (1 - DIP * (near ? bump : 0)).toFixed(4), `${(d * LAG).toFixed(2)}px`, clamp(pos - k, -0.5, 0.5).toFixed(3), near ? 'visible' : 'hidden']);
+      // the page inside each picture lies at its top at rest and slides on as its chapter leaves
+      if (near) { s.lp = clamp(pos - k, 0, 1); drive(s, s.lp); }
+    });
+  }
+  function frameLoop(now) {
+    raf = 0;
+    if (!tween) return;
+    const p = clamp((now - tween.t0) / tween.dur, 0, 1);
+    pos = tween.from + (tween.to - tween.from) * smootherstep(p);
+    if (p >= 1) { pos = tween.to; cur = tween.to; tween = null; syncInert(); }
+    render();
+    if (tween) raf = requestAnimationFrame(frameLoop);
+  }
+  function glide(from, to, dir) {
+    // a turn-round from the middle of a move covers only the distance left, so it keeps the same pace
+    tween = { from, to, dir, t0: performance.now(), dur: TIME * clamp(Math.abs(to - from), 0.5, 1) };
+    syncInert();
+    if (!raf) raf = requestAnimationFrame(frameLoop);
+  }
+  /* returns: 'go' (a move started or turned round), 'busy' (same direction while moving: ignored), 'edge' (nothing further that way) */
+  function fire(dir) {
+    if (!tween) {
+      const to = cur + dir;
+      if (to < 0 || to > N - 1) return 'edge';
+      glide(pos, to, dir);
+      return 'go';
+    }
+    if (dir === tween.dir) return 'busy';
+    const back = tween.dir > 0 ? tween.to - 1 : tween.to + 1;          // the chapter it was leaving
+    cur = back;
+    glide(pos, back, dir);
+    return 'go';
+  }
+  function jump(i) { tween = null; cur = i; pos = i; syncInert(); render(); }
+
+  /* ---------- holding the page while the chapters are being moved through ---------- */
+  let inside = false, engaged = false, side = 'top', engagedAt = 0, prevOffset = -1;
+  const zone = () => Math.max(0, section.offsetHeight - pin.offsetHeight);
+  const heldOffset = () => (side === 'top' ? 0 : zone());
+  const holdTop = () => section.getBoundingClientRect().top + scrollY;
+  const moveTo = (offset) => {
+    const y = holdTop() + offset;
+    if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+  };
+  const busyElsewhere = () => previewing || html.classList.contains('wc-locked') || !!document.querySelector('dialog[open]');
+  // wheel gathering
+  let acc = 0, lastWheel = 0, lastAbs = 0, lastDir = 0, needQuiet = false, strictQuiet = false, quietDir = 0;
+  function engage(from) {
+    engaged = true; side = from; engagedAt = performance.now();
+    acc = 0; needQuiet = true; strictQuiet = true; quietDir = from === 'top' ? 1 : -1;       // the push that brought us here must not also move a chapter
+    jump(from === 'top' ? 0 : N - 1);
+    moveTo(heldOffset());
+  }
+  function release() { engaged = false; }
+  function leave(dir) {                                                  // let go and let the page carry on, with no dead scroll left
+    engaged = false; acc = 0;
+    moveTo(dir > 0 ? zone() : 0);
   }
   function update() {
     if (calm.matches) return;
     const r = section.getBoundingClientRect();
     // carried away (menu, dock) while a website was open: let the page go again
     if (previewing && (r.bottom < 0 || r.top > innerHeight)) closePreview();
-    const st = step();
-    const raw = clamp(-r.top, 0, st * (N - 1) + st) / st;       // chapters scrolled so far (it can run on after the last)
-    const idx = clamp(Math.round(raw), 0, N - 1);
-    if (idx !== active) setActive(idx);
-    const sp = clamp(raw - idx, -0.5, 0.5);
-    const s = slides[idx];
-    s.slide.style.setProperty('--sp', sp.toFixed(3));
-    // each chapter's website scrolls from its top to its bottom while the chapter is on screen
-    lastLp = idx === 0 ? clamp(raw / 0.5, 0, 1) : clamp(raw - (idx - 0.5), 0, 1);
-    drive(s, lastLp);
-    lines.forEach((l, k) => l.style.setProperty('--f', clamp(raw - k, 0, 1).toFixed(3)));
+    const offset = -r.top, z = zone();
+    const now = offset >= -0.5 && offset <= z + 0.5;
+    if (now && !inside) {
+      inside = true;
+      if (!previewing) engage(prevOffset < 0 || (prevOffset <= z && offset < z / 2) ? 'top' : 'bottom');
+    } else if (!now) {
+      inside = false; engaged = false;
+    } else if (engaged && Math.abs(offset - heldOffset()) > 1.5) {
+      if (performance.now() - engagedAt < 250) moveTo(heldOffset());     // still settling on arrival
+      else engaged = false;                                               // moved by something else (dock, scrollbar): do not fight it
+    }
+    prevOffset = offset;
   }
-  function goTo(i) {
-    const top = section.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + i * step() + 1, behavior: smooth() });
-  }
+  const sameRail = (e) => engaged && !busyElsewhere() && !e.ctrlKey;
+  addEventListener('wheel', (e) => {
+    // every wheel event is noted, held or not, so "how long has it been quiet" is always true to life
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    const dy = e.deltaY * unit, abs = Math.abs(dy), t = performance.now();
+    const gap = t - lastWheel, spike = abs > lastAbs * 1.8 && abs > 25;
+    lastWheel = t; lastAbs = abs;
+    if (!sameRail(e) || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !dy) return;
+    const dir = dy > 0 ? 1 : -1;
+    if (dir !== lastDir || gap > 200) acc = 0;
+    lastDir = dir;
+    if (needQuiet) {
+      if (gap > 120 || (spike && !strictQuiet) || (dir !== quietDir && !strictQuiet)) needQuiet = false;
+      else { e.preventDefault(); e.stopImmediatePropagation(); return; }   // still the tail of the last push
+    }
+    if (!tween && (cur + dir < 0 || cur + dir > N - 1)) { leave(dir); return; }   // before the first / after the last: the page goes on
+    e.preventDefault(); e.stopImmediatePropagation();
+    acc += abs;
+    const need = tween ? (dir !== tween.dir ? NEED_WHEEL * 1.8 : Infinity) : NEED_WHEEL;
+    if (acc >= need) { acc = 0; if (fire(dir) === 'go') { needQuiet = true; strictQuiet = false; quietDir = dir; } }
+  }, { passive: false, capture: true });
+  // touch: one swipe, one chapter
+  let tY = 0, tX = 0, tMode = '', tDone = false;
+  addEventListener('touchstart', (e) => { if (e.touches.length !== 1) { tMode = 'ignore'; return; } tY = e.touches[0].clientY; tX = e.touches[0].clientX; tMode = ''; tDone = false; }, { passive: true, capture: true });
+  addEventListener('touchmove', (e) => {
+    if (!sameRail(e) || tMode === 'ignore' || tMode === 'native') return;
+    const y = e.touches[0].clientY, x = e.touches[0].clientX, dy = tY - y, dx = tX - x;
+    if (!tMode) {
+      if (Math.abs(dy) < 3 && Math.abs(dx) < 3) return;
+      if (Math.abs(dx) > Math.abs(dy)) { tMode = 'native'; return; }
+      const dir = dy > 0 ? 1 : -1;
+      if (!tween && (cur + dir < 0 || cur + dir > N - 1)) { tMode = 'native'; leave(dir); return; }
+      tMode = 'own';
+    }
+    e.preventDefault();
+    if (tDone) return;
+    const dir = dy > 0 ? 1 : -1;
+    if (Math.abs(dy) >= NEED_TOUCH) { tDone = true; fire(dir); }
+  }, { passive: false, capture: true });
+  // keyboard
+  document.addEventListener('keydown', (e) => {
+    if (!sameRail(e) || e.defaultPrevented || e.altKey || e.metaKey) return;
+    const t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    let dir = 0;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') dir = 1;
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') dir = -1;
+    else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'A') dir = e.shiftKey ? -1 : 1;
+    if (!dir) return;
+    if (!tween && (cur + dir < 0 || cur + dir > N - 1)) { leave(dir); return; }
+    e.preventDefault();
+    if (!e.repeat) fire(dir);
+  });
+  // reduced motion switched on while the page is open: drop the painted values so the plain stacked layout shows
+  calm.addEventListener && calm.addEventListener('change', () => { if (calm.matches) { tween = null; clearPaint(); } });
 
   /* ---------- the website preview ---------- */
   let previewing = false, current = -1, trigger = null, frameTimer;
@@ -223,7 +366,7 @@
     html.classList.add('wc-locked');
     section.classList.add('is-previewing');
     preview.classList.add('open');
-    stack.inert = true; progress.inert = true;
+    stack.inert = true;
     setTimeout(() => back.focus({ preventScroll: true }), calm.matches ? 0 : 450);
   }
   function closePreview() {
@@ -232,7 +375,7 @@
     preview.classList.remove('open');
     section.classList.remove('is-previewing');
     html.classList.remove('wc-locked');
-    stack.inert = false; progress.inert = false;
+    stack.inert = false;
     if (active >= 0) slides.forEach((s, k) => { s.slide.inert = k !== active; });
     clearTimeout(frameTimer);
     setTimeout(() => { if (!previewing) frame.src = 'about:blank'; }, 800);
@@ -242,6 +385,7 @@
   back.addEventListener('click', closePreview);
   next.addEventListener('click', () => {
     closePreview();
+    release();
     (section.nextElementSibling || section).scrollIntoView({ behavior: smooth(), block: 'start' });
   });
   reload.addEventListener('click', () => {
@@ -271,6 +415,7 @@
     slides.forEach((s, k) => { s.slide.classList.add('is-in'); ensure(k); });
   } else {
     setActive(0);
+    render();
     scrollers.push(update);
     addEventListener('resize', () => { slides.forEach(fitMini); update(); });
     update();

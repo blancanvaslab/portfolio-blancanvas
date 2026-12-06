@@ -8,6 +8,9 @@
 .contact-title { font: 800 clamp(2.4rem, min(5.4vw, 9svh), 6rem)/1.05 var(--ui); letter-spacing: -.04em; text-wrap: balance; }
 .contact-title em { display: inline-block; font-family: var(--dot); font-style: normal; font-weight: 900; font-variation-settings: "ROND" 100; letter-spacing: -.01em; margin-left: .08em; -webkit-text-stroke: .034em currentColor; }
 .contact-title i { font: 800 1em/1 var(--ui); color: var(--orange); -webkit-text-stroke: 0; }
+/* the words of the headline (js/sectionflow.js): the box is the word's own, the mask is clip-path only, so lines, spacing and baselines are unchanged */
+.cf-w, .cf-i { display: inline-block; }
+.cf-w { clip-path: inset(-.12em -.4em -.2em -.4em); }
 .contact-note { margin-top: clamp(.4rem, 1.2svh, .9rem); font: 500 clamp(1.05rem, min(1.6vw, 2.8svh), 1.6rem)/1.4 var(--ui); color: #77777b; }
 .contact-note span { color: #111; font-weight: 600; white-space: nowrap; }
 .contact-note span::before { content: "→"; margin: 0 .35em 0 .15em; color: var(--orange); font-weight: 700; }
@@ -24,13 +27,14 @@
 @keyframes standby { to { opacity: .35; } }
 
 /* ---------- the route ---------- */
-.route { grid-area: route; display: flex; align-items: flex-start; gap: 2.4cqw; min-width: 0; align-self: start; }
+.route { grid-area: route; min-width: 0; align-self: start; }
+.route-main { display: flex; align-items: flex-start; gap: 2.4cqw; min-width: 0; }
+.studio-time { margin: 2.4cqw 0 0; color: var(--dim); font-weight: 500; font-size: max(11px, 2.2cqw); line-height: 1.35; letter-spacing: .04em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .leg { min-width: 0; }
 .code { margin: 0; font: 900 9.2cqw/1 var(--dot); font-variation-settings: "ROND" 100; letter-spacing: .01em; text-shadow: 0 0 1.6cqw rgb(255 255 255 / .32); }
 .route-arrow { flex: none; width: 4.6cqw; height: 4.6cqw; margin-top: 2.3cqw; fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 .9cqw rgb(255 149 0 / .75)); animation: onward 1.8s ease-in-out infinite; }
 @keyframes onward { 50% { translate: .7cqw 0; } }
 .place { margin: 1.7cqw 0 0; font-weight: 600; font-size: max(13px, 2.75cqw); line-height: 1.3; }
-.when { margin: .8cqw 0 0; color: var(--dim); font-weight: 500; font-size: max(11px, 2.2cqw); line-height: 1.35; text-transform: uppercase; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- the chosen channel ---------- */
 .ticket { grid-area: ticket; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: .9cqw; min-width: 0; padding: 2.2cqw 2.4cqw; border: .16cqw solid rgb(255 255 255 / .1); border-radius: 3cqw; background: radial-gradient(90% 65% at 40% 105%, rgb(255 149 0 / .24), rgb(255 149 0 / 0) 70%), rgb(255 255 255 / .018); }
@@ -84,13 +88,13 @@
 @container (max-width: 600px) {
   .board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "route" "ticket" "send" "channels"; gap: 5.5cqw; padding: 9cqw 6cqw 6cqw; border-radius: 10cqw; }
   .board::before { background-size: 3.4cqw 3.4cqw; background-image: radial-gradient(circle, rgb(255 255 255 / .17) .42cqw, transparent .56cqw); }
-  .route { justify-content: space-between; gap: 3cqw; }
+  .route-main { justify-content: space-between; gap: 3cqw; }
+  .studio-time { margin-top: 4cqw; font-size: max(10px, 3.4cqw); }
   .code { font-size: 15cqw; }
   .route-arrow { width: 9cqw; height: 9cqw; margin-top: 4cqw; }
   .place { margin-top: 2.6cqw; font-size: max(13px, 4.6cqw); }
   .leg:first-child { flex: 0 0 auto; }
   .leg:last-child { max-width: 47cqw; }
-  .when { margin-top: 1.4cqw; font-size: max(10px, 3.6cqw); white-space: normal; }
   .ticket { gap: 2.4cqw; padding: 4.6cqw 5cqw; border-radius: 6cqw; }
   .ticket h3 { font-size: max(18px, 6cqw); }
   .ticket-swap { width: max(38px, 11cqw); }
@@ -110,4 +114,5 @@
   .contact { --w: min(100%, 720px); justify-content: flex-start; padding: 92px clamp(1.1rem, 5vw, 3rem) 6.5rem; }
   .contact-title { font-size: clamp(2.5rem, 11vw, 5rem); }
   .contact-title em { display: block; }
+  .cf-w.cf-em, .cf-w.cf-em > .cf-i { display: block; }
 }

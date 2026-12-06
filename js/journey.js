@@ -129,12 +129,5 @@
   track.addEventListener('pointercancel', release);
   track.addEventListener('click', (e) => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 
-  /* Cards slide in from the right the first time they come into view. */
-  const seen = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    track.classList.add('seen');
-    seen.disconnect();
-  }, { threshold: 0.15 });
-  seen.observe(track);
   sync();
 })();

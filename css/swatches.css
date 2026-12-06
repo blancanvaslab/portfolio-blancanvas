@@ -19,14 +19,15 @@
 
 /* ---------- a ticket ---------- */
 .tkt { --tint: #ffc414; --tilt: 0deg; position: relative; rotate: var(--tilt); filter: drop-shadow(0 22px 22px rgb(0 0 0 / .32));
-  transition: rotate .45s var(--spring), translate .45s var(--spring), scale .4s var(--spring), opacity .3s;
-  animation: tk-print .95s var(--spring) backwards; animation-delay: calc(var(--i) * 150ms + .1s); }
-.tkt:nth-child(1) { --tilt: -1.2deg; }
-.tkt:nth-child(2) { --tilt: 1deg; margin-top: 2.6rem; }
-.tkt:nth-child(3) { --tilt: .8deg; }
-.tkt:nth-child(4) { --tilt: -1.4deg; margin-top: 2.6rem; }
+  transition: rotate .45s var(--spring), translate .45s var(--spring), scale .4s var(--spring), opacity .3s; }
+.tk-slot { min-width: 0; will-change: transform; }   /* the outer motion wrapper: scroll movement only (js/deckdeal.js) */
+.tk-slot:nth-child(1) > .tkt { --tilt: -1.2deg; }
+.tk-slot:nth-child(2) { margin-top: 2.6rem; }
+.tk-slot:nth-child(2) > .tkt { --tilt: 1deg; }
+.tk-slot:nth-child(3) > .tkt { --tilt: .8deg; }
+.tk-slot:nth-child(4) { margin-top: 2.6rem; }
+.tk-slot:nth-child(4) > .tkt { --tilt: -1.4deg; }
 .tkt:hover, .tkt:focus-within { rotate: 0deg; translate: 0 -8px; }
-@keyframes tk-print { from { translate: 0 -46px; opacity: 0; clip-path: inset(0 0 100% 0); } }
 #deckCards.gather .tkt { scale: .92; opacity: .55; rotate: calc((var(--i) - 1.5) * 5deg); }
 
 /* the paper: a tinted top, a cream stub, and a round bite out of each side where they meet */
@@ -70,7 +71,7 @@
 
 @media (max-width: 1000px) {
   #deckCards { grid-template-columns: minmax(0, 520px); gap: 2rem; padding-bottom: 4rem; }
-  .tkt:nth-child(n) { margin-top: 0; }
+  .tk-slot:nth-child(n) { margin-top: 0; }
 }
 /* phones: the tickets sit in one row you swipe sideways, with the next one peeking in */
 @media (max-width: 760px) {
@@ -79,9 +80,10 @@
   /* the page no longer has to fill a whole screen: it ends where the tickets end */
   #designdeck { min-height: 0; padding-bottom: 1.2rem; }
   /* the row scrolls sideways, so it clips whatever sticks out below it: the shadow is kept small and the row has room under it for all of it */
-  .tkt { flex: 0 0 min(86vw, 380px); scroll-snap-align: center; filter: drop-shadow(0 12px 12px rgb(0 0 0 / .3)); }
-  .tkt:nth-child(n) { margin-top: 0; }
-  .tkt:last-child { margin-right: calc(var(--gut) * .2); }
+  .tk-slot { flex: 0 0 min(86vw, 380px); scroll-snap-align: center; }
+  .tkt { filter: drop-shadow(0 12px 12px rgb(0 0 0 / .3)); }
+  .tk-slot:nth-child(n) { margin-top: 0; }
+  .tk-slot:last-child { margin-right: calc(var(--gut) * .2); }
 }
 @media (max-width: 560px) {
   .tk-paper { --stub: 92px; --bite: 14px; }

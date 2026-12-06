@@ -72,9 +72,8 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Navigation | Quick links, a full-screen burger menu with previews, and a corner navigator (previous, next, back to top) |
 | Home | An artboard: the greeting split either side of Blan and a door left ajar. Letters drag, the selection box stretches “Creativity!”, the swatch card remixes colours, the sticky note flips through client quotes, and the door opens on the way to the work |
 | Universe | A spinnable orbit that leads to each world |
-| Swipe Society | A stack of feed designs you throw aside. The four pictures are placeholders: replace them in `BLAN.worlds.posters` |
-| Feed Blan! | A vending-machine mini game: pick one of nine snacks, press PUSH and Blan reacts. Words live in `BLAN.feed` |
-| Name Tags | Identity: a draggable desk |
+| Nice to Feed You. (id `posters`) | Six feed designs as taped-up printed sheets in three columns, on a yellow artboard grid. Each column drifts with the scroll (parallax). Click an artwork to unfold its story panel (one open at a time); "Open the story" uses the shared story modal. Cards come from `BLAN.worlds.posters` (`ring` is the page and modal order); each project gives its artwork size as `w` and `h` (1:1, 4:5 or the feed-grid shape). Two are temporary concept samples (`sample: true`) |
+| Not So Blank Anymore. | A silver laptop in 3D, one 15 second film. It plays the first 5 seconds by itself when it comes into view and holds there; the button resumes it to the end, where the laptop shows the real homepage. The 3D scene (`js/notblank-engine.mjs`, about 130 KB compressed) loads only when the section is near, draws nothing while held, finished or off screen, and is rebuilt with `cd tools/notblank && npm install && npm run build`. Reduced motion and no-WebGL show renders of the same scene. Art direction and storyboard: `tools/notblank/ART_DIRECTION.md`. |
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
 | Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
 | Story Time! | A book of Instagram Stories: one book per brand, one 9:16 page per story, with a page counter and a big preview. The five books are samples: edit `BLAN.worlds.mags.collections` in `js/content.js` |
@@ -88,9 +87,7 @@ Extras: type `blan` anywhere, or tap the corner guide five times.
 ## Adding projects
 
 Add an entry to a world in `js/content.js`. Posters accept any number, and Story Time! takes any number of collections and stories.
-The vending machine expects a unique `code` per item and its keypad covers A1 to B2;
-add keys in `js/worlds.js` for more. The desk has set positions for three identities
-and the card hand is tuned for four characters.
+The card hand is tuned for four characters.
 
 ## The mascot
 

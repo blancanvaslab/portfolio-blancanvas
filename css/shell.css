@@ -9,7 +9,20 @@
 .quick { position: absolute; left: 50%; translate: -50% 0; display: flex; gap: .15rem; padding: .25rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; }
 .quick a { padding: .35rem 1.05rem; border-radius: 99px; color: var(--ink); font-weight: 700; font-size: .95rem; text-decoration: none; transition: background-color .2s, color .2s, rotate .25s var(--spring); }
 .quick a:hover { background: var(--sun); rotate: -3deg; }
-.quick a[aria-current] { background: var(--ink); color: var(--paper); }
+/* one black capsule slides under whichever link is lit (js/core.js sets its place); the pill sits on top and carries paper-coloured copies of the labels */
+.quick { --pill-ease: cubic-bezier(.65, 0, .35, 1); }
+.quick-pill { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 99px; background: var(--ink); overflow: hidden; pointer-events: none; z-index: 2; opacity: 1;
+  transition: translate .42s var(--pill-ease), width .42s var(--pill-ease), height .42s var(--pill-ease), top .42s var(--pill-ease), opacity .25s ease; }
+.quick-pill.off { opacity: 0; }
+.quick-pill.no-anim, .quick-pill.no-anim * { transition: none !important; }
+/* the labels inside the capsule are paper-coloured copies of the real ones, clipped by it, so the colour change follows the capsule exactly */
+.quick-mirror { position: absolute; left: 0; top: 0; display: flex; gap: .15rem; padding: .25rem; box-sizing: border-box; color: var(--paper); font-weight: 700; font-size: .95rem; white-space: nowrap; transition: translate .42s var(--pill-ease), top .42s var(--pill-ease); }
+.quick-mirror span { padding: .35rem 1.05rem; }
+.quick.has-pill a[aria-current] { background: transparent; }
+.quick.has-pill a:hover { background: transparent; }
+.quick.has-pill a:not([aria-current]):hover { background: var(--sun); }
+.quick.has-pill a { transition: background-color .2s, rotate .25s var(--spring); }
+@media (prefers-reduced-motion: reduce) { .quick-pill, .quick-pill *, .quick-mirror { transition: none !important; } }
 .topbar-actions { display: flex; gap: .6rem; }
 .burger { display: inline-flex; align-items: center; gap: .6rem; min-height: 46px; padding: .3rem 1.15rem .3rem .95rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 750; box-shadow: 0 4px 0 rgb(0 0 0 / .28); transition: translate .15s var(--spring); }
 .burger:hover { translate: 0 -2px; }
