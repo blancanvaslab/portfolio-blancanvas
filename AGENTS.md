@@ -11,7 +11,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
 | `js/catalog.js`, `css/catalog.css` | Portfolio router and the folder pages `/work/instastory`, `/work/web`, `/work/all`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
 | `js/archive.js`, `css/archive.css` | Card-slab archive for pages with `look: 'slab'` (Feed Design, `/feed-design`): slabs, project page, file sheet, floating navbar |
-| `js/transition.js`, `css/transition.css` | The one page-change loading screen (wordmark and underline, 3.25s). Only the router in `js/catalog.js` calls it |
+| `js/transition.js`, `css/transition.css` | Page loading: the wordmark screen (outlined letters, 1.5s) when entering a category or the home page, a thin top bar for moves inside a category. Only the router in `js/catalog.js` calls it |
 | `js/loader.js`, `js/adventure.js`, `js/pricing.js`, `js/contact.js` | Loading, story, order slip, and contact interactions |
 | `css/`, `assets/` | Scene styles and public images, fonts, and animation assets |
 | `tools/serve.mjs` | Local static server at `http://localhost:4173` |

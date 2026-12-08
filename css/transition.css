@@ -1,15 +1,28 @@
-/* THE PAGE TRANSITION (js/transition.js): the wordmark and its underline, dead centre of the screen.
-   3.25s in all: 0.15 the letters hop in · 1.30 the underline is drawn left to right · 2.90 fade out.
-   The cover itself is opaque from its first frame, so the next page never shows through early. */
-.pageload { position: fixed; z-index: 190; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--footer-ground); touch-action: none; animation: pageload-out .35s ease 2.9s forwards; }
+/* PAGE LOADING (js/transition.js).
+   1. the wordmark screen, dead centre, 1.5s in all: 0.05 the letters hop in · 0.62 the underline is drawn · 1.20 fade out.
+      The cover itself is opaque from its first frame, so the next page never shows through early.
+   2. the top bar, for moves inside a category. */
+.pageload { position: fixed; z-index: 190; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--footer-ground); touch-action: none; animation: pageload-out .3s ease 1.2s forwards; }
 @keyframes pageload-out { to { opacity: 0; } }
-/* only the letters and the line move; this box stays where the grid put it */
-.pageload-mark { font-size: min(17vw, 7.5rem, 24vh); }
-.pageload-word { display: flex; width: max-content; margin: 0; padding-right: .045em; font: 700 1em/1 var(--logo); letter-spacing: -.045em; color: var(--sun); white-space: nowrap; }
-.pageload-word span { display: inline-block; animation: pageload-letter .42s cubic-bezier(.25, .75, .3, 1) calc(.15s + var(--n) * .075s) both; }
-@keyframes pageload-letter { from { opacity: 0; transform: translateY(.16em) rotate(4deg); } 70% { opacity: 1; transform: translateY(-.03em) rotate(-1deg); } to { opacity: 1; transform: none; } }
-/* width 0 + min-width 100%: the drawing takes the word's width and never widens it (an SVG has a size of its own) */
-.pageload-line { display: block; width: 0; min-width: 100%; height: .36em; margin-top: .07em; overflow: visible; animation: pageload-draw .65s cubic-bezier(.45, 0, .25, 1) 1.3s both; }
+/* only the letters and the line move; this box stays where the grid put it. 1em is the type size the outlines were set at */
+.pageload-mark { width: 4.92em; font-size: min(17vw, 7.5rem, 24vh); }
+.pageload-word { display: block; width: 100%; height: 0.727em; overflow: visible; fill: var(--sun); }
+.pageload-word path { transform-box: fill-box; transform-origin: 50% 100%; animation: pageload-letter .36s cubic-bezier(.25, .75, .3, 1) calc(.05s + var(--n) * .042s) both; }
+@keyframes pageload-letter { from { opacity: 0; transform: translateY(18%) rotate(4deg); } 70% { opacity: 1; transform: translateY(-3%) rotate(-1deg); } to { opacity: 1; transform: none; } }
+.pageload-line { display: block; width: 100%; height: .36em; margin-top: .09em; overflow: visible; animation: pageload-draw .46s cubic-bezier(.45, 0, .25, 1) .62s both; }
 .pageload-line path { fill: none; stroke: var(--tomato); stroke-width: max(2.5px, .05em); vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes pageload-draw { from { clip-path: inset(-40% 102% -40% -3%); } to { clip-path: inset(-40% -3% -40% -3%); } }
-@media (prefers-reduced-motion: reduce) { .pageload, .pageload-word span, .pageload-line { animation: none; } }
+
+.pagebar { position: fixed; z-index: 190; top: 0; left: 0; width: 100%; height: 3px; background: var(--tomato); transform-origin: 0 50%; pointer-events: none; animation: pagebar-creep 8s cubic-bezier(.1, .7, .2, 1) both; }
+@keyframes pagebar-creep { from { transform: scaleX(.08); } to { transform: scaleX(.9); } }
+.pagebar.is-done { animation: pagebar-done .4s ease-out forwards; }
+@keyframes pagebar-done { from { transform: scaleX(.7); } 45% { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+/* a picture still on its way, where the page has no placeholder of its own */
+img.pl-wait { background: linear-gradient(100deg, transparent 30%, rgb(128 128 128 / .22) 50%, transparent 70%) 100% 0 / 250% 100%, rgb(128 128 128 / .14); color: transparent; animation: pagebar-wait 1.4s linear infinite; }
+@keyframes pagebar-wait { to { background-position: -50% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pageload, .pageload-word path, .pageload-line, img.pl-wait { animation: none; }
+  .pagebar { animation: none; transform: scaleX(.7); }
+  .pagebar.is-done { transform: none; }
+}

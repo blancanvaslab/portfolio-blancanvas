@@ -7,8 +7,9 @@
    The home page, the Design Deck and the menu stay where they are. The sections of the home page are hidden while a catalog page is open (html.is-catalog),
    and "Let's Make Something" and the footer are the very same elements, so they are never copied.
    History: every view is a real address, so a direct link, a refresh and Back / Forward all work. The scroll position of each entry is kept in history.state.
-   Every change of page, forwards (go) or through the history (popstate), is covered by the loading screen of js/transition.js; a jump to
-   a place on the same page, a direct link and a refresh are not. */
+   Loading (js/transition.js), the same for a link, a button, a card and Back / Forward: entering a category, or the home page, from
+   outside it shows the wordmark screen; moving about inside a category only shows a thin bar. A jump to a place on the same page, a
+   direct link and a refresh show neither. */
 (() => {
   const B = window.Blancanvas;
   const C = window.BLAN && BLAN.catalog;
@@ -52,6 +53,9 @@
     if (!isWork(path)) return path === '/index.html' ? '/' : path;
     return resolve(path).redirect || path.replace(/\/+$/, '');
   };
+
+  // what a page belongs to: one of the four archives, or the home page
+  const categoryOf = (page) => (isWork(page) ? resolve(page).page.slug : 'home');
 
   /* ---------- the counter: every digit is a drum of numbers that rolls once, then stops ---------- */
   function counter(n) {
@@ -235,7 +239,7 @@
   };
 
   /* draws the page of an address; returns what is still to be done once the loading screen has lifted */
-  function show(url, { y = 0, popped = false, first = false, focus = '' } = {}) {
+  function show(url, { y = 0, popped = false, first = false, covered = false, focus = '' } = {}) {
     if (!isWork(url.pathname)) return leave(url, popped ? y : undefined);
     y = y || 0;
     let r = resolve(url.pathname);
@@ -252,7 +256,7 @@
       : r.view === 'catalog' ? catalogView(r.page) : r.view === 'folder' ? folderView(r.page, r.project) : fileView(r.page, r.project, r.file);
     if (slab) B.archive.nav(r, paths); else B.archive?.nav(null);
     built.view.classList.add(`kind-${r.view}`);
-    built.view.classList.add('no-anim');   // it is already in place when it comes into view
+    if (popped || first || covered) built.view.classList.add('no-anim');   // it is already in place when it comes into view
     root.replaceChildren(built.view);
     root.dataset.view = r.view;
     document.title = r.view === 'catalog' ? `${r.page.label} · Blancanvas`
@@ -260,7 +264,7 @@
     const about = r.view === 'catalog' ? r.page.body : r.project.description;
     const address = SITE + (r.view === 'catalog' ? pagePath(r.page) : r.view === 'folder' ? projectPath(r.page, r.project) : filePath(r.page, r.project, r.file));
     describe([address, address, document.title, about, about]);
-    if (built.count) roll(built.count, true);
+    if (built.count) roll(built.count, popped || first || covered);
     if (entering) settle(); else window.lenis?.resize();
     jump(y);
     if (first && y > 0) addEventListener('load', () => { if (Math.abs(scrollY - y) > 2) jump(y); }, { once: true });
@@ -301,7 +305,14 @@
     drawnKey = stateAt().k;
     return show(new URL(location.href), options());
   }
-  const cover = (options) => (B.pageload ? B.pageload.run(() => arrive(options)) : arrive(options)?.());
+  // moves to the page the address now names, with the loading that fits: from one category to another, or inside one
+  function move(to, options) {
+    const entering = categoryOf(to) !== categoryOf(here);
+    here = to;
+    if (!B.pageload) { arrive(options)?.(); return; }
+    const covered = entering || B.pageload.covering();
+    B.pageload[entering ? 'run' : covered ? 'redraw' : 'light'](() => arrive(() => ({ ...options(), covered })));
+  }
   const pending = () => !!B.pageload?.pending();
 
   function go(path, { replace = false, from = '', focus = '' } = {}) {
@@ -316,8 +327,7 @@
     }
     const keep = replace ? stateAt().prev : location.pathname;
     history[replace ? 'replaceState' : 'pushState']({ y: 0, prev: keep, k: newKey() }, '', url.pathname + url.hash);
-    here = to;
-    cover(() => ({ y: 0, focus }));
+    move(to, () => ({ y: 0, focus }));
   }
   B.go = go;
 
@@ -328,8 +338,7 @@
     if (to === here) return;                 // a place on the same page: the browser handles it
     restoration('manual');                   // or the browser would scroll the page being left before it is covered
     if (!pending() && drawnKey) left.set(drawnKey, Math.round(scrollY));   // the page has not moved yet: this is where it was left
-    here = to;
-    cover(() => ({ y: left.get(stateAt().k) ?? stateAt().y, popped: true, focus: stateAt().f || '' }));
+    move(to, () => ({ y: left.get(stateAt().k) ?? stateAt().y, popped: true, focus: stateAt().f || '' }));
   });
   // a refresh comes back to the same place (a browser may ignore history writes while the page is closing, so this is kept in sessionStorage)
   const SAVED = 'blan-catalog-y';
