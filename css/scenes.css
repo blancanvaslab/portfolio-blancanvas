@@ -61,7 +61,9 @@
 .spread-text { display: flex; flex-direction: column; justify-content: center; gap: 4cqw; height: 100%; padding: 9cqw; font-size: max(.8rem, 4.4cqw); line-height: 1.45; background: linear-gradient(270deg, rgb(0 0 0 / .1), transparent 12%); }
 .spread-text h3 { font-weight: 800; font-stretch: 76%; font-size: 21cqw; line-height: .9; color: var(--cobalt); }
 .book-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem 1.4rem; text-align: center; }
-.book-note h3 { font: 400 1.5rem/1.4 var(--chunk); }
+/* wide screens keep it only as a hidden live region, so it takes no room under the book */
+.book-note { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 760px) { .book-note { position: static; width: auto; height: auto; overflow: visible; } }
 .note-spark { display: none; }
 
 /* ---- Story Time!: the pages of the book are 9:16 Instagram Stories ---- */
@@ -92,8 +94,6 @@
 .page-thanks p { margin: 0; font-size: 5cqw; }
 .page-thanks .hand { font-size: 8cqw; }
 .brand-h { font-size: 15cqw !important; font-family: var(--chunk); font-weight: 400 !important; font-stretch: normal !important; line-height: 1 !important; }
-.book-count { margin: 0; padding: .3rem 1rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); font: 700 1rem/1.4 var(--sans); color: var(--ink); }
-.book-sample { margin: 0; font-size: .9rem; font-weight: 650; color: var(--ink); opacity: .75; }
 
 /* the big story */
 .story-view { width: min(560px, 94vw); max-width: none; max-height: 96svh; padding: 0; border: 3px solid var(--ink); border-radius: 28px; background: var(--world, var(--sun)); overflow: auto; overscroll-behavior: contain; }
@@ -169,10 +169,8 @@
 .book-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; width: 100%; }
 .book-stage .book { color: var(--ink); }
 .book-stage .round { box-shadow: 0 4px 0 #ffc414; border-color: #17161a; }
-.book-stage .book-note h3 { color: #fff4dc; }
-.book-stage .book-note .hand { color: #ffc414; }
-.book-stage .book-sample, .book-stage .note-spark { color: #fff4dc; opacity: .75; }
-.book-count { background: #ffc414; color: #17161a; }
+
+.book-stage .note-spark { color: #fff4dc; opacity: .75; }
 /* the collection tabs: the hand-written face, yellow on black; the open one is filled yellow */
 .mags .book-tab { background: transparent; color: #ffc414; border-color: #ffc414; box-shadow: none; font: 400 1.25rem/1 var(--hand); min-height: 44px; padding: .2rem 1.1rem; }
 .mags .book-tab:hover:not(:disabled) { box-shadow: none; background: rgb(255 196 20 / .14); }

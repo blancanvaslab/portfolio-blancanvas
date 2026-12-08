@@ -88,7 +88,11 @@
       return { dd, read, node: el('div', {}, el('dt', { text: label === 'Design Count' ? 'Design count' : label }), dd) };
     });
     const more = el('button', { type: 'button', class: 'tk-btn', text: p.button });
-    more.addEventListener('click', () => $('#posters').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }));
+    // each ticket opens its own catalog page (js/catalog.js): feed, instastory, web or everything
+    const page = BLAN.catalog.pages[{ feed: 'feed', story: 'instastory', web: 'web', all: 'all' }[p.category] || 'all'];
+    const target = page.path || `/work/${page.slug}`;
+    more.setAttribute('aria-label', `${p.button}: ${p.to}`);
+    more.addEventListener('click', () => (B.go ? B.go(target) : location.assign(target)));
     const t = el('article', { class: 'tkt', 'aria-label': `${p.from}: ${p.to}` },
       el('div', { class: 'tk-paper' },
         el('div', { class: 'tk-top' },
@@ -222,11 +226,9 @@
       else if (!nums.length) count = `Cover · ${N} ${N === 1 ? 'story' : 'stories'}`;
       else if (nums.length === 1) count = `Story ${nums[0]} of ${N}`;
       else count = `Stories ${nums[0]}–${nums[1]} of ${N}`;
+      // The visible caption row is gone; the live region still tells assistive tech which book and page is showing.
       note.replaceChildren(
-        el('h3', { text: `${c.brand}: ${c.project}` }),
-        el('p', { class: 'hand', text: c.industry }),
-        el('p', { class: 'book-count', text: count }),
-        c.sample ? el('p', { class: 'book-sample', text: 'Sample stories, not my own work' }) : '',
+        el('p', { class: 'sr', text: `${c.brand}: ${c.project}. ${count}.` }),
         el('p', { class: 'note-spark', text: 'Tap the middle of a story to see it big.' }));
       $$('.book-tab', tabs).forEach((t, i) => { t.classList.toggle('pill-ink', i === ci); t.setAttribute('aria-pressed', i === ci); });
     }

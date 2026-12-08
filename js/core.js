@@ -51,14 +51,33 @@
   }
 
   /* ---------- blinking: every pose that has a blink layer ---------- */
+  // Only while a blink layer is on screen and the tab is in front; it picks up again by itself when either changes.
+  const eyes = new Set();
+  let blinking = false;
   function blinkLoop() {
-    $$('.m-blink').forEach((n) => n.classList.add('shut'));
+    blinking = false;
+    if (document.hidden || !eyes.size) return;
+    blinking = true;
+    eyes.forEach((n) => n.classList.add('shut'));
     setTimeout(() => {
       $$('.m-blink').forEach((n) => n.classList.remove('shut'));
       setTimeout(blinkLoop, 1800 + Math.random() * 3200);
     }, 130);
   }
-  setTimeout(blinkLoop, 1500);
+  let waking = false;
+  const wake = () => {
+    if (blinking || waking) return;
+    waking = true;
+    setTimeout(() => { waking = false; blinkLoop(); }, 1500);
+  };
+  const watcher = new IntersectionObserver((list) => {
+    list.forEach((e) => { if (e.isIntersecting) eyes.add(e.target); else eyes.delete(e.target); });
+    wake();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  // the blink picture must be decoded before the first blink, or the eyes would flash empty
+  Promise.all($$('.m-blink').map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())))
+    .then(() => $$('.m-blink').forEach((n) => watcher.observe(n)));
 
   /* ---------- navigation: burger menu, section navigator, quick links ---------- */
   const scenes = $$('main > section');
@@ -105,12 +124,11 @@
     };
     if (wait) setTimeout(place, wait); else place();
   }
-  const menuLinks = scenes.map((s, i) => {
-    const { name, swatch } = s.dataset;
-    const [img, note] = BLAN.menu[s.id];
-    const a = el('a', { href: `#${s.id}` },
-      el('span', { class: 'frame-name' }, el('small', { text: pad(i + 1) }), el('b', { text: name })),
-      el('i', { class: img.includes('/mascot/') || img.includes('/folder-') ? 'frame-tile' : 'frame-tile bleed' }, el('img', { src: img, alt: '', loading: 'lazy', draggable: false }), el('em', { text: note })));
+  // one framed thumbnail in the menu: a place on the home page, or one of the catalog pages
+  const frame = ({ href, name, swatch, img, note, fit = false, extra = {} }) => {
+    const a = el('a', { href, ...extra },
+      el('span', { class: 'frame-name' }, el('small'), el('b', { text: name })),
+      el('i', { class: fit || img.includes('/mascot/') || img.includes('/folder-') ? 'frame-tile' : 'frame-tile bleed' }, el('img', { src: img, alt: '', loading: 'lazy', draggable: false }), el('em', { text: note })));
     a.style.setProperty('--sw', swatch);
     const show = () => {
       // The menu's accents take the colour of the place under the pointer.
@@ -122,12 +140,29 @@
     a.addEventListener('blur', () => outline(null));
     a.addEventListener('click', (e) => leaveTo(e, a.hash));
     const li = el('li', {}, a);
-    li.style.setProperty('--i', i);
     menuList.append(li);
+    return { a, li, show };
+  };
+  const menuLinks = scenes.map((s, i) => {
+    const { name, swatch } = s.dataset;
+    const [img, note] = BLAN.menu[s.id];
+    const f = frame({ href: `#${s.id}`, name, swatch, img, note });
     $('#footMap').append(el('li', {}, el('a', { href: `#${s.id}` },
       el('b', { class: 'stop-num', text: pad(i + 1), 'aria-hidden': 'true' }), el('span', { class: 'stop-name', text: name }))));
-    return { a, show };
+    return f;
   });
+  // The four catalog pages (js/catalog.js) sit right after The Design Deck, whose tickets lead to the same places.
+  const afterDeck = menuLinks[scenes.findIndex((s) => s.id === 'designdeck')];
+  if (BLAN.catalog && afterDeck) {
+    let anchor = afterDeck.li;
+    Object.values(BLAN.catalog.pages).forEach((page) => {
+      const f = frame({ href: page.path || `/work/${page.slug}`, name: page.label, swatch: page.color, img: page.menu[0], note: page.menu[1], fit: true, extra: { 'data-catalog': page.slug } });
+      anchor.after(f.li);
+      anchor = f.li;
+    });
+  }
+  // numbers and the order of the slide-in follow what is on screen
+  [...menuList.children].forEach((li, n) => { li.querySelector('small').textContent = pad(n + 1); li.style.setProperty('--i', n); });
   // The footer ruler marks where the pointer is, or which section has the keyboard.
   const ruler = $('.foot-ruler');
   const mark = (x, y) => {
@@ -274,6 +309,7 @@
     clearTimeout(quiet);
     quiet = setTimeout(() => bubble.classList.remove('show'), ms);
   }
+  const linesOf = (g) => (g.phone && matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)').matches ? g.phone : g.lines);
   function enter(id) {
     if (id === current) return;
     current = id;
@@ -283,7 +319,7 @@
     if (buddy.hidden) return;
     lineAt = 0;
     setHead(g.img);
-    say(g.lines[0]);
+    say(linesOf(g)[0]);
   }
   $('#buddyBtn').addEventListener('click', () => {
     const g = BLAN.guide[current];
@@ -296,9 +332,13 @@
       confetti(60, innerHeight - 80, 50);
       return;
     }
-    lineAt = (lineAt + 1) % g.lines.length;
-    setHead(g.img); say(g.lines[lineAt]);
+    lineAt = (lineAt + 1) % linesOf(g).length;
+    setHead(g.img); say(linesOf(g)[lineAt]);
   });
+
+  // on a small phone the bubble lies over the career cards: it leaves as soon as one is touched
+  $('#jobs')?.addEventListener('pointerdown', () => bubble.classList.remove('show'));
+  $('#chapters')?.addEventListener('pointerdown', () => bubble.classList.remove('show'));
 
   /* ---------- scroll bookkeeping ---------- */
   const scrollers = [];

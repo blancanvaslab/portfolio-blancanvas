@@ -14,6 +14,9 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const old = path.match(/^\/work\/feed(\/.*)?$/); // Feed Design moved: the same redirect as vercel.json
+    if (old) { res.writeHead(308, { location: encodeURI('/feed-design' + (old[1] || '').replace(/\/+$/, '')) }); res.end(); return; }
+    if (/^\/(work|feed-design)(\/|$)/.test(path)) path = '/index.html'; // the catalog pages are views of the one page (see vercel.json)
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     // Stay inside the project and never serve dot folders.

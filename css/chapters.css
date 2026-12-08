@@ -151,10 +151,13 @@ html.wc-locked { overflow: hidden; scrollbar-gutter: stable; }
   .wc-head .display { font-size: clamp(1.7rem, 8vh, 2.5rem); }
   .wc-head p { display: none; }
   .wc-ch { --ww: min(48vw, 62svh * 1.33); }
-  .wc-view-wrap, .wc-ch:nth-child(even) .wc-view-wrap { left: auto; right: 5vw; top: 54%; translate: 0 -50%; width: var(--ww); }
+  .wc-view-wrap, .wc-ch:nth-child(even) .wc-view-wrap { left: auto; right: 5vw; top: 54svh; translate: 0 -50%; width: var(--ww); }
   .wc-ch:nth-child(even) .wc-view-wrap { right: auto; left: 5vw; }
-  .wc-info, .wc-ch:nth-child(even) .wc-info { left: var(--gut); right: auto; top: 62%; translate: 0 -50%; width: min(40vw, 22rem); gap: .35rem; }
+  .wc-info, .wc-ch:nth-child(even) .wc-info { left: var(--gut); right: auto; top: 62svh; translate: 0 -50%; width: min(40vw, 22rem); gap: .35rem; }
   .wc-ch:nth-child(even) .wc-info { left: auto; right: var(--gut); }
+  .wc-slider .wc-ch:nth-child(even) .wc-info { left: var(--gut); right: auto; }
+  .wc-slider .wc-ch:nth-child(even) .wc-view-wrap { left: auto; right: 5vw; }
+  .wc-slider .wc-ctl { left: max(var(--gut), 84px); translate: none; width: 15rem; }
   .wc-num { display: none; }
   .wc-name { font-size: clamp(1.8rem, 9vh, 2.8rem); }
   .wc-desc { font-size: .82rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -167,15 +170,31 @@ html.wc-locked { overflow: hidden; scrollbar-gutter: stable; }
   .wc-view-wrap { width: min(50vw, calc(68svh * 1.6)); }
 }
 
+/* ---------- phones: one screen, turned with the arrows (js/chapters.js, "wc-slider") ---------- */
+.wc-ctl { display: none; }
+.chapters-world.wc-slider { height: auto; }
+.wc-slider .wc-pin { position: relative; top: auto; height: max(100svh, var(--wc-need, 0px)); touch-action: pan-y pinch-zoom; }
+/* centred and narrow enough that Blan, who waits in the bottom-left corner, never covers an arrow */
+.wc-slider .wc-ctl { position: absolute; z-index: 6; left: 50%; translate: -50% 0; top: var(--ctl-top, 80svh); display: flex; align-items: center; gap: .8rem; width: min(16rem, 100% - 11rem); color: var(--ink-ch); }
+.wc-arrow { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: none; color: inherit; font-size: 1.15rem; font-weight: 700; -webkit-tap-highlight-color: transparent; transition: opacity .2s, scale .15s; }
+.wc-arrow:active { scale: .92; }
+.wc-arrow[aria-disabled="true"] { opacity: .3; }
+.wc-track { position: relative; flex: 1; height: 8px; border-radius: 99px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.wc-track i { position: absolute; left: 0; top: -4px; bottom: -4px; width: calc(100% / var(--n)); border: 2px solid currentColor; border-radius: 99px; background: var(--ac-ch); transform: translateX(calc(var(--p, 0) * 100%)); }
+/* the website preview stays one screen tall even when the stage had to grow */
+.wc-slider .wc-preview { bottom: auto; height: 100svh; }
+.wc-slider .wc-actions { bottom: auto; top: calc(100svh - 1.2rem); translate: -50% -100%; }
+
 /* ---------- reduced motion: the chapters are simply stacked, one screen each ---------- */
 @media (prefers-reduced-motion: reduce) {
   .chapters-world { height: auto; }
-  .wc-pin { position: relative; height: auto; overflow: visible; display: flex; flex-direction: column; }
-  .wc-head { order: -1; }
-  .wc-stack { position: static; }
-  .wc-ch { position: relative; inset: auto; min-height: 100svh; transform: none; background: var(--bg); visibility: visible; transition: none; }
+  /* (not on phones: there the slider above stays, and simply switches without gliding) */
+  .chapters-world:not(.wc-slider) .wc-pin { position: relative; height: auto; overflow: visible; display: flex; flex-direction: column; }
+  .chapters-world:not(.wc-slider) .wc-head { order: -1; }
+  .chapters-world:not(.wc-slider) .wc-stack { position: static; }
+  .chapters-world:not(.wc-slider) .wc-ch { position: relative; inset: auto; min-height: 100svh; transform: none; background: var(--bg); visibility: visible; transition: none; }
   .wc-ch *, .wc-ch.is-in * { transition: none !important; }
-  .wc-head { position: relative; padding: 5rem var(--gut) 0; left: auto; top: auto; max-width: none; }
+  .chapters-world:not(.wc-slider) .wc-head { position: relative; padding: 5rem var(--gut) 0; left: auto; top: auto; max-width: none; }
   .wc-preview, .wc-preview.open { transition: none; }
   .wc-pwin, .wc-actions .wc-btn { transition: none; animation: none; }
 }

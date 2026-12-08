@@ -1,35 +1,42 @@
-/* Loading screen: an arcade cabinet. Real progress over the art the first scenes need drives a little
-   game: pixel Blan runs and collects one item per section, then "Press start" zooms into the screen. */
+/* Loading screen: an arcade cabinet, played as one short intro with a fixed length: 3 s on desktop, 2 s on
+   phones. The length counts from the first frame that is really on screen to the moment the overlay is gone,
+   and it is never cut short because the hero got ready early, nor stretched because something is late.
+   The hero loads in parallel behind it; when the intro ends the page opens without waiting for anything else. */
 (() => {
   const loader = document.getElementById('loader');
   const byId = (id) => document.getElementById(id);
-  const machine = byId('machine'), crt = byId('crt'), stage = byId('stage'), runner = byId('runner');
-  const startBtn = byId('startBtn'), pop = byId('pop');
+  const body = document.body;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = matchMedia('(max-width: 760px)').matches; // decided once; resizing later never restarts anything
 
-  const loaderArt = {
-    lockers: 'assets/loader/lockers.webp',
-    cabinet: 'assets/loader/cabinet.webp',
-    pencil: 'assets/loader/pencil.webp',
-    tube: 'assets/loader/tube.webp',
-    cap: 'assets/loader/cap.webp',
-    plane: 'assets/loader/plane.webp',
-    pad: 'assets/loader/pad.webp',
-    bolt: 'assets/loader/bolt.webp',
-    runner: 'assets/loader/runner.png'
+  const behind = () => [...body.children].filter((n) => n !== loader && n.tagName !== 'SCRIPT');
+  const release = () => {
+    behind().forEach((n) => { n.inert = false; });
+    body.classList.remove('loading');
+    body.classList.add('ready');
   };
 
-  const ART = [
-    ...Object.values(loaderArt),
-    'https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp',
-    ...['jeans', 'blink', 'wave', 'wave-b', 'invite', 'think', 'wow', 'jump', 'paint'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-mascot-${n}.webp`),
-    'https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp',
-    ...['pencil', 'tube', 'scissors', 'brush', 'swatches', 'splat'].map((n) => `https://img.adhityaalba.com/blancanvas/assets-tools-${n}.webp`),
-    ...Array.from({ length: 9 }, (_, i) => `https://img.adhityaalba.com/blancanvas/assets-stickers-s${i + 1}.webp`),
-    'https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-feed.webp'
-  ];
+  // Back/forward, restored pages and the catalog pages (/work/...): no intro, go straight to the page.
+  const nav = performance.getEntriesByType?.('navigation')?.[0];
+  if ((nav && nav.type === 'back_forward') || document.documentElement.classList.contains('is-catalog')) {
+    release();
+    loader.remove();
+    return;
+  }
+
+  const machine = byId('machine'), crt = byId('crt'), stage = byId('stage'), runner = byId('runner');
+  const startBtn = byId('startBtn'), pop = byId('pop');
+
+  const DURATION = phone ? 2000 : 3000;   // first visible frame -> overlay gone
+  const EXIT = calm ? 150 : 350;          // the last stretch: transition into the hero
+  const REVEAL = calm ? 0 : 200;          // when inside the exit the page itself is handed over
+  const ART_WAIT = 350;                   // longest we wait for the loader's own art before using the CSS stand-in
 
   /* ---------- the game: one thing to collect for each place waiting inside ---------- */
+  const loaderArt = {
+    pencil: 'assets/loader/pencil.webp', cap: 'assets/loader/cap.webp', plane: 'assets/loader/plane.webp',
+    bolt: 'assets/loader/bolt.webp', pad: 'assets/loader/pad.webp'
+  };
   const make = (tag, parent) => parent.appendChild(document.createElement(tag));
   const levels = [
     ['Work', 'pencil', 0.16], ['About', 'cap', 0.34], ['Story', 'plane', 0.52], ['Price', 'bolt', 0.7], ['Contact', 'pad', 0.88]
@@ -43,23 +50,14 @@
   });
   const blocks = Array.from({ length: 20 }, () => make('i', byId('bar')));
 
-  let done = 0;
-  const total = ART.length + 1;
-  const tick = () => { done++; };
-  ART.forEach((src) => { const i = new Image(); i.onload = i.onerror = tick; i.src = src; });
-  (document.fonts?.ready || Promise.resolve()).then(tick);
-
   function jump() {
     runner.classList.remove('jump'); void runner.offsetWidth; runner.classList.add('jump');
   }
 
+  // The bar and the collected items follow the intro's own clock. They are animation, not a download count.
   function progress(p) {
-    const pct = Math.floor(p * 100);
-    byId('loadNum').textContent = String(pct).padStart(3, '0');
-    byId('stampNum').textContent = `${pct}%`;
-    loader.dataset.progress = pct;
+    let got = 0;
     blocks.forEach((b, i) => b.classList.toggle('on', p >= (i + 1) / blocks.length));
-    // each item slides toward Blan and arrives exactly when its share has loaded
     const reach = stage.clientWidth, meet = runner.offsetLeft + runner.offsetWidth * 0.55;
     for (const level of levels) {
       if (!level.got && p >= level.at) {
@@ -70,64 +68,109 @@
         pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show');
         if (p < 1) jump();
       }
+      if (level.got) got++;
       const x = meet + Math.max(0, level.at - p) * reach * 3.4 - level.item.offsetWidth / 2;
       level.item.style.translate = `${x.toFixed(1)}px 0`;
     }
+    byId('loadNum').textContent = byId('stampNum').textContent = `${got}/${levels.length}`;
   }
 
-  const started = performance.now();
-  const MIN = calm ? 200 : 2200, MAX = 5000; // about four seconds in all; never trap a visitor behind a slow file
-  const LINGER = 700;                        // how long "Press start" waits before starting by itself
-  let shown = 0, ready = false, leaving = false, auto;
+  /* ---------- one controller: every timer lives here, and closing can only happen once ---------- */
+  let began = false, leaving = false, closed = false, raf = 0, t0 = 0;
+  const timers = [];
+  const later = (fn, ms) => { timers.push(setTimeout(fn, Math.max(0, ms))); };
 
-  const behind = () => [...document.body.children].filter((n) => n !== loader && n.tagName !== 'SCRIPT');
-  document.addEventListener('DOMContentLoaded', () => { if (!leaving) behind().forEach((n) => { n.inert = true; }); });
+  function teardown() {
+    timers.forEach(clearTimeout);
+    cancelAnimationFrame(raf);
+    removeEventListener('keydown', keys, true);
+    document.removeEventListener('DOMContentLoaded', lockBehind);
+  }
+
+  function lockBehind() { if (!closed) behind().forEach((n) => { n.inert = true; }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lockBehind, { once: true });
+  else lockBehind();
 
   function reveal() {
-    behind().forEach((n) => { n.inert = false; });
-    document.body.classList.remove('loading');
-    document.body.classList.add('ready');
+    if (closed) return;
+    closed = true;
+    release();                      // scroll, focus and clicks work from here; the overlay only fades
     loader.classList.add('done');
-    removeEventListener('keydown', keys, true);
-    setTimeout(() => loader.remove(), calm ? 0 : 600);
   }
 
-  // Zoom until the screen fills the window, then hand over to the page.
-  function start() {
+  function remove(reason) {
+    teardown();
+    reveal();
+    loader.remove();
+    performance.mark('loader-end', { detail: { reason, ms: Math.round(performance.now() - t0) } });
+  }
+
+  // The closing transition: zoom into the screen, hand the page over, fade away. Safe to call repeatedly.
+  function close(reason, exit = EXIT, handover = REVEAL) {
     if (leaving) return;
     leaving = true;
-    clearTimeout(auto);
-    if (calm) { reveal(); return; }
-    const screen = crt.getBoundingClientRect(), box = machine.getBoundingClientRect();
-    const cx = screen.left + screen.width / 2, cy = screen.top + screen.height / 2;
-    const scale = Math.max(innerWidth / screen.width, innerHeight / screen.height) * 1.15;
-    machine.style.transformOrigin = `${cx - box.left}px ${cy - box.top}px`;
-    machine.style.transform = `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${scale})`;
-    loader.classList.add('jump');
-    setTimeout(reveal, 760);
-  }
-
-  function finish() {
-    if (ready) return;
-    ready = true;
+    cancelAnimationFrame(raf);
     progress(1);
-    loader.classList.add('composed');
-    byId('startLabel').textContent = 'Press start';
-    if (calm) { start(); return; }
-    jump();
-    auto = setTimeout(start, LINGER);
+    if (!calm) {
+      const screen = crt.getBoundingClientRect(), box = machine.getBoundingClientRect();
+      const cx = screen.left + screen.width / 2, cy = screen.top + screen.height / 2;
+      const scale = Math.max(innerWidth / screen.width, innerHeight / screen.height) * 1.15;
+      machine.style.transformOrigin = `${cx - box.left}px ${cy - box.top}px`;
+      machine.style.transform = `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${scale})`;
+      loader.classList.add('jump');
+    }
+    later(reveal, handover);
+    later(() => remove(reason), exit);
   }
 
-  /* ---------- the controls really work: jump while loading, start when ready ---------- */
-  function play() {
-    if (ready) start();
-    else jump();
+  function begin(now) {
+    if (began) return;
+    began = true;
+    t0 = now ?? performance.now();
+    performance.mark('loader-start');
+    // every beat is placed from this one moment, so a late asset or slow frame never restarts the clock
+    later(() => close('time'), DURATION - EXIT - (performance.now() - t0));
+    const frame = (n) => {
+      if (leaving) return;
+      progress(Math.min(1, (n - t0) / (DURATION - EXIT)));
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
   }
+
+  /* ---------- the opening frame: wait briefly for the loader's own art, then play with what we have ---------- */
+  const art = ['assets/loader/cabinet.webp', 'assets/loader/lockers.webp', 'assets/loader/runner.png'];
+  const fetched = art.map((src) => new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(true);
+    img.onerror = () => ok(false);
+    img.src = src;
+    if (img.complete && img.naturalWidth) ok(true);
+  }));
+  const cabinet = fetched[0];
+  progress(0);
+  Promise.race([
+    Promise.all(fetched),
+    new Promise((ok) => setTimeout(ok, ART_WAIT))
+  ]).then(async () => {
+    if (closed) return;
+    // cabinet art not here yet (late or failed): play with the CSS cabinet, and let the art in if it arrives
+    const hasCabinet = await Promise.race([cabinet, Promise.resolve(false)]);
+    if (!hasCabinet) {
+      loader.classList.add('noart');
+      cabinet.then((ok) => { if (ok) loader.classList.remove('noart'); });
+    }
+    loader.classList.add('live');
+    // the clock starts on the first frame that is actually presented; a hidden tab falls back to a timer
+    requestAnimationFrame(() => requestAnimationFrame((n) => begin(n)));
+    later(() => begin(), 120);
+  });
+
+  /* ---------- the controls really work: jump on touch, leave early on Escape ---------- */
   loader.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.crt, .deck span, .deck i')) play();
+    if (e.target.closest('.crt, .deck span, .deck i')) jump();
   });
   startBtn.addEventListener('click', () => {
-    if (ready) { start(); return; }
     jump();
     startBtn.classList.remove('nope'); void startBtn.offsetWidth; startBtn.classList.add('nope');
   });
@@ -135,25 +178,7 @@
     if (![' ', 'Enter', 'ArrowUp', 'Escape'].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     if (e.repeat) return;
-    if (e.key === 'Escape') { finish(); start(); } else play();
+    if (e.key === 'Escape') { began = true; t0 = t0 || performance.now(); close('skip', 200, 100); } else jump();
   }
   addEventListener('keydown', keys, true);
-
-  let before = started;
-  function frame(now) {
-    if (!loader.isConnected || ready) return;
-    // A frame's timestamp can be a shade earlier than `started`, so never count below zero.
-    const t = Math.max(0, now - started);
-    // The count follows real progress, but never runs faster than the minimum show time.
-    // Easing is by elapsed time, so a slow device that draws fewer frames keeps the same pace.
-    const goal = Math.min(done / total, t / MIN);
-    shown += (goal - shown) * (1 - 0.84 ** (Math.max(0, now - before) / 16.7));
-    before = now;
-    progress(Math.min(0.99, shown));
-    if ((done >= total && t >= MIN && shown > 0.975) || t > MAX) finish();
-    else requestAnimationFrame(frame);
-  }
-  progress(0);
-  requestAnimationFrame(frame);
-  setTimeout(finish, MAX + 500); // covers background tabs, where animation frames pause
 })();

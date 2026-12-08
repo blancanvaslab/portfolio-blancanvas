@@ -135,15 +135,22 @@ body.loading { overflow: hidden; }
 .start.nope { animation: nope .35s; }
 @keyframes nope { 25% { translate: -1.500cqw 0; } 75% { translate: 1.500cqw 0; } }
 
+/* ---------- opening frame: nothing plays until the first frame is really ready ---------- */
+.loader:not(.live) .hall { visibility: hidden; }
+.loader:not(.live) * { animation-play-state: paused !important; }
+/* if the cabinet art is late or fails, a plain CSS cabinet stands in so the scene still reads */
+.noart .cab-art { visibility: hidden; }
+.noart .cab { background: var(--a-ink); border-radius: 5cqw 5cqw 1cqw 1cqw; }
+
 /* ---------- press start: into the screen ---------- */
 .flash { position: absolute; inset: 0; background: var(--a-paper); opacity: 0; pointer-events: none; }
-.arc-machine { transition: transform .8s cubic-bezier(.65, 0, .85, .35); }
-.jump .slaps { opacity: 0; transition: opacity .35s; }
+.arc-machine { transition: transform .35s cubic-bezier(.65, 0, .85, .35); }
+.jump .slaps { opacity: 0; transition: opacity .15s; }
 .jump .game-ready { animation: none; }
 .jump .game-ready > * { opacity: 0; transition: opacity .2s; }
-.jump .game-ready { background: var(--a-paper); transition: background-color .45s .1s; }
-.jump .flash { opacity: 1; transition: opacity .35s ease-in .45s; }
-.loader.done { opacity: 0; pointer-events: none; transition: opacity .55s; }
+.jump .game-ready { background: var(--a-paper); transition: background-color .15s .05s; }
+.jump .flash { opacity: 1; transition: opacity .15s ease-in .12s; }
+.loader.done { opacity: 0; pointer-events: none; transition: opacity .15s; }
 
 /* ---------- screens that are not wide ---------- */
 @media (orientation: portrait) {
@@ -165,6 +172,13 @@ body.loading { overflow: hidden; }
 /* phones held sideways: crop more of the cabinet so the screen stays readable */
 @media (orientation: landscape) and (max-height: 520px) {
   .arc-machine { --cw: min(84svh, 80vw); }
+}
+/* phones get a 2 s intro, so its own beats arrive sooner rather than being cut off */
+@media (max-width: 760px) {
+  .cab { animation-duration: .5s; }
+  .marquee span { animation-duration: .6s; animation-delay: .5s; }
+  .marquee span + span { animation-delay: 1.1s; }
+  .game { animation-duration: .35s; animation-delay: .45s; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loader * { animation: none !important; transition: none !important; }

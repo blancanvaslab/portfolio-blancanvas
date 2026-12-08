@@ -38,10 +38,25 @@
   });
 
   /* ---------- Blan: one voice, a few poses ---------- */
-  ['wave', 'wave-b', 'invite'].forEach((name) => { new Image().src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`; });
+  // Poses with smaller copies pick one by srcset, the rest are small already and come straight from the CDN.
+  const CDN = 'https://img.adhityaalba.com/blancanvas/assets-mascot-';
+  const POSES = {
+    jeans: { srcset: `assets/hero/blan-380.webp 380w, assets/hero/blan-560.webp 560w, assets/hero/blan-680.webp 680w, ${CDN}jeans.webp 941w`, sizes: base.sizes },
+    invite: { srcset: `assets/hero/invite-418.webp 418w, assets/hero/invite-616.webp 616w, assets/hero/invite-747.webp 747w, ${CDN}invite.webp 1034w`,
+      sizes: '(max-width: 480px) calc((100vw - 224px) * 1.1), (max-width: 1100px) 220px, min(19.5vw, 500px)' }
+  };
+  const poseImage = (img, name) => {
+    const set = POSES[name];
+    if (set) { img.sizes = set.sizes; img.srcset = set.srcset; } else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
+    img.src = `${CDN}${name}.webp`;
+    return img;
+  };
+  // Warm the other poses once the page is idle, so they never compete with the first screen.
+  const warm = () => ['wave', 'wave-b', 'invite'].forEach((name) => poseImage(new Image(), name));
+  if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 2500);
   const pose = (name) => {
     if ((blan.dataset.pose || 'jeans') === name) return;
-    base.src = `https://img.adhityaalba.com/blancanvas/assets-mascot-${name}.webp`;
+    poseImage(base, name);
     blan.dataset.pose = name;
     blink.hidden = name !== 'jeans';
   };
@@ -219,4 +234,10 @@
     view.style.setProperty('--vy', `${(j * -10).toFixed(1)}px`);
   });
   hero.addEventListener('pointerleave', () => hero.classList.remove('tracking'));
+
+  /* ---------- out of sight, nothing runs: the endless loops pause with the hero or the tab ---------- */
+  let inView = true;
+  const rest = () => hero.classList.toggle('idle', !inView || document.hidden);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; rest(); }, { threshold: 0 }).observe(hero);
+  document.addEventListener('visibilitychange', rest);
 })();

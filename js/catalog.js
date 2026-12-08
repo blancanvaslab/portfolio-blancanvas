@@ -1,0 +1,410 @@
+/* THE CATALOG: the portfolio pages  /feed-design  /work/instastory  /work/web  /work/all
+   One router and one set of views, drawn from BLAN.catalog (js/content.js):
+     catalog  ->  the projects               /feed-design                          /work/web
+     folder   ->  every file in a project    /feed-design/slow-mornings            /work/web/pigogo
+     file     ->  one file, large            /feed-design/slow-mornings/overview   /work/web/pigogo/homepage
+   A page with `look: 'slab'` in BLAN.catalog is drawn by js/archive.js; the others keep the folder views below.
+   The home page, the Design Deck and the menu stay where they are. The sections of the home page are hidden while a catalog page is open (html.is-catalog),
+   and "Let's Make Something" and the footer are the very same elements, so they are never copied.
+   History: every view is a real address, so a direct link, a refresh and Back / Forward all work. The scroll position of each entry is kept in history.state.
+   Every change of page, forwards (go) or through the history (popstate), is covered by the loading screen of js/transition.js; a jump to
+   a place on the same page, a direct link and a refresh are not. */
+(() => {
+  const B = window.Blancanvas;
+  const C = window.BLAN && BLAN.catalog;
+  const root = document.getElementById('catalog');
+  if (!B || !C || !root) return;
+  const { el, calm } = B;
+  const html = document.documentElement;
+  const HOME_TITLE = document.title;
+  const pages = C.pages, projects = C.projects;
+  const pageOf = (p) => pages[C.categories[p.category]];
+  const fileCount = (p) => `${p.files.length} ${p.files.length === 1 ? 'file' : 'files'}`;
+
+  /* ---------- addresses ---------- */
+  const pagePath = (page) => page.path || `/work/${page.slug}`;
+  const projectPath = (page, p) => `${pagePath(page)}/${p.slug}`;
+  const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;
+  const isWork = (path) => /^\/(work|feed-design)(\/|$)/.test(path);
+  const projectsOf = (page) => (page.slug === 'all' ? projects : projects.filter((p) => pages[C.categories[p.category]] === page));
+
+  function resolve(path) {
+    const clean = path.replace(/\/+$/, '');
+    // a page with an address of its own (/feed-design) is read as if it were /work/<slug>
+    const own = Object.values(pages).find((p) => p.path && (clean === p.path || clean.startsWith(`${p.path}/`)));
+    const m = (own ? `/work/${own.slug}${clean.slice(own.path.length)}` : clean).match(/^\/work(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/);
+    if (!m) return { redirect: own ? own.path : pagePath(pages.all) };
+    const page = pages[m[1] || 'all'];
+    if (!page) return { redirect: pagePath(pages.all) };
+    if (!m[1]) return { redirect: pagePath(page) };
+    if (page.path && !own) return { redirect: page.path + clean.slice(`/work/${page.slug}`.length) };   // an old address: same project, same file
+    if (!m[2]) return { view: 'catalog', page };
+    const project = projectsOf(page).find((p) => p.slug === m[2]);
+    if (!project) return { redirect: pagePath(page) };
+    if (!m[3]) return { view: 'folder', page, project };
+    const file = project.files.find((f) => f.id === m[3]);
+    if (!file) return { redirect: projectPath(page, project) };
+    return { view: 'file', page, project, file };
+  }
+
+  // one name per page, so a slash, an old address or index.html is never mistaken for a move to somewhere else
+  const pageAt = (path) => {
+    if (!isWork(path)) return path === '/index.html' ? '/' : path;
+    return resolve(path).redirect || path.replace(/\/+$/, '');
+  };
+
+  /* ---------- the counter: every digit is a drum of numbers that rolls once, then stops ---------- */
+  function counter(n) {
+    const text = String(n);
+    const drums = [...text].map((d, k) => {
+      const col = el('span', { class: 'odo-col' }, ...Array.from({ length: 20 }, (_, i) => el('i', { text: String(i % 10) })));
+      col.style.setProperty('--to', String(10 + +d));
+      col.style.setProperty('--k', String(k));
+      return el('span', { class: 'odo-win' }, col);
+    });
+    const wrap = el('p', { class: 'cat-count' },
+      el('span', { class: 'sr', text: `${n} ${n === 1 ? 'project' : 'projects'}` }),
+      el('span', { class: 'odo', 'aria-hidden': 'true' }, ...drums),
+      el('span', { class: 'cat-count-label', 'aria-hidden': 'true', text: n === 1 ? 'project' : 'projects' }));
+    return wrap;
+  }
+  const roll = (wrap, still) => {
+    if (still || calm.matches) { wrap.classList.add('rolled', 'still'); return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('rolled')));
+  };
+
+  /* ---------- the folders ---------- */
+  function folder(project, ctx, i) {
+    const own = pageOf(project);
+    const cover = project.files.find((f) => f.id === project.cover) || project.files[0];
+    const sheets = [cover, ...project.files.filter((f) => f !== cover)].slice(0, 3);
+    const a = el('a', { class: `fold fold-${project.category}`, href: projectPath(ctx, project) },
+      el('span', { class: 'fold-back', 'aria-hidden': 'true' }),
+      el('span', { class: 'fold-sheets', 'aria-hidden': 'true' },
+        ...sheets.map((f, k) => el('img', { class: `sheet sheet-${k + 1}`, src: f.thumb, alt: '', width: f.width, height: f.height, loading: i < 6 && k === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: false }))),
+      el('span', { class: 'fold-front' },
+        el('span', { class: 'fold-pocket' },
+          el('span', { class: 'fold-cat', text: own.label }),
+          el('strong', { class: 'fold-name', text: project.title }),
+          el('span', { class: 'fold-foot' },
+            el('span', { class: 'fold-files', text: fileCount(project) }),
+            el('span', { class: 'fold-open', 'aria-hidden': 'true', text: '↗' })))));
+    a.style.setProperty('--fc', own.color);
+    a.style.setProperty('--fi', own.ink);
+    a.style.setProperty('--i', String(Math.min(i, 8)));
+    return a;
+  }
+
+  function catalogView(page) {
+    const list = projectsOf(page);
+    const count = counter(list.length);
+    const head = el('header', { class: 'cat-head' },
+      el('p', { class: 'cat-eyebrow' }, el('i', { 'aria-hidden': 'true' }), `${page.group} · ${page.label}`),
+      el('h1', { class: 'display cat-title', tabindex: '-1', text: page.headline }),
+      el('p', { class: 'cat-lead', text: page.body }),
+      count);
+    const view = el('div', { class: 'cat-view cat-page', 'data-page': page.slug },
+      head,
+      el('ul', { class: 'folds', 'aria-label': `${page.label} projects` }, ...list.map((p, i) => el('li', {}, folder(p, page, i)))));
+    view.querySelector('.folds').dataset.cols = String(page.cols);
+    return { view, count };
+  }
+
+  /* ---------- a folder opened: the gallery ---------- */
+  const backLink = (label, path) => el('a', { class: 'cat-back', href: path, 'data-back': path }, el('span', { 'aria-hidden': 'true', text: '←' }), ` ${label}`);
+  const CARD_W = { feed: 440, story: 300, web: 720 };           // the widest a card gets, so a folder with one file is not stretched
+  const COLS = { feed: [3, 2, 1], story: [4, 3, 2], web: [2, 1, 1] };  // desktop, tablet, phone
+
+  function card(project, ctx, f, i, cols) {
+    const big = f.width;
+    const tw = f.tw || 560;
+    const img = el('img', { src: f.thumb, alt: f.alt, width: f.width, height: f.height, loading: i < 4 ? 'eager' : 'lazy', decoding: 'async', draggable: false });
+    img.srcset = `${f.thumb} ${tw}w, ${f.asset} ${big}w`;
+    img.sizes = `(max-width: 640px) ${Math.round(100 / cols[2])}vw, (max-width: 1100px) ${Math.round(100 / cols[1])}vw, ${Math.round(100 / cols[0])}vw`;
+    const a = el('a', { class: 'gcard', href: filePath(ctx, project, f), 'aria-label': `${f.title}. ${f.format}. Open` },
+      img,
+      el('span', { class: 'gc-ov', 'aria-hidden': 'true' },
+        el('span', { class: 'gc-text' }, el('b', { text: f.title }), el('small', { text: f.format })),
+        el('span', { class: 'gc-go', text: '↗' })),
+      el('span', { class: 'gc-badge', 'aria-hidden': 'true', text: '↗' }));
+    a.style.aspectRatio = `${f.width} / ${f.height}`;
+    if (f.width / f.height < 0.4) a.classList.add('is-tall');
+    a.style.setProperty('--i', String(Math.min(i, 8)));
+    return a;
+  }
+
+  function folderView(ctx, project) {
+    const own = pageOf(project);
+    const cols = COLS[project.category];
+    const n = project.files.length;
+    const gallery = el('ul', { class: 'gallery', 'aria-label': `${project.title}: ${fileCount(project)}` },
+      ...project.files.map((f, i) => el('li', { class: 'gc-item' }, card(project, ctx, f, i, cols))));
+    gallery.style.setProperty('--cols', String(Math.min(cols[0], n)));
+    gallery.style.setProperty('--cols-t', String(Math.min(cols[1], n)));
+    gallery.style.setProperty('--cols-m', String(Math.min(cols[2], n)));
+    gallery.style.setProperty('--cw', `${CARD_W[project.category]}px`);
+    const view = el('div', { class: 'cat-view cat-folder' },
+      backLink(`Back to ${ctx.label}`, pagePath(ctx)),
+      el('header', { class: 'cf-head' },
+        el('p', { class: 'cf-cat' }, el('i', { 'aria-hidden': 'true' }), own.label),
+        el('h1', { class: 'display cf-title', tabindex: '-1', text: project.title }),
+        el('p', { class: 'cf-desc', text: project.description }),
+        el('ul', { class: 'cf-meta' },
+          el('li', {}, el('b', { text: String(n) }), n === 1 ? ' file' : ' files'),
+          project.year ? el('li', { text: String(project.year) }) : '',
+          project.sample ? el('li', { class: 'cf-sample', text: 'Concept sample' }) : '',
+          project.live ? el('li', {}, el('a', { href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('span', { 'aria-hidden': 'true', text: '↗' }))) : '')),
+      gallery);
+    view.style.setProperty('--fc', own.color);
+    view.style.setProperty('--fi', own.ink);
+    return { view };
+  }
+
+  /* ---------- one file, large ---------- */
+  function fileView(ctx, project, file) {
+    const own = pageOf(project);
+    const n = project.files.length, at = project.files.indexOf(file);
+    const ratio = file.width / file.height;
+    const img = el('img', { class: 'cd-img', src: file.thumb, alt: file.alt, width: file.width, height: file.height, decoding: 'async', draggable: false });
+    // the small copy is there at once; the large one takes its place as soon as it has arrived
+    const big = new Image();
+    big.decoding = 'async';
+    big.onload = () => { if (img.isConnected) img.src = file.asset; };
+    big.src = file.asset;
+    const art = el('figure', { class: 'cd-art' }, img);
+    art.style.setProperty('--ar', String(ratio));
+    art.classList.toggle('is-tall', ratio < 0.4);
+    const step = (d) => el('a', { class: 'pill cd-step', href: filePath(ctx, project, project.files[at + d]), 'data-step': 'replace', rel: d < 0 ? 'prev' : 'next' },
+      d < 0 ? el('span', { 'aria-hidden': 'true', text: '←' }) : '', d < 0 ? ' Previous' : 'Next ', d > 0 ? el('span', { 'aria-hidden': 'true', text: '→' }) : '');
+    const dead = (d) => el('span', { class: 'pill cd-step is-off', 'aria-disabled': 'true' }, d < 0 ? '← Previous' : 'Next →');
+    const prev = at > 0 ? step(-1) : dead(-1), next = at < n - 1 ? step(1) : dead(1);
+    const notes = project.notes ? el('dl', { class: 'cd-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '';
+    const view = el('div', { class: 'cat-view cat-file' },
+      el('div', { class: 'cd-bar' },
+        backLink(`Back to ${project.title}`, projectPath(ctx, project)),
+        n > 1 ? el('p', { class: 'cd-pos', 'aria-label': `File ${at + 1} of ${n}` }, el('b', { text: String(at + 1) }), ` / ${n}`) : ''),
+      el('div', { class: 'cd-grid' },
+        art,
+        el('div', { class: 'cd-info' },
+          el('p', { class: 'cf-cat' }, el('i', { 'aria-hidden': 'true' }), `${own.label} · ${project.title}`),
+          el('h1', { class: 'display cd-title', tabindex: '-1', text: file.title }),
+          el('p', { class: 'cd-format', text: file.format }),
+          el('p', { class: 'cd-desc', text: project.description }),
+          notes,
+          project.sample ? el('p', { class: 'cd-sample', text: 'Concept sample, not a client project.' }) : '',
+          project.live ? el('a', { class: 'cd-live', href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('span', { 'aria-hidden': 'true', text: '↗' })) : '',
+          n > 1 ? el('nav', { class: 'cd-nav', 'aria-label': 'Files in this folder' }, prev, next) : '')));
+    view.style.setProperty('--fc', own.color);
+    view.style.setProperty('--fi', own.ink);
+    view.dataset.step = JSON.stringify([at > 0 ? filePath(ctx, project, project.files[at - 1]) : '', at < n - 1 ? filePath(ctx, project, project.files[at + 1]) : '']);
+    return { view };
+  }
+
+  /* ---------- the router ---------- */
+  const stateAt = () => (history.state && typeof history.state === 'object' ? history.state : {});
+  const jump = (y) => {
+    if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true });
+    else scrollTo({ top: y, behavior: 'instant' });
+  };
+  /* While the catalog is in play the router alone puts the page where it belongs. ScrollTrigger (js/motion.js) remembers its own copy of
+     history.scrollRestoration and writes it back on every refresh, so it has to be told too; otherwise the browser restores the position
+     a second time, with an animation that swallows the visitor's first scroll. */
+  const restoration = (mode) => {
+    history.scrollRestoration = mode;
+    if (window.lenis) window.ScrollTrigger?.clearScrollMemory(mode);
+  };
+  // each catalog entry gets a key, so the position it was left at is known again after Back or Forward
+  const left = new Map();
+  const newKey = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  let drawnKey;                            // the history entry whose page is on screen
+  let here = pageAt(location.pathname);    // the page of the last navigation
+  const skip = document.querySelector('.skip');
+  const skipHome = skip && { href: skip.getAttribute('href'), text: skip.textContent };
+  const menu = document.getElementById('menu');
+  // canonical address and the sharing details follow the view
+  const SITE = 'https://www.blancanvas.id';
+  const metas = ['link[rel="canonical"]', 'meta[property="og:url"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="description"]']
+    .map((q) => { const n = document.head.querySelector(q); return n && { n, key: n.tagName === 'LINK' ? 'href' : 'content' }; });
+  const homeMeta = metas.map((m) => m && m.n.getAttribute(m.key));
+  const describe = (values) => metas.forEach((m, i) => { if (m) m.n.setAttribute(m.key, values[i]); });
+
+  const settle = () => {
+    window.lenis?.resize();
+    window.ScrollTrigger?.refresh();
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  /* draws the page of an address; returns what is still to be done once the loading screen has lifted */
+  function show(url, { y = 0, popped = false, first = false, focus = '' } = {}) {
+    if (!isWork(url.pathname)) return leave(url, popped ? y : undefined);
+    y = y || 0;
+    let r = resolve(url.pathname);
+    if (r.redirect) { history.replaceState(stateAt(), '', r.redirect); r = resolve(r.redirect); }
+    const entering = !html.classList.contains('is-catalog');
+    root.querySelector('dialog[open]')?.close();   // an open "View larger" must let go of the page before it is replaced
+    const slab = r.page.look === 'slab' && B.archive;
+    html.classList.add('is-catalog');
+    html.classList.toggle('is-slab', !!slab);
+    restoration('manual');
+    if (skip) { skip.setAttribute('href', '#catalog'); skip.textContent = slab ? 'Skip to the work' : 'Skip to the folders'; }
+    const paths = { page: pagePath(r.page), project: (p) => projectPath(r.page, p), file: (p, f) => filePath(r.page, p, f) };
+    const built = slab ? B.archive.view(r, projectsOf(r.page), paths)
+      : r.view === 'catalog' ? catalogView(r.page) : r.view === 'folder' ? folderView(r.page, r.project) : fileView(r.page, r.project, r.file);
+    if (slab) B.archive.nav(r, paths); else B.archive?.nav(null);
+    built.view.classList.add(`kind-${r.view}`);
+    built.view.classList.add('no-anim');   // it is already in place when it comes into view
+    root.replaceChildren(built.view);
+    root.dataset.view = r.view;
+    document.title = r.view === 'catalog' ? `${r.page.label} · Blancanvas`
+      : r.view === 'folder' ? `${r.project.title} · ${r.page.label} · Blancanvas` : `${r.file.title} · ${r.project.title} · Blancanvas`;
+    const about = r.view === 'catalog' ? r.page.body : r.project.description;
+    const address = SITE + (r.view === 'catalog' ? pagePath(r.page) : r.view === 'folder' ? projectPath(r.page, r.project) : filePath(r.page, r.project, r.file));
+    describe([address, address, document.title, about, about]);
+    if (built.count) roll(built.count, true);
+    if (entering) settle(); else window.lenis?.resize();
+    jump(y);
+    if (first && y > 0) addEventListener('load', () => { if (Math.abs(scrollY - y) > 2) jump(y); }, { once: true });
+    // coming back: the card that was opened gets the focus again; otherwise the heading does
+    const back = focus && [...built.view.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === focus);
+    if (back && !popped && y === 0) { back.scrollIntoView({ block: 'center', behavior: 'instant' }); window.lenis?.resize(); jump(scrollY); }
+    markMenu();
+    const at = back && !popped && y === 0 ? Math.round(scrollY) : y;
+    return () => {
+      if (Math.abs(scrollY - at) > 2) { window.lenis?.resize(); jump(at); }   // pictures may have made the page taller since
+      (back || built.view.querySelector('h1'))?.focus({ preventScroll: true });
+    };
+  }
+
+  function leave(url, y) {
+    if (!html.classList.contains('is-catalog')) return null;
+    root.querySelector('dialog[open]')?.close();
+    html.classList.remove('is-catalog', 'is-slab');
+    B.archive?.nav(null);
+    restoration('auto');
+    document.title = HOME_TITLE;
+    describe(homeMeta);
+    if (skip && skipHome) { skip.setAttribute('href', skipHome.href); skip.textContent = skipHome.text; }
+    root.replaceChildren();
+    delete root.dataset.view;
+    // Back / Forward return to where the visitor was; a new visit goes to the place named in the address, or the top
+    const target = y === undefined && url.hash.length > 1 ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+    const where = () => (target ? Math.max(0, Math.round(target.getBoundingClientRect().top + scrollY)) : y || 0);
+    window.lenis?.resize();   // the page is long again
+    jump(where());
+    settle();                 // only now: the pinned sections must measure from where the visitor really is
+    markMenu();
+    return () => { if (Math.abs(scrollY - where()) > 2) { window.lenis?.resize(); jump(where()); } };
+  }
+
+  // draws whatever the address says now (it may have changed again since the loading screen came up)
+  function arrive(options) {
+    drawnKey = stateAt().k;
+    return show(new URL(location.href), options());
+  }
+  const cover = (options) => (B.pageload ? B.pageload.run(() => arrive(options)) : arrive(options)?.());
+  const pending = () => !!B.pageload?.pending();
+
+  function go(path, { replace = false, from = '', focus = '' } = {}) {
+    const url = new URL(path, location.origin);
+    const to = pageAt(url.pathname);
+    if (to === here) return;                 // already there (or on the way): nothing to load
+    restoration('manual');   // set before pushState: the entry being left must not be restored by the browser either
+    if (!pending()) {                        // remember where the page on screen is being left
+      const k = stateAt().k || newKey(), y = Math.round(scrollY);
+      left.set(k, y);
+      history.replaceState({ ...stateAt(), k, y, f: from }, '');
+    }
+    const keep = replace ? stateAt().prev : location.pathname;
+    history[replace ? 'replaceState' : 'pushState']({ y: 0, prev: keep, k: newKey() }, '', url.pathname + url.hash);
+    here = to;
+    cover(() => ({ y: 0, focus }));
+  }
+  B.go = go;
+
+  let backing = false;                       // a Back link was used and the browser has not answered yet
+  addEventListener('popstate', () => {
+    backing = false;
+    const to = pageAt(location.pathname);
+    if (to === here) return;                 // a place on the same page: the browser handles it
+    restoration('manual');                   // or the browser would scroll the page being left before it is covered
+    if (!pending() && drawnKey) left.set(drawnKey, Math.round(scrollY));   // the page has not moved yet: this is where it was left
+    here = to;
+    cover(() => ({ y: left.get(stateAt().k) ?? stateAt().y, popped: true, focus: stateAt().f || '' }));
+  });
+  // a refresh comes back to the same place (a browser may ignore history writes while the page is closing, so this is kept in sessionStorage)
+  const SAVED = 'blan-catalog-y';
+  addEventListener('pagehide', () => {
+    try { if (html.classList.contains('is-catalog')) sessionStorage.setItem(SAVED, JSON.stringify([stateAt().k, Math.round(scrollY)])); } catch { /* storage is off: the page opens at the top */ }
+  });
+  const savedY = (k) => {
+    try { const [key, y] = JSON.parse(sessionStorage.getItem(SAVED)) || []; return key === k ? y : undefined; } catch { return undefined; }
+  };
+
+  /* every link into the catalog, and every link from a catalog page to the home page, is handled here (before the site's other link handlers) */
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    const raw = a.getAttribute('href');
+    const closeMenu = () => { if (menu?.open) menu.querySelector('[data-close]')?.click(); };
+    if (raw.startsWith('#')) {
+      if (!html.classList.contains('is-catalog')) return;
+      e.preventDefault(); e.stopPropagation();
+      const id = decodeURIComponent(raw.slice(1));
+      const wait = menu?.open ? 520 : 0;
+      closeMenu();
+      if (id === 'contact' || id === 'catalog') {
+        const there = document.getElementById(id);
+        setTimeout(() => { there?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); if (id === 'catalog') root.querySelector('h1')?.focus({ preventScroll: true }); }, wait);
+      } else go(`/${raw}`);
+      return;
+    }
+    let url;
+    try { url = new URL(a.href, location.href); } catch { return; }
+    const home = pageAt(url.pathname) === '/' && html.classList.contains('is-catalog');   // from a catalog page back to the home page
+    if (url.origin !== location.origin || !(isWork(url.pathname) || home)) return;
+    e.preventDefault(); e.stopPropagation();
+    closeMenu();
+    // "Back" links return through the history when the page before was the one they name, so the scroll position comes back with it
+    const back = a.dataset.back;
+    if (back && stateAt().prev === back) { if (!backing) { backing = true; history.back(); } return; }
+    go(url.pathname + url.hash, { replace: a.dataset.step === 'replace', from: root.contains(a) ? a.getAttribute('href') : '', focus: a.dataset.focus });
+  }, true);
+
+  // a link is activated with Space as well when it sits on a file card
+  root.addEventListener('keydown', (e) => {
+    if (e.key === ' ' && e.target.matches?.('a.gcard, a.arc-file, a.slab')) { e.preventDefault(); e.target.click(); }
+    if (root.dataset.view === 'file' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      const [p, n] = JSON.parse(root.querySelector('.cat-file')?.dataset.step || '["",""]');
+      const to = e.key === 'ArrowLeft' ? p : n;
+      if (to) { e.preventDefault(); go(to, { replace: true }); }
+    }
+  });
+  addEventListener('keydown', (e) => {
+    if (root.dataset.view !== 'file' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.target.closest?.('input, textarea, select, dialog') || document.querySelector('dialog[open]')) return;
+    const [p, n] = JSON.parse(root.querySelector('.cat-file')?.dataset.step || '["",""]');
+    const to = e.key === 'ArrowLeft' ? p : n;
+    if (to) { e.preventDefault(); go(to, { replace: true }); }
+  });
+
+  /* ---------- the menu: the four pages are listed there (js/core.js builds them); the page you are on is marked ---------- */
+  function markMenu() {
+    if (!menu) return;
+    const here = html.classList.contains('is-catalog') ? (resolve(location.pathname).page || {}).slug : null;
+    menu.querySelectorAll('a[data-catalog]').forEach((a) => a.toggleAttribute('data-here', a.dataset.catalog === here));
+  }
+  document.getElementById('menuBtn')?.addEventListener('click', () => {
+    if (!html.classList.contains('is-catalog')) return;
+    menu.querySelectorAll('a[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
+    const here = menu.querySelector('a[data-here]');
+    if (here) { here.setAttribute('aria-current', 'page'); here.focus({ preventScroll: true }); }
+  });
+
+  /* ---------- first load: a direct link, a refresh ---------- */
+  if (isWork(location.pathname)) {
+    if (!stateAt().k) history.replaceState({ ...stateAt(), k: newKey() }, '');
+    drawnKey = stateAt().k;
+    show(new URL(location.href), { y: savedY(drawnKey) ?? stateAt().y ?? 0, first: true });
+  }
+})();

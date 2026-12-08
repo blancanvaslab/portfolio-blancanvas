@@ -13,13 +13,19 @@ const localMedia = new Set([
   ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((name) => `assets/loader/${name}.webp`),
   'assets/loader/runner.png',
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
-  ...['cuthief', 'pigogo', 'slownobi', 'yomomo'].map((name) => `assets/chapters/${name}.webp`),
+  ...['cuthief', 'pigogo', 'slownobi'].map((name) => `assets/chapters/${name}.webp`),
   // "Nice to Feed You.": two temporary concept samples (1080 x 1350 and 1080 x 1080), replace with real work in js/content.js
   'assets/feed/sample-jazz.webp', 'assets/feed/sample-bakery.webp',
+  // "Build Your Brief": the Website Design icon
+  'assets/services/website.webp',
+  // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
+  ...['blan-380', 'blan-560', 'blan-680', 'blink-380', 'blink-560', 'blink-680', 'invite-418', 'invite-616', 'invite-747', 'door-640'].map((name) => `assets/hero/${name}.webp`),
 ]);
+// the catalog's thumbnails and crops (assets/catalog/) are small local copies; every file in that folder is public
+const isLocal = (reference) => localMedia.has(reference) || reference.startsWith('assets/catalog/');
 function checkMedia(source, filename) {
   for (const [, reference] of source.matchAll(localMediaReference)) {
-    if (!localMedia.has(reference)) throw new Error(`Unexpected local media in ${filename}: ${reference}. Use the public URL from media-manifest.json.`);
+    if (!isLocal(reference)) throw new Error(`Unexpected local media in ${filename}: ${reference}. Use the public URL from media-manifest.json.`);
   }
 }
 for (const reference of localMedia) {
@@ -57,7 +63,7 @@ for (const directory of ['js', 'css', 'assets/sites']) {
   }
 }
 for (const reference of references) {
-  if (mediaExtension.test(reference) && !localMedia.has(reference)) throw new Error(`Unexpected local media reference in index.html: ${reference}`);
+  if (mediaExtension.test(reference) && !isLocal(reference)) throw new Error(`Unexpected local media reference in index.html: ${reference}`);
 }
 
 await rm(output, { recursive: true, force: true });
@@ -65,7 +71,7 @@ await mkdir(output);
 for (const entry of publicEntries) {
   await cp(join(root, entry), join(output, entry), {
     recursive: true,
-    filter: (source) => !mediaExtension.test(source) || localMedia.has(relative(root, source)),
+    filter: (source) => !mediaExtension.test(source) || isLocal(relative(root, source)),
   });
 }
 console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);

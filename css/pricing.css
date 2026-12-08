@@ -142,6 +142,7 @@
 /* ---------- short laptop screens: tighten up so the whole list and slip stay in one view ---------- */
 @media (min-width: 1181px) and (max-height: 860px) {
   .pricing { --gap: .7rem; padding-top: 76px; padding-bottom: 78px; }
+  .dish { flex-basis: 52px; min-height: 52px; }          /* nine services in the menu: a little shorter so the whole list still fits */
   .price-head { align-items: center; flex-wrap: nowrap; }
   .price-head > div:first-child { display: flex; flex: 0 1 auto; min-width: 0; align-items: baseline; gap: 1.5rem; }
   .price-head .display { white-space: nowrap; }

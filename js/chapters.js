@@ -1,4 +1,5 @@
-/* WEB CHAPTERS. Three jobs:
+/* WEB CHAPTERS. On phones it is a one-screen slider turned with two arrows (or a sideways swipe) and the page scrolls straight past;
+   everywhere else it is the pinned scroll described below. Three jobs:
    1. Build one chapter per project in BLAN.chapters.projects (js/content.js), 
    2. The pinned scroll: while the visitor scrolls through the tall section, work out which chapter is active. Chapters up to and
       including it are "in" (their colour circle is open). The page inside the website picture scrolls with the visitor.
@@ -179,7 +180,12 @@
      desktop path and is left as it was. */
   const nativeMQ = matchMedia('(hover: none) and (pointer: coarse), (max-width: 760px)');
   const DWELL = 0.4;
-  let native = nativeMQ.matches && !calm.matches, stepPx = 0, lastT = -1;
+  /* Phones get no pinned scroll at all: the section is one screen, the arrows (or a sideways swipe) turn the chapter, and scrolling
+     up or down simply goes on to the next section. Reduced motion keeps the arrows and switches without gliding. */
+  const phoneMQ = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
+  let slider = phoneMQ.matches;
+  const wantsNative = () => !slider && nativeMQ.matches && !calm.matches;
+  let native = wantsNative(), stepPx = 0, lastT = -1;
   const posAt = (offset) => {
     const t = clamp(offset / stepPx, 0, N - 1), k = Math.min(N - 1, Math.floor(t)), f = t - k;
     return k >= N - 1 ? N - 1 : k + smootherstep(clamp((f - DWELL) / (1 - DWELL), 0, 1));
@@ -215,10 +221,11 @@
     lastMix = '';
   }
   function render() {
-    if (calm.matches) return;
+    if (calm.matches && !slider) return;
     const idx = clamp(Math.round(pos), 0, N - 1);
     if (idx !== active) setActive(idx);
     colours();
+    ctl.style.setProperty('--p', pos.toFixed(3));
     const bump = Math.sin(Math.PI * (pos - Math.floor(pos)));        // 0 at rest, 1 half way through a move
     slides.forEach((s, k) => {
       const d = k - pos, near = Math.abs(d) < 1;
@@ -258,6 +265,52 @@
   }
   function jump(i) { tween = null; cur = i; pos = i; syncInert(); render(); }
 
+  /* ---------- the phone slider: ← progress → under Explore Website ---------- */
+  const STEP_TIME = 600;
+  const arrow = (dir, text) => {
+    const b = el('button', { type: 'button', class: 'wc-arrow', 'aria-label': text, text: dir < 0 ? '←' : '→' });
+    b.addEventListener('click', () => step(dir));
+    return b;
+  };
+  const prevCh = arrow(-1, 'Previous website'), nextCh = arrow(1, 'Next website');
+  const said = el('span', { class: 'sr', 'aria-live': 'polite' });
+  const ctl = el('div', { class: 'wc-ctl', role: 'group', 'aria-label': 'Choose a website' },
+    prevCh, el('span', { class: 'wc-track', 'aria-hidden': 'true' }, el('i')), nextCh, said);
+  stack.after(ctl);
+  const marks = (i) => {
+    prevCh.setAttribute('aria-disabled', String(i <= 0));
+    nextCh.setAttribute('aria-disabled', String(i >= N - 1));
+  };
+  marks(0);
+  function step(dir) {
+    const to = clamp((tween ? tween.to : cur) + dir, 0, N - 1);
+    if (to === (tween ? tween.to : cur)) return;
+    marks(to);
+    said.textContent = `Website ${to + 1} of ${N}: ${data[to].title}`;
+    ensure(to);
+    if (calm.matches) { jump(to); return; }
+    tween = { from: pos, to, dir, t0: performance.now(), dur: STEP_TIME };
+    syncInert();
+    if (!raf) raf = requestAnimationFrame(frameLoop);
+  }
+  // a sideways swipe does the same as the arrows; up and down is left entirely to the page
+  let sx = 0, sy = 0, swiping = false;
+  pin.addEventListener('touchstart', (e) => { swiping = slider && !previewing && e.touches.length === 1 && !e.target.closest('.wc-ctl'); if (swiping) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  pin.addEventListener('touchend', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  // puts the arrows right under the longest chapter's button, and lets the stage grow on a phone too short for all of it
+  function layout() {
+    if (!slider || !section.getClientRects().length) { pin.style.removeProperty('--wc-need'); return; }
+    // layout positions, not on-screen ones, so a chapter that is mid-animation measures the same (sideways phones centre the words: half height)
+    const low = Math.max(...slides.map((s) => { const i = s.slide.querySelector('.wc-info'); return i.offsetTop + i.offsetHeight * (getComputedStyle(i).translate.includes('-50%') ? 0.5 : 1); }));
+    pin.style.setProperty('--ctl-top', `${Math.round(low + 14)}px`);
+    pin.style.setProperty('--wc-need', `${Math.round(low + 14 + 44 + 76)}px`);   // 76: room for Blan in the corner
+  }
+
   /* ---------- holding the page while the chapters are being moved through ---------- */
   let inside = false, engaged = false, side = 'top', engagedAt = 0, prevOffset = -1;
   const zone = () => Math.max(0, section.offsetHeight - pin.offsetHeight);
@@ -267,6 +320,10 @@
     const y = holdTop() + offset;
     if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
   };
+  // The catalog pages hide this section. A hidden box measures 0 everywhere, which reads exactly like "held at the top of the screen",
+  // so nothing here may hold, move or measure the page unless the section is really rendered.
+  const shown = () => section.getClientRects().length > 0;
+  const standDown = () => { closePreview(); inside = engaged = false; prevOffset = null; tween = null; acc = 0; syncInert(); };
   const busyElsewhere = () => previewing || html.classList.contains('wc-locked') || !!document.querySelector('dialog[open]');
   // wheel gathering
   let acc = 0, lastWheel = 0, lastAbs = 0, lastDir = 0, needQuiet = false, strictQuiet = false, quietDir = 0;
@@ -282,10 +339,12 @@
     moveTo(dir > 0 ? zone() : 0);
   }
   function update() {
-    if (calm.matches) return;
+    if (calm.matches && !slider) return;
+    if (!shown()) { standDown(); return; }
     const r = section.getBoundingClientRect();
     // carried away (menu, dock) while a website was open: let the page go again
     if (previewing && (r.bottom < 0 || r.top > innerHeight)) closePreview();
+    if (slider) return;                                                   // the page is never held or moved here
     if (native) {                                                         // scroll-linked: read once, derive everything from the offset
       if (!stepPx) measure();
       if (Math.abs(pin.offsetHeight * 0.85 - stepPx) > 0.5) return;      // the window just changed size: the observer below re-measures and carries the progress over
@@ -298,7 +357,8 @@
     const now = offset >= -0.5 && offset <= z + 0.5;
     if (now && !inside) {
       inside = true;
-      if (!previewing) engage(prevOffset < 0 || (prevOffset <= z && offset < z / 2) ? 'top' : 'bottom');
+      // (prevOffset null = the section has just reappeared, so the nearer end is the one the visitor left from)
+      if (!previewing) engage(prevOffset === null ? (offset < z / 2 ? 'top' : 'bottom') : prevOffset < 0 || (prevOffset <= z && offset < z / 2) ? 'top' : 'bottom');
     } else if (!now) {
       inside = false; engaged = false;
     } else if (engaged && Math.abs(offset - heldOffset()) > 1.5) {
@@ -307,7 +367,7 @@
     }
     prevOffset = offset;
   }
-  const sameRail = (e) => !native && engaged && !busyElsewhere() && !e.ctrlKey;
+  const sameRail = (e) => !native && !slider && engaged && shown() && !busyElsewhere() && !e.ctrlKey;
   addEventListener('wheel', (e) => {
     // every wheel event is noted, held or not, so "how long has it been quiet" is always true to life
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
@@ -361,7 +421,7 @@
     if (!e.repeat) fire(dir);
   });
   // reduced motion switched on while the page is open: drop the painted values so the plain stacked layout shows
-  calm.addEventListener && calm.addEventListener('change', () => { if (calm.matches) { tween = null; clearPaint(); } });
+  calm.addEventListener && calm.addEventListener('change', () => { if (calm.matches && !slider) { tween = null; clearPaint(); } });
 
   /* ---------- the website preview ---------- */
   let previewing = false, current = -1, trigger = null, frameTimer;
@@ -370,6 +430,7 @@
     const p = data[i];
     if (!p || previewing) return;
     previewing = true; current = i; trigger = from;
+    if (slider) moveTo(0);               // the preview fills the screen, so the section has to start at its top
     // the colour of the preview grows from the button that was pressed
     const a = pin.getBoundingClientRect(), b = from.getBoundingClientRect();
     preview.style.setProperty('--ox', `${b.left + b.width / 2 - a.left}px`);
@@ -432,28 +493,39 @@
   // the length of one step is a share of the stage's own height (100svh, which does not change when a phone's toolbar slides away)
   function measure() { stepPx = pin.offsetHeight * 0.85; }
   function setMode() {
-    const want = nativeMQ.matches && !calm.matches;
-    if (want === native && section.classList.contains('wc-native') === native) return;
+    const was = slider;
+    slider = phoneMQ.matches;
+    section.classList.toggle('wc-slider', slider);
+    if (was !== slider) { closePreview(); clearPaint(); active = -1; }
+    const want = wantsNative();
+    if (was === slider && want === native && section.classList.contains('wc-native') === native) return;
     native = want; engaged = false; inside = false; prevOffset = -1; tween = null; acc = 0; tDone = true;
     section.classList.toggle('wc-native', native);
     measure();
     if (native) { pos = -1; update(); } else jump(clamp(Math.round(pos), 0, N - 1));
+    marks(cur);
+    layout();
     update();
   }
-  nativeMQ.addEventListener && nativeMQ.addEventListener('change', setMode);
+  [nativeMQ, phoneMQ].forEach((q) => q.addEventListener && q.addEventListener('change', setMode));
 
   /* ---------- start ---------- */
-  if (calm.matches) {
+  if (calm.matches && !slider) {
     section.classList.add('calm');
     slides.forEach((s, k) => { s.slide.classList.add('is-in'); ensure(k); });
   } else {
     section.classList.toggle('wc-native', native);
+    section.classList.toggle('wc-slider', slider);
     measure();
     setActive(0);
     render();
     scrollers.push(update);
-    addEventListener('resize', () => { slides.forEach(fitMini); update(); });
+    addEventListener('resize', () => { slides.forEach(fitMini); layout(); update(); });
+    layout();
+    document.fonts?.ready.then(layout);
+    if ('ResizeObserver' in window) { const words = new ResizeObserver(layout); slides.forEach((s) => words.observe(s.slide.querySelector('.wc-info'))); }
     if ('ResizeObserver' in window) new ResizeObserver(() => {
+      if (!shown()) return;
       const before = stepPx; measure();
       if (before === stepPx) return;
       // the window really changed (turned sideways, resized): keep the same progress through the chapters instead of the same pixel offset
