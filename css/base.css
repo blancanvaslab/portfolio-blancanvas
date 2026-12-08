@@ -87,6 +87,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .buddy-bubble, .bubble-buddy { max-width: min(250px, 66vw); opacity: 0; translate: 0 10px; scale: .9; transform-origin: bottom left; transition: .3s var(--spring); }
 .bubble-buddy.show { opacity: 1; translate: 0; scale: 1; }
 .buddy.dizzy button { animation: dizzy .9s; }
+/* phones (upright or sideways) have no corner guide: it covered too much of a small screen */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) { .buddy { display: none !important; } }
 @keyframes dizzy { to { rotate: 1080deg; } }
 
 /* ---------- project file ---------- */
