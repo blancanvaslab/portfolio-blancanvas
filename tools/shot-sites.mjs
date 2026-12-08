@@ -25,8 +25,7 @@ const SCREENS = Number(process.env.SCREENS || 6);
 const SITES = [
   { name: 'cuthief', url: 'https://cuthief.xyz/' },
   { name: 'pigogo', url: 'https://pigogo.xyz/' },
-  { name: 'slownobi', url: 'https://slownobi.xyz/' },
-  { name: 'yomomo', url: 'https://yomomo.xyz/' }
+  { name: 'slownobi', url: 'https://slownobi.xyz/' }
 ];
 const only = process.argv[2];
 const todo = SITES.filter((s) => !only || s.name === only);

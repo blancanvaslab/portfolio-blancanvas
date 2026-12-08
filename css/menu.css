@@ -31,7 +31,7 @@
 .frame-name small { color: #ff4b2b; font-weight: 700; font-variant-numeric: tabular-nums; }
 .frame-name b { font-weight: 600; }
 .menu-frames a:hover .frame-name, .menu-frames a:focus-visible .frame-name { color: var(--accent); }
-.frame-tile { position: relative; display: grid; place-items: center; height: clamp(84px, 16.5svh, 168px); padding: 7%; border-radius: 12px; background: var(--sw, #fff4dc); overflow: hidden; box-shadow: 0 0 0 2px rgb(255 244 220 / .16), 0 9px 0 -2px rgb(0 0 0 / .5); transition: box-shadow .25s; }
+.frame-tile { position: relative; display: grid; place-items: center; height: clamp(72px, 12.6svh, 150px); padding: 7%; border-radius: 12px; background: var(--sw, #fff4dc); overflow: hidden; box-shadow: 0 0 0 2px rgb(255 244 220 / .16), 0 9px 0 -2px rgb(0 0 0 / .5); transition: box-shadow .25s; }
 .frame-tile img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .22)); transition: scale .4s var(--spring), rotate .4s var(--spring); }
 .menu-frames a:hover .frame-tile, .menu-frames a:focus-visible .frame-tile { box-shadow: 0 0 0 3px var(--cream), 0 9px 0 -2px rgb(0 0 0 / .5); }
 .menu-frames a:hover .frame-tile img, .menu-frames a:focus-visible .frame-tile img { scale: 1.1; rotate: -2deg; }
@@ -48,7 +48,7 @@
 .menu-contact a:hover, .menu-contact a:focus-visible { background: #ffc414; color: #17161a; border-color: #ffc414; }
 
 /* leaving: the frames slide back out to the right */
-.menu.closing .menu-frames li { animation: frame-out .38s cubic-bezier(.5, 0, .75, 0) forwards; animation-delay: calc((10 - var(--i)) * 18ms); }
+.menu.closing .menu-frames li { animation: frame-out .38s cubic-bezier(.5, 0, .75, 0) forwards; animation-delay: calc((14 - var(--i)) * 18ms); }
 @keyframes frame-out { to { translate: 60px 0; opacity: 0; } }
 .menu[open] .menu-title, .menu[open] .menu-contact { animation: menu-fade .7s ease .5s backwards; }
 .menu[open] .menu-streak, .menu[open] .menu-ring { animation: menu-fade .9s ease .5s backwards; }

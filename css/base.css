@@ -35,6 +35,8 @@
   --cream: #fff3df;
   --gut: clamp(1.1rem, 5vw, 5rem);
   --spring: cubic-bezier(.2, 1.6, .35, 1);
+  /* the footer's ground: the artboard's dot grid, lights off. Shared with /work/feed */
+  --footer-ground: radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px, #17161a;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

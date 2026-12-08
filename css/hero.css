@@ -82,10 +82,13 @@
 .hero-mascot { position: absolute; left: 0; bottom: calc(var(--h) * -.028); z-index: 2; height: calc(var(--h) * .95); aspect-ratio: 941 / 1672; pointer-events: none; }
 .mascot-stack { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; pointer-events: auto; transform-origin: 50% 100%; transform: translateX(var(--shift, 0)) rotate(var(--lean, 0deg)); transition: transform .5s ease-out, translate .35s var(--spring); }
 .mascot-stack:hover { translate: 0 -6px; }
-.mascot-stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; filter: drop-shadow(0 16px 14px rgb(0 0 0 / .28)); }
+/* one wrapper breathes for both layers, so the picture and the blink stay locked together and only one element animates */
+.mascot-breath { position: absolute; inset: 0; display: block; transform-origin: 50% 100%; animation: breathe 4s ease-in-out infinite; }
+.mascot-stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 16px 14px rgb(0 0 0 / .28)); }
 .mascot-stack .m-blink { filter: none; }
 /* the "come in" pose is wider, with its feet where the standing pose keeps them */
-.mascot-stack[data-pose="invite"] .m-base { width: 109.9%; max-width: none; object-position: left bottom; transform-origin: 45% 100%; }
+.mascot-stack[data-pose="invite"] .m-base { width: 109.9%; max-width: none; object-position: left bottom; }
+.mascot-stack[data-pose="invite"] .mascot-breath { transform-origin: 49.5% 100%; }
 @keyframes breathe { 50% { scale: 1.004 1.011; } }
 .bubble-hero { position: absolute; left: 74%; top: 16%; z-index: 2; width: max-content; max-width: min(220px, max(130px, calc(var(--h) * .34))); font-size: clamp(.95rem, calc(var(--h) * .036), 1.45rem); transition: translate .35s var(--spring); }
 .bubble-hero::after { left: -10px; bottom: 16px; rotate: 135deg; }
@@ -117,31 +120,34 @@
 
 /* ---------- arriving: letters drop in, Blan steps up, the door creaks open ---------- */
 body.loading .hero > :not(.rulers) { visibility: hidden; }
-body.ready .ch { animation: letter-in .9s var(--spring) backwards; animation-delay: calc(var(--i) * 55ms + .25s); }
-body.ready .hello-b .ch { animation-delay: calc(var(--i) * 55ms + .55s); }
-body.ready .hello-b .ch:last-child { animation: letter-in .9s var(--spring) calc(var(--i) * 55ms + .55s) backwards, wiggle 5.5s ease-in-out 3.5s infinite; }
+body.ready .ch { animation: letter-in .5s var(--spring) backwards; animation-delay: calc(var(--i) * 25ms); }
+body.ready .hello-b .ch { animation-delay: calc(var(--i) * 25ms + .1s); }
+body.ready .hello-b .ch:last-child { animation: letter-in .5s var(--spring) calc(var(--i) * 25ms + .1s) backwards, wiggle 5.5s ease-in-out 3.5s infinite; }
 /* invisible while waiting above, so letters never sit on top of the menu bar */
 @keyframes letter-in { from { translate: 0 -40vh; rotate: -30deg; opacity: 0; } }
 @keyframes wiggle { 0%, 80%, 100% { rotate: 0deg; } 84% { rotate: 16deg; } 88% { rotate: -11deg; } 92% { rotate: 6deg; } 96% { rotate: -2deg; } }
-body.ready .pick { animation: select-in .5s ease 1.65s backwards; }
+body.ready .pick { animation: select-in .4s ease .5s backwards; }
 @keyframes select-in { from { outline-color: transparent; } }
-body.ready .grip, body.ready .pick-size { animation: pop-in .5s var(--spring) 1.7s backwards; }
+body.ready .grip, body.ready .pick-size { animation: pop-in .4s var(--spring) .55s backwards; }
 @keyframes pop-in { from { scale: 0; opacity: 0; } }
-body.ready .hero-chip { animation: hero-rise .7s var(--spring) .15s backwards; }
-body.ready .hero-body { animation: hero-rise .7s var(--spring) .85s backwards; }
-body.ready .hero-go { animation: hero-rise .7s var(--spring) 1s backwards; }
+body.ready .hero-chip { animation: hero-rise .45s var(--spring) 0s backwards; }
+body.ready .hero-body { animation: hero-rise .45s var(--spring) .1s backwards; }
+body.ready .hero-go { animation: hero-rise .45s var(--spring) .15s backwards; }
 @keyframes hero-rise { from { translate: 0 26px; opacity: 0; } }
-body.ready .entrance { animation: hero-rise .8s var(--spring) .2s backwards; }
-body.ready .hero-mascot { animation: hero-rise .8s var(--spring) .65s backwards; }
-body.ready .swatch { animation: stick-on .6s var(--spring) 1.9s backwards; }
-body.ready .note { animation: stick-on .6s var(--spring) 2.1s backwards; }
+body.ready .entrance { animation: hero-rise .45s var(--spring) 0s backwards; }
+body.ready .hero-mascot { animation: hero-rise .5s var(--spring) .1s backwards; }
+body.ready .swatch { animation: stick-on .4s var(--spring) .45s backwards; }
+body.ready .note { animation: stick-on .4s var(--spring) .5s backwards; }
 @keyframes stick-on { from { scale: 1.5; opacity: 0; } }
 /* now and then the door nudges open, as if someone inside is saying hello */
-body.ready .door-leaf { animation: door-wake 1.1s var(--spring) 1.1s backwards, door-nudge 7s ease-in-out 5s infinite; }
-body.ready .bubble-hero { animation: pop .5s var(--spring) 1.7s backwards; }
+body.ready .door-leaf { animation: door-wake .8s var(--spring) .3s backwards, door-nudge 7s ease-in-out 5s infinite; }
+body.ready .bubble-hero { animation: pop .4s var(--spring) .55s backwards; }
 body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
 @keyframes door-wake { from { transform: rotateY(0deg); } }
 @keyframes door-nudge { 0%, 78%, 100% { rotate: y 0deg; } 86% { rotate: y 11deg; } 93% { rotate: y -2deg; } }
+
+/* out of sight or tab in the background: the endless decorative loops wait, then carry on from where they stopped */
+#canvas.idle *, #canvas.idle *::before, #canvas.idle *::after { animation-play-state: paused !important; }
 
 /* shared with other scenes */
 @keyframes turn { to { rotate: 360deg; } }

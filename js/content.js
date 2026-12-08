@@ -40,6 +40,8 @@ window.BLAN = {
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-poster-jazz.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-robot.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-poster-rain.webp'], deliverables: ['Poster design', 'Soft file'] },
       { id: 'card', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-id-orbit.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-id-kopi.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp'], deliverables: ['Business card design', 'Soft file'] },
+      { id: 'website', icon: 'assets/services/website.webp', tint: '#d6e6ff', name: 'Website Design', line: 'A home for your brand on the web. Thoughtfully designed, easy to explore, and ready to make a lasting first impression.',
+        imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-web.webp'], deliverables: ['Landing Page', '.com Domain — 1 Year', 'Hosting', 'SSL Protection'] },
       { id: 'monthly', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
         imgs: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-deck-all.webp', 'https://img.adhityaalba.com/blancanvas/assets-work-concept-all.webp'], deliverables: [] },
       { id: 'custom', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
@@ -174,9 +176,9 @@ window.BLAN = {
 
   // Where Blan's head sits in each pose (source pixels), used by the corner guide.
   heads: {
-    jeans: { w: 941, x: 220, s: 440 }, wave: { w: 512, x: 94, s: 232 }, wow: { w: 386, x: 51, s: 283 },
-    think: { w: 357, x: 30, s: 266 }, jump: { w: 636, x: 191, s: 265 }, paint: { w: 872, x: 131, s: 290 },
-    sit: { w: 574, x: 124, s: 325 }
+    jeans: { w: 941, x: 220, s: 440 }, wave: { w: 512, x: 76, s: 268 }, wow: { w: 386, x: 51, s: 283 },
+    think: { w: 357, x: 14, s: 298 }, jump: { w: 636, x: 191, s: 265 }, paint: { w: 872, x: 131, s: 290 },
+    sit: { w: 574, x: 89, s: 400 }
   },
 
   /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the back are worked out
@@ -206,7 +208,12 @@ window.BLAN = {
     posters: { img: 'jeans', lines: ['Pick a card. It unfolds into a whole story.', 'Six feeds, six moods. Tap one.'] },
     designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
-    chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'] }
+    chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'],
+      phone: ['Tap the arrows for the next website.', 'Hit Explore Website to step inside one.'] },
+    blan: { img: 'paint', lines: ['This is the human behind the pixels.', 'Like what you see? Let’s collaborate.'] },
+    journey: { img: 'jeans', lines: ['Slide along. Tap a card to flip it.', 'Every stop taught me something new.'] },
+    pricing: { img: 'think', lines: ['Pick what you need. I’ll do the math.', 'Add a service and your brief fills itself in.'] },
+    contact: { img: 'wave', lines: ['Got an idea? Slide to send it my way.', 'Pick the channel you like best.'] }
   },
 
   /* WEB CHAPTERS: one website per chapter. The four chapters are real sites.
@@ -237,11 +244,104 @@ window.BLAN = {
       { title: 'Slownobi', kind: 'Character website', deco: 'ninja', bg: '#f1e7d1', accent: '#b53a2b', ink: '#201c18',
         desc: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.',
         url: 'https://slownobi.xyz/', mode: 'live',
-        thumb: 'assets/chapters/slownobi.webp', shot: 'assets/chapters/slownobi.webp' },
-      { title: 'Yomomo', kind: 'Character website', deco: 'bath', bg: '#93d4f5', accent: '#ffc84a', ink: '#17364f',
-        desc: 'All grown up, still in diapers. A sky-blue cutie, a bathtub intro, a washing-machine day and rumours you can splash, dunk and drag.',
-        url: 'https://yomomo.xyz/', mode: 'live',
-        thumb: 'assets/chapters/yomomo.webp', shot: 'assets/chapters/yomomo.webp' }
+        thumb: 'assets/chapters/slownobi.webp', shot: 'assets/chapters/slownobi.webp' }
     ]
   }
 };
+
+/* THE CATALOG: the four portfolio pages (/feed-design, /work/instastory, /work/web, /work/all).
+   One list of projects feeds all of them: the folders, the counters, the file counts and "Everything" (which is simply every project, so nothing is
+   repeated). A project is { id, slug, category, title, description, cover, year, files[] }; each file is { id, title, asset, thumb, alt, width, height, format }.
+     asset   the large picture shown in the detail view (a CDN address, or a local file)
+     thumb   a small copy used by the folders and the gallery (made into assets/catalog/)
+     cover   optional: the file that fronts the folder (the first file by default)
+   Add a file to `files` and the folder, its count and the gallery follow. `sample: true` shows a "Concept sample" tag: remove it for real work.
+   The counters and file counts are always worked out from this list, never typed in. `year` is left empty until it is known. */
+(() => {
+  const CDN = 'https://img.adhityaalba.com/blancanvas/';
+  const cdn = (name) => `${CDN}assets-${name}.webp`;   // 'work-swipe-1' is the file assets/work/swipe-1.webp on the CDN
+  const feed = (id, title, asset, thumb, width, height, alt, format) => ({ id, title, asset, thumb, tw: 560, alt, width, height, format });
+  const story = (brand, n, title, alt) => ({ id: `story-${n}`, title, asset: cdn(`stories-${brand}-${n}`), thumb: `assets/catalog/story-${brand}-${n}.webp`, tw: 480, alt, width: 720, height: 1280, format: 'Instagram Story · 9:16' });
+  const stories = (brand, titles, alts) => titles.map((t, i) => story(brand, i + 1, t, alts[i]));
+  const web = (slug, title) => ([
+    { id: 'homepage', title: 'Homepage', asset: `assets/catalog/web-${slug}-home.webp`, thumb: `assets/catalog/web-${slug}-home-t.webp`, tw: 760, alt: `The top of the ${title} homepage in a desktop browser`, width: 1280, height: 800, format: 'Website · desktop · 16:10' },
+    { id: 'full-page', title: 'Full page', asset: 'assets/chapters/' + slug + '.webp', thumb: `assets/catalog/web-${slug}-full-t.webp`, tw: 640, alt: `The whole ${title} website from top to bottom`, width: 1280, height: 4800, format: 'Website · full page' }
+  ]);
+
+  BLAN.catalog = {
+    home: '/work',
+    pages: {
+      // `path` and `look: 'slab'` give a page its own address and the card-slab design (js/archive.js, css/archive.css)
+      feed: { slug: 'feed', path: '/feed-design', look: 'slab', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
+      instastory: { slug: 'instastory', label: 'Instastory Design', group: 'Social Media', headline: 'Short stories. Big energy.', body: 'Made for a moment. Remembered a little longer. Explore each story collection, frame by frame.', color: '#ff4b2b', ink: '#fff', cols: 3, menu: [cdn('work-folder-story'), 'Short stories, big energy'] },
+      web: { slug: 'web', label: 'Web Design', group: 'Websites', headline: 'A window into my work.', body: 'Digital places with a point of view. Open a project and take a closer look at its world.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
+      all: { slug: 'all', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3, menu: [cdn('work-folder-all'), 'Every format, one archive'] }
+    },
+    // the three kinds of project and where each one lives
+    categories: { feed: 'feed', story: 'instastory', web: 'web' },
+    projects: [
+      /* ---- feed ---- */
+      { id: 'feed-slow-mornings', slug: 'slow-mornings', category: 'feed', sector: 'Coffee & culture', title: 'Slow Mornings', year: null, sample: true,
+        description: 'A cosy coffee brand where twelve posts still feel like one voice. Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
+        files: [feed('overview', 'Feed Overview', cdn('work-swipe-1'), 'assets/catalog/slow-mornings-1.webp', 800, 1192, 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts', 'Feed grid · 2:3')] },
+      { id: 'feed-jazz-after-dark', slug: 'jazz-after-dark', category: 'feed', sector: 'Music & culture', title: 'Jazz After Dark', year: null, sample: true,
+        description: 'A live-music night that has to feel like velvet before anyone hears a note. A clear frame and one hero shape calmed the gold ornament.',
+        files: [feed('post', 'Concert Post', 'assets/feed/sample-jazz.webp', 'assets/catalog/jazz-after-dark-1.webp', 1080, 1350, 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line', 'Feed post · 4:5')] },
+      { id: 'feed-street-future', slug: 'street-future', category: 'feed', sector: 'Fashion & streetwear', title: 'Street Future', year: null, sample: true,
+        description: 'A streetwear drop that reads as a poster wall. Black, lime and white only, so the grid hits hard from far away.',
+        files: [feed('overview', 'Feed Overview', cdn('work-swipe-2'), 'assets/catalog/street-future-1.webp', 800, 1192, 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date', 'Feed grid · 2:3')] },
+      { id: 'feed-fresh-at-6am', slug: 'fresh-at-6am', category: 'feed', sector: 'Food & beverage', title: 'Fresh at 6AM', year: null, sample: true,
+        description: 'A neighbourhood bakery that sells the first batch of the morning. One hand-drawn shape and a short headline read at thumb speed.',
+        files: [feed('post', 'Bakery Post', 'assets/feed/sample-bakery.webp', 'assets/catalog/fresh-at-6am-1.webp', 1080, 1080, 'Square feed post for a bakery: a hand-drawn croissant under the headline Fresh at 6AM on cream paper', 'Feed post · 1:1')] },
+      { id: 'feed-glow-from-within', slug: 'glow-from-within', category: 'feed', sector: 'Beauty & wellness', title: 'Glow From Within', year: null, sample: true,
+        description: 'A skincare brand that feels like a slow breath. Pastel blocks alternate with photos so the eye always has a place to land.',
+        files: [feed('overview', 'Feed Overview', cdn('work-swipe-3'), 'assets/catalog/glow-from-within-1.webp', 800, 1192, 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes', 'Feed grid · 2:3')] },
+      { id: 'feed-roam-far', slug: 'roam-far', category: 'feed', sector: 'Travel & adventure', title: 'Roam Far', year: null, sample: true,
+        description: 'A travel brand that wants you to pack tonight. Primary colours and chunky type make every tile read in half a second.',
+        files: [feed('overview', 'Feed Overview', cdn('work-swipe-4'), 'assets/catalog/roam-far-1.webp', 800, 1192, 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps', 'Feed grid · 2:3')] },
+
+      /* ---- instastory ---- */
+      { id: 'story-velo-motors', slug: 'velo-motors', category: 'story', title: 'Velo Motors', year: null, sample: true,
+        description: 'Electric launch: four stories for an automotive brand, from the hero shot to a test-drive button.',
+        files: stories('velo', ['Silent. Fast. Yours.', 'The numbers', 'Pick your colour', 'Book a test drive'], [
+          'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.', 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range',
+          'Story: a car with four colour swatches and the headline Pick your colour', 'Story: car front view with a Book a test drive button']) },
+      { id: 'story-nari-studio', slug: 'nari-studio', category: 'story', title: 'Nari Studio', year: null, sample: true,
+        description: 'Fall drop 01: four stories for a fashion label, with illustration, a lookbook, a sale and a quote.',
+        files: stories('nari', ['Fall Drop 01', 'The lookbook', 'Thirty percent off', 'Wear your mood'], [
+          'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01', 'Story: a lookbook of three illustrated outfits',
+          'Story: bold 30% off sale typography on terracotta', 'Story: the quote Wear your mood beside a line drawing of a dress']) },
+      { id: 'story-yuzu-fizz', slug: 'yuzu-fizz', category: 'story', title: 'Yuzu Fizz', year: null, sample: true,
+        description: 'Summer flavours: four stories for a soda brand, from a bursting can to a buy-two-get-one promo.',
+        files: stories('yuzu', ['Fizz time', 'Flavour menu', 'Can A or can B?', 'Buy 2, get 1'], [
+          'Story: a soda can bursting with citrus and the headline Fizz Time', 'Story: a flavour menu with yuzu, lychee and peach',
+          'Story: a poll asking which can, A or B', 'Story: Buy 2 get 1 free promo with three cans']) },
+      { id: 'story-pixel-pulse', slug: 'pixel-pulse', category: 'story', title: 'Pixel Pulse', year: null, sample: true,
+        description: 'Season 2 launch: four stories for a game, with a tournament bracket, a character select and patch notes.',
+        files: stories('pixel', ['Press Start', 'Cup Night', 'Pick your hero', 'Version 2.0'], [
+          'Story: a pixel hero leaping over neon platforms with the headline Press Start', 'Story: a Cup Night tournament bracket of eight teams',
+          'Story: a character select screen with four pixel heroes', 'Story: Version 2.0 patch notes with a pixel hero and sword']) },
+      { id: 'story-nimbus-mobile', slug: 'nimbus-mobile', category: 'story', title: 'Nimbus Mobile', year: null, sample: true,
+        description: '11.11 mega sale: four stories for a phone shop, from a floating phone to a swipe-up button.',
+        files: stories('nimbus', ['New phone, new you', 'Three features', '11.11 mega sale', 'Swipe up'], [
+          'Story: a smartphone floating among clouds with the headline New phone, new you', 'Story: three phone features, camera, battery and 5G',
+          'Story: 11.11 mega sale with a countdown strip', 'Story: two hands passing a phone with a Swipe up button']) },
+
+      /* ---- web: the pictures are screenshots of the live sites (made by tools/shot-sites.mjs); the Homepage file is the top of that same capture, cut to 16:10 ---- */
+      { id: 'web-cuthief', slug: 'cuthief', category: 'web', title: 'Cuthief', year: null, live: 'https://cuthief.xyz/',
+        description: 'Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.', files: web('cuthief', 'Cuthief') },
+      { id: 'web-pigogo', slug: 'pigogo', category: 'web', title: 'Pigogo', year: null, live: 'https://pigogo.xyz/',
+        description: 'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.', files: web('pigogo', 'Pigogo') },
+      { id: 'web-slownobi', slug: 'slownobi', category: 'web', title: 'Slownobi', year: null, live: 'https://slownobi.xyz/',
+        description: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.', files: web('slownobi', 'Slownobi') }
+    ]
+  };
+  // The stories behind the feeds are written once, in BLAN.worlds.posters ("Nice to Feed You."): the file pages read them from there.
+  const told = BLAN.worlds.posters.projects;
+  BLAN.catalog.projects.filter((p) => p.category === 'feed').forEach((p) => {
+    const t = told.find((x) => x.title === p.title);
+    if (!t) return;
+    p.mood = t.mood;
+    p.notes = [['The spark', t.spark], ['The mess', t.mess], ['The magic', t.magic]];
+  });
+})();

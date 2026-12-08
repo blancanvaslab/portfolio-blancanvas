@@ -107,3 +107,6 @@ body.on-dark .burger-lines i { background: var(--ink); }
 .dock-ruler li:nth-last-child(-n+4) button::after { left: auto; right: 0; }
 .dock-ruler button:hover::after { opacity: 1; translate: 0 0; }
 @media (max-width: 760px) { .dock-ruler { width: 72px; } .dock-ruler button::after { display: none; } }
+
+/* phones (upright or sideways) have no ruler navigator: the Menu button does that job */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) { .dock { display: none !important; } }

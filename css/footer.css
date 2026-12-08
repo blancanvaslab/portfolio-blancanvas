@@ -2,8 +2,8 @@
    Short and dark: the wordmark and one line, every section laid out along a design ruler,
    and Blan in the bottom right corner to take you back up. Colours: yellow, white, cream and orange. */
 .footer { --f-ground: #17161a; --f-cream: #fff4dc; --f-white: #fff; --f-yellow: #ffc414; --f-orange: #ff4b2b; --d: clamp(100px, 8vw, 132px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--d) * 1.2); grid-template-areas: "top ." "map up" "mark up"; column-gap: clamp(1rem, 2.4vw, 3rem); padding: clamp(1.8rem, 3.2vw, 3rem) var(--gut) max(1.4rem, env(safe-area-inset-bottom)); overflow: hidden; color: var(--f-cream);
-  /* the artboard's dot grid, lights off */
-  background: radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px, var(--f-ground); }
+  /* the artboard's dot grid, lights off (--footer-ground in base.css) */
+  background: var(--footer-ground); }
 .footer :focus-visible { outline: 3px solid var(--f-yellow); outline-offset: 4px; box-shadow: none; }
 
 .foot-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 2rem; padding-bottom: clamp(1.1rem, 2vw, 1.8rem); border-bottom: 1.5px dashed rgb(255 244 220 / .24); }

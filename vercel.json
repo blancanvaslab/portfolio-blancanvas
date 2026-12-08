@@ -3,5 +3,14 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "node build.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/work/feed", "destination": "/feed-design", "permanent": true },
+    { "source": "/work/feed/:path*", "destination": "/feed-design/:path*", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/work/:path*", "destination": "/index.html" },
+    { "source": "/feed-design", "destination": "/index.html" },
+    { "source": "/feed-design/:path*", "destination": "/index.html" }
+  ]
 }
