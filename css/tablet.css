@@ -9,7 +9,8 @@
 
   /* design deck, feeds, story, dialogs */
   .tk-slot { flex-basis: 420px; }
-  .posters .ss-row { width: min(100%, 460px); }
+  .posters .ss-sheet { width: min(56vw, 460px); }
+  .posters .ss-viewport { --sw: 62%; height: clamp(300px, 42vw, 400px); }
   .book { width: clamp(220px, (100svh - 450px) * .5625, 400px); }
   .fs { width: min(94vw, 680px); }
 

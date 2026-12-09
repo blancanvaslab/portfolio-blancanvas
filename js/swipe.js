@@ -1,12 +1,6 @@
-/* NICE TO FEED YOU.: six feed designs on taped-up printed sheets, in three columns. Click an artwork and the same sheet grows downward to show the story.
-   The cards come from BLAN.worlds.posters (the order of `ring`, which is also the story modal's Previous / Next order); the story button reuses the shared project-story modal.
-   Four separate jobs, so they never overwrite each other:
-   - the row coordinates the layout height while a panel opens or closes (this file),
-   - each column wrapper carries the scroll parallax (translate only),
-   - each card carries its rotation and styling (CSS),
-   - each detail panel carries its own expansion (CSS).
-   One card is open at a time; the artwork never changes size or position, only the panel beneath it grows.
-   On phones only the first sheet of each column is shown (three in all), and the story's Previous / Next follows those three. */
+/* NICE TO FEED YOU.: hero white-box feed showcase with 5 feed designs, a 3-up sliding carousel (active center card with blue checkmark),
+   a fixed "Feed Design" badge, simple "See more ›" details button, and a 5-dot slide bar underneath.
+   Clicking "See more ›" (or the active center card) opens the #fsStory ("Inside the feed") dialog. */
 (() => {
   const B = window.Blancanvas;
   const row = document.getElementById('ssRow');
@@ -15,153 +9,148 @@
   const { el, calm, clamp } = B;
   const W = BLAN.worlds.posters;
   const ring = W.ring || W.projects.map((_, i) => i);
-  const picks = ring.filter((i, k) => W.projects[i] && ring.indexOf(i) === k);
-  const COLS = 3;
-  const perCol = Math.ceil(picks.length / COLS);
-  const ROT = [-2.6, 2.2, 2.4, -2.1, -2.3, 2.7];     // the resting tilt of each sheet, and the angle of its tape
-  const TAPE = [-3, 2, -2, 3, -4, 1];
-  const phone = window.BLAN.compact;   // phones and tablets, see js/core.js
-    const cards = [];
-  let openCard = null;
+  const picks = ring.filter((i, k) => W.projects[i] && ring.indexOf(i) === k).slice(0, 5);
+  const N = picks.length;
+  if (!N) return;
 
-  /* ---------- the artwork ratio: from the file's own size (w and h), or an explicit '1:1' / '4:5', then confirmed by the loaded picture ---------- */
-  function ratioOf(p) {
-    if (p.w && p.h) return p.w / p.h;
-    const m = /^(\d+):(\d+)$/.exec(p.ratio || '');
-    return m ? m[1] / m[2] : 0;
-  }
+  let active = 0;
 
-  function setOpen(card, on) {
-    card.classList.toggle('is-open', on);
-    card.art.setAttribute('aria-expanded', String(on));
-    card.panel.inert = !on;
-    card.panel.setAttribute('aria-hidden', String(!on));
-  }
+  /* ---------- header inside the white hero box ---------- */
+  const thumbImg = el('img', { src: '', alt: '', decoding: 'async', draggable: false });
+  const thumb = el('div', { class: 'ss-thumb' }, thumbImg);
+  const headTitle = el('h3', { class: 'ss-head-title' });
 
-  /* ---------- the layout height, coordinated here (never read from transformed boxes) ----------
-     While one panel closes and another opens at the same moment, the tallest column dips mid-way. So the row is pinned at its current rendered
-     height and eased straight to the final height; the pin is released when the panels have finished. The final height is worked out from layout
-     sizes only (offsetHeight, scrollHeight, computed styles), so rotation and parallax never leak into it. */
-  const EASE_MS = 600;
-  let pin = 0;
-  const num = (v) => parseFloat(v) || 0;
-  const stacked = () => getComputedStyle(row).gridTemplateColumns.split(' ').length === 1;
-  const extraOf = (c) => {                                  // how much taller a card gets when it opens
-    const cs = getComputedStyle(c);
-    return num(getComputedStyle(c.panel.querySelector('.ss-detail-in')).height) + num(cs.getPropertyValue('--ss-open-gap')) - num(cs.getPropertyValue('--ss-pb'));
+  const pinSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  pinSvg.setAttribute('viewBox', '0 0 16 16');
+  pinSvg.setAttribute('aria-hidden', 'true');
+  pinSvg.setAttribute('class', 'ss-pin');
+  const pinPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  pinPath.setAttribute('d', 'M14.2 1.8 1.5 6.9l5.3 2.1 2.1 5.3 5.3-12.5Z');
+  pinPath.setAttribute('fill', 'currentColor');
+  pinSvg.append(pinPath);
+
+  const headFixed = el('p', { class: 'ss-head-fixed' }, pinSvg, el('span', { text: 'Feed Design' }));
+  const headBtn = el('button', { type: 'button', class: 'ss-head-btn' },
+    el('span', { text: 'See more' }),
+    el('span', { class: 'ss-chev', 'aria-hidden': 'true', text: '›' }));
+  const headMeta = el('div', { class: 'ss-head-meta' }, headTitle, headFixed, headBtn);
+
+  const closeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  closeSvg.setAttribute('viewBox', '0 0 16 16');
+  closeSvg.setAttribute('aria-hidden', 'true');
+  const closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  closePath.setAttribute('d', 'M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5');
+  closePath.setAttribute('stroke', 'currentColor');
+  closePath.setAttribute('stroke-width', '2.1');
+  closePath.setAttribute('stroke-linecap', 'round');
+  closeSvg.append(closePath);
+  const headReset = el('button', { type: 'button', class: 'ss-head-close', 'aria-label': 'Back to first design' }, closeSvg);
+
+  const sheetHead = el('div', { class: 'ss-sheet-head' }, thumb, headMeta, headReset);
+
+  /* ---------- 5-project sliding stage inside the white box ---------- */
+  const checkSvg = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 16 16');
+    s.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M3.5 8.3 6.6 11.3 12.7 4.8');
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '2.2');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    s.append(p);
+    return s;
   };
-  const closedOf = (c) => {
-    const cs = getComputedStyle(c);
-    return num(cs.borderTopWidth) + num(cs.borderBottomWidth) + num(cs.paddingTop) + num(cs.paddingBottom) + num(getComputedStyle(c.art).height);
-  };
-  /* When a card on the top tier opens, the second tier in the other columns moves down by the same amount, so the staggered arrangement is kept. */
-  function tierShift(next, c) {
-    return !stacked() && next && next.ri === 0 && c.ri > 0 && c.ci !== next.ci ? extraOf(next) : 0;
-  }
-  function targetHeight(next) {
-    const hs = cols.map((col, ci) => {
-      const own = cards.filter((c) => c.ci === ci && c.offsetParent);   // a sheet a phone does not show takes no room
-      const cg = num(getComputedStyle(col).rowGap);
-      const body = own.reduce((a, c) => a + closedOf(c) + (c === next ? extraOf(c) : 0) + tierShift(next, c), 0) + cg * Math.max(own.length - 1, 0);
-      return num(getComputedStyle(col).marginTop) + body;
-    });
-    return stacked() ? hs.reduce((a, b) => a + b, 0) + num(getComputedStyle(row).rowGap) * (hs.length - 1) : Math.max(...hs);
-  }
-  function applyShift(next) {
-    cards.forEach((c) => { c.style.marginTop = c.ri > 0 ? `${tierShift(next, c)}px` : ''; });
-  }
-  const pump = (ms) => {                                    // keep the parallax in step while the section's height animates
-    const t0 = performance.now();
-    (function f(t) { update(); if (t - t0 < ms) requestAnimationFrame(f); })(t0);
-  };
-  function toggle(card) {
-    const next = card === openCard ? null : card;
-    const cur = row.getBoundingClientRect().height;
-    const end = targetHeight(next);
-    clearTimeout(pin);                                      // a stale release from an earlier click must not fire
-    if (openCard) setOpen(openCard, false);
-    openCard = next;
-    if (openCard) setOpen(openCard, true);
-    applyShift(next);
-    if (calm.matches) { row.style.height = ''; update(); return; }
-    row.style.transition = 'none';
-    row.style.height = `${cur}px`;                          // start exactly where the row is right now
-    void row.offsetHeight;
-    row.style.transition = `height ${EASE_MS}ms var(--ease)`;
-    row.style.height = `${end}px`;                          // go straight to the final height
-    pin = setTimeout(() => { row.style.transition = 'none'; row.style.height = ''; void row.offsetHeight; row.style.transition = ''; update(); }, EASE_MS + 60);
-    pump(EASE_MS + 120);
-  }
 
-  /* ---------- build the columns and cards ---------- */
-  const cols = Array.from({ length: COLS }, () => el('div', { class: 'ss-col' }));
-  picks.forEach((pi, n) => {
+  const slides = picks.map((pi, i) => {
     const p = W.projects[pi];
-    const ratio = ratioOf(p);
-    const img = el('img', { src: p.img, alt: p.alt, loading: 'lazy', decoding: 'async', draggable: false });
-    if (ratio) { img.width = p.w || 1080; img.height = p.h || Math.round(1080 / ratio); img.style.aspectRatio = String(ratio); }
-    img.addEventListener('load', () => {                    // the picture's own size has the last word
-      const r = img.naturalWidth / img.naturalHeight;
-      if (r && Math.abs(r - (ratio || 0)) > 0.01) { img.style.aspectRatio = String(r); update(); }
+    const img = el('img', { src: p.img, alt: p.alt || p.title, loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', draggable: false });
+    const badge = el('span', { class: 'ss-check', 'aria-hidden': 'true' }, checkSvg());
+    const btn = el('button', { type: 'button', class: 'ss-slide-btn', 'aria-label': `${p.title}, Feed Design (${i + 1} of ${N})` }, img, badge);
+    const slide = el('div', { class: 'ss-slide', 'data-index': String(i) }, btn);
+    btn.addEventListener('click', () => {
+      if (i === active) openStory(pi, btn);
+      else select(i);
     });
-    const art = el('button', { type: 'button', class: 'ss-art', 'aria-expanded': 'false', 'aria-controls': `ssd-${n}`,
-      'aria-label': `${p.title}, ${W.kind}. Show the story details` }, img);
-    const story = el('button', { type: 'button', class: 'ss-story', text: 'Open the story ↗' });
-    const inner = el('div', { class: 'ss-detail-in' },
-      el('p', { class: 'ss-kind', text: p.sample ? `${W.kind} · Concept sample` : W.kind }),
-      el('h3', { class: 'ss-title', id: `ssh-${n}`, text: p.title }),
-      el('p', { class: 'ss-desc', text: p.spark }),
-      story);
-    const panel = el('div', { class: 'ss-detail', id: `ssd-${n}`, role: 'region', 'aria-labelledby': `ssh-${n}`, 'aria-hidden': 'true' },
-      el('div', { class: 'ss-detail-clip' }, inner));
-    panel.inert = true;
-    const card = el('article', { class: `ss-card${n % perCol ? ' ss-more' : ''}` }, art, panel);
-    card.style.setProperty('--rot', `${ROT[n % ROT.length]}deg`);
-    card.style.setProperty('--tape', `${TAPE[n % TAPE.length]}deg`);
-    card.art = art; card.panel = panel;
-    card.ci = Math.floor(n / perCol); card.ri = n % perCol;
-    art.addEventListener('click', () => toggle(card));
-    story.addEventListener('click', (e) => { e.stopPropagation(); openStory(pi, story); });
-    cols[card.ci].append(card);
-    cards.push(card);
+    return slide;
   });
-  row.append(...cols);
 
-  /* ---------- the parallax: one continuous, reversible drift per column, driven by the section's passage through the viewport ----------
-     Progress is 0 when the section's top meets the bottom of the window and 1 when its bottom leaves the top. Left and right go up while scrolling down,
-     the middle goes the other way, the right one furthest; both cards in a column share one offset. Only translate is written, and only on the column. */
-  const RANGE = [[70, -70], [-50, 50], [110, -110]];
-  const RANGE_SMALL = [[16, -16], [-12, 12], [22, -22]];   // phones: a quiet drift
-  const small = window.BLAN.compact;
-  let queued = 0;
-  function update() {
-    queued = 0;
-    const r = section.getBoundingClientRect();
-    const p = clamp((innerHeight - r.top) / (r.height + innerHeight), 0, 1);
-    const set = small.matches ? RANGE_SMALL : RANGE;
-    cols.forEach((col, i) => {
-      const [a, b] = set[i % set.length];
-      col.style.transform = calm.matches ? '' : `translate3d(0, ${(a + (b - a) * p).toFixed(1)}px, 0)`;
+  const viewport = el('div', { class: 'ss-viewport', tabindex: '0', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Feed design showcase' }, ...slides);
+  const sheet = el('div', { class: 'ss-sheet' }, sheetHead, viewport);
+
+  /* ---------- dot-dot slide bar below the white box ---------- */
+  const dotBtns = picks.map((pi, i) => {
+    const p = W.projects[pi];
+    const b = el('button', { type: 'button', class: 'ss-dot', 'aria-label': `Show ${p.title} (${i + 1} of ${N})` });
+    b.addEventListener('click', () => select(i));
+    return b;
+  });
+  const dotsNav = el('nav', { class: 'ss-dots', 'aria-label': 'Feed design slides' }, ...dotBtns);
+
+  row.replaceChildren(sheet, dotsNav);
+
+  function render() {
+    const pi = picks[active];
+    const p = W.projects[pi];
+    thumbImg.src = p.img;
+    thumbImg.alt = p.alt || p.title;
+    headTitle.textContent = p.title;
+
+    slides.forEach((slide, i) => {
+      const rel = ((i - active + N + 2) % N) - 2; // -2, -1, 0, +1, +2
+      const prevRel = Number(slide.dataset.rel);
+      const wrapped = !Number.isNaN(prevRel) && Math.abs(rel - prevRel) > 2;
+      if (wrapped && !calm.matches) {
+        slide.classList.add('no-anim');
+        slide.dataset.rel = String(rel);
+        void slide.offsetWidth;
+        slide.classList.remove('no-anim');
+      } else {
+        slide.dataset.rel = String(rel);
+      }
+      const isActive = rel === 0;
+      slide.classList.toggle('is-active', isActive);
+      const btn = slide.firstElementChild;
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    dotBtns.forEach((b, i) => {
+      const on = i === active;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-current', on ? 'true' : 'false');
     });
   }
-  const schedule = () => { if (!queued) queued = requestAnimationFrame(update); };
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
-  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(section);
-  calm.addEventListener?.('change', update);
-  document.fonts?.ready.then(update);
-  update();
 
-  // After a resize the open panel's height may have changed: re-settle the second-tier offsets without animating them.
-  let lastW = row.clientWidth;
-  if ('ResizeObserver' in window) new ResizeObserver(() => {
-    if (row.clientWidth === lastW) return;
-    lastW = row.clientWidth;
-    cards.forEach((c) => { c.style.transition = 'none'; });
-    applyShift(openCard);
-    void row.offsetHeight;
-    cards.forEach((c) => { c.style.transition = ''; });
-  }).observe(row);
+  function select(i) {
+    active = ((i % N) + N) % N;
+    render();
+  }
+
+  headBtn.addEventListener('click', () => openStory(picks[active], headBtn));
+  headReset.addEventListener('click', () => select(0));
+
+  viewport.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); select(active - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); select(active + 1); }
+  });
+
+  // Touch / pointer swipe on the carousel viewport
+  let dragX = null;
+  viewport.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragX = e.clientX;
+  });
+  viewport.addEventListener('pointerup', (e) => {
+    if (dragX === null) return;
+    const dx = e.clientX - dragX;
+    dragX = null;
+    if (Math.abs(dx) > 36) select(active + (dx < 0 ? 1 : -1));
+  });
+  viewport.addEventListener('pointercancel', () => { dragX = null; });
+
+  render();
 
   /* ---------- "Inside the feed": this section's own project story dialog (#fsStory) ----------
      One dialog with two views, the story and the enlarged artwork, so nothing stacks on top of anything. It reuses the project data in
@@ -181,7 +170,7 @@
 
   let dots = [];
   function setOrder() {
-    order = phone.matches ? picks.filter((_, n) => cards[n].ri === 0) : picks;
+    order = picks;
     total = order.length;
     dots = order.map((pi, i) => {
       const b = el('button', { type: 'button', 'aria-label': `${W.projects[pi].title}, ${pad(i + 1)} of ${pad(total)}` });

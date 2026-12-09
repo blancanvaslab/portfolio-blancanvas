@@ -95,18 +95,11 @@
 .page-thanks .hand { font-size: 8cqw; }
 .brand-h { font-size: 15cqw !important; font-family: var(--chunk); font-weight: 400 !important; font-stretch: normal !important; line-height: 1 !important; }
 
-/* the big story */
-.story-view { width: min(560px, 94vw); max-width: none; max-height: 96svh; padding: 0; border: 3px solid var(--ink); border-radius: 28px; background: var(--world, var(--sun)); overflow: auto; overscroll-behavior: contain; }
-.story-view[open] { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: clamp(1rem, 3svh, 1.6rem) 1rem 1.2rem; animation: unfold .45s var(--spring); }
-.story-view::backdrop { background: rgb(21 19 26 / .78); }
-.story-close { position: absolute; right: 12px; top: 12px; z-index: 2; }
-.story-art { margin: 1.8rem 0 0; }
-.story-art img { display: block; width: min(86vw, calc(70svh * .5625), 400px); aspect-ratio: 9 / 16; height: auto; object-fit: contain; border: 3px solid var(--ink); border-radius: 14px; background: var(--paper); box-shadow: 0 22px 36px -16px rgb(0 0 0 / .55); rotate: -1deg; }
-.story-meta { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }
-.story-cap { margin: 0; font-size: 1.15rem; } .story-cap b { font: 400 1.5rem/1.2 var(--chunk); }
-.story-sub { margin: 0; display: flex; align-items: center; justify-content: center; gap: .7rem; font-weight: 650; }
-.story-sub .file-tag { margin: 0; background: var(--paper); }
-.story-meta .file-nav { justify-content: center; margin: 0; padding: .3rem 0 0; }
+/* the big story: it wears the same dialog as "Inside the feed" (css/swipe.css, .fs); only the portrait page and the narrower sheet are its own */
+.fs.sv { width: min(980px, 94vw); }
+.fs.sv .fs-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fs.sv .fs-proof img { aspect-ratio: 9 / 16; object-fit: contain; }
+.fs.sv .fs-notes { justify-content: center; }
 
 /* ================= SMALLER SCREENS ================= */
 @media (max-width: 1100px), (pointer: coarse) and (max-width: 1500px) {
@@ -172,7 +165,7 @@
 
 .book-stage .note-spark { color: #fff4dc; opacity: .75; }
 /* the collection tabs: the hand-written face, yellow on black; the open one is filled yellow */
-.mags .book-tab { background: transparent; color: #ffc414; border-color: #ffc414; box-shadow: none; font: 400 1.25rem/1 var(--hand); min-height: 44px; padding: .2rem 1.1rem; }
+.mags .book-tab { background: transparent; color: #ffc414; border-color: #ffc414; box-shadow: none; font: 600 1.05rem/1 "Outfit", "Avenir Next", system-ui, sans-serif; min-height: 44px; padding: .2rem 1.1rem; }
 .mags .book-tab:hover:not(:disabled) { box-shadow: none; background: rgb(255 196 20 / .14); }
 .mags .book-tab.pill-ink { background: #ffc414; color: #17161a; }
 .mags .book-tab i { border-color: #ffc414; }
@@ -181,3 +174,8 @@
 
 /* phones (upright or sideways): the tickets are swiped, so there is no shuffle button */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { #deckShuffle { display: none; } }
+
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
+  .fs.sv .fs-story { grid-template-columns: 1fr; }
+  .fs.sv .fs-proof img { max-height: 62dvh; }
+}

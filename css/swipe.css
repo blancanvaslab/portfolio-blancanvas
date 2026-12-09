@@ -9,10 +9,9 @@
 .posters .world-head p.ss-sub { max-width: none; display: flex; align-items: center; justify-content: center; gap: .75em; color: var(--ink); }
 .ss-arrow { flex: none; width: 1.7em; height: auto; color: var(--ink); }
 .ss-sub-b { display: inline-block; font-size: .88em; line-height: 1.2; font-weight: 400; rotate: -2deg; translate: 0 .06em; white-space: nowrap; }
-.posters .display .ss-l1, .posters .display .ss-l2 { display: block; white-space: nowrap; }
-.posters .display .ss-l2 { margin-bottom: .22em; }   /* a clear gap before the subtitle */
-.posters .display .ss-to { display: inline-block; font: 400 .8em/1 var(--hand); letter-spacing: 0; rotate: -5deg; translate: .04em -.06em; margin-left: .08em; }
-.posters .display { line-height: .95; color: var(--ink); font-size: clamp(3rem, 6.2vw, 6rem); rotate: -3deg; text-shadow: 0 .05em 0 #d9a000; }
+.posters .display .ss-l1, .posters .display .ss-l2 { display: inline; white-space: nowrap; }
+.posters .display .ss-to { display: inline-block; font: 400 .8em/1 var(--hand); letter-spacing: 0; rotate: -5deg; translate: .04em -.06em; margin-inline: .08em; }
+.posters .display { line-height: 1.02; color: var(--ink); font-size: clamp(2.6rem, 5.4vw, 5.4rem); rotate: -2deg; text-shadow: 0 .05em 0 #d9a000; margin-bottom: .15em; }
 
 /* the background: the Story Time yellow with an open square artboard grid (1px ink lines, about 10% opacity). Two linear gradients, static and anchored to the
    section's top-left corner, so a taller section just reveals more grid. It never takes clicks and does not affect layout. */
@@ -21,59 +20,87 @@
   background-size: 40px 40px; background-position: 0 0; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .posters::after { background-size: 28px 28px; } }
 
-.ss-row { --ease: cubic-bezier(.16, 1, .3, 1); --ss-cg: clamp(26px, 3.4vw, 46px); position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; align-content: start; gap: clamp(1rem, 2.6vw, 2.4rem); width: min(100%, 1120px); }
-/* the column wrapper only carries the scroll translation (set by js/swipe.js); the staggered middle column starts lower */
-.ss-col { display: flex; flex-direction: column; gap: var(--ss-cg); min-width: 0; will-change: transform; }
-.ss-col:nth-child(2) { margin-top: 64px; }
+.ss-row { --ease: cubic-bezier(.16, 1, .3, 1); position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1.45rem; width: 100%; }
 
-/* the sheet: the artwork straight inside a thin black outline, a crisp offset shadow and a strip of masking tape. The card only carries rotation and styling. */
-.ss-card { --ss-pt: 0px; --ss-pb: 0px; --ss-px: 0px; --ss-open-gap: 0px; position: relative; padding: 0; background: #000; color: var(--ink);
-  border: 3px solid #000; border-radius: 14px; box-shadow: 8px 10px 0 rgb(0 0 0 / .6); rotate: var(--rot, 0deg); transition: margin-top .6s var(--ease); }
-.ss-card::before { content: ""; position: absolute; z-index: 3; top: -15px; left: 50%; width: 96px; height: 28px; translate: -50%; rotate: var(--tape, -3deg); pointer-events: none;
-  background: rgb(214 150 24 / .86); border-inline: 2px dashed rgb(23 19 15 / .3); }
+/* the hero white box: taller portrait proportions (memanjang) so it reads as a vertical sheet, with flanking cards extending outside both sides */
+.ss-sheet { position: relative; width: min(56vw, 490px); background: #fff; color: var(--ink); border-radius: 30px; border: 3px solid var(--ink);
+  box-shadow: 10px 12px 0 rgb(21 19 26 / .22); padding: clamp(1.35rem, 2.8vw, 2.1rem) 0 clamp(2rem, 3.8vw, 2.9rem);
+  display: flex; flex-direction: column; gap: clamp(1.2rem, 2.4vw, 1.8rem); overflow: visible; }
 
-/* the artwork: shown whole at its own proportions (1:1, 4:5 or the feed-grid shape), never cropped */
-.ss-art { display: block; width: 100%; padding: 0; border: 0; background: none; overflow: hidden; border-radius: 11px; cursor: pointer; transition: border-radius .6s var(--ease); }   /* the picture sits straight inside the outline and follows its inner corners (14px outer radius - 3px border) */
-.ss-card.is-open .ss-art { border-radius: 11px 11px 0 0; }
-.ss-art img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.ss-art:focus-visible { outline: 4px solid var(--cobalt); outline-offset: 3px; }
+.ss-sheet-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: clamp(.85rem, 2vw, 1.3rem);
+  padding-inline: clamp(1.25rem, 2.8vw, 2rem); }
+.ss-thumb { width: clamp(62px, 7.2vw, 80px); aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #eee;
+  border: 1.5px solid rgb(21 19 26 / .1); flex: none; }
+.ss-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* the panel: the same sheet grows downward. Grid rows 0fr -> 1fr (and the margins) grow it smoothly; the text arrives a moment later */
-.ss-detail { display: grid; grid-template-rows: 0fr; margin: 0 calc(-1 * var(--ss-px)); background: var(--ink); color: var(--paper); border-radius: 0 0 11px 11px; visibility: hidden;
-  transition: grid-template-rows .6s var(--ease), margin .6s var(--ease), visibility 0s .6s; }
-.ss-card.is-open .ss-detail { grid-template-rows: 1fr; margin: var(--ss-open-gap) calc(-1 * var(--ss-px)) calc(-1 * var(--ss-pb)); visibility: visible; transition: grid-template-rows .6s var(--ease), margin .6s var(--ease), visibility 0s; }
-.ss-detail-clip { min-height: 0; overflow: hidden; }
-.ss-detail-in { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; padding: 1rem 1.15rem 1.2rem; }
-.ss-detail-in > * { margin: 0; opacity: 0; translate: 0 8px; transition: opacity .25s, translate .25s; }
-.ss-card.is-open .ss-detail-in > * { opacity: 1; translate: 0 0; transition: opacity .45s var(--ease) .2s, translate .45s var(--ease) .2s; }
-.ss-card.is-open .ss-detail-in > :nth-child(2) { transition-delay: .26s; }
-.ss-card.is-open .ss-detail-in > :nth-child(3) { transition-delay: .32s; }
-.ss-card.is-open .ss-detail-in > :nth-child(4) { transition-delay: .38s; }
-.ss-kind { font: 650 .7rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: rgb(255 254 251 / .6); }
-.ss-title { font: 400 clamp(1.25rem, 1.9vw, 1.6rem)/1.15 var(--chunk); color: var(--paper); }
-.ss-desc { font: 500 .9rem/1.45 var(--sans); color: rgb(255 254 251 / .82); max-width: 34ch; }
-.ss-story { padding: .15rem 0; border: 0; background: none; color: var(--sun); font: 700 .9rem/1.3 var(--sans); text-decoration: none; cursor: pointer; }
-.ss-story:hover { color: var(--sun); text-decoration: none; }
-.ss-story:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; box-shadow: none; }
+.ss-head-meta { display: flex; flex-direction: column; align-items: flex-start; gap: .18rem; min-width: 0; padding-top: .08rem; }
+.ss-head-title { margin: 0; font: 700 clamp(1.12rem, 1.9vw, 1.45rem)/1.2 var(--sans); color: var(--ink); letter-spacing: -.015em; }
+.ss-head-fixed { margin: 0; display: inline-flex; align-items: center; gap: .4em; font: 500 clamp(.88rem, 1.25vw, 1rem)/1.3 var(--sans); color: rgb(21 19 26 / .56); }
+.ss-pin { width: .88em; height: .88em; flex: none; color: rgb(21 19 26 / .52); }
 
+.ss-head-btn { margin-top: clamp(.4rem, .85vw, .65rem); padding: .2rem 0; border: 0; background: none; display: inline-flex; align-items: center; gap: .3em;
+  font: 650 clamp(.92rem, 1.3vw, 1.06rem)/1.2 var(--sans); color: var(--ink); cursor: pointer; transition: color .2s, gap .25s var(--ease); }
+.ss-head-btn .ss-chev { font-size: 1.15em; line-height: 1; transition: transform .25s var(--ease); }
+.ss-head-btn:hover { color: #0a84ff; }
+.ss-head-btn:hover .ss-chev { transform: translateX(3px); }
+.ss-head-btn:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; border-radius: 6px; }
+
+.ss-head-close { width: clamp(36px, 4vw, 42px); height: clamp(36px, 4vw, 42px); border-radius: 50%; border: 0; background: #f2f2f5; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .08); transition: transform .2s var(--ease), background .2s; }
+.ss-head-close svg { width: 15px; height: 15px; }
+.ss-head-close:hover { background: #e6e6ec; transform: scale(1.06); }
+.ss-head-close:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+
+/* all 5 feed design projects visible in the lineup, extending outside the left and right edges of .ss-sheet */
+.ss-viewport { --sw: 62%; position: relative; z-index: 2; width: 100%; height: clamp(320px, 42vw, 460px); overflow: visible; touch-action: pan-y; user-select: none; outline: none; }
+.ss-viewport:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 6px; border-radius: 18px; }
+
+.ss-slide { position: absolute; top: 0; left: 50%; width: var(--sw); height: 100%;
+  transform: translate3d(calc(-50% + var(--dx, 0%)), 0, 0) scale(var(--sc, 1));
+  transition: transform .52s var(--ease), opacity .4s var(--ease); will-change: transform, opacity; }
+.ss-slide.no-anim { transition: none !important; }
+.ss-slide[data-rel="0"] { --dx: 0%; --sc: 1; z-index: 4; opacity: 1; }
+.ss-slide[data-rel="-1"] { --dx: -106%; --sc: 1; z-index: 3; opacity: 1; }
+.ss-slide[data-rel="1"] { --dx: 106%; --sc: 1; z-index: 3; opacity: 1; }
+.ss-slide[data-rel="-2"] { --dx: -212%; --sc: .96; z-index: 2; opacity: 1; }
+.ss-slide[data-rel="2"] { --dx: 212%; --sc: .96; z-index: 2; opacity: 1; }
+
+.ss-slide-btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
+  background: #15131a; cursor: pointer; box-shadow: 0 10px 28px rgb(21 19 26 / .18); transition: box-shadow .35s var(--ease); }
+.ss-slide.is-active .ss-slide-btn { box-shadow: 0 14px 34px rgb(21 19 26 / .24); }
+.ss-slide-btn img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.ss-slide-btn:focus-visible { outline: 4px solid var(--cobalt); outline-offset: 3px; }
+
+.ss-check { position: absolute; right: 12px; bottom: 12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+  background: rgb(0 0 0 / .24); color: transparent; display: grid; place-items: center;
+  transition: background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease), color .2s; }
+.ss-check svg { width: 15px; height: 15px; }
+.ss-slide.is-active .ss-check { background: #0a84ff; border-color: #fff; color: #fff; transform: scale(1.06); box-shadow: 0 2px 8px rgb(10 132 255 / .42); }
+
+/* plain dot-point slide indicator below the white box (no capsule background) */
+.ss-dots { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; padding: .25rem 0; }
+.ss-dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgb(21 19 26 / .28); cursor: pointer;
+  transition: transform .25s var(--ease), background .25s var(--ease); }
+.ss-dot:hover { background: rgb(21 19 26 / .58); }
+.ss-dot.is-active { background: var(--ink); transform: scale(1.28); }
+.ss-dot:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
 
 html.ss-lock { overflow: hidden; }
 
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  .posters .display { font-size: min(15vw, 4.6rem); }
+  .posters .display { font-size: clamp(2rem, 8.8vw, 4.2rem); }
   .world.posters { padding-top: 4.2rem; padding-bottom: 5rem; }
   .posters .world-head p.ss-sub { flex-direction: column; gap: .3em; }
   .ss-arrow { display: none; }
   .ss-sub-b { font-size: .95em; }
-  .ss-row { grid-template-columns: 1fr; gap: 56px; width: min(100%, 360px); --ss-cg: 44px; }
-  .ss-col:nth-child(2) { margin-top: 0; }
-  .ss-card { box-shadow: 6px 8px 0 rgb(0 0 0 / .6); }
+  .ss-row { gap: 1.25rem; }
+  .ss-sheet { width: min(72vw, 310px); border-radius: 24px; box-shadow: 7px 9px 0 rgb(21 19 26 / .22); padding-bottom: 1.7rem; }
+  .ss-viewport { --sw: 68%; height: clamp(250px, 68vw, 330px); }
+  .ss-slide-btn { border-radius: 14px; }
+  .ss-check { right: 9px; bottom: 9px; width: 24px; height: 24px; }
 }
-/* phones (upright or sideways): three sheets are enough, the first of each column */
-@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .ss-card.ss-more { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .ss-card, .ss-detail, .ss-card.is-open .ss-detail, .ss-detail-in > *, .ss-card.is-open .ss-detail-in > * { transition: none; }
-  .ss-detail-in > * { translate: 0 0; }
+  .ss-slide, .ss-head-btn, .ss-head-btn .ss-chev, .ss-head-close, .ss-check, .ss-dot { transition: none; }
 }
 
 /* ================= INSIDE THE FEED (the project story for this section) =================

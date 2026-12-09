@@ -245,3 +245,9 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
   .hero .hello-b, .hero .hello-b .ch { color: var(--ink); transition-property: transform, translate, rotate; }
   .hero .hello-b .ch:last-child { color: var(--ink); }
 }
+
+/* Indonesian, computer layout (the greeting split either side of the door): "Kreativitas!" is about 12% wider than "Creativity!", which fills its column exactly,
+   so in Indonesian the word is set a little smaller and stays whole inside the column, clear of the screen edge. The English size is untouched. */
+@media (min-width: 1181px) and (pointer: fine) and (min-height: 561px), (min-width: 1101px) and (orientation: landscape) and (pointer: fine) and (min-height: 561px), (min-width: 1501px) and (min-height: 561px), (min-width: 761px) and (pointer: fine) and (min-height: 561px) and (max-height: 720px) and (orientation: landscape) {
+  html[lang="id"] .hello-b { font-size: min(15.2cqi, 14.2svh); }
+}
