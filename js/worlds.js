@@ -113,8 +113,8 @@
   const refreshTickets = () => tickets.forEach(({ values }) => values.forEach(({ dd, read }) => { dd.textContent = read().value; }));
   refreshTickets();
   addEventListener('blancanvas:portfolio', refreshTickets);
-  // The loops are drawn the first time the tickets scroll into view.
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { deckHand.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.25 }).observe(deckHand);
+  // The loops are drawn each time the tickets scroll into view.
+  B.replay(deckHand, 0.25);
   $('#deckShuffle').addEventListener('click', () => {
     const before = tickets.map(({ slot }) => +slot.style.order);
     let next;
@@ -137,7 +137,7 @@
     const prev = $('#pagePrev'), next = $('#pageNext');
     const cols = W.mags.collections || [];
     if (!cols.length) return;
-    const single = matchMedia('(max-width: 1100px)');
+    const single = matchMedia('(max-width: 1100px), (pointer: coarse) and (max-width: 1500px)');
     const view = $('#storyView');
     let ci = 0, turned = 0, pages = [], leaves = [], c = cols[0];
     const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';

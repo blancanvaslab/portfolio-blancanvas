@@ -182,7 +182,7 @@
   const DWELL = 0.4;
   /* Phones get no pinned scroll at all: the section is one screen, the arrows (or a sideways swipe) turn the chapter, and scrolling
      up or down simply goes on to the next section. Reduced motion keeps the arrows and switches without gliding. */
-  const phoneMQ = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)');
+  const phoneMQ = window.BLAN.compact;
   let slider = phoneMQ.matches;
   const wantsNative = () => !slider && nativeMQ.matches && !calm.matches;
   let native = wantsNative(), stepPx = 0, lastT = -1;
@@ -206,7 +206,9 @@
     const A = data[a], B = data[b];
     pin.style.setProperty('--ink-ch', mix(A.ink || '#15131a', B.ink || '#15131a', f));
     pin.style.setProperty('--ac-ch', mix(A.accent || '#ff3d8b', B.accent || '#ff3d8b', f));
-    pin.style.setProperty('--bg-ch', mix(tone(A, 'bg', 'color') || '#ffd3e6', tone(B, 'bg', 'color') || '#ffd3e6', f));
+    const bg = mix(tone(A, 'bg', 'color') || '#ffd3e6', tone(B, 'bg', 'color') || '#ffd3e6', f);
+    pin.style.setProperty('--bg-ch', bg);
+    section.style.setProperty('--bg-ch', bg);   // the wavy edge above the section is part of the same page
   }
   function paint(s, v) {
     const key = v.join(',');
@@ -218,6 +220,7 @@
   function clearPaint() {
     slides.forEach((s) => { s.key = ''; VARS.forEach((n) => s.slide.style.removeProperty(n)); s.slide.style.removeProperty('visibility'); });
     ['--ink-ch', '--ac-ch', '--bg-ch'].forEach((n) => pin.style.removeProperty(n));
+    section.style.removeProperty('--bg-ch');
     lastMix = '';
   }
   function render() {
@@ -308,11 +311,12 @@
     // layout positions, not on-screen ones, so a chapter that is mid-animation measures the same (sideways phones centre the words: half height)
     const low = Math.max(...slides.map((s) => { const i = s.slide.querySelector('.wc-info'); return i.offsetTop + i.offsetHeight * (getComputedStyle(i).translate.includes('-50%') ? 0.5 : 1); }));
     pin.style.setProperty('--ctl-top', `${Math.round(low + 14)}px`);
-    pin.style.setProperty('--wc-need', `${Math.round(low + 14 + 44 + 76)}px`);   // 76: room for Blan in the corner
+    const space = parseFloat(getComputedStyle(ctl).marginTop) || 0;   // extra air above the arrows, set in the CSS
+    pin.style.setProperty('--wc-need', `${Math.round(low + 14 + space + 44 + 48)}px`);   // 48: room under the arrows
   }
 
   /* ---------- holding the page while the chapters are being moved through ---------- */
-  let inside = false, engaged = false, side = 'top', engagedAt = 0, prevOffset = -1;
+  let carried = false, inside = false, engaged = false, side = 'top', engagedAt = 0, prevOffset = -1;
   const zone = () => Math.max(0, section.offsetHeight - pin.offsetHeight);
   const heldOffset = () => (side === 'top' ? 0 : zone());
   const holdTop = () => section.getBoundingClientRect().top + scrollY;
@@ -354,6 +358,15 @@
       return;
     }
     const offset = -r.top, z = zone();
+    // a jump made by the site's own navigation (navbar, menu, dock) passes straight through: the chapters hold the page only for the visitor's own scrolling
+    if (window.Blancanvas.nav?.busy) {
+      inside = engaged = false; acc = 0; prevOffset = offset;
+      // the sticky stage would stand still while the page passes through the catch zone, which reads as a stop: during the jump it travels with the page
+      // (a transform only; the section's height and the pin's space are untouched)
+      pin.style.translate = `0 ${-clamp(offset, 0, z)}px`; carried = true;
+      return;
+    }
+    if (carried) { pin.style.removeProperty('translate'); carried = false; }
     const now = offset >= -0.5 && offset <= z + 0.5;
     if (now && !inside) {
       inside = true;

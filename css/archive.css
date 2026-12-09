@@ -24,7 +24,7 @@ html.is-slab .topbar .burger-lines i { background: #17161a; }
 .arc-id i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--tomato); }
 .arc-id > span:not(.sr) { white-space: nowrap; }
 .arc-id b { display: flex; align-items: center; align-self: stretch; min-width: 0; padding: .2rem .9rem; border-radius: 99px; background: #17161a; color: #fff4dc; font-weight: 700; text-align: center; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   html.is-slab .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; padding-inline: .7rem; }
   .arc-back { padding: 0 .85rem 0 .7rem; }
   .arc-back-long { display: none; }
@@ -78,7 +78,7 @@ html.is-slab .topbar .burger-lines i { background: #17161a; }
 .slab.is-handled .slab-shell { transition: transform .12s ease-out; }
 .slab.is-handled .slab-glare { opacity: 1; }
 .slab:focus-visible { outline: 3px solid var(--tomato); outline-offset: 6px; }
-@media (max-width: 1000px) { .slabs { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 740px; } }
+@media (max-width: 1000px), (pointer: coarse) and (max-width: 1500px) { .slabs { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 740px; } }
 @media (max-width: 600px) { .slabs { grid-template-columns: minmax(0, 1fr); max-width: 370px; } }
 
 /* a picture that did not arrive */
@@ -95,7 +95,7 @@ html.is-slab .topbar .burger-lines i { background: #17161a; }
 .arc-file-name { position: absolute; z-index: 1; right: 1.15rem; bottom: 1.1rem; left: 1.15rem; font-weight: 700; font-size: 1.15rem; line-height: 1.25; opacity: 0; translate: 0 8px; transition: opacity .22s, translate .22s; pointer-events: none; }
 .arc-file:focus-visible::after, .arc-file:focus-visible .arc-file-name { opacity: 1; translate: 0 0; }
 @media (hover: hover) and (pointer: fine) { .arc-file:hover::after, .arc-file:hover .arc-file-name { opacity: 1; translate: 0 0; } }
-@media (max-width: 900px) { .arc-gallery { column-count: var(--n2, 2); width: min(100%, calc(var(--n2, 2) * 440px + (var(--n2, 2) - 1) * 1.3rem)); } }
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1500px) { .arc-gallery { column-count: var(--n2, 2); width: min(100%, calc(var(--n2, 2) * 440px + (var(--n2, 2) - 1) * 1.3rem)); } }
 
 /* ---------- one file: a cream editorial sheet ---------- */
 .arc-sheet { max-width: 1240px; margin: 0 auto; border-radius: 22px; overflow: clip; background: #fff4dc; color: #17161a; }
@@ -129,7 +129,7 @@ html.is-slab .catalog .arc-sheet :focus-visible { outline-color: var(--cobalt); 
 .arc-notes h2 { margin: 0 0 .3rem; font: 700 1.22rem/1.25 var(--sans); letter-spacing: -.01em; }
 .arc-notes p, .arc-plain { margin: 0; color: #3a3437; font-size: .98rem; line-height: 1.55; }
 .arc-stamp { display: inline-block; margin: 1.5rem 0 0; padding: .3rem .65rem; border: 2px solid var(--cobalt); border-radius: 6px; color: var(--cobalt); font-weight: 800; font-size: .74rem; letter-spacing: .17em; text-transform: uppercase; rotate: -3deg; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .arc-cols { grid-template-columns: minmax(0, 1fr); }
   .arc-art { border-right: 0; border-bottom: 1px solid #403a37; }
 }
@@ -145,6 +145,13 @@ html.is-slab .catalog .arc-sheet :focus-visible { outline-color: var(--cobalt); 
 /* a picture still on its way */
 .is-loading img { background: linear-gradient(100deg, transparent 30%, rgb(255 244 220 / .12) 50%, transparent 70%) 100% 0 / 250% 100%, #2a282e; color: transparent; animation: arc-wait 1.4s linear infinite; }
 @keyframes arc-wait { to { background-position: -50% 0; } }
+
+/* phones (upright or sideways): no Back button and no archive label; the blancanvas logo takes the top-left corner and Menu stays */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
+  html.is-slab .topbar > .arc-back, html.is-slab .topbar > .arc-id { display: none; }
+  html.is-slab .topbar > .logo { display: inline-flex; grid-column: 1; grid-row: 1; justify-self: start; align-self: center; }
+  html.is-slab .topbar-actions { grid-column: 3; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .arc-view, .slab, .arc-file, .is-loading img { animation: none; }

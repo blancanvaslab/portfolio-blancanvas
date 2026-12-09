@@ -21,16 +21,100 @@
   };
   const needsOf = (l) => (l.p >= 0 ? planOf(l).includes : P.services[l.s].deliverables);
 
-  /* ---------- service menu ---------- */
-  const menu = $('#services');
-  P.services.forEach((s, i) => {
-    const b = el('button', { type: 'button', class: 'dish' },
-      el('img', { class: 'icon', src: s.icon, alt: '', loading: 'lazy', style: `--tile: ${s.tint}` }),
-      el('span', {}, el('b', { text: s.name })),
-      el('i', { text: '→', 'aria-hidden': 'true' }));
-    b.addEventListener('click', () => { service = i; pkg = 0; amount = 1; show(true); });
+  /* ---------- choosing a service: a side panel on a computer, a dropdown on phones and tablets (css decides which one shows).
+     Both are drawn from P.services and both only call pick(): `service` is the one state. Picking never adds anything to the brief. ---------- */
+  const menu = $('#services'), mark = $('.rule-mark', menu);
+  const drop = $('#serviceDrop'), trigger = $('#sdTrigger'), panel = $('#sdPanel'), list = $('#sdList'), value = $('#sdValue');
+  const num = (i) => String(i + 1).padStart(2, '0');
+  function pick(i) {
+    if (i === service) return;
+    service = i; pkg = 0; amount = 1;
+    show(true);
+  }
+  // flat, chunky icons that take the row's colour; "cut" parts are drawn in the background colour
+  const ICONS = [
+    '<rect x="6" y="2" width="12" height="20" rx="3.5"/><rect class="cut" x="8.4" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="8.4" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="9.5" y="16.6" width="5" height="1.8" rx=".9"/>',
+    '<rect class="soft" x="1.5" y="6" width="6.5" height="12" rx="2.2"/><rect class="soft" x="16" y="6" width="6.5" height="12" rx="2.2"/><rect x="6.5" y="3" width="11" height="18" rx="3"/><circle class="cut" cx="12" cy="9.5" r="2.4"/><rect class="cut" x="9.3" y="14" width="5.4" height="1.9" rx=".95"/>',
+    '<rect x="6" y="2" width="12" height="20" rx="3.5"/><path class="cut" d="M13.4 5.6 8.6 12.6h3l-.9 5.8 4.8-7h-3z"/>',
+    '<rect x="1.5" y="5" width="21" height="14" rx="3.5"/><circle class="cut" cx="7.4" cy="11.4" r="2.5"/><path class="cut" d="M3.6 16.6c.6-2 2-3 3.8-3s3.2 1 3.8 3z"/><rect class="cut" x="12.6" y="8.6" width="7" height="2.2" rx="1.1"/><rect class="cut" x="12.6" y="12.6" width="4.6" height="2.2" rx="1.1"/>',
+    '<rect x="4" y="2" width="16" height="20" rx="3"/><path class="cut" d="M12 5.6l1.7 3.5 3.6 1.7-3.6 1.7L12 16l-1.7-3.5-3.6-1.7 3.6-1.7z"/><rect class="cut" x="8" y="18" width="8" height="1.8" rx=".9"/>',
+    '<rect class="soft" x="1.5" y="3.5" width="16" height="11" rx="2.8"/><rect x="6.5" y="9" width="16" height="11.5" rx="2.8"/><circle class="cut" cx="11" cy="13.7" r="1.7"/><rect class="cut" x="14.2" y="12.4" width="5.6" height="1.7" rx=".85"/><rect class="cut" x="14.2" y="15.6" width="3.6" height="1.7" rx=".85"/>',
+    '<rect x="1.5" y="3.5" width="21" height="17" rx="3.5"/><circle class="cut" cx="5.6" cy="7.2" r="1.1"/><circle class="cut" cx="9" cy="7.2" r="1.1"/><rect class="cut" x="4" y="10.4" width="16" height="7.4" rx="1.8"/>',
+    '<rect x="2.5" y="4.5" width="19" height="17.5" rx="3.5"/><rect x="6.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><rect x="14.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><path class="cutl" d="m7.6 14.4 3 3 5.8-6.2" stroke-width="2.4"/>',
+    '<path d="M3.5 20.5l1.1-5.2L15.2 4.7a2.2 2.2 0 0 1 3.1 0l1 1a2.2 2.2 0 0 1 0 3.1L8.7 19.4z"/><path class="cutl" d="m6.9 14.1 3 3" stroke-width="1.6"/><path d="M6 1.8l.9 2 2 .9-2 .9L6 7.6l-.9-2-2-.9 2-.9z"/>'
+  ];
+  const icon = (i) => {
+    const ico = el('span', { class: 'rule-ico', 'aria-hidden': 'true' });
+    ico.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${ICONS[i] || ''}</svg>`;
+    return ico;
+  };
+  const rules = P.services.map((s, i) => {
+    const b = el('button', { type: 'button', class: 'rule-item' }, icon(i), el('span', { text: s.name }));
+    b.addEventListener('click', () => pick(i));
     menu.append(b);
+    return b;
   });
+  const options = P.services.map((s, i) => {
+    const o = el('li', { role: 'option', tabindex: '-1', id: `sd-${s.id}` },
+      icon(i), el('span', { text: s.name }),
+      el('i', { class: 'sd-check', 'aria-hidden': 'true' }));
+    o.addEventListener('click', () => { pick(i); closeDrop(true); });
+    list.append(o);
+    return o;
+  });
+  // the yellow pill slides to the chosen row; it is only measured while the panel is on screen
+  function placeMark() {
+    const row = rules[service];
+    if (!row.offsetHeight) return;
+    mark.style.height = `${row.offsetHeight}px`;
+    mark.style.translate = `0 ${row.offsetTop}px`;
+    if (!mark.classList.contains('set')) { void mark.offsetWidth; mark.classList.add('set'); }
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(placeMark).observe(menu);
+
+  /* the dropdown: opens over the page (never locks it), on the side of the trigger with more room */
+  const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+  function fitDrop() {
+    const r = trigger.getBoundingClientRect();
+    const below = innerHeight - r.bottom - 32, above = r.top - 84 - 24;   // 32 and 24: the gap and the panel's own padding; 84: the top bar
+    const up = below < Math.min(list.scrollHeight, 320) && above > below;
+    drop.classList.toggle('up', up);
+    list.style.maxHeight = `${Math.max(120, Math.floor(up ? above : below))}px`;
+  }
+  function openDrop() {
+    drop.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    fitDrop();
+    const o = options[service];
+    list.scrollTop = o.offsetTop - (list.clientHeight - o.offsetHeight) / 2;
+    o.focus({ preventScroll: true });
+    addEventListener('scroll', fitDrop, { passive: true });
+    addEventListener('resize', fitDrop);
+  }
+  function closeDrop(refocus) {
+    if (!isOpen()) return;
+    drop.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    removeEventListener('scroll', fitDrop);
+    removeEventListener('resize', fitDrop);
+    if (refocus) trigger.focus({ preventScroll: true });
+  }
+  trigger.addEventListener('click', () => (isOpen() ? closeDrop(false) : openDrop()));
+  trigger.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openDrop(); } });
+  list.addEventListener('keydown', (e) => {
+    const i = options.indexOf(document.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: options.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); options[clamp(to, 0, options.length - 1)].focus(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && i >= 0) { e.preventDefault(); pick(i); closeDrop(true); }
+    else if (e.key === 'Tab') closeDrop(true);
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) { e.preventDefault(); closeDrop(true); } });
+  // a tap outside closes it; a swipe that scrolls the page is not a tap
+  let down = null;
+  addEventListener('pointerdown', (e) => { down = drop.contains(e.target) ? null : [e.clientX, e.clientY]; }, { passive: true });
+  addEventListener('pointercancel', () => { down = null; }, { passive: true });
+  addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 10) closeDrop(false); down = null; }, { passive: true });
+  window.BLAN.compact.addEventListener('change', () => closeDrop(false));
 
   /* ---------- monthly package choices (only shown for Monthly Packages) ---------- */
   const sizes = $('#sizes');
@@ -44,12 +128,34 @@
 
   /* ---------- the middle panel ---------- */
   const art = $('#offerArt'), qtyNum = $('#qtyNum'), qtyLess = $('#qtyLess'), qtyMore = $('#qtyMore');
+  /* the three preview cards take turns in front. A new service fades the old set out first and stops its timer. */
+  const stage = el('div', { class: 'art-stage' }), still = matchMedia('(prefers-reduced-motion: reduce)');
+  art.append(stage);
+  let front = 0, spin = 0, swapTimer = 0, onScreen = true;
+  const placeCards = () => {
+    const n = stage.children.length;
+    [...stage.children].forEach((c, i) => { c.dataset.p = n < 3 ? (i === front ? 0 : 1) : ((i - front + 4) % 3) - 1; });
+  };
+  const startSpin = () => {
+    clearInterval(spin);
+    if (still.matches || stage.children.length < 2) return;
+    spin = setInterval(() => { if (document.hidden || !onScreen) return; front = (front + 1) % stage.children.length; placeCards(); }, 2800);
+  };
+  function swapArt(s) {
+    clearInterval(spin); clearTimeout(swapTimer);
+    const build = () => { front = 0; stage.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
+    if (!stage.children.length) return build();
+    stage.classList.add('swap');
+    swapTimer = setTimeout(build, 260);
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(art);
   function show(newService) {
     const s = P.services[service], monthly = isMonthly(s);
-    $$('.dish', menu).forEach((b, i) => b.setAttribute('aria-pressed', i === service));
-    if (newService || !art.children.length) art.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' })));
-    [...art.children].forEach((img) => img.classList.add('in'));
-    art.dataset.count = art.children.length;
+    rules.forEach((b, i) => b.setAttribute('aria-pressed', i === service));
+    options.forEach((o, i) => o.setAttribute('aria-selected', i === service));
+    value.replaceChildren(icon(service), el('span', { text: s.name }));
+    placeMark();
+    if (newService || !stage.children.length) swapArt(s);
     $('#offerName').textContent = s.name;
     $('#offerLine').textContent = s.line;
     sizes.hidden = !monthly;
@@ -99,6 +205,7 @@
 
   $$('.view-switch button').forEach((b) => b.addEventListener('click', () => {
     body.dataset.view = b.dataset.view;
+    closeDrop(false);
     $$('.view-switch button').forEach((n) => n.setAttribute('aria-pressed', n === b));
     B.requestScroll();
   }));
@@ -272,9 +379,8 @@
   $('#dpNo').addEventListener('click', () => { pop.close(); deadline.focus({ preventScroll: true }); });
   $('#dpClear').addEventListener('click', () => { picked = ''; setDue(''); pop.close(); deadline.focus({ preventScroll: true }); });
 
-  // The loop round "let's make it happen." is drawn the first time the line scrolls into view.
-  const intro = $('#briefIntro');
-  if (intro) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { intro.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.8 }).observe(intro);
+  // The loop round "let's make it happen." is drawn each time the line scrolls into view.
+  B.replay($('#briefIntro'), 0.8);
 
   show(true);
   render();

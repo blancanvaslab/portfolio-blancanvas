@@ -59,10 +59,10 @@ body.on-dark .burger-lines i { background: var(--ink); }
 
 /* the footer has its own stylesheet: footer.css */
 
-@media (max-width: 1100px) {
+@media (max-width: 1100px), (pointer: coarse) and (max-width: 1500px) {
   .quick { display: none; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .logo { font-size: 1.1rem; }
   .topbar .pill { min-height: 40px; padding-inline: .8rem; font-size: .85rem; }
   .burger { min-height: 42px; padding-inline: .8rem .95rem; font-size: .9rem; }
@@ -106,7 +106,22 @@ body.on-dark .burger-lines i { background: var(--ink); }
 .dock-ruler button::after { content: attr(data-name); position: absolute; left: 0; bottom: calc(100% + 12px); padding: .25rem .6rem; border-radius: 99px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: .75rem; white-space: nowrap; opacity: 0; translate: 0 4px; pointer-events: none; transition: opacity .2s, translate .25s var(--spring); }
 .dock-ruler li:nth-last-child(-n+4) button::after { left: auto; right: 0; }
 .dock-ruler button:hover::after { opacity: 1; translate: 0 0; }
-@media (max-width: 760px) { .dock-ruler { width: 72px; } .dock-ruler button::after { display: none; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .dock-ruler { width: 72px; } .dock-ruler button::after { display: none; } }
 
 /* phones (upright or sideways) have no ruler navigator: the Menu button does that job */
-@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) { .dock { display: none !important; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .dock { display: none !important; } }
+
+/* ================= LANGUAGE SWITCH (computers) =================
+   Takes the Menu button's place at the right of the top bar and is built like the capsule in the middle: same height, border and type, one black capsule that slides under the chosen language. Phones and tablets keep the Menu button (and the ID | EN text in the menu). */
+.lang-switch { display: none; }
+@media (min-width: 761px) and (pointer: fine), (min-width: 1501px) {
+  .topbar-actions #menuBtn { display: none; }
+  .lang-switch { --pill-ease: cubic-bezier(.65, 0, .35, 1); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .15rem; padding: .25rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; }
+  .lang-switch button { position: relative; z-index: 1; padding: .35rem 1.05rem; border: 0; border-radius: 99px; background: none; color: var(--ink); font-weight: 700; font-size: .95rem; font-family: inherit; line-height: inherit; text-align: center; cursor: pointer; transition: color .42s var(--pill-ease), background-color .2s; }
+  .lang-switch button[aria-pressed="true"] { color: var(--paper); }
+  .lang-switch button:not([aria-pressed="true"]):hover { background: var(--sun); }
+  .lang-switch button:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+  .lang-pill { position: absolute; z-index: 0; left: .25rem; top: .25rem; bottom: .25rem; width: calc((100% - .5rem - .15rem) / 2); border-radius: 99px; background: var(--ink); translate: 0 0; transition: translate .42s var(--pill-ease); }
+  .lang-switch[data-active="id"] .lang-pill { translate: calc(100% + .15rem) 0; }
+  @media (prefers-reduced-motion: reduce) { .lang-pill, .lang-switch button { transition: none; } }
+}

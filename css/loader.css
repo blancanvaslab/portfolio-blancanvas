@@ -174,7 +174,7 @@ body.loading { overflow: hidden; }
   .arc-machine { --cw: min(84svh, 80vw); }
 }
 /* phones get a 2 s intro, so its own beats arrive sooner rather than being cut off */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .cab { animation-duration: .5s; }
   .marquee span { animation-duration: .6s; animation-delay: .5s; }
   .marquee span + span { animation-delay: 1.1s; }

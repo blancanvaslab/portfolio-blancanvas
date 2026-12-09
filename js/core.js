@@ -14,6 +14,9 @@
     return n;
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /* "compact" = the phone experience, on phones and tablets (any orientation, with or without a trackpad). Keep it identical to the
+     media query in the CSS files and in js/loader.js. A computer with a mouse stays on the desktop layout unless its window is phone-narrow. */
+  window.BLAN.compact = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1500px)');
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -177,7 +180,8 @@
   ruler.addEventListener('focusin', (e) => { const stop = e.target.closest('li'); if (stop) mark(stop.offsetLeft, stop.offsetTop); });
   ['pointerleave', 'focusout'].forEach((type) => ruler.addEventListener(type, () => ruler.classList.remove('tracking')));
 
-  let at = 0, leaving = 0;
+  let at = 0, leaving = 0, markTimer = 0;
+  const markLine = $('.menu-mark', menu);
   function closeMenu(then) {
     if (!menu.open) { then?.(); return; }
     if (menu.classList.contains('closing')) return;
@@ -200,6 +204,8 @@
     openedAt = performance.now(); box.classList.remove('on');
     menuLinks.forEach((l, i) => l.a.toggleAttribute('aria-current', i === at));
     menu.showModal();
+    // the watermark's loop is drawn again each time the menu opens
+    markLine.classList.remove('drawn'); clearTimeout(markTimer); markTimer = setTimeout(() => markLine.classList.add('drawn'), 900);
     measureRulers();
     menuLinks[at].a.focus({ preventScroll: true });
     menuLinks[at].show();
@@ -236,7 +242,7 @@
     $('#dockNow').setAttribute('aria-label', `${scenes[i].dataset.name}, section ${i + 1} of ${scenes.length}. Open the menu`);
     nextBtn.disabled = i === scenes.length - 1;
     dock.classList.toggle('at-home', i === 0);
-    followScroll(i);
+    followScroll();
   }
 
   /* ---------- the quick links: one black capsule slides under the link for the place you are in ----------
@@ -244,10 +250,8 @@
      section. "Where I've Been" belongs to none of them, so no link is lit there. */
   const quickBox = $('.quick');
   const idAt = (id) => scenes.findIndex((s) => s.id === id);
-  const quickCovers = quick.map((a) => {
-    const first = idAt(a.hash.slice(1));
-    return a.hash === '#canvas' ? (i) => i >= 0 && i < idAt('blan') : (i) => i === first;
-  });
+  // which sections light which link: Work (the hero down to Web Chapters), About, Services, Contact (the invitation and the footer)
+  const GROUPS = [['canvas', 'designdeck', 'posters', 'mags', 'chapters'], ['blan', 'journey'], ['pricing'], ['contact']];
   const pill = el('span', { class: 'quick-pill', 'aria-hidden': 'true' });
   const mirror = el('span', { class: 'quick-mirror' }, ...quick.map((a) => el('span', { text: a.textContent })));
   pill.append(mirror);
@@ -275,10 +279,20 @@
     pill.classList.remove('off');
   }
   const unlock = () => { navLock = false; clearTimeout(lockTimer); clearTimeout(lockMax); requestScroll(); };
-  function followScroll(i) {
+  // Exactly one link is always lit, read from where the page is: the section on the window's middle line, or Contact once the footer reaches it.
+  // In a gap between sections the previous link stays lit; nothing here ever switches the capsule off.
+  function groupNow() {
+    const mid = innerHeight * 0.5;
+    const s = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+    if (s) return GROUPS.findIndex((g) => g.includes(s.id));
+    const foot = $('.footer');
+    if (foot && foot.getBoundingClientRect().top <= mid) return GROUPS.length - 1;
+    return -1;
+  }
+  function followScroll() {
     if (navLock) return;
-    const k = quickCovers.findIndex((covers) => covers(i));
-    light(k);
+    const k = groupNow();
+    if (k >= 0) light(k); else if (lit < 0) light(0);
   }
   // a click lights its link at once; the sections crossed on the way there do not
   quick.forEach((a, k) => a.addEventListener('click', () => {
@@ -290,6 +304,7 @@
   addEventListener('scroll', () => { if (navLock) { clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 180); } }, { passive: true });
   ['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, (e) => { if (navLock && !(t === 'keydown' && quickBox.contains(e.target) && (e.key === 'Enter' || e.key === ' '))) unlock(); }, { passive: true }));
   const remeasure = () => { if (lit >= 0) moveTo(lit, true); };
+  addEventListener('blancanvas:lang', () => requestAnimationFrame(remeasure));
   new ResizeObserver(remeasure).observe(quickBox);
   document.fonts?.ready.then(remeasure);
   markPlace(0);
@@ -303,13 +318,13 @@
     bImg.style.width = `${(h.w / h.s) * 100}%`;
     bImg.style.left = `${(-h.x / h.s) * 100}%`;
   }
-  function say(text, ms = innerWidth < 760 ? 2600 : 3800) {
+  function say(text, ms = BLAN.compact.matches ? 2600 : 3800) {
     bubble.textContent = text;
     bubble.classList.add('show');
     clearTimeout(quiet);
     quiet = setTimeout(() => bubble.classList.remove('show'), ms);
   }
-  const linesOf = (g) => (g.phone && matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 500px)').matches ? g.phone : g.lines);
+  const linesOf = (g) => (g.phone && BLAN.compact.matches ? g.phone : g.lines);
   function enter(id) {
     if (id === current) return;
     current = id;
@@ -348,6 +363,7 @@
     const mid = innerHeight * 0.5;
     const s = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
     if (s) enter(s.id);
+    followScroll();                      // the lit link is read from the position every time, so it is right after a refresh, an anchor, a resize or the footer
     // The guide and the navigator step aside when the footer arrives.
     const atEnd = $('.footer').getBoundingClientRect().top < innerHeight - 90;
     buddy.classList.toggle('away', atEnd);
@@ -364,6 +380,7 @@
   addEventListener('scroll', requestScroll, { passive: true });
   addEventListener('resize', requestScroll);
   addEventListener('load', requestScroll);
+  addEventListener('pageshow', requestScroll);
 
   /* ---------- project file ---------- */
   const file = $('#file');
@@ -428,11 +445,19 @@
     }, wait);
   });
 
-  window.Blancanvas = { $, $$, el, calm, pick, clamp, blip, confetti, openFile, say, scrollers, requestScroll };
+  /* A drawn-in line: it plays when `enter` of the element is on screen and resets once it is wholly out of sight, so it plays again on the next visit.
+     Two different limits (enter at a share of the element, reset only at zero) keep it steady at the edge of the window. */
+  const replay = (node, enter = 0.6, cls = 'drawn') => {
+    if (!node || !('IntersectionObserver' in window)) { node?.classList.add(cls); return; }
+    new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= enter) node.classList.add(cls);
+      else if (!e.isIntersecting) node.classList.remove(cls);
+    }, { threshold: [0, enter] }).observe(node);
+  };
+  window.Blancanvas = { $, $$, el, calm, pick, clamp, blip, confetti, openFile, say, scrollers, requestScroll, replay };
   requestScroll();
-  // the loop is drawn the first time the footer's line scrolls into view
-  const footLine = document.querySelector('.foot-mark');
-  if (footLine) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { footLine.classList.add('drawn'); io.disconnect(); } }, { threshold: 0.6 }).observe(footLine);
+  // the loop is drawn each time the footer's line scrolls into view
+  replay(document.querySelector('.foot-mark:not(.menu-mark)'), 0.6);
 
   /* ---------- arrows and turn marks as drawn icons ----------
      The arrow characters come from whichever font a phone happens to have (thin, or even coloured emoji), so they never matched the

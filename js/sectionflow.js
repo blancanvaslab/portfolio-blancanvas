@@ -31,7 +31,7 @@
   const posters = q('#posters'), mags = q('#mags'), chapters = q('#chapters');
   if (!blan || !journey || !pricing || !contact || !posters || !mags || !chapters) return;
 
-  const small = matchMedia('(max-width: 760px)');
+  const small = window.BLAN.compact;
   const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);          // smootherstep: no kink where the motion meets the settled state
   const win = (p, from, to) => ease(clamp((p - from) / (to - from), 0, 1));
   const ac = new AbortController();
@@ -100,6 +100,7 @@
   add(q('#offer', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
   add(q('#matrixWrap', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
   add(q('#services', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
+  add(q('#serviceDrop', pricing), { in: ['pricing', 0.30, 0.66], y: 14, op: 0, guard: true });
   add(q('#slip', pricing), { in: ['pricing', 0.42, 0.80], y: 14, x: 22, op: 0, guard: true });
   add(q('.price-head-side', pricing), { in: ['pricing', 0.46, 0.76], y: 16, op: 0, guard: true });
   // 2 and 3 · the closing line arrives with the brief, and is the only part of it that lets go on the way to the invitation
