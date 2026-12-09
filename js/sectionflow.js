@@ -102,7 +102,6 @@
   add(q('#services', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
   add(q('#serviceDrop', pricing), { in: ['pricing', 0.30, 0.66], y: 14, op: 0, guard: true });
   add(q('#slip', pricing), { in: ['pricing', 0.42, 0.80], y: 14, x: 22, op: 0, guard: true });
-  add(q('.price-head-side', pricing), { in: ['pricing', 0.46, 0.76], y: 16, op: 0, guard: true });
   // 2 and 3 · the closing line arrives with the brief, and is the only part of it that lets go on the way to the invitation
   add(q('.brief-note', pricing), { in: ['pricing', 0.62, 0.92], y: 10, op: 0, out: 'lead', oy: -8, oop: 0.35 });
   // 3 · Let's Make Something.: headline words, then the supporting line, then the board, then the call to action settles

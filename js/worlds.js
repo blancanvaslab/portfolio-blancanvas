@@ -290,8 +290,12 @@
       const img = $('#svImg'); img.src = s.img; img.alt = s.alt || `${c.brand} story ${sv + 1}`;
       $('#svBrand').textContent = c.brand;
       $('#svProject').textContent = c.project;
-      $('#svCount').textContent = `Story ${sv + 1} of ${N}`;
-      view.querySelector('.file-tag').hidden = !c.sample;
+      $('#svStamp').hidden = !c.sample;
+      const dots = $('#svDots');
+      if (dots.children.length !== N) {
+        dots.replaceChildren(...c.stories.map((_, k) => el('li', {}, el('button', { type: 'button', 'aria-label': `Story ${k + 1}`, onclick: () => openStory(k) }))));
+      }
+      [...dots.children].forEach((li, k) => li.firstChild.setAttribute('aria-current', String(k === sv)));
       if (!view.open) view.showModal();
     }
     $('#svPrev').addEventListener('click', () => openStory(sv - 1));

@@ -349,12 +349,6 @@
         <p id="briefIntro">Pick what you need, build your brief, and <span class="brief-loop">let’s make it happen.<svg class="brief-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span></p>
       </div>
       <div class="price-peek" aria-hidden="true"><img src="https://img.adhityaalba.com/blancanvas/assets-scenes-price.webp" width="700" height="671" alt="" loading="lazy"></div>
-      <div class="price-head-side">
-        <div class="view-switch" role="group" aria-label="How to see the services">
-          <button type="button" data-view="pick" aria-pressed="true">Build a Brief</button>
-          <button type="button" data-view="all" aria-pressed="false">All Services</button>
-        </div>
-      </div>
     </header>
 
     <div class="price-body" id="priceBody" data-view="pick">
@@ -518,16 +512,31 @@
   <button type="button" id="buddyBtn" aria-label="Ask Blan for a thought"><span class="porthole"><img id="buddyImg" src="data:," alt=""></span></button>
 </div>
 
-<dialog class="story-view" id="storyView" aria-label="Story preview">
-  <button class="pill pill-ink story-close" type="button" data-close>Close</button>
-  <figure class="story-art"><img id="svImg" src="data:," alt=""></figure>
-  <div class="story-meta">
-    <p class="story-cap"><b id="svBrand"></b> <span id="svProject"></span></p>
-    <p class="story-sub"><span id="svCount"></span> <em class="file-tag">Sample design</em></p>
-    <div class="file-nav">
-      <button class="pill" id="svPrev" type="button">← Previous</button>
-      <button class="pill" id="svNext" type="button">Next →</button>
+<dialog class="fs sv" id="storyView" aria-label="Story preview">
+  <div class="fs-shell">
+    <header class="fs-head">
+      <span class="fs-label">Story Time!</span>
+      <button class="fs-close" type="button" data-close>Close <i aria-hidden="true">✕</i></button>
+    </header>
+    <div class="fs-body">
+      <div class="fs-story">
+        <figure class="fs-art">
+          <div class="fs-proof"><i class="fs-reg r1" aria-hidden="true"></i><i class="fs-reg r2" aria-hidden="true"></i><i class="fs-reg r3" aria-hidden="true"></i><i class="fs-reg r4" aria-hidden="true"></i>
+            <img id="svImg" src="data:," alt="" draggable="false"></div>
+        </figure>
+        <div class="fs-notes">
+          <p class="fs-kind">Instagram Story</p>
+          <h2 class="fs-title" id="svBrand"></h2>
+          <p class="fs-mood" id="svProject"></p>
+          <p class="fs-stamp" id="svStamp">Sample design</p>
+        </div>
+      </div>
     </div>
+    <nav class="fs-foot" aria-label="Stories">
+      <button type="button" class="fs-nav fs-prev" id="svPrev"><span class="fs-dir">← Previous</span></button>
+      <ol class="fs-dots" id="svDots"></ol>
+      <button type="button" class="fs-nav fs-next" id="svNext"><span class="fs-dir">Next →</span></button>
+    </nav>
   </div>
 </dialog>
 

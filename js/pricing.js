@@ -203,13 +203,6 @@
   });
   table.append(tbody);
 
-  $$('.view-switch button').forEach((b) => b.addEventListener('click', () => {
-    body.dataset.view = b.dataset.view;
-    closeDrop(false);
-    $$('.view-switch button').forEach((n) => n.setAttribute('aria-pressed', n === b));
-    B.requestScroll();
-  }));
-
   /* ---------- the project brief (the slip) ---------- */
   const lines = $('#slipLines'), count = $('#slipCount'), status = $('#slipStatus');
   const brand = $('#briefBrand'), deadline = $('#briefDeadline'), notes = $('#briefNotes');

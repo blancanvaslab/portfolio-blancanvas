@@ -102,7 +102,7 @@ window.BLAN = {
        feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
       label: 'Nice to Feed You.', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
-      ring: [0, 1, 2, 3, 4, 5],
+      ring: [0, 1, 2, 4, 5],
       projects: [
         { title: 'Slow Mornings', sample: true, colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
           alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',

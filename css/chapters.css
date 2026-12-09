@@ -145,6 +145,12 @@ html.wc-locked { overflow: hidden; scrollbar-gutter: stable; }
   .wc-actions { bottom: 5rem; gap: .6rem; }
   .wc-actions .wc-btn { min-height: 46px; padding-inline: .95rem; font-size: .9rem; }
 }
+
+/* phones, Indonesian: the buttons are longer ("Kembali ke Showcase"), so their size follows the screen width and both stay whole inside it */
+@media (max-width: 760px) {
+  html[lang="id"] .wc-actions .wc-btn { padding-inline: .8em; font-size: min(.9rem, calc((100vw - 2.4rem) / 26.5)); }
+  html[lang="id"] .wc-actions { gap: .45rem; }
+}
 /* short phones: a smaller picture and a tighter text block, so the words stay above the dock */
 @media (max-height: 700px) and (max-width: 760px) { .wc-ch { --ww: min(80vw, 31svh, 520px); } .wc-desc { font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .wc-name { font-size: clamp(2rem, 9.5vw, 2.8rem); } .wc-go { min-height: 44px; } }
 @media (max-width: 360px) { .wc-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } }
