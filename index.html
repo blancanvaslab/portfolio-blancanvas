@@ -18,28 +18,35 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Gochi+Hand&family=Outfit:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Shrikhand&family=VT323&family=Doto:wght,ROND@900,100&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- Render path: base, loader, wordmark, shell, hero and tablet block the first paint (the loading screen, the top bar and the hero need them).
+       The other sheets only style what sits behind the loading screen, so they load beside it, in the same order in the cascade, and apply the
+       moment each arrives. Until the last one is in, the page behind the loader stays invisible (html.css-wait, in base.css), so nothing is ever seen
+       unstyled. A direct visit to /work/... or /feed-design, or a browser without scripts, loads every sheet the normal way. -->
+  <script>window.__lateCss = function (l) { l.media = 'all'; if (!document.querySelector('link[data-late][media="print"]')) document.documentElement.classList.remove('css-wait'); };</script>
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/scenes.css">
-<link rel="stylesheet" href="css/swatches.css">
+  <link rel="stylesheet" href="css/scenes.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+<link rel="stylesheet" href="css/swatches.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/menu.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/loader.css">
   <link rel="stylesheet" href="css/hero.css">
-    <link rel="stylesheet" href="css/pricing.css">
-  <link rel="stylesheet" href="css/about.css">
-  <link rel="stylesheet" href="css/torn.css">
-  <link rel="stylesheet" href="css/journey.css">
-  <link rel="stylesheet" href="css/chapters.css">
-  <link rel="stylesheet" href="css/contact.css">
-  <link rel="stylesheet" href="css/footer.css">
-  <link rel="stylesheet" href="css/cursor.css">
-  <link rel="stylesheet" href="css/motion.css">
-  <link rel="stylesheet" href="css/swipe.css">
-  <link rel="stylesheet" href="css/catalog.css">
-  <link rel="stylesheet" href="css/archive.css">
-  <link rel="stylesheet" href="css/transition.css">
+    <link rel="stylesheet" href="css/pricing.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/about.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/torn.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/journey.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/chapters.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/contact.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/footer.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/cursor.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/motion.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/swipe.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/catalog.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/archive.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/transition.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/wordmark.css">
   <link rel="stylesheet" href="css/tablet.css">
+  <script>(function (h) { if (/\bis-(catalog|slab)\b/.test(h.className)) document.querySelectorAll('link[data-late]').forEach(function (l) { l.media = 'all'; }); else h.classList.add('css-wait'); })(document.documentElement);</script>
+  <noscript><link rel="stylesheet" href="css/scenes.css"><link rel="stylesheet" href="css/swatches.css"><link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/pricing.css"><link rel="stylesheet" href="css/about.css"><link rel="stylesheet" href="css/torn.css"><link rel="stylesheet" href="css/journey.css"><link rel="stylesheet" href="css/chapters.css"><link rel="stylesheet" href="css/contact.css"><link rel="stylesheet" href="css/footer.css"><link rel="stylesheet" href="css/cursor.css"><link rel="stylesheet" href="css/motion.css"><link rel="stylesheet" href="css/swipe.css"><link rel="stylesheet" href="css/catalog.css"><link rel="stylesheet" href="css/archive.css"><link rel="stylesheet" href="css/transition.css"></noscript>
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp" imagesrcset="assets/hero/blan-380.webp 380w, assets/hero/blan-560.webp 560w, assets/hero/blan-680.webp 680w, https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp 941w" imagesizes="(max-width: 480px) calc(100vw - 224px), (max-width: 1100px) 200px, min(17.7vw, 452px)" fetchpriority="high">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" imagesrcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" imagesizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/loader/lockers.webp">

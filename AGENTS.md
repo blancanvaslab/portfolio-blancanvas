@@ -29,6 +29,8 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 
 ## Editing conventions
 
+- Stylesheets in `index.html`: `base`, `loader`, `wordmark`, `shell`, `hero` and `tablet` block the first paint; every other sheet is deferred (`media="print"`, `data-late`) and `html.css-wait` (rule at the end of `css/base.css`) keeps the page behind the loader hidden until the last one is in. A new stylesheet is added as a `data-late` link in cascade order, and also to the `<noscript>` list.
+
 - Read the relevant files first. Preserve the script load order, navigation anchors, keyboard interactions, responsive layouts, and reduced-motion behavior when changing related code.
 - Update existing content in `js/content.js`. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
 - Run the local server and smoke-test the affected interaction on desktop and mobile when changing UI behavior. Check browser console errors and asset requests.
