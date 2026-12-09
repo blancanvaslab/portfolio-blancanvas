@@ -41,7 +41,7 @@
   <link rel="stylesheet" href="css/wordmark.css">
   <link rel="stylesheet" href="css/tablet.css">
   <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp" imagesrcset="assets/hero/blan-380.webp 380w, assets/hero/blan-560.webp 560w, assets/hero/blan-680.webp 680w, https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp 941w" imagesizes="(max-width: 480px) calc(100vw - 224px), (max-width: 1100px) 200px, min(17.7vw, 452px)" fetchpriority="high">
-  <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" imagesrcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" imagesizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)">
+  <link rel="preload" as="image" href="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" imagesrcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" imagesizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/loader/lockers.webp">
   <link rel="preload" as="image" href="assets/loader/cabinet.webp">
   <link rel="preload" as="image" href="assets/loader/runner.png">
@@ -183,7 +183,7 @@
           <!-- the button below is the keyboard route; the door is the same way in for a pointer -->
           <a class="door" id="heroDoor" href="#designdeck" tabindex="-1" aria-hidden="true">
             <span class="door-hole">
-              <img class="door-view" src="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" srcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" sizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)" width="1000" height="1792" alt="">
+              <img class="door-view" src="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" srcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" sizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)" fetchpriority="high" width="1000" height="1792" alt="">
               <span class="door-leaf"><i class="door-knob"></i></span>
             </span>
           </a>
@@ -515,7 +515,7 @@
 
 <div class="buddy" id="buddy" hidden>
   <p class="bubble bubble-buddy" id="buddyBubble" aria-live="polite"></p>
-  <button type="button" id="buddyBtn" aria-label="Ask Blan for a thought"><span class="porthole"><img id="buddyImg" src="https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp" alt=""></span></button>
+  <button type="button" id="buddyBtn" aria-label="Ask Blan for a thought"><span class="porthole"><img id="buddyImg" src="data:," alt=""></span></button>
 </div>
 
 <dialog class="story-view" id="storyView" aria-label="Story preview">

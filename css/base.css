@@ -1,10 +1,11 @@
-/* The logo font: Neue Montreal Bold. It is licensed, so it is not bundled: an installed copy is used,
-   otherwise the file you put in assets/fonts/ (see README). */
+/* The logo font: Neue Montreal Bold. It is licensed, so it is not bundled: an installed copy is used, otherwise the fallbacks in --logo.
+   The files assets/fonts/PPNeueMontreal-Bold.woff2 / .otf were never in the repository, so pointing at them only produced two 404s on every visit.
+   When a licensed copy is added, put it in assets/fonts/ and restore these two sources after the local() lines:
+     url("../assets/fonts/PPNeueMontreal-Bold.woff2") format("woff2"),
+     url("../assets/fonts/PPNeueMontreal-Bold.otf") format("opentype"); */
 @font-face {
   font-family: "Blancanvas Logo";
-  src: local("PP Neue Montreal Bold"), local("PPNeueMontreal-Bold"), local("Neue Montreal Bold"), local("NeueMontreal-Bold"),
-    url("../assets/fonts/PPNeueMontreal-Bold.woff2") format("woff2"),
-    url("../assets/fonts/PPNeueMontreal-Bold.otf") format("opentype");
+  src: local("PP Neue Montreal Bold"), local("PPNeueMontreal-Bold"), local("Neue Montreal Bold"), local("NeueMontreal-Bold");
   font-weight: 700;
   font-display: swap;
 }
