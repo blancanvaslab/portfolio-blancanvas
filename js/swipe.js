@@ -5,7 +5,8 @@
    - each column wrapper carries the scroll parallax (translate only),
    - each card carries its rotation and styling (CSS),
    - each detail panel carries its own expansion (CSS).
-   One card is open at a time; the artwork never changes size or position, only the panel beneath it grows. */
+   One card is open at a time; the artwork never changes size or position, only the panel beneath it grows.
+   On phones only the first sheet of each column is shown (three in all), and the story's Previous / Next follows those three. */
 (() => {
   const B = window.Blancanvas;
   const row = document.getElementById('ssRow');
@@ -19,6 +20,7 @@
   const perCol = Math.ceil(picks.length / COLS);
   const ROT = [-2.6, 2.2, 2.4, -2.1, -2.3, 2.7];     // the resting tilt of each sheet, and the angle of its tape
   const TAPE = [-3, 2, -2, 3, -4, 1];
+  const phone = window.BLAN.compact;   // phones and tablets, see js/core.js
     const cards = [];
   let openCard = null;
 
@@ -58,7 +60,7 @@
   }
   function targetHeight(next) {
     const hs = cols.map((col, ci) => {
-      const own = cards.filter((c) => c.ci === ci);
+      const own = cards.filter((c) => c.ci === ci && c.offsetParent);   // a sheet a phone does not show takes no room
       const cg = num(getComputedStyle(col).rowGap);
       const body = own.reduce((a, c) => a + closedOf(c) + (c === next ? extraOf(c) : 0) + tierShift(next, c), 0) + cg * Math.max(own.length - 1, 0);
       return num(getComputedStyle(col).marginTop) + body;
@@ -113,7 +115,7 @@
     const panel = el('div', { class: 'ss-detail', id: `ssd-${n}`, role: 'region', 'aria-labelledby': `ssh-${n}`, 'aria-hidden': 'true' },
       el('div', { class: 'ss-detail-clip' }, inner));
     panel.inert = true;
-    const card = el('article', { class: 'ss-card' }, art, panel);
+    const card = el('article', { class: `ss-card${n % perCol ? ' ss-more' : ''}` }, art, panel);
     card.style.setProperty('--rot', `${ROT[n % ROT.length]}deg`);
     card.style.setProperty('--tape', `${TAPE[n % TAPE.length]}deg`);
     card.art = art; card.panel = panel;
@@ -130,7 +132,7 @@
      the middle goes the other way, the right one furthest; both cards in a column share one offset. Only translate is written, and only on the column. */
   const RANGE = [[70, -70], [-50, 50], [110, -110]];
   const RANGE_SMALL = [[16, -16], [-12, 12], [22, -22]];   // phones: a quiet drift
-  const small = matchMedia('(max-width: 760px)');
+  const small = window.BLAN.compact;
   let queued = 0;
   function update() {
     queued = 0;
@@ -173,16 +175,21 @@
     art: q('fsArt'), notes: q('fsNotes'), body: q('fsBody'), story: q('fsStoryView'), zoom: q('fsZoomView'), larger: q('fsLarger'), back: q('fsBack'), stage: q('fsStage'),
     big: q('fsBig'), level: q('fsLevel'), prev: q('fsPrev'), next: q('fsNext'), prevName: q('fsPrevName'), nextName: q('fsNextName'), dots: q('fsDots') };
   const pad = (n) => String(n).padStart(2, '0');
-  const total = picks.length;
+  let order = picks, total = picks.length;      // the projects the story steps through: the ones on screen
   let pos = 0, back = null, y = 0, token = 0;
-  const proj = (i) => W.projects[picks[(i + total) % total]];
+  const proj = (i) => W.projects[order[(i + total) % total]];
 
-  const dots = picks.map((pi, i) => {
-    const b = el('button', { type: 'button', 'aria-label': `${W.projects[pi].title}, ${pad(i + 1)} of ${pad(total)}` });
-    b.addEventListener('click', () => go(i, i > pos ? 1 : -1));
-    ui.dots.append(el('li', {}, b));
-    return b;
-  });
+  let dots = [];
+  function setOrder() {
+    order = phone.matches ? picks.filter((_, n) => cards[n].ri === 0) : picks;
+    total = order.length;
+    dots = order.map((pi, i) => {
+      const b = el('button', { type: 'button', 'aria-label': `${W.projects[pi].title}, ${pad(i + 1)} of ${pad(total)}` });
+      b.addEventListener('click', () => go(i, i > pos ? 1 : -1));
+      return b;
+    });
+    ui.dots.replaceChildren(...dots.map((b) => el('li', {}, b)));
+  }
 
   function fill(i) {
     pos = (i + total) % total;
@@ -313,7 +320,8 @@
     back = btn; y = window.scrollY;
     token++;
     closeZoom(false);
-    fill(Math.max(0, picks.indexOf(pi)));
+    setOrder();
+    fill(Math.max(0, order.indexOf(pi)));
     html.classList.add('ss-lock');
     dlg.showModal();
   }

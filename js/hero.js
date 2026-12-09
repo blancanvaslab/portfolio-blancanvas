@@ -9,10 +9,10 @@
   /* ---------- headline letters: they hop on hover, drag them and they spring home ---------- */
   const INKS = ['#2845f0', '#ff4b2b', '#15131a', '#17a862'];
   let n = 0;
-  $$('[data-letters]', hero).forEach((word) => {
-    const chars = [...word.textContent];
+  // one word -> one span per letter. It can be run again with another text (the language switch): the old letters, with their listeners, are dropped with it
+  const letters = (word, text) => {
     word.textContent = '';
-    chars.forEach((c, i) => {
+    [...text].forEach((c, i) => {
       const s = el('span', { class: 'ch', text: c });
       const note = 220 + n++ * 28;
       s.style.setProperty('--i', i);
@@ -35,7 +35,11 @@
       s.addEventListener('pointerup', drop);
       s.addEventListener('pointercancel', drop);
     });
-  });
+  };
+  const words = $$('[data-letters]', hero).map((word) => { const en = word.textContent; letters(word, en); return [word, en]; });
+  const relabel = () => { n = 0; words.forEach(([word, en]) => letters(word, window.Blancanvas.lang ? window.Blancanvas.lang.t(en) : en)); };
+  addEventListener('blancanvas:lang', relabel);
+  if (window.Blancanvas.lang && window.Blancanvas.lang.get() === 'id') relabel();
 
   /* ---------- Blan: one voice, a few poses ---------- */
   // Poses with smaller copies pick one by srcset, the rest are small already and come straight from the CDN.
@@ -218,7 +222,7 @@
     number(down, down.clientHeight, 'top');
   }).observe(hero);
 
-  if (!matchMedia('(pointer: fine)').matches) return;
+  if (!matchMedia('(pointer: fine)').matches || window.BLAN.compact.matches) return;
   /* ---------- the rulers follow the pointer; the view behind the door drifts and Blan leans ---------- */
   const view = $('.door-view', hero);
   hero.addEventListener('pointermove', (e) => {

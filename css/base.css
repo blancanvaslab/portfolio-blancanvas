@@ -50,6 +50,9 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .35; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+/* no blue box over whatever a finger taps (Android, iOS). Inherited, so it covers every button and link; only touch screens draw it.
+   The ring a keyboard user sees (below) is a different thing and stays. */
+html { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; box-shadow: 0 0 0 6px var(--paper); }
 
 .skip { position: fixed; left: 1rem; top: -5rem; z-index: 100; background: var(--ink); color: var(--paper); padding: .7rem 1rem; border-radius: 8px; }
@@ -88,7 +91,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bubble-buddy.show { opacity: 1; translate: 0; scale: 1; }
 .buddy.dizzy button { animation: dizzy .9s; }
 /* phones (upright or sideways) have no corner guide: it covered too much of a small screen */
-@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) { .buddy { display: none !important; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .buddy { display: none !important; } }
 @keyframes dizzy { to { rotate: 1080deg; } }
 
 /* ---------- project file ---------- */
@@ -114,7 +117,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 @keyframes fall { to { translate: 0 calc(100vh + 280px); rotate: var(--spin); } }
 .noscript { padding: 2rem; text-align: center; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .porthole { width: 62px; }
   .bubble-buddy { font-size: 1.05rem; }
   .file[open] { grid-template-columns: 1fr; }

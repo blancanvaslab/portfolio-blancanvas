@@ -37,11 +37,36 @@
   document.addEventListener('close', syncLock, true);
   syncLock();
 
-  /* ---------- every smooth jump in the site (dock, menu, buttons) glides with Lenis instead of the browser's own smooth scroll ---------- */
-  const glide = (top, smooth) => {
-    const dist = Math.abs(top - lenis.scroll);
-    lenis.scrollTo(top, { force: true, immediate: !smooth, duration: Math.min(2.2, Math.max(0.9, 0.7 + dist / 3200)), easing: (t) => 1 - Math.pow(1 - t, 4) });
+  /* ---------- every smooth jump in the site (dock, menu, buttons, links) goes through this one controller ----------
+     B.nav.busy is true from the moment a jump starts until it arrives or the visitor takes over. The pinned Web Chapters section reads it
+     and lets the page pass: it only holds the page for the visitor's own scrolling. A new jump replaces the one before it (Lenis
+     retargets from where the page is), and on arrival the target is measured again, so a layout that moved on the way is corrected. */
+  let navBusy = false;
+  // when a jump ends, whatever followed it (the pinned stage) gets one more look at the final position
+  const nav = (B.nav = { get busy() { return navBusy; }, set busy(v) { const was = navBusy; navBusy = !!v; if (was && !navBusy) B.requestScroll?.(); } });
+  let navToken = 0;
+  const glide = (where, smooth) => {
+    const where$ = typeof where === 'function' ? where : () => where;
+    const token = ++navToken;
+    const go = (again) => {
+      const top = Math.max(0, where$()), dist = Math.abs(top - lenis.scroll);
+      nav.busy = !!smooth || again;
+      lenis.scrollTo(top, {
+        force: true, immediate: !smooth && !again, duration: again ? 0.4 : Math.min(2.2, Math.max(0.9, 0.7 + dist / 3200)), easing: (t) => 1 - Math.pow(1 - t, 4),
+        onComplete: () => {
+          if (token !== navToken) return;
+          if (!again && Math.abs(Math.max(0, where$()) - lenis.scroll) > 2) { go(true); return; }   // the layout moved on the way: one more measured step
+          nav.busy = false;
+        }
+      });
+      if (!smooth && !again) nav.busy = false;
+    };
+    go(false);
   };
+  // the visitor taking over (wheel, touch, keys) ends the jump; so does the page coming to rest
+  const stopNav = () => { if (nav.busy) { nav.busy = false; navToken++; } };
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => addEventListener(t, stopNav, { passive: true, capture: true }));
+  lenis.on('scroll', () => { if (nav.busy && !lenis.isScrolling) nav.busy = false; });
   const nativeScrollTo = window.scrollTo.bind(window);
   window.scrollTo = function (a, b) {
     const o = typeof a === 'object' && a !== null ? a : { left: a, top: b };
@@ -55,9 +80,8 @@
     const block = o.block || 'start';
     // only the page's own scroll is handled here; boxes that scroll on their own keep the browser's behaviour
     if (o.behavior !== 'smooth' || (block !== 'start' && block !== 'center') || o.inline === 'center' || this.closest('dialog') || ownScroll(this.parentElement)) return nativeIntoView.apply(this, arguments);
-    const r = this.getBoundingClientRect();
-    const top = block === 'center' ? r.top + lenis.scroll - (innerHeight - r.height) / 2 : r.top + lenis.scroll;
-    glide(Math.max(0, top), true);
+    const el = this;
+    glide(() => { const r = el.getBoundingClientRect(); return block === 'center' ? r.top + lenis.scroll - (innerHeight - r.height) / 2 : r.top + lenis.scroll; }, true);
   };
   // links to a place on the page: the same glide, and the address bar still follows
   document.addEventListener('click', (e) => {
@@ -68,21 +92,33 @@
     const target = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (!target) return;
     e.preventDefault();
-    glide(Math.max(0, target.getBoundingClientRect().top + lenis.scroll), true);
+    glide(() => target.getBoundingClientRect().top + lenis.scroll, true);
     history.pushState(null, '', hash);
   });
 
   /* ---------- gentle reveals: a heading eases up into place the first time it comes into view (the headings of Nice to Feed You, Story Time!, Behind the Canvas, Where I've Been, Build Your Brief and Let's Make Something. belong to js/sectionflow.js) ---------- */
-  const heads = document.querySelectorAll('.world-head:not(#posters .world-head):not(#mags .world-head)');
-  heads.forEach((el) => {
-    gsap.fromTo(el, { opacity: 0, translate: '0 44px' }, {
-      opacity: 1, translate: '0 0px', duration: 1.05, ease: 'power3.out', clearProps: 'translate,opacity',
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true }
-    });
+  const heads = [...document.querySelectorAll('.world-head:not(#posters .world-head):not(#mags .world-head)')];
+  const reveals = heads.map((el) => {
+    const tw = gsap.fromTo(el, { opacity: 0, translate: '0 44px' }, { opacity: 1, translate: '0 0px', duration: 1.05, ease: 'power3.out', clearProps: 'translate,opacity', paused: true });
+    const r = { el, tw, shown: false };
+    // plays when the heading's top reaches 88% of the window, again each time it comes back
+    r.play = () => { if (!r.shown) { r.shown = true; tw.restart(); } };
+    // resets only when it is wholly out of sight (with a margin), so the edge of the window never makes it flicker
+    r.reset = () => { if (r.shown) { r.shown = false; tw.pause(0); } };
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', end: 'bottom top', onEnter: r.play, onEnterBack: r.play });
+    return r;
   });
+  const gone = new IntersectionObserver((list) => list.forEach((e) => { if (!e.isIntersecting) reveals.find((r) => r.el === e.target)?.reset(); }), { rootMargin: '120px 0px' });
+  reveals.forEach((r) => gone.observe(r.el));
+  // after a refresh, a resize or a return from the cache: whatever is on screen must be showing, wherever the page was left
+  const sync = () => reveals.forEach((r) => { const t = r.el.getBoundingClientRect(); if (t.top < innerHeight * 0.88 && t.bottom > 0) r.play(); });
+  let syncTimer = 0;
+  const syncSoon = () => { clearTimeout(syncTimer); syncTimer = setTimeout(sync, 120); };
+  ScrollTrigger.addEventListener('refresh', syncSoon);
+  addEventListener('pageshow', syncSoon);
 
   // pinned heights depend on the window and on the fonts: measure again once everything has settled
-  const settle = () => { ScrollTrigger.refresh(); lenis.resize(); };
+  const settle = () => { ScrollTrigger.refresh(); lenis.resize(); syncSoon(); };
   addEventListener('load', settle);
   document.fonts?.ready.then(settle);
 })();

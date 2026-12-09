@@ -7,7 +7,7 @@
   const byId = (id) => document.getElementById(id);
   const body = document.body;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const phone = matchMedia('(max-width: 760px)').matches; // decided once; resizing later never restarts anything
+  const phone = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1500px)').matches; // decided once; resizing later never restarts anything
 
   const behind = () => [...body.children].filter((n) => n !== loader && n.tagName !== 'SCRIPT');
   const release = () => {

@@ -33,7 +33,7 @@
 .meet :focus-visible { outline-color: #fff; box-shadow: none; }
 
 /* short desktop windows: tighter, so the page stays one screen */
-@media (min-width: 901px) and (max-height: 760px) {
+@media (min-width: 901px) and (pointer: fine) and (max-height: 760px), (min-width: 1501px) and (max-height: 760px) {
   .meet { padding-block: 78px 72px; }
   .home { height: calc(100svh - 150px); }
   .about { gap: .5rem; }
@@ -43,19 +43,19 @@
   .cv-links a { min-height: 42px; }
   .cv-links .cv-talk i { width: 32px; height: 32px; }
 }
-@media (min-width: 901px) and (max-height: 640px) {
+@media (min-width: 901px) and (pointer: fine) and (max-height: 640px), (min-width: 1501px) and (max-height: 640px) {
   .meet { padding-block: 70px 62px; }
   .home { height: calc(100svh - 132px); }
   .about { gap: .35rem; }
   .about-id > div { padding-block: .3rem; }
 }
-@media (min-width: 901px) and (max-width: 1100px) {
+@media (min-width: 901px) and (max-width: 1100px) and (pointer: fine) {
   .meet { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .cv-links a { padding-inline: 1rem; }
   .cv-links .cv-talk { padding-right: .35rem; gap: .6rem; }
 }
 /* upright and small screens: the easel on top, words underneath */
-@media (max-width: 900px) {
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1500px) {
   .meet { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 80px clamp(1.1rem, 5vw, 4rem) 5.5rem; }
   .meet-stage { height: min(66svh, 124vw); min-height: 0; }
   .home { height: 96%; }
@@ -72,6 +72,11 @@
 
 /* the red page ends in a sheet of cut paper lying on the page below */
 .meet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 72px; margin-top: -1px; z-index: 3; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2072%22%3E%3Cpath%20d%3D%22M0%200H600L600%2040.3L595%2041.7L590%2042.3L585%2042.1L580%2041.1L575%2039.7L570%2038.0L565%2036.5L560%2035.4L555%2035.1L550%2035.5L545%2036.6L540%2038.2L535%2040.1L530%2041.8L525%2043.2L520%2044.1L515%2044.5L510%2044.4L505%2044.1L500%2043.8L495%2043.7L490%2044.1L485%2044.9L480%2046.0L475%2047.4L470%2048.5L465%2049.3L460%2049.3L455%2048.3L450%2046.5L445%2043.8L440%2040.5L435%2037.0L430%2033.7L425%2030.8L420%2028.5L415%2027.0L410%2026.1L405%2025.7L400%2025.4L395%2025.2L390%2024.7L385%2023.9L380%2022.8L375%2021.7L370%2020.8L365%2020.3L360%2020.5L355%2021.6L350%2023.5L345%2026.0L340%2029.0L335%2032.0L330%2034.8L325%2036.9L320%2038.3L315%2038.8L310%2038.7L305%2038.0L300%2037.2L295%2036.6L290%2036.3L285%2036.5L280%2037.2L275%2038.2L270%2039.4L265%2040.4L260%2041.0L255%2041.1L250%2040.6L245%2039.8L240%2038.7L235%2037.8L230%2037.3L225%2037.4L220%2038.3L215%2039.9L210%2042.1L205%2044.5L200%2046.9L195%2048.8L190%2050.0L185%2050.4L180%2050.0L175%2048.8L170%2047.2L165%2045.4L160%2043.7L155%2042.4L150%2041.3L145%2040.6L140%2040.0L135%2039.3L130%2038.2L125%2036.6L120%2034.4L115%2031.6L110%2028.4L105%2025.2L100%2022.3L95%2020.1L90%2018.7L85%2018.3L80%2018.9L75%2020.3L70%2022.1L65%2024.2L60%2026.1L55%2027.6L50%2028.6L45%2029.2L40%2029.5L35%2029.8L30%2030.2L25%2031.1L20%2032.4L15%2034.2L10%2036.3L5%2038.5L0%2040.3Z%22%20transform%3D%22translate(0%205)%22%20fill%3D%22%232a0005%22%20fill-opacity%3D%22.34%22%2F%3E%3Cpath%20d%3D%22M0%200H600L600%2040.3L595%2041.7L590%2042.3L585%2042.1L580%2041.1L575%2039.7L570%2038.0L565%2036.5L560%2035.4L555%2035.1L550%2035.5L545%2036.6L540%2038.2L535%2040.1L530%2041.8L525%2043.2L520%2044.1L515%2044.5L510%2044.4L505%2044.1L500%2043.8L495%2043.7L490%2044.1L485%2044.9L480%2046.0L475%2047.4L470%2048.5L465%2049.3L460%2049.3L455%2048.3L450%2046.5L445%2043.8L440%2040.5L435%2037.0L430%2033.7L425%2030.8L420%2028.5L415%2027.0L410%2026.1L405%2025.7L400%2025.4L395%2025.2L390%2024.7L385%2023.9L380%2022.8L375%2021.7L370%2020.8L365%2020.3L360%2020.5L355%2021.6L350%2023.5L345%2026.0L340%2029.0L335%2032.0L330%2034.8L325%2036.9L320%2038.3L315%2038.8L310%2038.7L305%2038.0L300%2037.2L295%2036.6L290%2036.3L285%2036.5L280%2037.2L275%2038.2L270%2039.4L265%2040.4L260%2041.0L255%2041.1L250%2040.6L245%2039.8L240%2038.7L235%2037.8L230%2037.3L225%2037.4L220%2038.3L215%2039.9L210%2042.1L205%2044.5L200%2046.9L195%2048.8L190%2050.0L185%2050.4L180%2050.0L175%2048.8L170%2047.2L165%2045.4L160%2043.7L155%2042.4L150%2041.3L145%2040.6L140%2040.0L135%2039.3L130%2038.2L125%2036.6L120%2034.4L115%2031.6L110%2028.4L105%2025.2L100%2022.3L95%2020.1L90%2018.7L85%2018.3L80%2018.9L75%2020.3L70%2022.1L65%2024.2L60%2026.1L55%2027.6L50%2028.6L45%2029.2L40%2029.5L35%2029.8L30%2030.2L25%2031.1L20%2032.4L15%2034.2L10%2036.3L5%2038.5L0%2040.3Z%22%20fill%3D%22%23f71124%22%2F%3E%3C%2Fsvg%3E") repeat-x top / 600px 72px; }
-@media (max-width: 760px) { .meet::after { height: 50px; background-size: 400px 50px; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .meet::after { height: 50px; background-size: 400px 50px; } }
 
-@media (max-width: 760px) { .cv-links .cv-talk { min-width: min(100%, 270px); padding-left: 1.5rem; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .cv-links .cv-talk { min-width: min(100%, 270px); padding-left: 1.5rem; } }
+
+/* phones (upright or sideways): only "Let’s collaborate"; LinkedIn stays reachable from the contact section */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .cv-links a:not(.cv-talk) { display: none; } }
+/* alone in its row, the button keeps the full width it had */
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .cv-links { align-self: stretch; } }

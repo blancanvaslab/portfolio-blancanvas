@@ -9,9 +9,10 @@
 .torn-track { position: relative; z-index: 2; display: flex; width: max-content; animation: torn-run 60s linear infinite; }
 .torn-set { display: flex; flex: none; align-items: center; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 .torn-set li { display: flex; align-items: center; flex: none; font-family: var(--sans); font-weight: 600; font-stretch: 100%; font-size: clamp(1.15rem, 2.1vw, 1.9rem); line-height: 1.2; letter-spacing: .06em; word-spacing: .12em; text-transform: uppercase; color: #ffc414; }
-.torn-set li::after { content: "\2733\FE0E"; flex: none; margin-inline: clamp(1.1rem, 2.4vw, 2.2rem); font-variant-emoji: text; font-size: .8em; letter-spacing: 0; }
+/* drawn, not typed: a typed asterisk comes from each device's own symbol font, and some phones turn it into an emoji */
+.torn-set li::after { content: ""; flex: none; width: .62em; height: .62em; margin-inline: clamp(1.1rem, 2.4vw, 2.2rem); background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5v17M1.5 10h17M4 4l12 12M16 4 4 16' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5v17M1.5 10h17M4 4l12 12M16 4 4 16' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 @keyframes torn-run { to { translate: -50% 0; } }
-@media (max-width: 760px) { .torn-wrap { margin-block: -1.1rem; } .torn-track { animation-duration: 48s; } }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .torn-wrap { margin-block: -1.1rem; } .torn-track { animation-duration: 48s; } }
 @media (prefers-reduced-motion: reduce) {
   /* nothing slides: the line is simply written out, centred, once */
   .torn-track { width: 100%; justify-content: center; animation: none; }

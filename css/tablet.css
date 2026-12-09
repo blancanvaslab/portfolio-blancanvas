@@ -1,0 +1,53 @@
+/* Tablets: sizes only. The layout and behaviour are the phone's (the "compact" query in the other CSS files, js/core.js), so a phone
+   revision made there reaches tablets by itself. Nothing here rearranges a section; it keeps columns, pictures and touch targets in
+   proportion on the bigger screen. */
+@media (min-width: 761px) and (min-height: 501px) and (pointer: coarse) and (max-width: 1500px) {
+  /* navbar and menu */
+  .logo { font-size: 1.25rem; }
+  .topbar .pill, .burger { min-height: 48px; font-size: 1rem; }
+  .menu-frames { width: min(100%, 720px); margin-inline: auto; }
+
+  /* design deck, feeds, story, dialogs */
+  .tk-slot { flex-basis: 420px; }
+  .posters .ss-row { width: min(100%, 460px); }
+  .book { width: clamp(220px, (100svh - 450px) * .5625, 400px); }
+  .fs { width: min(94vw, 680px); }
+
+  /* web chapters */
+  .wc-head .display { font-size: 3.4rem; }
+  .wc-ch { --ww: min(76vw, 40svh, 600px); }
+  .wc-desc { max-width: 46ch; font-size: 1.08rem; }
+  .wc-go { min-height: 52px; font-size: 1.05rem; }
+
+  /* behind the canvas, journey */
+  .meet-stage { height: min(60svh, 640px); }
+  .about { width: min(100%, 660px); justify-self: center; }
+  .about-title { font-size: 5.4rem; }
+  .about-note { font-size: 2.2rem; }
+  .journey { --card-h: clamp(380px, 100svh - 372px, 600px); }
+
+  /* build your brief: one readable column */
+  .price-head, .price-body, .brief-note { max-width: 700px; margin-inline: auto; }
+  .price-body, .price-body[data-view="all"] { width: 100%; }
+  .sd-trigger { min-height: 60px; font-size: 1.15rem; }
+  .sd-list li { min-height: 52px; font-size: 1.05rem; }
+  .service-drop.up .sd-panel { bottom: 68px; }
+  .offer-art { height: 320px; }
+  .slip { width: 100%; }
+
+  /* footer: the same pieces, held to a readable width */
+  .foot-trail { width: min(100%, 720px); justify-self: center; }
+}
+
+/* a tablet held sideways is short for its width: the greeting gives its door more height */
+@media (orientation: landscape) and (min-width: 761px) and (min-height: 561px) and (pointer: coarse) and (max-width: 1500px) {
+  .hero { padding-top: 84px; padding-bottom: 28px; }
+  .hero .hero-chip { display: none; }
+  .hero .hello-a { font-size: min(23cqi, 11svh); }
+  .hero .hello-right { margin-block: 6px 22px; }
+  .hero .hello-b { font-size: min(15.4cqi, 7.6svh); }
+  .hero .hero-foot { flex-direction: row; justify-content: center; align-items: center; gap: 1.6rem; margin-top: .2rem; text-align: left; }
+  .hero .hero-body { max-width: 38ch; font-size: 1.02rem; }
+  .hero .hero-go { flex: none; }
+  .meet-stage { height: min(58svh, 520px); }
+}

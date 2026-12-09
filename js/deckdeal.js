@@ -24,7 +24,7 @@
     { f: 0.23, y: 34, r: -4.5, s: 0.96, from: 0.02, to: 0.33 },
   ];
   const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep: no kink where the motion meets the settled state
-  const small = matchMedia('(max-width: 760px)');
+  const small = window.BLAN.compact;
 
   let off = slots.map(() => 0);                              // each slot's centre, measured from the deck's middle, in layout terms
   let queued = 0;

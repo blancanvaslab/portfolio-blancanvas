@@ -66,7 +66,7 @@
       on.style.setProperty('--gy', `${Math.round(py * 100)}%`);
     };
     grid.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || !fine.matches || calm.matches) return;
+      if (e.pointerType !== 'mouse' || !fine.matches || window.BLAN.compact.matches || calm.matches) return;
       const a = e.target.closest('.slab');
       if (a !== on) { rest(); on = a; on?.classList.add('is-handled'); }
       x = e.clientX; y = e.clientY;

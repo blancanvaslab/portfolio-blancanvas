@@ -36,19 +36,15 @@ run `PORT=4180 node tools/serve.mjs`.
 Shared coding-agent instructions live in `AGENTS.md`. Claude Code uses `CLAUDE.md`, and Gemini CLI
 uses `GEMINI.md`. For ChatGPT or another chat without repo access, attach `AGENTS.md` and any relevant source files.
 
-## Logo font
+## Logo and fonts
 
-The wordmark (top bar, menu, loading screen, footer and order slip) uses
-**Neue Montreal Bold** by Pangram Pangram. The font is not included. Get it from the foundry
-with a licence that covers your use, then put the file in `assets/fonts/` under one of these
-names and reload:
+The wordmark (top bar, menu, intro and page loading screens, footer and order slip) is drawn from
+outlines of Helvetica Neue Bold, not typed, so every device shows the same letters:
+`css/wordmark.css` and, for the page loading screen, `js/transition.js`. To change the logo, replace
+those outlines; adding a font file does not change it.
 
-- `PPNeueMontreal-Bold.woff2` (best for a published site)
-- `PPNeueMontreal-Bold.otf`
-
-A copy installed on your computer is also picked up, but visitors only see the font if the
-file is in `assets/fonts/`. Until then the logo falls back to Helvetica or Arial Bold, and
-the browser console reports the two missing files.
+All other text uses web fonts loaded in `index.html`. Do not rely on a system font: phones and
+desktops have different ones. Emoji are the exception and follow the device.
 
 ## Before you publish
 

@@ -63,11 +63,11 @@
 @keyframes liftoff { to { transform: translateY(-5%); } }
 
 /* two shorter rulers when twelve marks would be squeezed */
-@media (max-width: 1250px) {
+@media (max-width: 1250px), (pointer: coarse) and (max-width: 1500px) {
   .foot-trail { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: .5rem; }
 }
 /* phones and upright tablets: two columns of upright ruler, the button under them */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   /* the button shares the last row with the watermark, so the footer stays short */
   .footer { --d: 92px; grid-template-columns: minmax(0, 1fr) var(--d); grid-template-areas: "top top" "map map" "mark up"; }
   .foot-top { flex-direction: column; align-items: center; text-align: center; }

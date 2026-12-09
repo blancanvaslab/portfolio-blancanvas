@@ -3,7 +3,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !mouse.matches || calm.matches) return;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !mouse.matches || window.BLAN.compact.matches || calm.matches) return;
     const burst = document.createElement('span');
     burst.className = 'snap-spark';
     burst.setAttribute('aria-hidden', 'true');
