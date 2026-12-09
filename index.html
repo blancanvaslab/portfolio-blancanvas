@@ -19,32 +19,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Gochi+Hand&family=Outfit:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Shrikhand&family=VT323&family=Doto:wght,ROND@900,100&family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <!-- Render path: base, loader, wordmark, shell, hero and tablet block the first paint (the loading screen, the top bar and the hero need them).
-       The other sheets only style the sections below the hero, so they load beside the loading screen, in the same place in the cascade, and apply the
-       moment each arrives. Each section stays invisible (visibility only: its box is laid out as always) until the sheets it uses are in, and each sheet
-       that arrives, or fails, opens its own sections (html.has-<name>, rules at the end of css/base.css), so nothing is seen unstyled and one slow or
-       missing file never hides the rest. After 25 s everything is shown regardless. A direct visit to /work/... or /feed-design, or a browser without
-       scripts, loads every sheet the normal way. -->
-  <script>window.__lateCss = function (l) { var h = document.documentElement; l.media = 'all'; h.classList.add('has-' + l.getAttribute('data-late')); if (!document.querySelector('link[data-late][media="print"]')) h.classList.remove('css-wait'); }; setTimeout(function () { document.documentElement.classList.remove('css-wait'); }, 25000);</script>
+       The other sheets only style what sits behind the loading screen, so they load beside it, in the same order in the cascade, and apply the
+       moment each arrives. Until the last one is in, the page behind the loader stays invisible (html.css-wait, in base.css), so nothing is ever seen
+       unstyled. A direct visit to /work/... or /feed-design, or a browser without scripts, loads every sheet the normal way. -->
+  <script>window.__lateCss = function (l) { l.media = 'all'; if (!document.querySelector('link[data-late][media="print"]')) document.documentElement.classList.remove('css-wait'); };</script>
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/scenes.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="scenes">
-<link rel="stylesheet" href="css/swatches.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="swatches">
+  <link rel="stylesheet" href="css/scenes.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+<link rel="stylesheet" href="css/swatches.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/menu.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="menu">
+<link rel="stylesheet" href="css/menu.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/loader.css">
   <link rel="stylesheet" href="css/hero.css">
-    <link rel="stylesheet" href="css/pricing.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="pricing">
-  <link rel="stylesheet" href="css/about.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="about">
-  <link rel="stylesheet" href="css/torn.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="torn">
-  <link rel="stylesheet" href="css/journey.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="journey">
-  <link rel="stylesheet" href="css/chapters.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="chapters">
-  <link rel="stylesheet" href="css/contact.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="contact">
-  <link rel="stylesheet" href="css/footer.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="footer">
-  <link rel="stylesheet" href="css/cursor.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="cursor">
-  <link rel="stylesheet" href="css/motion.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="motion">
-  <link rel="stylesheet" href="css/swipe.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="swipe">
-  <link rel="stylesheet" href="css/catalog.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="catalog">
-  <link rel="stylesheet" href="css/archive.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="archive">
-  <link rel="stylesheet" href="css/transition.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late="transition">
+    <link rel="stylesheet" href="css/pricing.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/about.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/torn.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/journey.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/chapters.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/contact.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/footer.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/cursor.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/motion.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/swipe.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/catalog.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/archive.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
+  <link rel="stylesheet" href="css/transition.css" media="print" onload="__lateCss(this)" onerror="__lateCss(this)" data-late>
   <link rel="stylesheet" href="css/wordmark.css">
   <link rel="stylesheet" href="css/tablet.css">
   <script>(function (h) { if (/\bis-(catalog|slab)\b/.test(h.className)) document.querySelectorAll('link[data-late]').forEach(function (l) { l.media = 'all'; }); else h.classList.add('css-wait'); })(document.documentElement);</script>

@@ -134,11 +134,5 @@ html { -webkit-tap-highlight-color: transparent; }
 .gl { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -.14em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .round .gl, .slide-btn .gl { width: 1.15em; height: 1.15em; vertical-align: middle; }
 
-/* While a lower section's deferred stylesheets are still arriving (see index.html), that section, and only that one, stays invisible: visibility keeps its
-   box, so the layout, the pin spacer and every measurement are the same as when it is shown. The hero, the top bar and the loading screen use blocking sheets. */
-html.css-wait:not(.has-scenes) .dock, html.css-wait:not(.has-swatches) .dock, html.css-wait:not(.has-scenes) .buddy { visibility: hidden; }
-html.css-wait:not(.has-scenes) #designdeck, html.css-wait:not(.has-swatches) #designdeck, html.css-wait:not(.has-swipe) #designdeck,
-html.css-wait:not(.has-scenes) #posters, html.css-wait:not(.has-swipe) #posters,
-html.css-wait:not(.has-scenes) #mags, html.css-wait:not(.has-chapters) #chapters,
-html.css-wait:not(.has-about) #blan, html.css-wait:not(.has-torn) .torn-wrap, html.css-wait:not(.has-journey) #journey,
-html.css-wait:not(.has-pricing) #pricing, html.css-wait:not(.has-contact) #contact, html.css-wait:not(.has-footer) .footer { visibility: hidden; }
+/* While the deferred stylesheets of the lower sections are still arriving (see index.html), nothing behind the loading screen is shown. */
+html.css-wait main, html.css-wait .footer, html.css-wait .dock, html.css-wait .buddy, html.css-wait .torn-wrap { visibility: hidden; }
