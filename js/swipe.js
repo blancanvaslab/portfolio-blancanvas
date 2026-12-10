@@ -103,10 +103,12 @@
       const prevRel = Number(slide.dataset.rel);
       const wrapped = !Number.isNaN(prevRel) && Math.abs(rel - prevRel) > 2;
       if (wrapped && !calm.matches) {
-        slide.classList.add('no-anim');
+        slide.classList.add('no-anim', 'is-wrapping');
         slide.dataset.rel = String(rel);
         void slide.offsetWidth;
-        slide.classList.remove('no-anim');
+        requestAnimationFrame(() => {
+          slide.classList.remove('no-anim', 'is-wrapping');
+        });
       } else {
         slide.dataset.rel = String(rel);
       }
@@ -123,9 +125,26 @@
     });
   }
 
-  function select(i) {
+  const AUTO_MS = 3000;
+  let autoTimer = 0;
+  let hovering = false;
+
+  function stopAuto() {
+    clearInterval(autoTimer);
+    autoTimer = 0;
+  }
+
+  function startAuto() {
+    stopAuto();
+    const storyDlg = document.getElementById('fsStory');
+    if (calm.matches || document.hidden || hovering || storyDlg?.open) return;
+    autoTimer = setInterval(() => select(active + 1, false), AUTO_MS);
+  }
+
+  function select(i, restart = true) {
     active = ((i % N) + N) % N;
     render();
+    if (restart) startAuto();
   }
 
   headBtn.addEventListener('click', () => openStory(picks[active], headBtn));
@@ -150,7 +169,13 @@
   });
   viewport.addEventListener('pointercancel', () => { dragX = null; });
 
+  sheet.addEventListener('mouseenter', () => { hovering = true; stopAuto(); });
+  sheet.addEventListener('mouseleave', () => { hovering = false; startAuto(); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? stopAuto() : startAuto()));
+  calm.addEventListener?.('change', () => (calm.matches ? stopAuto() : startAuto()));
+
   render();
+  startAuto();
 
   /* ---------- "Inside the feed": this section's own project story dialog (#fsStory) ----------
      One dialog with two views, the story and the enlarged artwork, so nothing stacks on top of anything. It reuses the project data in
@@ -306,6 +331,7 @@
 
   /* ---------- opening and closing ---------- */
   function openStory(pi, btn) {
+    stopAuto();
     back = btn; y = window.scrollY;
     token++;
     closeZoom(false);
@@ -317,6 +343,7 @@
   dlg.addEventListener('close', () => {
     closeZoom(false);
     html.classList.remove('ss-lock');
+    startAuto();
     if (!back) return;
     const b = back, top = y; back = null;
     // The card stays open; the page returns to where it was and the story button gets focus back.
