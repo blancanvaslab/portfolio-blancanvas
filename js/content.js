@@ -76,22 +76,26 @@ window.BLAN = {
      drafts), ui (laptop showing a website), web (laptop), print (posters). */
   experience: {
     jobs: [
+      { company: 'Freelance', role: 'Web Designer', period: '12,26 - present', art: 'web',
+        address: 'Remote',
+        about: 'Designed and developed client websites using AI-assisted workflows, covering design implementation, feature integration, revisions, and deployment.',
+        skills: ['Web Design', 'AI-Assisted Workflow', 'Deployment'] },
       { company: 'Trims Creative', role: 'Freelance Graphic Designer', period: '01,26 - 10,26', art: 'studio',
-        about: 'Created strategic social media designs and cross-platform content to strengthen brand identity and expand audience reach.',
+        about: 'Executed strategic social media designs and cross-platform content strategies to elevate visual identity, expand market reach, and preserve core brand guidelines.',
         skills: ['Social Media Design', 'Content Strategy', 'Visual Identity'] },
-      { company: 'Blancanvas.lab', role: 'Freelance SEO Content Writer', period: '02,26 - 06,26', art: 'writer',
-        about: 'Crafted informative and soft-selling articles, successfully ranking 4 out of 6 campaigns on the first page of Google Search.',
+      { company: 'Freelance', role: 'SEO Content Writer', period: '02,26 - 06,26', art: 'writer',
+        about: 'Crafted informative and soft-selling articles and demonstrated high-impact SEO expertise, successfully ranking 4 out of 6 campaigns on the first page of Google Search.',
         skills: ['SEO Writing', 'Content Writing', 'Soft Selling'] },
       { company: 'Circle Phones', role: 'Graphic Designer', period: '08,24 - 11,24', art: 'social',
         address: 'Jl. Kyai Saleh, Mugassari, Semarang Sel, Kota Semarang',
-        about: 'Designed digital marketing assets and developed content plans to support offline sales and strengthen brand identity.',
+        about: 'Designed high-impact digital marketing assets using Adobe Creative Suite and developed comprehensive content plans to drive offline sales conversions and strengthen brand identity.',
         skills: ['Digital Marketing Design', 'Content Planning', 'Brand Identity'] },
       { company: 'PT Parcelin Creative Indonesia', role: 'Graphic Design Intern', period: '10,23 - 12,23', art: 'swatch',
         address: 'Jl. Soekarno Hatta No.46, Kalicari, Kec. Pedurungan, Kota Semarang',
-        about: 'Contributed to strengthening the company’s visual identity through strategic internal design execution.',
+        about: 'Actively contributed to elevating the company’s professional visual identity through strategic internal design execution.',
         skills: ['Graphic Design', 'Visual Identity', 'Internal Design'] },
       { company: 'Visit Indonesia', role: 'UI Design Intern', period: '10,21 - 01,22', art: 'ui',
-        about: 'Redesigned the website interface to create a modern, fresh look and improve the overall user experience.',
+        about: 'Comprehensively redesigned the website interface to deliver a modern, fresh look and optimize the user experience.',
         skills: ['UI Design', 'Web Redesign', 'User Experience'] }
     ]
   },
@@ -268,13 +272,16 @@ window.BLAN = {
     { id: 'full-page', title: 'Full page', asset: 'assets/chapters/' + slug + '.webp', thumb: `assets/catalog/web-${slug}-full-t.webp`, tw: 640, alt: `The whole ${title} website from top to bottom`, width: 1280, height: 4800, format: 'Website · full page' }
   ]);
 
+  // a site shown by its homepage picture only (the popup opens the live website itself)
+  const homeOnly = (slug, title) => web(slug, title).slice(0, 1);
+
   BLAN.catalog = {
     home: '/work',
     pages: {
-      // `path` and `look: 'slab'` give a page its own address and the card-slab design (js/archive.js, css/archive.css)
-      feed: { slug: 'feed', path: '/feed-design', look: 'slab', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
+      // `path` gives a page its own address. Adding `look: 'slab'` would draw it as the card-slab archive instead (js/archive.js, css/archive.css)
+      feed: { slug: 'feed', path: '/feed-design', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
       instastory: { slug: 'instastory', label: 'Instastory Design', group: 'Social Media', headline: 'Short stories. Big energy.', body: 'Made for a moment. Remembered a little longer. Explore each story collection, frame by frame.', color: '#ff4b2b', ink: '#fff', cols: 3, menu: [cdn('work-folder-story'), 'Short stories, big energy'] },
-      web: { slug: 'web', label: 'Web Design', group: 'Websites', headline: 'A window into my work.', body: 'Digital places with a point of view. Open a project and take a closer look at its world.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
+      web: { slug: 'web', label: 'Web Design', group: 'Websites', headline: 'Build beyond the screen', body: 'More than just websites. A little world of ideas, brought to life through design.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
       all: { slug: 'all', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3, menu: [cdn('work-folder-all'), 'Every format, one archive'] }
     },
     // the three kinds of project and where each one lives
@@ -333,7 +340,11 @@ window.BLAN = {
       { id: 'web-pigogo', slug: 'pigogo', category: 'web', title: 'Pigogo', year: null, live: 'https://pigogo.xyz/',
         description: 'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.', files: web('pigogo', 'Pigogo') },
       { id: 'web-slownobi', slug: 'slownobi', category: 'web', title: 'Slownobi', year: null, live: 'https://slownobi.xyz/',
-        description: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.', files: web('slownobi', 'Slownobi') }
+        description: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.', files: web('slownobi', 'Slownobi') },
+      { id: 'web-chickenrekt', slug: 'chicken-rekt', category: 'web', title: 'Chicken Rekt', year: null, live: 'https://chickenrekt.xyz/',
+        description: 'Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.', files: homeOnly('chickenrekt', 'Chicken Rekt') },
+      { id: 'web-doomspy', slug: 'doomspy', category: 'web', title: 'Doomspy', year: null, live: 'https://doomspy.xyz/',
+        description: 'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.', files: homeOnly('doomspy', 'Doomspy') }
     ]
   };
   // The stories behind the feeds are written once, in BLAN.worlds.posters ("Nice to Feed You."): the file pages read them from there.

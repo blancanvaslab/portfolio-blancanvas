@@ -103,7 +103,8 @@ html.ss-lock { overflow: hidden; }
   .ss-row { gap: 1.25rem; }
   .ss-sheet { width: min(74vw, 310px); border-radius: 24px; box-shadow: 7px 9px 0 rgb(21 19 26 / .22); padding: .9rem 0; gap: .85rem; }
   .ss-head-title { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ss-viewport { --sw: 88%; height: clamp(260px, 70vw, 340px); }
+  /* the card is as tall as its picture (800 x 1192, a 1.49 ratio) so nothing is cropped: card width is about 86% of the sheet (min(74vw, 310px)), so height = sheet x .86 x 1.49 */
+  .ss-viewport { --sw: 88%; height: calc(min(74vw, 310px) * 1.28); }
   .ss-slide-btn { border-radius: 14px; }
   .ss-check { right: 9px; bottom: 9px; width: 24px; height: 24px; }
 }

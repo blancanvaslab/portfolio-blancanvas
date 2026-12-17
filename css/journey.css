@@ -81,8 +81,6 @@
 
 /* ---------- the slide bar ---------- */
 .slidebar { position: relative; z-index: 1; display: flex; align-items: center; gap: .8rem; width: min(640px, 100% - 2.2rem); margin-inline: auto; }
-.slide-btn { flex: none; width: 42px; height: 42px; padding: 0; border: 2px solid rgb(255 243 223 / .5); border-radius: 50%; background: none; color: var(--cream); font-size: 1.15rem; font-weight: 700; transition: background-color .2s, color .2s; }
-.slide-btn:not(:disabled):hover { background: var(--cream); color: #17161a; }
 .slidebar input { --thumb: clamp(80px, 16vw, 170px); flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .slidebar input::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: rgb(255 243 223 / .18); }
 .slidebar input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--thumb); height: 22px; margin-top: -7px; border: 3px solid var(--cream); border-radius: 99px; background: var(--card); cursor: grab; }
@@ -101,7 +99,6 @@
   .job-back .job-when { padding: .2rem 0; }
   .job-about { line-height: 1.35; }
   .job-back .job-place { display: none; }
-  .slide-btn { width: 36px; height: 36px; }
 }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .journey { --card-h: clamp(430px, 100svh - 300px, 560px); padding: 88px 0 5.5rem; gap: .8rem; }
@@ -109,4 +106,16 @@
   .jobs.free { scroll-snap-type: none; }
   .job { scroll-snap-align: center; }
   .journey-title { font-size: clamp(2.5rem, 12vw, 5rem); }
+}
+/* short windows make short cards: the back is set tighter so the longer role descriptions still fit */
+@media (max-height: 820px) and (min-width: 761px) {
+  .job-back { gap: .25rem; padding: .7rem .9rem; }
+  .job-back h4 { font-size: 1.05rem; }
+  .job-where, .job-back .job-place { font-size: .72rem; }
+  .job-back .job-when { padding-block: .25rem; }
+  .job-about { font-size: .74rem; line-height: 1.32; }
+  .job-kicker { font-size: .6rem; }
+  .job-skills { gap: .25rem; }
+  .job-skills li { font-size: .64rem; padding: .1rem .5rem; }
+  .job-back .job-turn i { width: 28px; height: 28px; }
 }

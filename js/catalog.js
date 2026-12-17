@@ -77,41 +77,65 @@
     requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('rolled')));
   };
 
-  /* ---------- the folders ---------- */
-  function folder(project, ctx, i) {
-    const own = pageOf(project);
+  /* ---------- the picture grid ---------- */
+  /* A project opens over the catalog, not as a page. A website is shown live, with the way to it; feed and story work shows every picture,
+     then the notes. The name and the story run along the bottom. The card stays a real link, so a new tab or a shared address still opens
+     the project's own page. */
+  function peek(project) {
+    const close = el('button', { type: 'button', class: 'peek-close' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
+    const picture = (f) => el('img', { class: 'peek-page', src: f.asset, alt: f.alt || project.title, width: f.width, height: f.height, decoding: 'async', draggable: false });
+    const web = project.category === 'web';
+    const full = web && (project.files.find((f) => f.id === 'full-page') || project.files[1] || project.files[0]);
+    // the live site runs in the same sandbox as the previews in Web Chapters
+    const stage = web && project.live
+      ? el('div', { class: 'peek-stage' },
+        el('span', { class: 'peek-wait', 'aria-hidden': 'true', text: 'Loading' }),
+        el('iframe', { class: 'peek-frame', title: `${project.title} website`, sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer', src: project.live }))
+      : el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '' },
+        ...(web ? [picture(full)] : project.files.map(picture)),
+        project.notes ? el('dl', { class: 'peek-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '');
+    const box = el('dialog', { class: `peek peek-${project.category}`, 'aria-label': project.title },
+      el('div', { class: 'peek-head' }, el('b', { text: project.title }), close),
+      stage,
+      el('div', { class: 'peek-about' },
+        el('div', { class: 'peek-words' }, el('h2', { text: project.title }), el('p', { text: project.description }),
+          project.sample ? el('small', { class: 'peek-sample', text: 'Concept sample' }) : ''),
+        web && project.live ? el('a', { class: 'peek-live', href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('i', { 'aria-hidden': 'true', text: '↗' })) : ''));
+    close.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });   // a press on the dimmed page around it
+    box.addEventListener('close', () => box.remove());
+    root.append(box);
+    box.showModal();
+    box.querySelector('.peek-scroll, .peek-frame')?.focus({ preventScroll: true });
+  }
+
+  // one card: the cover picture with the project's name under it
+  function tile(project, ctx, i) {
     const cover = project.files.find((f) => f.id === project.cover) || project.files[0];
-    const sheets = [cover, ...project.files.filter((f) => f !== cover)].slice(0, 3);
-    const a = el('a', { class: `fold fold-${project.category}`, href: projectPath(ctx, project) },
-      el('span', { class: 'fold-back', 'aria-hidden': 'true' }),
-      el('span', { class: 'fold-sheets', 'aria-hidden': 'true' },
-        ...sheets.map((f, k) => el('img', { class: `sheet sheet-${k + 1}`, src: f.thumb, alt: '', width: f.width, height: f.height, loading: i < 6 && k === 0 ? 'eager' : 'lazy', decoding: 'async', draggable: false }))),
-      el('span', { class: 'fold-front' },
-        el('span', { class: 'fold-pocket' },
-          el('span', { class: 'fold-cat', text: own.label }),
-          el('strong', { class: 'fold-name', text: project.title }),
-          el('span', { class: 'fold-foot' },
-            el('span', { class: 'fold-files', text: fileCount(project) }),
-            el('span', { class: 'fold-open', 'aria-hidden': 'true', text: '↗' })))));
-    a.style.setProperty('--fc', own.color);
-    a.style.setProperty('--fi', own.ink);
-    a.style.setProperty('--i', String(Math.min(i, 8)));
+    // the browser picks by screen: the small copy, or the full picture where the card needs more pixels (large and retina screens)
+    const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(ctx, project) },
+      el('span', { class: 'tile-shot' }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
+        sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false })),
+      el('strong', { class: 'tile-name', title: project.title, text: project.title }));
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.setAttribute('data-peek', '');
+    a.addEventListener('click', (e) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();   // the router leaves a handled click alone
+      peek(project);
+    });
     return a;
   }
 
   function catalogView(page) {
     const list = projectsOf(page);
-    const count = counter(list.length);
     const head = el('header', { class: 'cat-head' },
-      el('p', { class: 'cat-eyebrow' }, el('i', { 'aria-hidden': 'true' }), `${page.group} · ${page.label}`),
       el('h1', { class: 'display cat-title', tabindex: '-1', text: page.headline }),
-      el('p', { class: 'cat-lead', text: page.body }),
-      count);
+      el('p', { class: 'cat-lead', text: page.body }));
     const view = el('div', { class: 'cat-view cat-page', 'data-page': page.slug },
       head,
-      el('ul', { class: 'folds', 'aria-label': `${page.label} projects` }, ...list.map((p, i) => el('li', {}, folder(p, page, i)))));
-    view.querySelector('.folds').dataset.cols = String(page.cols);
-    return { view, count };
+      el('ul', { class: 'tiles', 'aria-label': `${page.label} projects` }, ...list.map((p, i) => el('li', {}, tile(p, page, i)))));
+    return { view, count: null };
   }
 
   /* ---------- a folder opened: the gallery ---------- */
@@ -249,12 +273,14 @@
     const slab = r.page.look === 'slab' && B.archive;
     html.classList.add('is-catalog');
     html.classList.toggle('is-slab', !!slab);
+    const web = !slab && !!B.archive;   // white pages with the same floating navbar as the slab archive
+    html.classList.toggle('is-web', web);
     restoration('manual');
-    if (skip) { skip.setAttribute('href', '#catalog'); skip.textContent = slab ? 'Skip to the work' : 'Skip to the folders'; }
+    if (skip) { skip.setAttribute('href', '#catalog'); skip.textContent = 'Skip to the work'; }
     const paths = { page: pagePath(r.page), project: (p) => projectPath(r.page, p), file: (p, f) => filePath(r.page, p, f) };
     const built = slab ? B.archive.view(r, projectsOf(r.page), paths)
       : r.view === 'catalog' ? catalogView(r.page) : r.view === 'folder' ? folderView(r.page, r.project) : fileView(r.page, r.project, r.file);
-    if (slab) B.archive.nav(r, paths); else B.archive?.nav(null);
+    if (slab || web) B.archive.nav(r, paths); else B.archive?.nav(null);
     built.view.classList.add(`kind-${r.view}`);
     if (popped || first || covered) built.view.classList.add('no-anim');   // it is already in place when it comes into view
     root.replaceChildren(built.view);
@@ -282,7 +308,7 @@
   function leave(url, y) {
     if (!html.classList.contains('is-catalog')) return null;
     root.querySelector('dialog[open]')?.close();
-    html.classList.remove('is-catalog', 'is-slab');
+    html.classList.remove('is-catalog', 'is-slab', 'is-web');
     B.archive?.nav(null);
     restoration('auto');
     document.title = HOME_TITLE;
@@ -353,7 +379,7 @@
   document.addEventListener('click', (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest?.('a[href]');
-    if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-peek')) return;   // data-peek: opens a popup itself
     const raw = a.getAttribute('href');
     const closeMenu = () => { if (menu?.open) menu.querySelector('[data-close]')?.click(); };
     if (raw.startsWith('#')) {
@@ -362,7 +388,7 @@
       const id = decodeURIComponent(raw.slice(1));
       const wait = menu?.open ? 520 : 0;
       closeMenu();
-      if (id === 'contact' || id === 'catalog') {
+      if (id === 'catalog') {   // every other place, "Contact" included, is on the home page
         const there = document.getElementById(id);
         setTimeout(() => { there?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); if (id === 'catalog') root.querySelector('h1')?.focus({ preventScroll: true }); }, wait);
       } else go(`/${raw}`);

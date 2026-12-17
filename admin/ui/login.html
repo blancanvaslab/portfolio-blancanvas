@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Blancanvas</title>
+  <link rel="stylesheet" href="/css/wordmark.css">
+  <link rel="stylesheet" href="/api/admin?r=admin.css">
+</head>
+<body class="gate">
+  <main class="card">
+    <p class="brand"><span class="wm">blancanvas</span></p>
+    <h1>Ruang admin</h1>
+    <p class="muted">Masuk untuk mengelola project.</p>
+    <form id="login" novalidate>
+      <label for="u">Username</label>
+      <input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <div class="pair">
+        <div>
+          <label for="p">Password</label>
+          <input id="p" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="code">
+          <label for="k">Passcode</label>
+          <input id="k" name="passcode" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+        </div>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn primary" type="submit">Masuk</button>
+    </form>
+  </main>
+  <script src="/api/admin?r=login.js"></script>
+</body>
+</html>

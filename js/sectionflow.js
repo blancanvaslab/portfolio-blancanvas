@@ -15,7 +15,8 @@
      #chapters .wc-stack, .wc-head                                    arriving state only (the depth rail inside is untouched)
      #blan .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
      #blan .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
-     #journey title, intro, hint, #jobs, #slidebar                   arriving state only
+     #journey title, intro, hint, #slidebar                           arriving state only
+     #journey cards                                                   the one timed piece: dealt from a pile when they come into view
      #pricing head parts, #offer, #matrixWrap, #services, #slip      arriving state only (nothing of the brief itself ever leaves)
      #pricing .brief-note                                            arriving state, then a leaving state (the two are multiplied)
      #contact title words, note, board parts, #send                  arriving state only
@@ -61,6 +62,7 @@
      in:  [progress, from, to]   the window of that progress in which the element arrives (0 hidden/offset ... 1 settled)
      y, x, op                    where it starts: vertical and horizontal distance, opacity
      clip                        also reveal it along its row, left to right
+     rz                          the tilt it starts with, in degrees
      out: progress               1 while settled ... 0 when gone;  oy, oop: where it ends up (a lag, a dim)
      guard                       never move it while a text field inside it has focus */
   const items = [];
@@ -84,15 +86,14 @@
   add(q('.about-body', blan), { in: ['blanIn', 0.30, 0.58], y: 10, clip: 'down' });
   add(q('.about-id', blan), { in: ['blanIn', 0.40, 0.66], clip: true });
   add(q('.cv-links', blan), { in: ['blanIn', 0.50, 0.78], y: 10, op: 0 });
-  // 1 · Behind the Canvas gives way: it lags a little behind the page and dims, but stays readable
-  add(q('.meet-stage', blan), { in: ['blanIn', 0.02, 0.55], x: -28, op: 0.55, keepX: true, out: 'blan', oy: 30, oop: 0.55 });
-  add(q('.about', blan), { out: 'blan', oy: 16, oop: 0.5 });
-  // 1 · Where I've Been arrives: heading first, its support in reading order, then the cards along their row, then the slide bar as the route line
-  add(q('.journey-title', journey), { in: ['journey', 0.02, 0.30], y: 34, op: 0 });
-  add(q('.journey-intro', journey), { in: ['journey', 0.10, 0.38], y: 26, op: 0 });
-  add(q('.journey-meta', journey), { in: ['journey', 0.18, 0.46], y: 20, op: 0 });
-  add(q('#jobs', journey), { in: ['journey', 0.26, 0.70], y: 30, op: 0.25, clip: true });
-  add(q('#slidebar', journey), { in: ['journey', 0.50, 0.92], y: 0, op: 1, clip: true });
+  // 1 · Behind the Canvas steps back: the stage sinks away (smaller, lagging, dimmed) while its text drifts at its own speed, which gives the hand-over depth
+  add(q('.meet-stage', blan), { in: ['blanIn', 0.02, 0.55], x: -28, op: 0.55, keepX: true, out: 'blan', oy: 70, osc: 0.92, oop: 0.3, origin: '50% 100%' });
+  add(q('.about', blan), { out: 'blan', oy: 40, oop: 0.35 });
+  // 1 · Where I've Been arrives: the title rises out of a mask, its support follows, the cards are dealt separately (below)
+  add(q('.journey-title', journey), { in: ['journey', 0.04, 0.40], y: 70, rz: 3, op: 0, clip: 'down' });
+  add(q('.journey-intro', journey), { in: ['journey', 0.16, 0.48], y: 34, op: 0 });
+  add(q('.journey-meta', journey), { in: ['journey', 0.24, 0.56], y: 24, op: 0 });
+  add(q('#slidebar', journey), { in: ['journey', 0.62, 0.98], y: 0, op: 1, clip: true });
   // 2 · Build Your Brief: heading, then the main surface, then the pieces aligned round it
   add(q('.price-head .display', pricing), { in: ['pricing', 0.02, 0.30], y: 30, op: 0 });
   add(q('#briefIntro', pricing), { in: ['pricing', 0.10, 0.38], y: 22, op: 0 });
@@ -109,6 +110,42 @@
   add(q('.isle', contact), { in: ['contact', 0.34, 0.62], y: 12, op: 0 });
   ['.route', '.ticket', '#speed'].forEach((s, n) => add(q(s, contact), { in: ['contact', 0.34 + n * 0.04, 0.64 + n * 0.04], y: 14, op: 0 }));
   add(q('#send', contact), { in: ['contact', 0.56, 0.90], y: 16, op: 1, guard: true, press: true });
+
+  /* ---------- the experience cards: a deck that is dealt ----------
+     This is played in time, not tied to the wheel, so it stays smooth however the page is scrolled. The cards wait unseen while the section is still
+     below the window, fly out of one pile to their places when a quarter of the row shows, and wait again only once the section is below once more.
+     Only translate, rotate, scale and opacity are animated, so the flip (transform on .job-inner) and the dragging are untouched. */
+  const track = q('#jobs', journey), deck = track ? all('.job', track) : [];
+  let armed = false, deals = [];
+  const clearDeck = () => { deals.forEach((d) => d.cancel()); deals = []; track?.classList.remove('free'); deck.forEach((c) => { c.style.opacity = ''; c.style.zIndex = ''; }); };
+  function deal() {
+    armed = false;
+    track.classList.add('free');                                 // no snapping while the cards are away from their places, or the row would jump
+    const box = track.getBoundingClientRect(), mid = box.left + box.width / 2;
+    deck.forEach((card, n) => {
+      const r = card.getBoundingClientRect(), i = Math.min(n, 5), delay = i * 130;
+      const tilt = (n % 2 ? 1 : -1) * (4 + (n % 3) * 2);
+      card.style.opacity = ''; card.style.zIndex = String(deck.length - n);
+      const fly = card.animate([
+        { translate: `${(mid - r.left - r.width / 2).toFixed(0)}px 56px`, rotate: `${tilt}deg`, scale: '.82', opacity: 0 },
+        { opacity: 1, offset: 0.25 },
+        { translate: '0px 0px', rotate: '0deg', scale: '1', opacity: 1 },
+      ], { duration: 1100, delay, easing: 'cubic-bezier(.2, 1.12, .32, 1)', fill: 'backwards' });
+      fly.finished.then(() => { card.style.zIndex = ''; }, () => {});
+      deals.push(fly);
+      if (n === deck.length - 1) fly.finished.then(() => track.classList.remove('free'), () => {});
+      const fig = q('.job-front .job-figure', card);               // the character hops up as its card lands
+      if (fig) deals.push(fig.animate([{ translate: '0 44px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+        { duration: 700, delay: delay + 420, easing: 'cubic-bezier(.2, 1.5, .4, 1)', fill: 'backwards' }));
+    });
+  }
+  const dealer = track && deck.length && 'IntersectionObserver' in window && track.animate ? new IntersectionObserver(([e]) => {
+    if (calm.matches) { armed = false; clearDeck(); return; }
+    if (!e.isIntersecting && e.boundingClientRect.top > 0) { clearDeck(); armed = true; deck.forEach((c) => { c.style.opacity = '0'; }); }
+    else if (armed && e.intersectionRatio >= 0.25) deal();
+  }, { threshold: [0, 0.25] }) : null;
+  dealer?.observe(track);
+  calm.addEventListener?.('change', () => { if (calm.matches) { armed = false; clearDeck(); } }, { signal: ac.signal });
 
   const typing = (n) => !!n && !!n.matches && n.matches('input, textarea, select, [contenteditable]');
   let pressed = false;
@@ -136,6 +173,8 @@
       const kx = o.keepX ? (mob ? 0.5 : 1) : (mob ? 0 : 1);
       const x = ((o.x || 0) * ta + (o.ox || 0) * tl) * kx, y = ((o.y || 0) * ta + (o.oy || 0) * tl) * k;
       tf = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const rz = (o.rz || 0) * ta * k;
+      if (Math.abs(rz) > 0.02) tf += ` rotate(${rz.toFixed(2)}deg)`;
       const sc = (1 - (1 - (o.sc || 1)) * ta * k) * (1 - (1 - (o.osc || 1)) * tl * k);
       if (Math.abs(sc - 1) > 0.0002) tf += ` scale(${sc.toFixed(4)})`;
       const oa = o.op === undefined ? 1 : o.op + (1 - o.op) * a, ol = o.oop === undefined ? 1 : o.oop + (1 - o.oop) * l;
@@ -209,6 +248,6 @@
   if ('ResizeObserver' in window) { ro = new ResizeObserver(sequence); [journey, pricing, contact, posters, mags, chapters, blan].forEach((e) => ro.observe(e)); }
   document.fonts?.ready.then(sequence);
   on(window, 'pageshow', schedule);                                // back from the back/forward cache: read the position again
-  on(window, 'pagehide', (e) => { if (e.persisted) return; cancelAnimationFrame(queued); clearTimeout(poll); ro?.disconnect(); items.forEach((it) => clearTimeout(it.timer)); ac.abort(); });
+  on(window, 'pagehide', (e) => { if (e.persisted) return; cancelAnimationFrame(queued); clearTimeout(poll); ro?.disconnect(); dealer?.disconnect(); items.forEach((it) => clearTimeout(it.timer)); ac.abort(); });
   sequence();
 })();

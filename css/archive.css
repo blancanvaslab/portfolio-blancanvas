@@ -9,11 +9,11 @@ html.is-slab .catalog :focus-visible { outline: 3px solid var(--tomato); outline
 
 /* ---------- the floating navbar: three loose capsules, nothing behind them ---------- */
 .arc-back[hidden], .arc-id[hidden] { display: none !important; }
-html.is-slab .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .75rem; }
-html.is-slab .topbar > .logo, html.is-slab .topbar > .quick { display: none; }
-html.is-slab .topbar-actions { grid-column: 3; grid-row: 1; justify-self: end; }
-html.is-slab .topbar .burger { background: #fff4dc; color: #17161a; border-color: #17161a; }
-html.is-slab .topbar .burger-lines i { background: #17161a; }
+html:is(.is-slab, .is-web) .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .75rem; }
+html:is(.is-slab, .is-web) .topbar > .logo, html:is(.is-slab, .is-web) .topbar > .quick { display: none; }
+html:is(.is-slab, .is-web) .topbar-actions { grid-column: 3; grid-row: 1; justify-self: end; }
+html:is(.is-slab, .is-web) .topbar .burger { background: #fff4dc; color: #17161a; border-color: #17161a; }
+html:is(.is-slab, .is-web) .topbar .burger-lines i { background: #17161a; }
 .arc-back { grid-column: 1; grid-row: 1; justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-width: 46px; min-height: 46px; padding: 0 1.1rem 0 .85rem; border: 1.5px solid rgb(255 244 220 / .5); border-radius: 99px; background: #17161a; color: #fff4dc; font-weight: 700; font-size: .95rem; line-height: 1; white-space: nowrap; text-decoration: none; box-shadow: 0 4px 0 rgb(0 0 0 / .3); transition: translate .15s var(--spring); }
 .arc-back:hover { translate: 0 -2px; }
 .arc-back:focus-visible { outline: 3px solid var(--tomato); outline-offset: 4px; }
@@ -25,7 +25,7 @@ html.is-slab .topbar .burger-lines i { background: #17161a; }
 .arc-id > span:not(.sr) { white-space: nowrap; }
 .arc-id b { display: flex; align-items: center; align-self: stretch; min-width: 0; padding: .2rem .9rem; border-radius: 99px; background: #17161a; color: #fff4dc; font-weight: 700; text-align: center; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  html.is-slab .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; padding-inline: .7rem; }
+  html:is(.is-slab, .is-web) .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; padding-inline: .7rem; }
   .arc-back { padding: 0 .85rem 0 .7rem; }
   .arc-back-long { display: none; }
   .arc-back-short { display: inline; }
@@ -38,8 +38,8 @@ html.is-slab .topbar .burger-lines i { background: #17161a; }
   .arc-id { font-size: .76rem; padding-left: .6rem; }
   .arc-id i { display: none; }
   .arc-id > span:not(.sr) { white-space: normal; }
-  html.is-slab .topbar .burger { width: 46px; min-height: 46px; justify-content: center; padding: 0; }
-  html.is-slab .topbar .burger > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html:is(.is-slab, .is-web) .topbar .burger { width: 46px; min-height: 46px; justify-content: center; padding: 0; }
+  html:is(.is-slab, .is-web) .topbar .burger > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ---------- headings ---------- */
@@ -148,9 +148,9 @@ html.is-slab .catalog .arc-sheet :focus-visible { outline-color: var(--cobalt); 
 
 /* phones (upright or sideways): no Back button and no archive label; the blancanvas logo takes the top-left corner and Menu stays */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  html.is-slab .topbar > .arc-back, html.is-slab .topbar > .arc-id { display: none; }
-  html.is-slab .topbar > .logo { display: inline-flex; grid-column: 1; grid-row: 1; justify-self: start; align-self: center; }
-  html.is-slab .topbar-actions { grid-column: 3; }
+  html:is(.is-slab, .is-web) .topbar > .arc-back, html:is(.is-slab, .is-web) .topbar > .arc-id { display: none; }
+  html:is(.is-slab, .is-web) .topbar > .logo { display: inline-flex; grid-column: 1; grid-row: 1; justify-self: start; align-self: center; }
+  html:is(.is-slab, .is-web) .topbar-actions { grid-column: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
