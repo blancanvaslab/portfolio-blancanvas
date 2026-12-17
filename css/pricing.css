@@ -240,10 +240,12 @@
 .brief-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .6rem; padding-top: .5rem; border-top: 1.5px dashed var(--line); }
 .brief-fields label, .addons legend { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .brief-fields label { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+/* the two fields sit side by side: when a label wraps to two lines, both boxes still share one bottom line and one height */
+.brief-fields input, .brief-fields .date-field { margin-top: auto; min-height: 2.75rem; box-sizing: border-box; }
 .brief-fields small, .addons legend small { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--soft); }
 .brief-fields input, .addons textarea { width: 100%; min-width: 0; padding: .45rem .6rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font: 550 .86rem/1.3 inherit; font-family: inherit; }
 .brief-fields input:focus, .addons textarea:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgb(40 69 240 / .18); }
-.addons textarea { resize: vertical; min-height: 2.8rem; }
+.addons textarea { resize: vertical; min-height: 2.8rem; font-size: .86rem; font-weight: 550; line-height: 1.3; }
 .send-order { flex: 1 1 100%; }
 .send-order:disabled { opacity: .45; cursor: not-allowed; }
 .copy-order { flex: 1; padding: 0 .6rem; }
@@ -264,7 +266,7 @@
 
 /* a notes box under each service in the brief */
 .slip-lines li { row-gap: .35rem; }
-.slip-lines .line-note { grid-column: 1 / -1; width: 100%; height: 2.1rem; min-height: 2.1rem; max-height: 6rem; margin: 0 0 .25rem; padding: .35rem .6rem; border: 1.5px dashed rgb(16 28 99 / .3); border-radius: 10px; background: rgb(255 213 74 / .14); color: var(--ink); font: 550 .74rem/1.3 inherit; font-family: inherit; resize: none; overflow: hidden; }
+.slip-lines .line-note { grid-column: 1 / -1; width: 100%; height: 2.1rem; min-height: 2.1rem; max-height: 6rem; margin: 0 0 .25rem; padding: .35rem .6rem; border: 1.5px dashed rgb(16 28 99 / .3); border-radius: 10px; background: rgb(255 213 74 / .14); color: var(--ink); font: 550 .74rem/1.3 inherit; font-family: inherit; font-size: .86rem; font-weight: 550; line-height: 1.3; resize: none; overflow: hidden; }
 .slip-lines .line-note::placeholder { color: var(--soft); }
 .slip-lines .line-note:focus { border-style: solid; border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgb(40 69 240 / .18); background: #fff; }
 

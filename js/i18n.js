@@ -1,4 +1,4 @@
-/* Language switch (ID | EN). English is the default; the choice is kept in localStorage.
+/* Language switch (ID | EN). English is the default on every load; the choice lasts only while the page stays open and is not stored.
    Text is swapped in place, on the nodes already on the page, so nothing reloads: the scroll position, the brief and every form field stay as they are.
    The dictionary maps the exact English text of a node to Indonesian. Names, brands and anything not listed stay as written. */
 (function () {
@@ -45,16 +45,23 @@
     'Name': 'Nama', 'Role': 'Peran', 'Graphic & Web Designer': 'Desainer Grafis & Web', 'Let’s collaborate': 'Ayo berkolaborasi',
     'The places, people, and projects that shaped my creative journey': 'Tempat, orang, dan proyek yang membentuk perjalanan kreatifku',
     'slide to the left, tap a card to flip it': 'geser ke kiri, ketuk kartu untuk membaliknya',
+    'Web Designer': 'Desainer Web',
+    'Designed and developed client websites using AI-assisted workflows, covering design implementation, feature integration, revisions, and deployment.': 'Merancang dan mengembangkan website klien dengan alur kerja berbantuan AI, mencakup implementasi desain, integrasi fitur, revisi, dan deployment.',
+    'AI-Assisted Workflow': 'Alur Kerja Berbantuan AI',
+    'Build beyond the screen': 'Berkarya melampaui layar',
+    'More than just websites. A little world of ideas, brought to life through design.': 'Lebih dari sekadar website. Dunia kecil penuh ide, dihidupkan lewat desain.',
+    'Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.': 'Kesiangan, tapi tetap datang: ayam yang sangat lelah dengan hoodie robek, pagi penuh rencana besar di layar terbelah, rutinitas harian, dan grup chat Rekt Squad.',
+    'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.': 'Koin kecil di dasar sumur harapan tua, sudah menyusun rencana untuk naik lagi. Website bercerita dengan intro sumur yang dalam, koin berjatuhan, dan hero yang ceria.',
     'Freelance Graphic Designer': 'Desainer Grafis Freelance', 'About This Role': 'Tentang Peran Ini',
-    'Created strategic social media designs and cross-platform content to strengthen brand identity and expand audience reach.': 'Membuat desain media sosial dan konten lintas platform yang strategis untuk memperkuat identitas brand dan memperluas jangkauan audiens.',
-    'Content Strategy': 'Strategi Konten', 'Visual Identity': 'Identitas Visual', 'Freelance SEO Content Writer': 'Penulis Konten SEO Freelance',
-    'Crafted informative and soft-selling articles, successfully ranking 4 out of 6 campaigns on the first page of Google Search.': 'Menulis artikel informatif dan soft-selling, berhasil membawa 4 dari 6 kampanye ke halaman pertama Google Search.',
+    'Executed strategic social media designs and cross-platform content strategies to elevate visual identity, expand market reach, and preserve core brand guidelines.': 'Mengeksekusi desain media sosial dan strategi konten lintas platform untuk mengangkat identitas visual, memperluas jangkauan pasar, dan menjaga pedoman inti brand.',
+    'Content Strategy': 'Strategi Konten', 'Visual Identity': 'Identitas Visual', 'SEO Content Writer': 'Penulis Konten SEO',
+    'Crafted informative and soft-selling articles and demonstrated high-impact SEO expertise, successfully ranking 4 out of 6 campaigns on the first page of Google Search.': 'Menulis artikel informatif dan soft-selling dengan keahlian SEO yang berdampak, berhasil membawa 4 dari 6 kampanye ke halaman pertama Google Search.',
     'SEO Writing': 'Penulisan SEO', 'Content Writing': 'Penulisan Konten', 'Graphic Designer': 'Desainer Grafis',
-    'Designed digital marketing assets and developed content plans to support offline sales and strengthen brand identity.': 'Merancang aset pemasaran digital dan menyusun rencana konten untuk mendukung penjualan offline dan memperkuat identitas brand.',
+    'Designed high-impact digital marketing assets using Adobe Creative Suite and developed comprehensive content plans to drive offline sales conversions and strengthen brand identity.': 'Merancang aset digital marketing dengan Adobe Creative Suite dan rencana konten lengkap untuk mendorong penjualan offline serta memperkuat identitas brand.',
     'Digital Marketing Design': 'Desain Pemasaran Digital', 'Content Planning': 'Perencanaan Konten', 'Brand Identity': 'Identitas Brand', 'Graphic Design Intern': 'Magang Desain Grafis',
-    'Contributed to strengthening the company’s visual identity through strategic internal design execution.': 'Berkontribusi memperkuat identitas visual perusahaan lewat eksekusi desain internal yang strategis.',
+    'Actively contributed to elevating the company’s professional visual identity through strategic internal design execution.': 'Berkontribusi aktif mengangkat identitas visual profesional perusahaan lewat eksekusi desain internal yang strategis.',
     'Graphic Design': 'Desain Grafis', 'Internal Design': 'Desain Internal', 'UI Design Intern': 'Magang Desain UI',
-    'Redesigned the website interface to create a modern, fresh look and improve the overall user experience.': 'Mendesain ulang antarmuka website untuk tampilan modern dan segar serta meningkatkan pengalaman pengguna.',
+    'Comprehensively redesigned the website interface to deliver a modern, fresh look and optimize the user experience.': 'Mendesain ulang antarmuka website secara menyeluruh untuk tampilan modern dan segar serta pengalaman pengguna yang optimal.',
     'Web Redesign': 'Desain Ulang Web', 'User Experience': 'Pengalaman Pengguna', 'next stop?': 'pemberhentian berikutnya?',
     'Build Your': 'Susun', 'Brief.': 'Brief-mu.', 'Pick what you need, build your brief, and': 'Pilih yang kamu butuhkan, susun brief-mu, dan', 'let’s make it happen.': 'yuk wujudkan.',
     'Build a Brief': 'Susun Brief', 'All Services': 'Semua Layanan', 'Choose a service': 'Pilih layanan', 'Package': 'Paket',
@@ -73,6 +80,11 @@
     'Quantity': 'Jumlah', 'Add to Brief': 'Tambah ke Brief', 'All services. Press a button to add one to your brief.': 'Semua layanan. Tekan tombol untuk menambahkannya ke brief.',
     'Service': 'Layanan', 'What you get': 'Yang kamu dapat', 'Add': 'Tambah',
     'your project brief ·': 'brief proyekmu ·', 'Your brief is blank. Add a service to get started!': 'Briefmu masih kosong. Tambahkan layanan untuk memulai!',
+    /* the WhatsApp brief (js/pricing.js message) */
+    'Hi Blancanvas!': 'Halo Blancanvas!', 'I would like to start a project. Here is my brief:': 'Saya ingin memulai sebuah proyek. Berikut brief saya:',
+    'Brand / Business': 'Brand / Bisnis', 'Preferred deadline': 'Tenggat yang diinginkan', 'Selected services': 'Layanan yang dipilih', 'Pack Include': 'Isi Paket',
+    'Notes': 'Catatan', 'Additional requirements': 'Kebutuhan tambahan', 'Looking forward to hearing from you. Thank you!': 'Saya tunggu kabar baiknya. Terima kasih!',
+    'month': 'bulan', 'months': 'bulan',
     'Brand / Business Name': 'Nama Brand / Bisnis', 'optional': 'opsional', 'Preferred Deadline': 'Tenggat yang Diinginkan', 'Pick a date': 'Pilih tanggal',
     'Additional Requirements': 'Kebutuhan Tambahan', 'Selected Services': 'Layanan Terpilih', 'Send via WhatsApp': 'Kirim lewat WhatsApp', 'Copy Brief': 'Salin Brief',
     'Every project is unique. Pricing is discussed privately.': 'Setiap proyek unik. Harga dibahas secara pribadi.',
@@ -122,7 +134,7 @@
 
   const root = document.documentElement;
   let lang = 'en';
-  try { lang = localStorage.getItem('blan-lang') === 'id' ? 'id' : 'en'; } catch (e) { /* private mode: English */ }
+  try { localStorage.removeItem('blan-lang'); } catch (e) { /* ignore: a language saved by an older version is dropped so every visit starts in English */ }
   const original = new WeakMap();   // text node -> its English text, while it is shown in Indonesian
   const wrote = new WeakMap();      // text node -> the Indonesian text we put there
 
@@ -175,7 +187,6 @@
   function set(next) {
     if (next === lang) return;
     lang = next;
-    try { localStorage.setItem('blan-lang', lang); } catch (e) { /* ignore */ }
     observer.takeRecords();
     walk(document.body, lang === 'id' ? translate : restore);
     holders(document.body).forEach(phSet);

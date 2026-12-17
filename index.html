@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <base href="/">
-  <script>(function (p, c) { if (/^\/(work|feed-design)(\/|$)/.test(p)) c.add('is-catalog'); if (/^\/(feed-design|work\/feed)(\/|$)/.test(p)) c.add('is-slab'); })(location.pathname, document.documentElement.classList);</script>
+  <script>(function (p, c) { if (/^\/(work|feed-design)(\/|$)/.test(p)) c.add('is-catalog', 'is-web'); })(location.pathname, document.documentElement.classList);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blancanvas — Not So Blank Canvas</title>
   <meta name="description" content="Blank canvas. Endless possibilities. Blancanvas is a creative graphic design playground: paint it, poke it, flip it, and make something of your own.">
@@ -335,9 +335,7 @@
     </div>
 
     <div class="slidebar" id="slidebar">
-      <button type="button" class="slide-btn" id="jobsPrev" aria-label="Previous card">←</button>
       <input type="range" id="jobsRange" min="0" max="1000" value="0" step="1" aria-label="Slide through the experience cards">
-      <button type="button" class="slide-btn" id="jobsNext" aria-label="Next card">→</button>
     </div>
   </section>
 
@@ -602,6 +600,8 @@
 <noscript><p class="noscript">Blancanvas is a playground, so it needs JavaScript switched on.</p></noscript>
 
 <script src="js/content.js"></script>
+<script src="/api/content"></script>
+<script src="js/projects-apply.js"></script>
 <script src="js/core.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>

@@ -10,7 +10,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `js/content.js` | Portfolio worlds, story, pricing, and contact data |
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
 | `js/catalog.js`, `css/catalog.css` | Portfolio router and the folder pages `/work/instastory`, `/work/web`, `/work/all`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
-| `js/archive.js`, `css/archive.css` | Card-slab archive for pages with `look: 'slab'` (Feed Design, `/feed-design`): slabs, project page, file sheet, floating navbar |
+| `js/archive.js`, `css/archive.css` | Floating navbar of the portfolio pages, and the card-slab archive for a page with `look: 'slab'` (no page uses it today; all four are picture grids with popups, drawn by `js/catalog.js`) |
 | `js/transition.js`, `css/transition.css` | Page loading: the wordmark screen (outlined letters, 1.5s) when entering a category or the home page, a thin top bar for moves inside a category. Only the router in `js/catalog.js` calls it |
 | `css/tablet.css`, `BLAN.compact` in `js/core.js` | Phones and tablets share one experience: the query `(max-width: 760px), (pointer: coarse) and (max-width: 1500px)` in the CSS files, `js/core.js` and `js/loader.js` (keep them identical). Put phone layout and behaviour under that query; `css/tablet.css` holds tablet sizes only. Desktop-only rules need `(pointer: fine)` |
 | `css/wordmark.css` | The `blancanvas` logo as outlines (`<span class="wm">`), so every device shows the same letters. Type text in web fonts only, never a system font |

@@ -256,8 +256,6 @@
     if (found) found.qty = Math.min(found.qty + qty, cap); else order.push({ s, p, qty, note: '' });
     render();
     lines.lastElementChild?.scrollIntoView({ block: 'nearest' });
-    const name = P.services[s].name;
-    status.textContent = `${name}${p >= 0 ? ` (${P.packages[p].name})` : ''} added. ${order.length} selected.`;
     blip(660, 0.12);
     const r = from.getBoundingClientRect();
     confetti(r.left + r.width / 2, r.top, 28);
@@ -276,20 +274,31 @@
 
   /* ---------- the message ---------- */
   const when = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00`));
+  /* WhatsApp bold is one asterisk on each side. Labels, service names and package lines follow the active language through Blancanvas.lang.t (the same
+     dictionary as the page); what the person typed is never translated. Indents are plain spaces. */
   function message() {
-    const out = ['Hi Blancanvas! I would like to start a project. Here is my brief:', ''];
-    if (brand.value.trim()) out.push(`Brand / Business: ${brand.value.trim()}`);
-    if (due) out.push(`Preferred deadline: ${when(due)}`);
-    if (brand.value.trim() || due) out.push('');
-    out.push('Selected services:');
+    const T = (x) => (window.Blancanvas?.lang ? window.Blancanvas.lang.t(x) : x);
+    const brandName = brand.value.trim();
+    const gap = ['', ''];                                   // sections are parted by two empty lines
+    const out = [`👋 *${T('Hi Blancanvas!')}*`, T('I would like to start a project. Here is my brief:')];
+    if (brandName || due) {
+      out.push('');
+      if (brandName) out.push(`*${T('Brand / Business')}* : ${brandName}`);
+      if (due) out.push(`*${T('Preferred deadline')}* : ${when(due)}`);
+    }
+    out.push(...gap, `*📦 ${T('Selected services')}:*`);
     order.forEach((l, i) => {
-      const s = P.services[l.s];
-      const head = l.p >= 0 ? `${s.name}, ${planOf(l).name} package for ${l.qty} ${unitWord(l)}` : `${s.name} x${l.qty}`;
-      out.push(`${i + 1}. ${head}`, ...needsOf(l).map((d) => `   - ${d}`));
-      if ((l.note || '').trim()) out.push(`   Notes: ${l.note.trim().replace(/\s*\n\s*/g, ' ')}`);
+      const s = P.services[l.s], plan = planOf(l);
+      const unit = l.p >= 0 ? ` ${T(unitWord(l))}` : '';
+      out.push(`*${String(i + 1).padStart(2, '0')}. ${T(s.name)}${plan ? ` — ${T(plan.name)}` : ''} (x${l.qty}${unit})*`);
+      out.push(`    *→ ${T('Pack Include')} ←*`, ...needsOf(l).map((d) => `    - ${T(d)}`));
+      const note = (l.note || '').trim();
+      if (note) out.push(...gap, `*📋 ${T('Notes')}:*`, note);
+      if (i < order.length - 1) out.push(...gap);
     });
-    if (notes.value.trim()) out.push('', 'Additional requirements:', notes.value.trim());
-    out.push('', 'Looking forward to hearing from you. Thank you!');
+    const extra = notes.value.trim();
+    if (extra) out.push(...gap, `*📝 ${T('Additional requirements')}:*`, extra);
+    out.push(...gap, `${T('Looking forward to hearing from you. Thank you!')} 🙏`);
     return out.join('\n');
   }
 
@@ -299,7 +308,8 @@
     if (!order.length) { status.textContent = 'Add a service first.'; return; }
     if (!live) { status.textContent = 'WhatsApp is not set up yet. Use Copy Brief and paste it into any chat.'; return; }
     // The number stays out of the page: the chat only opens on click, with the message ready but not sent.
-    window.open(`https://wa.me/${number}?text=${encodeURIComponent(message())}`, '_blank', 'noopener');
+    // api.whatsapp.com/send is the page wa.me hands off to; wa.me itself swaps every emoji (4-byte characters) for U+FFFD on that hand-off, so the link goes there directly.
+    window.open(`https://api.whatsapp.com/send?phone=${number}&text=${encodeURIComponent(message())}`, '_blank', 'noopener');
     status.textContent = 'WhatsApp should open with your brief ready to send.';
   });
   copyBtn.addEventListener('click', async () => {

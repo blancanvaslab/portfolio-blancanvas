@@ -1,0 +1,8 @@
+{
+  "name": "blancanvas",
+  "private": true,
+  "description": "The public site needs no packages. This one is used only by the admin functions in api/, to reach Vercel Blob.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

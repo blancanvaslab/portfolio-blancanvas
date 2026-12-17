@@ -1,10 +1,10 @@
 /* "Where I've Been": a sideways slider with one portrait card per job. A tap turns a card over. */
 (() => {
   const B = window.Blancanvas;
-  const { $, $$, el, calm, clamp, blip } = B;
+  const { $, $$, el, clamp, blip } = B;
   const X = BLAN.experience;
   const track = $('#jobs'), last = $('.job-next', track);
-  const bar = $('#slidebar'), range = $('#jobsRange'), prev = $('#jobsPrev'), next = $('#jobsNext');
+  const bar = $('#slidebar'), range = $('#jobsRange');
 
   /* ---------- dates: "02,25 - 11,26" becomes a little timeline with the length worked out ---------- */
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -81,25 +81,17 @@
   track.scrollLeft = 0;
 
   /* ---------- sliding: drag, swipe, arrows and the slide bar all move the same track ---------- */
-  const cards = $$('.job', track);
   const room = () => track.scrollWidth - track.clientWidth;
-  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-  const glide = () => (calm.matches ? 'auto' : 'smooth');
 
   function sync() {
     const max = room(), at = max > 0 ? clamp(track.scrollLeft / max, 0, 1) : 0;
     bar.hidden = max <= 1;
     range.value = Math.round(at * 1000);
     bar.style.setProperty('--at', at);
-    prev.disabled = track.scrollLeft <= 2;
-    next.disabled = track.scrollLeft >= max - 2;
   }
   track.addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', sync);
   new ResizeObserver(sync).observe(track);
-
-  prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: glide() }));
-  next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: glide() }));
 
   // While a finger or mouse holds the bar, cards follow it exactly instead of snapping.
   range.addEventListener('input', () => { track.classList.add('free'); track.scrollLeft = (range.value / 1000) * room(); });

@@ -6,3 +6,4 @@ graphify-out/
 /dist/
 /.vercel/
 node_modules/
+.admin-data/
