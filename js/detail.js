@@ -1,0 +1,37 @@
+/* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("Nice to Feed You" on the home page, and the Feed and Instastory
+   pages), so they always read in the same order:
+     Industry, Project name, The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
+   A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.
+   Tools and Notes are plain labels, without numbers.
+
+   Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, entries: [[label, text]], tools: [name], remark, sample })
+   returns the elements to put into a `.fs-notes` column. Data fields in js/content.js: sector (Industry), notes (the spark / mess / magic),
+   tools (a list of names), remarks (the Notes text). */
+(() => {
+  const B = window.Blancanvas;
+  if (!B) return;
+  const { el } = B;
+  const clean = (v) => (typeof v === 'string' ? v.trim() : '');
+  const pad = (n) => String(n).padStart(2, '0');
+
+  function notes(d) {
+    const entries = (d.entries || []).map(([k, v]) => [clean(k), clean(v)]).filter(([k, v]) => k && v);
+    const tools = (Array.isArray(d.tools) ? d.tools : clean(d.tools).split(',')).map(clean).filter(Boolean);
+    const remark = clean(d.remark), words = clean(d.description);
+    const rows = [
+      ...entries.map(([k, v], n) => el('li', {}, el('b', { text: pad(n + 1) }), el('h3', { text: k }), el('p', { text: v }))),
+      tools.length ? el('li', { class: 'fs-plain' }, el('h3', { text: 'Tools' }), el('ul', { class: 'fs-tools' }, ...tools.map((t) => el('li', { text: t })))) : '',
+      remark ? el('li', { class: 'fs-plain' }, el('h3', { text: 'Notes' }), el('p', { text: remark })) : '',
+    ].filter(Boolean);
+    return [
+      el('p', { class: 'fs-kind', text: clean(d.industry) || d.fallbackKind || '' }),
+      el('h2', { class: 'fs-title', id: d.titleId || '', tabindex: '-1', text: d.title || '' }),
+      // a project told in a single paragraph (no spark / mess / magic written yet) shows that paragraph in their place
+      words && !entries.length ? el('p', { class: 'fs-desc', text: words }) : '',
+      rows.length ? el('ol', { class: 'fs-entries' }, ...rows) : '',
+      d.sample ? el('p', { class: 'fs-stamp', text: 'Concept sample' }) : '',
+    ].filter(Boolean);
+  }
+
+  B.detail = { notes };
+})();

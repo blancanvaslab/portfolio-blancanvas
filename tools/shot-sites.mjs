@@ -9,7 +9,7 @@
  *   node tools/shot-sites.mjs                 all the sites below
  *   node tools/shot-sites.mjs pigogo          just one, by name
  *
- * Writes assets/chapters/<name>.webp. Run it again whenever one of the sites changes.
+ * Writes assets/chapters/<name>.webp at twice the screen width (SCALE=1 for a lighter, softer picture). Run it again whenever one of the sites changes.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = 9333;
 const SCREENS = Number(process.env.SCREENS || 6);
+const SCALE = Number(process.env.SCALE || 2);   // pixels per screen pixel: 2 keeps the pictures sharp on retina screens (and when they are tilted or scaled)
 
 const SITES = [
   { name: 'cuthief', url: 'https://cuthief.xyz/' },
@@ -62,7 +63,7 @@ async function open(url) {
   const send = (method, params = {}) => new Promise((res) => { const n = ++id; waiting.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
   const run = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value;
   await send('Page.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: SCALE, mobile: false });
   await send('Page.navigate', { url });
   for (let i = 0; i < 80 && !events.includes('Page.loadEventFired'); i++) await sleep(250);
   return { send, run, close: () => { ws.close(); fetch(`http://127.0.0.1:${PORT}/json/close/${t.id}`).catch(() => {}); } };
@@ -92,7 +93,7 @@ for (const site of todo) {
   }
   page.close();
   const out = join(ROOT, `assets/chapters/${site.name}.webp`);
-  execFileSync('magick', [...files, '-append', '-resize', '1280x', '-quality', '80', out]);
+  execFileSync('magick', [...files, '-append', '-resize', `${1280 * SCALE}x`, '-quality', '82', out]);
   console.log('  wrote', `assets/chapters/${site.name}.webp`, `(${files.length} screens)`);
 }
 chrome.kill();

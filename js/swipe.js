@@ -185,7 +185,7 @@
   if (!dlg) return;
   const html = document.documentElement;
   const q = (id) => document.getElementById(id);
-  const ui = { count: q('fsCount'), img: q('fsImg'), kind: q('fsKind'), title: q('fsTitle'), mood: q('fsMood'), entries: q('fsEntries'), stamp: q('fsStamp'),
+  const ui = { count: q('fsCount'), img: q('fsImg'), 
     art: q('fsArt'), notes: q('fsNotes'), body: q('fsBody'), story: q('fsStoryView'), zoom: q('fsZoomView'), larger: q('fsLarger'), back: q('fsBack'), stage: q('fsStage'),
     big: q('fsBig'), level: q('fsLevel'), prev: q('fsPrev'), next: q('fsNext'), prevName: q('fsPrevName'), nextName: q('fsNextName'), dots: q('fsDots') };
   const pad = (n) => String(n).padStart(2, '0');
@@ -210,12 +210,8 @@
     const p = proj(pos);
     ui.img.src = p.img; ui.img.alt = p.alt || p.title;
     ui.big.src = p.img; ui.big.alt = p.alt || p.title;
-    ui.kind.textContent = W.kind;
-    ui.title.textContent = p.title;
-    ui.mood.textContent = p.mood || ''; ui.mood.hidden = !p.mood;
-    const items = [['The spark', p.spark], ['The mess', p.mess], ['The magic', p.magic]].filter(([, v]) => v);
-    ui.entries.replaceChildren(...items.map(([k, v], n) => el('li', {}, el('b', { text: pad(n + 1) }), el('h3', { text: k }), el('p', { text: v }))));
-    ui.stamp.hidden = !p.sample;
+    ui.notes.replaceChildren(...B.detail.notes({ industry: p.sector, fallbackKind: W.kind, title: p.title, titleId: 'fsTitle', sample: p.sample, tools: p.tools, remark: p.remarks,
+      entries: [['The spark', p.spark], ['The mess', p.mess], ['The magic', p.magic]] }));
     ui.count.textContent = `${pad(pos + 1)} / ${pad(total)}`;
     ui.prevName.textContent = proj(pos - 1).title;
     ui.nextName.textContent = proj(pos + 1).title;

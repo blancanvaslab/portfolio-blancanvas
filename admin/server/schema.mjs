@@ -20,16 +20,16 @@ const shape = (fields, required = []) => (v, at) => {
 
 const category = (v, at) => (['feed', 'story', 'web'].includes(v) ? v : bad(`${at}: kategori`));
 const pair = list(num, 4);
-const file = shape({ id: slug, title: need(120), asset: media, thumb: media, tw: num, alt: text(400), width: num, height: num, format: text(80) }, ['id', 'title', 'asset', 'thumb']);
+const file = shape({ id: slug, title: need(120), asset: media, thumb: media, tw: num, bg: hex, headline: text(120), sector: text(120), mood: text(200), description: text(), notes: list(list(text(), 2), 6), tools: list(text(80), 30), remarks: text(), alt: text(400), width: num, height: num, format: text(80) }, ['id', 'title', 'asset', 'thumb']);
 const show = shape({ title: need(), sample: yes, colors: list(hex, 6), handle: text(60), tint: hex, cols: list(pair), rows: list(pair), show: num, w: num, h: num, img: media,
-  mood: text(200), alt: text(400), spark: text(), mess: text(), magic: text() }, ['title', 'img']);
+  mood: text(200), alt: text(400), spark: text(), mess: text(), magic: text(), sector: text(120), tools: list(text(80), 30), remarks: text() }, ['title', 'img']);
 const book = shape({ brand: need(), project: text(200), industry: text(80), color: hex, ink: hex, accent: hex, sample: yes,
   stories: list(shape({ img: media, alt: text(400) }, ['img'])) }, ['brand', 'stories']);
 const chapter = shape({ title: need(), kind: text(120), year: nul(text(12)), deco: (v, at) => (['thief', 'pig', 'ninja', 'bath', 'bloom', 'kopi', 'orbit', 'clay', ''].includes(v) ? v : bad(`${at}: dekorasi tidak dikenal`)),
   bg: hex, accent: hex, ink: hex, desc: text(), url: web, host: text(200), mode: (v, at) => (v === 'live' || v === 'shot' ? v : bad(`${at}: live atau shot`)),
   thumb: media, shot: media, live: web, sample: yes }, ['title', 'url']);
 const catalog = shape({ id: slug, slug, category, sector: text(120), title: need(), year: nul(text(12)), sample: yes,
-  description: text(), files: list(file), cover: slug, live: web, mood: text(200), notes: list(list(text(), 2), 6) }, ['id', 'slug', 'category', 'title', 'files']);
+  description: text(), files: list(file), cover: slug, live: web, mood: text(200), notes: list(list(text(), 2), 6), tools: list(text(80), 30), remarks: text() }, ['id', 'slug', 'category', 'title', 'files']);
 const record = shape({ id: slug, category, visible: yes, featured: yes,
   surfaces: shape({ show, book, chapter, catalog }, ['catalog']) }, ['id', 'category', 'visible', 'surfaces']);
 
