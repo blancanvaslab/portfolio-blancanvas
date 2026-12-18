@@ -205,15 +205,17 @@ html.is-web .arc-id b { color: #fff; }
 /* project names are set like the line under "Let's Make Something" (Inter) */
 .tile-name, .peek-head b, .peek-about h2 { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-variation-settings: normal; font-weight: 600; letter-spacing: -.02em; }
 
-/* each kind of work keeps its own shape, so no picture is cut; Everything mixes them, each shown whole in the same frame */
-.tile-feed .tile-shot { aspect-ratio: 800 / 1192; background: #f2f1ee; }
-.tile-feed .tile-shot img { object-fit: contain; object-position: center; }   /* posters of other shapes are shown whole */
+/* a cover: every picture fills its frame, so each page is a tidy grid (the detail view shows the whole design) */
+.tile-feed .tile-shot { aspect-ratio: 3 / 4; }
 .tile-story .tile-shot { aspect-ratio: 9 / 16; }
+.tile-feed .tile-shot img, .tile-story .tile-shot img { object-fit: cover; object-position: center top; }
 [data-page="instastory"] .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-[data-page="all"] .tile-shot { aspect-ratio: 4 / 5; background: #f2f1ee; }
-[data-page="all"] .tile-shot img { object-fit: contain; object-position: center; }
+/* Everything: columns of covers, each keeping its own shape, so nothing is cut and nothing is padded */
+[data-page="all"] .tiles { display: block; column-count: 3; column-gap: clamp(1rem, 2vw, 1.8rem); }
+[data-page="all"] .tiles li { break-inside: avoid; margin-bottom: clamp(1.4rem, 2.6vw, 2.2rem); }
+[data-page="all"] .tile-shot { aspect-ratio: var(--ar); }
 @media (max-width: 980px) { [data-page="instastory"] .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) { [data-page="feed"] .tiles, [data-page="instastory"] .tiles, [data-page="all"] .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { [data-page="feed"] .tiles, [data-page="instastory"] .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-page="all"] .tiles { column-count: 2; } }
 
 /* the popup for feed and story work: narrower, the pictures one under another */
 .peek-feed { width: min(760px, 94vw); }
@@ -226,3 +228,20 @@ html.is-web .arc-id b { color: #fff; }
 .peek-notes dd { margin: .2rem 0 0; }
 .peek-sample { display: inline-block; margin-top: .4rem; padding: .1rem .6rem; border: 1px solid rgb(21 19 26 / .3); border-radius: 99px; font-size: .75rem; font-weight: 600; }
 
+
+
+/* the detail view of feed and story work: the "Nice to Feed You" dialog in the colours of these pages (white, black) */
+.fsc { --fs-cream: #fff; --cobalt: #17161a; --sun: #ececec; }
+.fsc .fs-stamp { border-color: rgb(21 19 26 / .85); color: #17161a; }
+.fsc .fs-close:hover { background: #ececec; color: #17161a; }
+.fsc .fs-nav:hover { background: #ececec; }
+.fsc .fsc-stage { position: relative; flex: 1 1 auto; min-height: 0; background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; }
+.fsc .fsc-pan { position: absolute; inset: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: 14px; cursor: zoom-in; }
+.fsc .fsc-pan.zoomed { cursor: zoom-out; }
+.fsc .fsc-pan img { --z: 1; flex: none; margin: auto; height: calc((100% - 0px) * var(--z)); width: auto; max-width: none; }
+.fsc .fsc-pan:not(.zoomed) img { max-width: 100%; object-fit: contain; }
+.fsc .fsc-pan:focus-visible { outline: 3px solid #17161a; outline-offset: -3px; }
+.fsc button:focus-visible { outline-color: #17161a; }
+/* a cover of another shape, shown whole on its own edge colour */
+.tile-feed .tile-shot[style*="--pad"] { background: var(--pad); }
+.tile-feed .tile-shot[style*="--pad"] img { object-fit: contain; }

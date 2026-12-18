@@ -109,12 +109,85 @@
     box.querySelector('.peek-scroll, .peek-frame')?.focus({ preventScroll: true });
   }
 
+  /* Feed and story work opens in the same detail view as "Nice to Feed You" on the home page (same classes, so the same look, in the colours of
+     these pages): the artwork on its artboard, the notes beside it, a way to enlarge it. Previous and Next walk through the designs of this one
+     project (a client's collection); a project with a single design has no footer. */
+  function detail(project) {
+    const items = project.files;
+    let pos = 0, zoom = 1;
+    const pad = (n) => String(n).padStart(2, '0');
+    const opener = document.activeElement;
+    const uid = `fsc-${Math.random().toString(36).slice(2, 7)}`;
+    const art = el('img', { src: 'data:,', alt: '', draggable: false });
+    const larger = el('button', { type: 'button', class: 'fs-larger' }, 'View larger ', el('span', { 'aria-hidden': 'true', text: '↗' }));
+    const label = el('span', { class: 'fs-label' }), count = el('span', { class: 'fs-count', 'aria-live': 'polite' });
+    const close = el('button', { type: 'button', class: 'fs-close', 'data-close': '' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
+    const artEl = el('figure', { class: 'fs-art' }, el('div', { class: 'fs-proof' }, ...['r1', 'r2', 'r3', 'r4'].map((r) => el('i', { class: `fs-reg ${r}`, 'aria-hidden': 'true' })), art), larger);
+    const notes = el('div', { class: 'fs-notes' });
+    const story = el('div', { class: 'fs-story' }, artEl, notes);
+    const big = el('img', { src: 'data:,', alt: '', draggable: false }), pan = el('div', { class: 'fsc-pan', tabindex: '0', 'data-lenis-prevent': '', 'aria-label': 'Artwork. Use the buttons to zoom, scroll to move.' }, big);
+    const level = el('span', { class: 'fs-zlevel', 'aria-live': 'polite', text: 'Fit' });
+    const zbtn = (text, name, fn) => el('button', { type: 'button', 'aria-label': name, text, onclick: fn });
+    const zoomView = el('div', { class: 'fs-zoom' },
+      el('div', { class: 'fs-zbar', role: 'toolbar', 'aria-label': 'Artwork view' },
+        el('button', { type: 'button', class: 'fs-zback', text: '← Back to story', onclick: () => leaveZoom() }), level,
+        zbtn('−', 'Zoom out', () => setZoom(zoom / 1.5)), zbtn('Fit', 'Reset to fit', () => setZoom(1)), zbtn('+', 'Zoom in', () => setZoom(zoom * 1.5))),
+      el('div', { class: 'fsc-stage' }, pan));
+    zoomView.hidden = true;
+    const prev = el('button', { type: 'button', class: 'fs-nav fs-prev' }, el('span', { class: 'fs-dir', text: '← Previous' }), el('small')),
+      next = el('button', { type: 'button', class: 'fs-nav fs-next' }, el('span', { class: 'fs-dir', text: 'Next →' }), el('small'));
+    const dots = el('ol', { class: 'fs-dots' });
+    const foot = el('nav', { class: 'fs-foot', 'aria-label': `${project.title}: designs` }, prev, dots, next);
+    const box = el('dialog', { class: 'fs fsc', 'aria-labelledby': `${uid}-t` },
+      el('div', { class: 'fs-shell' }, el('header', { class: 'fs-head' }, label, count, close), el('div', { class: 'fs-body' }, story, zoomView), foot));
+
+    function setZoom(z) {
+      zoom = Math.min(4, Math.max(1, z));
+      big.style.setProperty('--z', String(zoom));
+      pan.classList.toggle('zoomed', zoom > 1);
+      level.textContent = zoom === 1 ? 'Fit' : `${Math.round(zoom * 100)}%`;
+    }
+    function leaveZoom() { zoomView.hidden = true; story.hidden = false; larger.focus({ preventScroll: true }); }
+    function show(i) {
+      pos = (i + items.length) % items.length;
+      const f = items[pos];
+      art.src = f.asset; art.alt = f.alt || project.title; big.src = f.asset; big.alt = art.alt;
+      // a design may have its own words; whatever it leaves out is the project's
+      notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
+        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || project.description, sample: project.sample,
+        entries: f.notes || project.notes, tools: f.tools || project.tools, remark: f.remarks || project.remarks }));
+      count.textContent = `${pad(pos + 1)} / ${pad(items.length)}`;
+      prev.lastChild.textContent = items[(pos - 1 + items.length) % items.length].title;
+      next.lastChild.textContent = items[(pos + 1) % items.length].title;
+      dots.replaceChildren(...items.map((g, n) => el('li', {}, el('button', { type: 'button', 'aria-label': `${g.title}, ${pad(n + 1)} of ${pad(items.length)}`, 'aria-current': String(n === pos), onclick: () => show(n) }))));
+    }
+    label.textContent = project.category === 'story' ? 'Inside the stories' : 'Inside the feed';
+    larger.addEventListener('click', () => { setZoom(1); story.hidden = true; zoomView.hidden = false; pan.focus({ preventScroll: true }); });
+    pan.addEventListener('click', () => setZoom(zoom === 1 ? 2 : 1));
+    prev.addEventListener('click', () => show(pos - 1));
+    next.addEventListener('click', () => show(pos + 1));
+    foot.hidden = count.hidden = items.length < 2;
+    close.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', (e) => {
+      if (!zoomView.hidden || e.altKey || e.ctrlKey || e.metaKey || items.length < 2) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(pos - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(pos + 1); }
+    });
+    // Escape steps back from the enlarged view first; a second Escape closes the dialog
+    box.addEventListener('cancel', (e) => { if (!zoomView.hidden) { e.preventDefault(); leaveZoom(); } });
+    box.addEventListener('close', () => { box.remove(); opener?.focus?.({ preventScroll: true }); });
+    show(0);
+    root.append(box);
+    box.showModal();
+    notes.querySelector('.fs-title')?.focus({ preventScroll: true });
+  }
+
   // one card: the cover picture with the project's name under it
   function tile(project, ctx, i) {
     const cover = project.files.find((f) => f.id === project.cover) || project.files[0];
     // the browser picks by screen: the small copy, or the full picture where the card needs more pixels (large and retina screens)
     const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(ctx, project) },
-      el('span', { class: 'tile-shot' }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
+      el('span', { class: 'tile-shot', style: `--ar: ${cover.width || 4} / ${cover.height || 3}${cover.bg ? `; --pad: ${cover.bg}` : ''}` }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
         sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false })),
       el('strong', { class: 'tile-name', title: project.title, text: project.title }));
     a.setAttribute('aria-haspopup', 'dialog');
@@ -122,7 +195,7 @@
     a.addEventListener('click', (e) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();   // the router leaves a handled click alone
-      peek(project);
+      if (project.category === 'web') peek(project); else detail(project);
     });
     return a;
   }

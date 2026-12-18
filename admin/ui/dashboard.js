@@ -212,7 +212,7 @@
 
     if (v.category === 'feed') {
       if (changed('short')) c.description = v.short;
-      if (changed('sector')) c.sector = v.sector;
+      if (changed('sector')) { c.sector = v.sector; s.show.sector = v.sector; }
       if (changed('mood')) { s.show.mood = v.mood; c.mood = v.mood; }
       for (const k of ['spark', 'mess', 'magic']) if (changed(k)) s.show[k] = v[k];
       if (['spark', 'mess', 'magic'].some(changed)) c.notes = [['The spark', v.spark], ['The mess', v.mess], ['The magic', v.magic]].filter(([, t]) => t);
