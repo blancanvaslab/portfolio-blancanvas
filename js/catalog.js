@@ -55,7 +55,6 @@
   };
 
   // what a page belongs to: one of the four archives, or the home page
-  const categoryOf = (page) => (isWork(page) ? resolve(page).page.slug : 'home');
 
   /* ---------- the counter: every digit is a drum of numbers that rolls once, then stops ---------- */
   function counter(n) {
@@ -87,11 +86,13 @@
     const web = project.category === 'web';
     const full = web && (project.files.find((f) => f.id === 'full-page') || project.files[1] || project.files[0]);
     // the live site runs in the same sandbox as the previews in Web Chapters
-    const stage = web && project.live
+    // on a phone or tablet the live site cannot be shown well in a frame (it paints in a corner and will not scroll by touch), so the popup shows the whole-page
+    // picture in a scroll area instead; "Visit live site" still opens the real thing
+    const stage = web && project.live && !(window.BLAN?.compact?.matches)
       ? el('div', { class: 'peek-stage' },
         el('span', { class: 'peek-wait', 'aria-hidden': 'true', text: 'Loading' }),
         el('iframe', { class: 'peek-frame', title: `${project.title} website`, sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer', src: project.live }))
-      : el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '' },
+      : el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '', ...(web && project.bg ? { style: `background:${project.bg}` } : {}) },
         ...(web ? [picture(full)] : project.files.map(picture)),
         project.notes ? el('dl', { class: 'peek-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '');
     const box = el('dialog', { class: `peek peek-${project.category}`, 'aria-label': project.title },
@@ -112,8 +113,9 @@
   /* Feed and story work opens in the same detail view as "A Few Feed Faves" on the home page (same classes, so the same look, in the colours of
      these pages): the artwork on its artboard, the notes beside it, a way to enlarge it. Previous and Next walk through the designs of this one
      project (a client's collection); a project with a single design has no footer. */
-  function detail(project) {
-    const items = project.files;
+  function detail(project, host = root) {
+    // the same picture is shown once: a cover that is also a post is not a second slide. The counter, the dots and Previous / Next follow what is listed here.
+    const items = project.files.filter((f, i, all) => all.findIndex((g) => g.asset === f.asset) === i);
     let pos = 0, zoom = 1;
     const pad = (n) => String(n).padStart(2, '0');
     const opener = document.activeElement;
@@ -123,7 +125,7 @@
     const label = el('span', { class: 'fs-label' }), count = el('span', { class: 'fs-count', 'aria-live': 'polite' });
     const close = el('button', { type: 'button', class: 'fs-close', 'data-close': '' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
     const artEl = el('figure', { class: 'fs-art' }, el('div', { class: 'fs-proof' }, ...['r1', 'r2', 'r3', 'r4'].map((r) => el('i', { class: `fs-reg ${r}`, 'aria-hidden': 'true' })), art), larger);
-    const notes = el('div', { class: 'fs-notes' });
+    const notes = el('div', { class: 'fs-notes', 'data-lenis-prevent': '' });
     const story = el('div', { class: 'fs-story' }, artEl, notes);
     const big = el('img', { src: 'data:,', alt: '', draggable: false }), pan = el('div', { class: 'fsc-pan', tabindex: '0', 'data-lenis-prevent': '', 'aria-label': 'Artwork. Use the buttons to zoom, scroll to move.' }, big);
     const level = el('span', { class: 'fs-zlevel', 'aria-live': 'polite', text: 'Fit' });
@@ -177,10 +179,13 @@
     box.addEventListener('cancel', (e) => { if (!zoomView.hidden) { e.preventDefault(); leaveZoom(); } });
     box.addEventListener('close', () => { box.remove(); opener?.focus?.({ preventScroll: true }); });
     show(0);
-    root.append(box);
+    host.append(box);
     box.showModal();
     notes.querySelector('.fs-title')?.focus({ preventScroll: true });
   }
+
+  // the home page's "A Few Feed Faves" opens a project in this same detail view
+  B.openProject = (title) => { const p = projects.find((x) => x.title === title && x.category !== 'web'); if (p) detail(p, document.body); return !!p; };   // on the home page the catalog is hidden, so the dialog sits in the body
 
   // one card: the cover picture with the project's name under it
   function tile(project, ctx, i) {
@@ -209,96 +214,6 @@
       head,
       el('ul', { class: 'tiles', 'aria-label': `${page.label} projects` }, ...list.map((p, i) => el('li', {}, tile(p, page, i)))));
     return { view, count: null };
-  }
-
-  /* ---------- a folder opened: the gallery ---------- */
-  const backLink = (label, path) => el('a', { class: 'cat-back', href: path, 'data-back': path }, el('span', { 'aria-hidden': 'true', text: '←' }), ` ${label}`);
-  const CARD_W = { feed: 440, story: 300, web: 720 };           // the widest a card gets, so a folder with one file is not stretched
-  const COLS = { feed: [3, 2, 1], story: [4, 3, 2], web: [2, 1, 1] };  // desktop, tablet, phone
-
-  function card(project, ctx, f, i, cols) {
-    const big = f.width;
-    const tw = f.tw || 560;
-    const img = el('img', { src: f.thumb, alt: f.alt, width: f.width, height: f.height, loading: i < 4 ? 'eager' : 'lazy', decoding: 'async', draggable: false });
-    img.srcset = `${f.thumb} ${tw}w, ${f.asset} ${big}w`;
-    img.sizes = `(max-width: 640px) ${Math.round(100 / cols[2])}vw, (max-width: 1100px) ${Math.round(100 / cols[1])}vw, ${Math.round(100 / cols[0])}vw`;
-    const a = el('a', { class: 'gcard', href: filePath(ctx, project, f), 'aria-label': `${f.title}. ${f.format}. Open` },
-      img,
-      el('span', { class: 'gc-ov', 'aria-hidden': 'true' },
-        el('span', { class: 'gc-text' }, el('b', { text: f.title }), el('small', { text: f.format })),
-        el('span', { class: 'gc-go', text: '↗' })),
-      el('span', { class: 'gc-badge', 'aria-hidden': 'true', text: '↗' }));
-    a.style.aspectRatio = `${f.width} / ${f.height}`;
-    if (f.width / f.height < 0.4) a.classList.add('is-tall');
-    a.style.setProperty('--i', String(Math.min(i, 8)));
-    return a;
-  }
-
-  function folderView(ctx, project) {
-    const own = pageOf(project);
-    const cols = COLS[project.category];
-    const n = project.files.length;
-    const gallery = el('ul', { class: 'gallery', 'aria-label': `${project.title}: ${fileCount(project)}` },
-      ...project.files.map((f, i) => el('li', { class: 'gc-item' }, card(project, ctx, f, i, cols))));
-    gallery.style.setProperty('--cols', String(Math.min(cols[0], n)));
-    gallery.style.setProperty('--cols-t', String(Math.min(cols[1], n)));
-    gallery.style.setProperty('--cols-m', String(Math.min(cols[2], n)));
-    gallery.style.setProperty('--cw', `${CARD_W[project.category]}px`);
-    const view = el('div', { class: 'cat-view cat-folder' },
-      backLink(`Back to ${ctx.label}`, pagePath(ctx)),
-      el('header', { class: 'cf-head' },
-        el('p', { class: 'cf-cat' }, el('i', { 'aria-hidden': 'true' }), own.label),
-        el('h1', { class: 'display cf-title', tabindex: '-1', text: project.title }),
-        el('p', { class: 'cf-desc', text: project.description }),
-        el('ul', { class: 'cf-meta' },
-          el('li', {}, el('b', { text: String(n) }), n === 1 ? ' file' : ' files'),
-          project.year ? el('li', { text: String(project.year) }) : '',
-          project.sample ? el('li', { class: 'cf-sample', text: 'Concept sample' }) : '',
-          project.live ? el('li', {}, el('a', { href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('span', { 'aria-hidden': 'true', text: '↗' }))) : '')),
-      gallery);
-    view.style.setProperty('--fc', own.color);
-    view.style.setProperty('--fi', own.ink);
-    return { view };
-  }
-
-  /* ---------- one file, large ---------- */
-  function fileView(ctx, project, file) {
-    const own = pageOf(project);
-    const n = project.files.length, at = project.files.indexOf(file);
-    const ratio = file.width / file.height;
-    const img = el('img', { class: 'cd-img', src: file.thumb, alt: file.alt, width: file.width, height: file.height, decoding: 'async', draggable: false });
-    // the small copy is there at once; the large one takes its place as soon as it has arrived
-    const big = new Image();
-    big.decoding = 'async';
-    big.onload = () => { if (img.isConnected) img.src = file.asset; };
-    big.src = file.asset;
-    const art = el('figure', { class: 'cd-art' }, img);
-    art.style.setProperty('--ar', String(ratio));
-    art.classList.toggle('is-tall', ratio < 0.4);
-    const step = (d) => el('a', { class: 'pill cd-step', href: filePath(ctx, project, project.files[at + d]), 'data-step': 'replace', rel: d < 0 ? 'prev' : 'next' },
-      d < 0 ? el('span', { 'aria-hidden': 'true', text: '←' }) : '', d < 0 ? ' Previous' : 'Next ', d > 0 ? el('span', { 'aria-hidden': 'true', text: '→' }) : '');
-    const dead = (d) => el('span', { class: 'pill cd-step is-off', 'aria-disabled': 'true' }, d < 0 ? '← Previous' : 'Next →');
-    const prev = at > 0 ? step(-1) : dead(-1), next = at < n - 1 ? step(1) : dead(1);
-    const notes = project.notes ? el('dl', { class: 'cd-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '';
-    const view = el('div', { class: 'cat-view cat-file' },
-      el('div', { class: 'cd-bar' },
-        backLink(`Back to ${project.title}`, projectPath(ctx, project)),
-        n > 1 ? el('p', { class: 'cd-pos', 'aria-label': `File ${at + 1} of ${n}` }, el('b', { text: String(at + 1) }), ` / ${n}`) : ''),
-      el('div', { class: 'cd-grid' },
-        art,
-        el('div', { class: 'cd-info' },
-          el('p', { class: 'cf-cat' }, el('i', { 'aria-hidden': 'true' }), `${own.label} · ${project.title}`),
-          el('h1', { class: 'display cd-title', tabindex: '-1', text: file.title }),
-          el('p', { class: 'cd-format', text: file.format }),
-          el('p', { class: 'cd-desc', text: project.description }),
-          notes,
-          project.sample ? el('p', { class: 'cd-sample', text: 'Concept sample, not a client project.' }) : '',
-          project.live ? el('a', { class: 'cd-live', href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('span', { 'aria-hidden': 'true', text: '↗' })) : '',
-          n > 1 ? el('nav', { class: 'cd-nav', 'aria-label': 'Files in this folder' }, prev, next) : '')));
-    view.style.setProperty('--fc', own.color);
-    view.style.setProperty('--fi', own.ink);
-    view.dataset.step = JSON.stringify([at > 0 ? filePath(ctx, project, project.files[at - 1]) : '', at < n - 1 ? filePath(ctx, project, project.files[at + 1]) : '']);
-    return { view };
   }
 
   /* ---------- the router ---------- */
@@ -342,6 +257,10 @@
     let r = resolve(url.pathname);
     if (r.redirect) { history.replaceState(stateAt(), '', r.redirect); r = resolve(r.redirect); }
     const entering = !html.classList.contains('is-catalog');
+    // the address of one project (also one opened in a new tab) shows its page with the project's popup on top, the same as a click on its card
+    const opens = r.project && !(r.page.look === 'slab' && B.archive) ? r.project : null;
+    const opened = r;
+    if (opens) r = { view: 'catalog', page: r.page };
     root.querySelector('dialog[open]')?.close();   // an open "View larger" must let go of the page before it is replaced
     const slab = r.page.look === 'slab' && B.archive;
     html.classList.add('is-catalog');
@@ -352,16 +271,16 @@
     if (skip) { skip.setAttribute('href', '#catalog'); skip.textContent = 'Skip to the work'; }
     const paths = { page: pagePath(r.page), project: (p) => projectPath(r.page, p), file: (p, f) => filePath(r.page, p, f) };
     const built = slab ? B.archive.view(r, projectsOf(r.page), paths)
-      : r.view === 'catalog' ? catalogView(r.page) : r.view === 'folder' ? folderView(r.page, r.project) : fileView(r.page, r.project, r.file);
+      : catalogView(r.page);
     if (slab || web) B.archive.nav(r, paths); else B.archive?.nav(null);
     built.view.classList.add(`kind-${r.view}`);
     if (popped || first || covered) built.view.classList.add('no-anim');   // it is already in place when it comes into view
     root.replaceChildren(built.view);
     root.dataset.view = r.view;
-    document.title = r.view === 'catalog' ? `${r.page.label} · Blancanvas`
-      : r.view === 'folder' ? `${r.project.title} · ${r.page.label} · Blancanvas` : `${r.file.title} · ${r.project.title} · Blancanvas`;
-    const about = r.view === 'catalog' ? r.page.body : r.project.description;
-    const address = SITE + (r.view === 'catalog' ? pagePath(r.page) : r.view === 'folder' ? projectPath(r.page, r.project) : filePath(r.page, r.project, r.file));
+    document.title = opens ? `${opens.title} · ${r.page.label} · Blancanvas` : `${r.page.label} · Blancanvas`;
+    const about = opens ? (opens.description || r.page.body) : r.page.body;
+    const canonicalPage = opens ? pageOf(opens) : r.page;
+    const address = SITE + (opens ? projectPath(canonicalPage, opens) : pagePath(r.page));
     describe([address, address, document.title, about, about]);
     if (built.count) roll(built.count, popped || first || covered);
     if (entering) settle(); else window.lenis?.resize();
@@ -375,6 +294,17 @@
     return () => {
       if (Math.abs(scrollY - at) > 2) { window.lenis?.resize(); jump(at); }   // pictures may have made the page taller since
       (back || built.view.querySelector('h1'))?.focus({ preventScroll: true });
+      if (opens) {
+        (opens.category === 'web' ? peek : detail)(opens);
+        const box = root.querySelector('dialog[open]');
+        // closing it leaves the visitor on the page itself, with the address of the page
+        box?.addEventListener('close', () => {
+          if (!`${location.pathname.replace(/\/+$/, '')}/`.startsWith(`${projectPath(opened.page, opens)}/`)) return;   // still the address of this project (or of one of its files)
+          history.replaceState(history.state, '', pagePath(opened.page));
+          document.title = `${opened.page.label} · Blancanvas`;
+          describe([SITE + pagePath(opened.page), SITE + pagePath(opened.page), document.title, opened.page.body, opened.page.body]);
+        });
+      }
     };
   }
 
@@ -406,11 +336,9 @@
   }
   // moves to the page the address now names, with the loading that fits: from one category to another, or inside one
   function move(to, options) {
-    const entering = categoryOf(to) !== categoryOf(here);
     here = to;
     if (!B.pageload) { arrive(options)?.(); return; }
-    const covered = entering || B.pageload.covering();
-    B.pageload[entering ? 'run' : covered ? 'redraw' : 'light'](() => arrive(() => ({ ...options(), covered })));
+    B.pageload.light(() => arrive(options));
   }
   const pending = () => !!B.pageload?.pending();
 
@@ -482,18 +410,6 @@
   // a link is activated with Space as well when it sits on a file card
   root.addEventListener('keydown', (e) => {
     if (e.key === ' ' && e.target.matches?.('a.gcard, a.arc-file, a.slab')) { e.preventDefault(); e.target.click(); }
-    if (root.dataset.view === 'file' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.metaKey && !e.ctrlKey) {
-      const [p, n] = JSON.parse(root.querySelector('.cat-file')?.dataset.step || '["",""]');
-      const to = e.key === 'ArrowLeft' ? p : n;
-      if (to) { e.preventDefault(); go(to, { replace: true }); }
-    }
-  });
-  addEventListener('keydown', (e) => {
-    if (root.dataset.view !== 'file' || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.metaKey || e.ctrlKey) return;
-    if (e.target.closest?.('input, textarea, select, dialog') || document.querySelector('dialog[open]')) return;
-    const [p, n] = JSON.parse(root.querySelector('.cat-file')?.dataset.step || '["",""]');
-    const to = e.key === 'ArrowLeft' ? p : n;
-    if (to) { e.preventDefault(); go(to, { replace: true }); }
   });
 
   /* ---------- the menu: the four pages are listed there (js/core.js builds them); the page you are on is marked ---------- */
@@ -513,6 +429,7 @@
   if (isWork(location.pathname)) {
     if (!stateAt().k) history.replaceState({ ...stateAt(), k: newKey() }, '');
     drawnKey = stateAt().k;
-    show(new URL(location.href), { y: savedY(drawnKey) ?? stateAt().y ?? 0, first: true });
+    const after = show(new URL(location.href), { y: savedY(drawnKey) ?? stateAt().y ?? 0, first: true });
+    if (after) setTimeout(after, 300);   // the project of the address opens on top once the page is in place
   }
 })();

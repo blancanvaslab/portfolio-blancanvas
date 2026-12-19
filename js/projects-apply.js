@@ -1,4 +1,4 @@
-/* Projects managed in the admin dashboard. Runs after js/content.js and the list from /api/content, before any scene is built.
+/* Projects saved in the project storage (read through /api/content). Runs after js/content.js and the list from /api/content, before any scene is built.
    With no saved list (window.BLAN_PROJECTS is null or missing) nothing is changed. BlanProjects.snapshot turns js/content.js into the
    same kind of list, so importing and applying it gives exactly the site that was there before. */
 (() => {

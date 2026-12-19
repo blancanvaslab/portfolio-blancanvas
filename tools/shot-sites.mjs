@@ -26,7 +26,9 @@ const SCALE = Number(process.env.SCALE || 2);   // pixels per screen pixel: 2 ke
 const SITES = [
   { name: 'cuthief', url: 'https://cuthief.xyz/' },
   { name: 'pigogo', url: 'https://pigogo.xyz/' },
-  { name: 'slownobi', url: 'https://slownobi.xyz/' }
+  { name: 'slownobi', url: 'https://slownobi.xyz/' },
+  { name: 'chickenrekt', url: 'https://chickenrekt.xyz/' },
+  { name: 'doomspy', url: 'https://doomspy.xyz/' }
 ];
 const only = process.argv[2];
 const todo = SITES.filter((s) => !only || s.name === only);

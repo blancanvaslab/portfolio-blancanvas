@@ -214,8 +214,8 @@
 
     <button class="note" id="heroNote" type="button">
       <span class="note-pin" aria-hidden="true"></span>
-      <q id="noteText">Can you make the logo bigger?</q>
-      <cite id="noteBy">every client, ever</cite>
+      <q id="noteText">The canvas was blank for about five minutes.</q>
+      <cite id="noteBy">Blan, allegedly</cite>
     </button>
   </section>
 
@@ -529,7 +529,7 @@
           <div class="fs-proof"><i class="fs-reg r1" aria-hidden="true"></i><i class="fs-reg r2" aria-hidden="true"></i><i class="fs-reg r3" aria-hidden="true"></i><i class="fs-reg r4" aria-hidden="true"></i>
             <img id="svImg" src="data:," alt="" draggable="false"></div>
         </figure>
-        <div class="fs-notes">
+        <div class="fs-notes" data-lenis-prevent>
           <p class="fs-kind">Instagram Story</p>
           <h2 class="fs-title" id="svBrand"></h2>
           <p class="fs-mood" id="svProject"></p>
@@ -561,46 +561,12 @@
   </div>
 </dialog>
 
-<!-- INSIDE THE FEED: the project story for "A Few Feed Faves". Its own dialog (not the shared #file one), filled and driven by js/swipe.js -->
-<dialog class="fs" id="fsStory" aria-labelledby="fsTitle">
-  <div class="fs-shell">
-    <header class="fs-head">
-      <span class="fs-label">Inside the feed</span>
-      <span class="fs-count" id="fsCount" aria-live="polite"></span>
-      <button class="fs-close" type="button" id="fsClose" data-close autofocus>Close <i aria-hidden="true">✕</i></button>
-    </header>
-    <div class="fs-body" id="fsBody">
-      <div class="fs-story" id="fsStoryView">
-        <figure class="fs-art" id="fsArt">
-          <div class="fs-proof"><i class="fs-reg r1" aria-hidden="true"></i><i class="fs-reg r2" aria-hidden="true"></i><i class="fs-reg r3" aria-hidden="true"></i><i class="fs-reg r4" aria-hidden="true"></i>
-            <img id="fsImg" src="data:," alt="" draggable="false"></div>
-          <button class="fs-larger" type="button" id="fsLarger">View larger <span aria-hidden="true">↗</span></button>
-        </figure>
-        <div class="fs-notes" id="fsNotes">
-        </div>
-      </div>
-      <div class="fs-zoom" id="fsZoomView" hidden>
-        <div class="fs-zbar" role="toolbar" aria-label="Artwork view">
-          <button type="button" class="fs-zback" id="fsBack">← Back to story</button>
-          <span class="fs-zlevel" id="fsLevel" aria-live="polite">Fit</span>
-          <button type="button" id="fsZout" aria-label="Zoom out">−</button>
-          <button type="button" id="fsZfit" aria-label="Reset to fit">Fit</button>
-          <button type="button" id="fsZin" aria-label="Zoom in">+</button>
-        </div>
-        <div class="fs-stage" id="fsStage" tabindex="0" aria-label="Artwork. Use plus and minus to zoom, arrow keys to move, zero to fit."><img id="fsBig" src="data:," alt="" draggable="false"></div>
-      </div>
-    </div>
-    <nav class="fs-foot" aria-label="Projects">
-      <button type="button" class="fs-nav fs-prev" id="fsPrev"><span class="fs-dir">← Previous</span><small id="fsPrevName"></small></button>
-      <ol class="fs-dots" id="fsDots"></ol>
-      <button type="button" class="fs-nav fs-next" id="fsNext"><span class="fs-dir">Next →</span><small id="fsNextName"></small></button>
-    </nav>
-  </div>
-</dialog>
+
 
 <canvas id="confetti" aria-hidden="true"></canvas>
 <noscript><p class="noscript">Blancanvas is a playground, so it needs JavaScript switched on.</p></noscript>
 
+<script src="js/feed-files.js"></script>
 <script src="js/content.js"></script>
 <script src="/api/content"></script>
 <script src="js/projects-apply.js"></script>
