@@ -1,8 +1,7 @@
-/* THE CATALOG: the portfolio pages  /feed-design  /work/instastory  /work/web  /work/all
+/* THE CATALOG: the portfolio pages  /feed-works  /story-works  /web-works  /all-works
    One router and one set of views, drawn from BLAN.catalog (js/content.js):
-     catalog  ->  the projects               /feed-design                          /work/web
-     folder   ->  every file in a project    /feed-design/slow-mornings            /work/web/pigogo
-     file     ->  one file, large            /feed-design/slow-mornings/overview   /work/web/pigogo/homepage
+     catalog  ->  the projects               /feed-works                           /web-works
+     folder   ->  a project (its popup)      /feed-works/fresli-juice              /web-works/pigogo
    A page with `look: 'slab'` in BLAN.catalog is drawn by js/archive.js; the others keep the folder views below.
    The home page, the Design Deck and the menu stay where they are. The sections of the home page are hidden while a catalog page is open (html.is-catalog),
    and "Let's Make Something" and the footer are the very same elements, so they are never copied.
@@ -25,12 +24,16 @@
   const pagePath = (page) => page.path || `/work/${page.slug}`;
   const projectPath = (page, p) => `${pagePath(page)}/${p.slug}`;
   const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;   // only for the archive's own file links
-  const isWork = (path) => /^\/(work|feed-design)(\/|$)/.test(path);
+  // the four pages and their projects, and the addresses they had before (they are still understood and move to the new ones)
+  const isWork = (path) => /^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(path);
+  const OLD_ROOTS = [['/feed-design', 'feed']];
   const projectsOf = (page) => (page.slug === 'all' ? projects : projects.filter((p) => pages[C.categories[p.category]] === page));
 
   function resolve(path) {
     const clean = path.replace(/\/+$/, '');
-    // a page with an address of its own (/feed-design) is read as if it were /work/<slug>
+    const gone = OLD_ROOTS.find(([root]) => clean === root || clean.startsWith(`${root}/`));
+    if (gone) return { redirect: pagePath(pages[gone[1]]) + clean.slice(gone[0].length) };
+    // a page is read by its own address (/feed-works) as if it were /work/<slug>, which is how the lines below are written
     const own = Object.values(pages).find((p) => p.path && (clean === p.path || clean.startsWith(`${p.path}/`)));
     const m = (own ? `/work/${own.slug}${clean.slice(own.path.length)}` : clean).match(/^\/work(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/);
     if (!m) return { redirect: own ? own.path : pagePath(pages.all) };

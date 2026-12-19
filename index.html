@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <base href="/">
-  <script>(function (p, c) { if (/^\/(work|feed-design)(\/|$)/.test(p)) c.add('is-catalog', 'is-web'); })(location.pathname, document.documentElement.classList);</script>
+  <script>(function (p, c) { if (/^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(p)) c.add('is-catalog', 'is-web'); })(location.pathname, document.documentElement.classList);</script>
+  <script>(function (h) { var to = { designdeck: 'work', blan: 'behind-canvas', pricing: 'services' }[h.slice(1)]; if (to) location.replace('#' + to); })(location.hash);   /* the old section addresses (#designdeck, #blan, #pricing) go to the new ones */</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blancanvas — Not So Blank Canvas</title>
   <meta name="description" content="Blank canvas. Endless possibilities. Blancanvas is a creative graphic design playground: paint it, poke it, flip it, and make something of your own.">
@@ -105,14 +106,14 @@
 </div>
 <script src="js/loader.js"></script>
 
-<a class="skip" href="#designdeck">Skip to the work</a>
+<a class="skip" href="#work">Skip to the work</a>
 
 <header class="topbar">
   <a class="logo" href="#canvas" aria-label="Blancanvas, back to the top"><span class="wm">blancanvas</span><i aria-hidden="true"></i></a>
   <nav class="quick" aria-label="Quick links">
-    <a href="#designdeck">Work</a>
-    <a href="#blan">About</a>
-    <a href="#pricing">Services</a>
+    <a href="#work">Work</a>
+    <a href="#behind-canvas">About</a>
+    <a href="#services">Services</a>
     <a href="#contact">Contact</a>
   </nav>
   <div class="topbar-actions">
@@ -181,7 +182,7 @@
       <div class="hero-stage">
         <div class="entrance">
           <!-- the button below is the keyboard route; the door is the same way in for a pointer -->
-          <a class="door" id="heroDoor" href="#designdeck" tabindex="-1" aria-hidden="true">
+          <a class="door" id="heroDoor" href="#work" tabindex="-1" aria-hidden="true">
             <span class="door-hole">
               <img class="door-view" src="https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp" srcset="assets/hero/door-640.webp 640w, https://img.adhityaalba.com/blancanvas/assets-scenes-playground.webp 1000w" sizes="(max-width: 480px) calc((100vw - 224px) * 1.2), (max-width: 1100px) 240px, min(21vw, 560px)" fetchpriority="high" width="1000" height="1792" alt="">
               <span class="door-leaf"><i class="door-knob"></i></span>
@@ -203,7 +204,7 @@
 
     <div class="hero-foot">
       <p class="hero-body">Welcome to blancanvas. A little space for design, creativity, and everything in between.</p>
-      <a class="btn btn-ink hero-go" id="heroGo" href="#designdeck">Explore My Work <i aria-hidden="true">→</i></a>
+      <a class="btn btn-ink hero-go" id="heroGo" href="#work">Explore My Work <i aria-hidden="true">→</i></a>
     </div>
 
     <button class="swatch" id="heroSwatch" type="button">
@@ -221,7 +222,7 @@
 
   <!-- 2 · MEET BLAN -->
   <!-- 2 · THE DESIGN DECK (a second hand of cards) -->
-  <section class="world creatures" id="designdeck" data-name="The Design Deck" data-swatch="#2845f0">
+  <section class="world creatures" id="work" data-name="The Design Deck" data-swatch="#2845f0">
     <header class="world-head">
       <h2 class="display">The Design Deck</h2>
       <p>Different designs, different vibes. <b>Grab a ticket and explore</b></p>
@@ -302,7 +303,7 @@
     </div></div>
   </div></div>
 
-  <section class="meet" id="blan" data-name="Behind the Canvas" data-swatch="#f71124">
+  <section class="meet" id="behind-canvas" data-name="Behind the Canvas" data-swatch="#f71124">
     <div class="meet-stage">
       <i class="meet-halo" aria-hidden="true"></i>
       <button class="home" id="homeArt" type="button" aria-label="Poke the canvas">
@@ -347,7 +348,7 @@
   </section>
 
   <!-- 10 · PRICE LIST -->
-  <section class="pricing" id="pricing" data-name="Build Your Brief" data-swatch="#2845f0">
+  <section class="pricing" id="services" data-name="Build Your Brief" data-swatch="#2845f0">
     <header class="price-head">
       <div>
         <h2 class="display">Build Your <em>Brief.</em></h2>
@@ -357,7 +358,7 @@
     </header>
 
     <div class="price-body" id="priceBody" data-view="pick">
-      <div class="menu-card" id="services" role="group" aria-label="Services"><span class="rule-mark" aria-hidden="true"></span></div>
+      <div class="menu-card" id="serviceMenu" role="group" aria-label="Services"><span class="rule-mark" aria-hidden="true"></span></div>
       <div class="service-drop" id="serviceDrop">
         <p class="sd-label" id="sdLabel">Choose a service</p>
         <button type="button" class="sd-trigger" id="sdTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="sdList" aria-labelledby="sdLabel sdValue">
@@ -436,7 +437,7 @@
     </dialog>
   </section>
 
-  <!-- THE CATALOG: /feed-design, /work/instastory, /work/web and /work/all. js/catalog.js draws the pages into this box; it is empty on the home page. -->
+  <!-- THE CATALOG: /feed-works, /story-works, /web-works and /all-works. js/catalog.js draws the pages into this box; it is empty on the home page. -->
   <div class="catalog" id="catalog" tabindex="-1"></div>
 
   <!-- 12 · CONTACT US -->

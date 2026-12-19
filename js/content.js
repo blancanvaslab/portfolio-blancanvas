@@ -57,13 +57,13 @@ window.BLAN = {
   // Preview picture and one-liner for each stop in the menu.
   menu: {
     canvas: ['https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp', 'Hello, creativity!'],
-    blan: ['https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp', 'The person behind the canvas'],
+    'behind-canvas': ['https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp', 'The person behind the canvas'],
     universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
     posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Pick a design, meet the story'],
-    designdeck: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
+    work: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
     mags: ['https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', 'Instagram Stories in a book'],
     chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
-    pricing: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
+    services: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
     contact: ['https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp', 'Let’s make something'],
     journey: ['https://img.adhityaalba.com/blancanvas/assets-scenes-traveler.webp', 'Work experience, card by card']
   },
@@ -168,13 +168,13 @@ window.BLAN = {
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
     posters: { img: 'jeans', lines: ['Pick a card. It unfolds into a whole story.', 'Six feeds, six moods. Tap one.'] },
-    designdeck: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
+    work: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
     chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'],
       phone: ['Tap the arrows for the next website.', 'Hit Explore Website to step inside one.'] },
-    blan: { img: 'paint', lines: ['This is the human behind the pixels.', 'Like what you see? Let’s collaborate.'] },
+    'behind-canvas': { img: 'paint', lines: ['This is the human behind the pixels.', 'Like what you see? Let’s collaborate.'] },
     journey: { img: 'jeans', lines: ['Slide along. Tap a card to flip it.', 'Every stop taught me something new.'] },
-    pricing: { img: 'think', lines: ['Pick what you need. I’ll do the math.', 'Add a service and your brief fills itself in.'] },
+    services: { img: 'think', lines: ['Pick what you need. I’ll do the math.', 'Add a service and your brief fills itself in.'] },
     contact: { img: 'wave', lines: ['Got an idea? Slide to send it my way.', 'Pick the channel you like best.'] }
   },
 
@@ -211,7 +211,7 @@ window.BLAN = {
   }
 };
 
-/* THE CATALOG: the four portfolio pages (/feed-design, /work/instastory, /work/web, /work/all).
+/* THE CATALOG: the four portfolio pages (/feed-works, /story-works, /web-works, /all-works).
    One list of projects feeds all of them: the folders, the counters, the file counts and "Everything" (which is simply every project, so nothing is
    repeated). A project is { id, slug, category, title, description, cover, year, files[] }; each file is { id, title, asset, thumb, alt, width, height, format }.
      asset   the large picture shown in the detail view (a CDN address, or a local file)
@@ -238,11 +238,11 @@ window.BLAN = {
   BLAN.catalog = {
     home: '/work',
     pages: {
-      // `path` gives a page its own address. Adding `look: 'slab'` would draw it as the card-slab archive instead (js/archive.js, css/archive.css)
-      feed: { slug: 'feed', path: '/feed-design', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
-      instastory: { slug: 'instastory', label: 'Instastory Design', group: 'Social Media', headline: 'Stories Worth a Second Tap.', body: 'Explore my Instagram Story designs, from the opening frame to the final call to action.', color: '#ff4b2b', ink: '#fff', cols: 3, menu: [cdn('work-folder-story'), 'Short stories, big energy'] },
-      web: { slug: 'web', label: 'Web Design', group: 'Websites', headline: 'Build beyond the screen', body: 'More than just websites. A little world of ideas, brought to life through design.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
-      all: { slug: 'all', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3, menu: [cdn('work-folder-all'), 'Every format, one archive'] }
+      // `path` is the address of the page (and of its projects: <path>/<slug>). Adding `look: 'slab'` would draw it as the card-slab archive instead (js/archive.js, css/archive.css)
+      feed: { slug: 'feed', path: '/feed-works', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
+      instastory: { slug: 'instastory', path: '/story-works', label: 'Instastory Design', group: 'Social Media', headline: 'Stories Worth a Second Tap.', body: 'Explore my Instagram Story designs, from the opening frame to the final call to action.', color: '#ff4b2b', ink: '#fff', cols: 3, menu: [cdn('work-folder-story'), 'Short stories, big energy'] },
+      web: { slug: 'web', path: '/web-works', label: 'Web Design', group: 'Websites', headline: 'Build beyond the screen', body: 'More than just websites. A little world of ideas, brought to life through design.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
+      all: { slug: 'all', path: '/all-works', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3, menu: [cdn('work-folder-all'), 'Every format, one archive'] }
     },
     // the three kinds of project and where each one lives
     categories: { feed: 'feed', story: 'instastory', web: 'web' },

@@ -31,9 +31,14 @@ createServer(async (req, res) => {
       const body = await readFile(join(process.env.ADMIN_DATA_DIR || join(root, '.admin-data'), 'uploads', upload[1]));
       res.writeHead(200, { 'content-type': types[`.${upload[2]}`], 'x-content-type-options': 'nosniff' }); res.end(body); return;
     }
-    const old = path.match(/^\/work\/feed(\/.*)?$/); // Feed Design moved: the same redirect as vercel.json
-    if (old) { res.writeHead(308, { location: encodeURI('/feed-design' + (old[1] || '').replace(/\/+$/, '')) }); res.end(); return; }
-    if (/^\/(work|feed-design)(\/|$)/.test(path)) path = '/index.html'; // the catalog pages are views of the one page (see vercel.json)
+    // the old addresses of the portfolio pages move to the new ones (the same redirects as vercel.json)
+    for (const [from, to] of [[/^\/feed-design(\/.*)?$/, '/feed-works'], [/^\/work\/feed(\/.*)?$/, '/feed-works'], [/^\/work\/instastory(\/.*)?$/, '/story-works'],
+      [/^\/work\/web(\/.*)?$/, '/web-works'], [/^\/work\/all(\/.*)?$/, '/all-works']]) {
+      const hit = path.match(from);
+      if (hit) { res.writeHead(308, { location: encodeURI(to + (hit[1] || '').replace(/\/+$/, '')) }); res.end(); return; }
+    }
+    if (/^\/work(\/|$)/.test(path)) { res.writeHead(308, { location: '/all-works' }); res.end(); return; }
+    if (/^\/(feed-works|story-works|web-works|all-works)(\/|$)/.test(path)) path = '/index.html'; // the catalog pages are views of the one page (see vercel.json)
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     // Stay inside the project and never serve dot folders.

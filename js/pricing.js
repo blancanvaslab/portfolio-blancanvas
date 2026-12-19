@@ -23,7 +23,7 @@
 
   /* ---------- choosing a service: a side panel on a computer, a dropdown on phones and tablets (css decides which one shows).
      Both are drawn from P.services and both only call pick(): `service` is the one state. Picking never adds anything to the brief. ---------- */
-  const menu = $('#services'), mark = $('.rule-mark', menu);
+  const menu = $('#serviceMenu'), mark = $('.rule-mark', menu);
   const drop = $('#serviceDrop'), trigger = $('#sdTrigger'), panel = $('#sdPanel'), list = $('#sdList'), value = $('#sdValue');
   const num = (i) => String(i + 1).padStart(2, '0');
   function pick(i) {

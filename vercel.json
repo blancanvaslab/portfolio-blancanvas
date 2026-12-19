@@ -6,27 +6,97 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/feed-design",
+      "destination": "/feed-works",
+      "permanent": true
+    },
+    {
+      "source": "/feed-design/:path*",
+      "destination": "/feed-works/:path*",
+      "permanent": true
+    },
+    {
       "source": "/work/feed",
-      "destination": "/feed-design",
+      "destination": "/feed-works",
       "permanent": true
     },
     {
       "source": "/work/feed/:path*",
-      "destination": "/feed-design/:path*",
+      "destination": "/feed-works/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/work/instastory",
+      "destination": "/story-works",
+      "permanent": true
+    },
+    {
+      "source": "/work/instastory/:path*",
+      "destination": "/story-works/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/work/web",
+      "destination": "/web-works",
+      "permanent": true
+    },
+    {
+      "source": "/work/web/:path*",
+      "destination": "/web-works/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/work/all",
+      "destination": "/all-works",
+      "permanent": true
+    },
+    {
+      "source": "/work/all/:path*",
+      "destination": "/all-works/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/work",
+      "destination": "/all-works",
+      "permanent": true
+    },
+    {
+      "source": "/work/:path*",
+      "destination": "/all-works",
       "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/work/:path*",
+      "source": "/feed-works",
       "destination": "/index.html"
     },
     {
-      "source": "/feed-design",
+      "source": "/feed-works/:path*",
       "destination": "/index.html"
     },
     {
-      "source": "/feed-design/:path*",
+      "source": "/story-works",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/story-works/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/web-works",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/web-works/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/all-works",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/all-works/:path*",
       "destination": "/index.html"
     }
   ]

@@ -155,7 +155,7 @@
     return f;
   });
   // The four catalog pages (js/catalog.js) sit right after The Design Deck, whose tickets lead to the same places.
-  const afterDeck = menuLinks[scenes.findIndex((s) => s.id === 'designdeck')];
+  const afterDeck = menuLinks[scenes.findIndex((s) => s.id === 'work')];
   if (BLAN.catalog && afterDeck) {
     let anchor = afterDeck.li;
     Object.values(BLAN.catalog.pages).forEach((page) => {
@@ -251,7 +251,7 @@
   const quickBox = $('.quick');
   const idAt = (id) => scenes.findIndex((s) => s.id === id);
   // which sections light which link: Work (the hero down to Web Chapters), About, Services, Contact (the invitation and the footer)
-  const GROUPS = [['canvas', 'designdeck', 'posters', 'mags', 'chapters'], ['blan', 'journey'], ['pricing'], ['contact']];
+  const GROUPS = [['canvas', 'work', 'posters', 'mags', 'chapters'], ['behind-canvas', 'journey'], ['services'], ['contact']];
   const pill = el('span', { class: 'quick-pill', 'aria-hidden': 'true' });
   const mirror = el('span', { class: 'quick-mirror' }, ...quick.map((a) => el('span', { text: a.textContent })));
   pill.append(mirror);
@@ -373,7 +373,7 @@
     $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
-    document.body.classList.toggle('on-dark', !!under && ['pricing', 'journey', 'blan', 'designdeck', 'mags'].includes(under.id));
+    document.body.classList.toggle('on-dark', !!under && ['services', 'journey', 'behind-canvas', 'work', 'mags'].includes(under.id));
     scrollers.forEach((f) => f());
   }
   const requestScroll = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };

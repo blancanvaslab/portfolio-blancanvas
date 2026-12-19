@@ -4,7 +4,7 @@
   const { $, $$, calm, blip, confetti } = B;
 
   /* ---------- depth ---------- */
-  $$('#blan .meet-stage').forEach((stage) => {
+  $$('#behind-canvas .meet-stage').forEach((stage) => {
     const scene = stage.closest('section');
     scene.addEventListener('pointermove', (e) => {
       if (calm.matches || e.pointerType === 'touch') return;

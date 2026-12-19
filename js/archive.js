@@ -172,7 +172,7 @@
   function nav(r, paths) {
     if (!r) { back.hidden = ident.hidden = true; return; }
     back.hidden = ident.hidden = false;
-    const to = r.view === 'catalog' ? ['/#designdeck', 'The Design Deck'] : r.view === 'folder' ? [paths.page, r.page.label] : [paths.project(r.project), 'All files'];
+    const to = r.view === 'catalog' ? ['/#work', 'The Design Deck'] : r.view === 'folder' ? [paths.page, r.page.label] : [paths.project(r.project), 'All files'];
     back.setAttribute('href', to[0]);
     backText.textContent = to[1];
     back.setAttribute('aria-label', `Back to ${r.view === 'file' ? `all files of ${r.project.title}` : to[1]}`);
