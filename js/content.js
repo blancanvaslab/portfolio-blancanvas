@@ -106,7 +106,7 @@ window.BLAN = {
        feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
       label: 'A Few Feed Faves', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
-      ring: [0, 1, 2, 4],
+      ring: [0, 1],
       projects: [
         { title: 'Slow Mornings', sample: true, card: 'assets/feed/fave-slow-mornings.webp', colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
           alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
@@ -118,21 +118,6 @@ window.BLAN = {
           spark: 'Concept sample: a live-music night that has to feel like velvet before anyone hears a note.',
           mess: 'Gold ornament everywhere made the poster loud; a clear frame and one hero shape calmed it.',
           magic: 'Two colours and a strict border keep the headline readable on a small screen.' },
-        { title: 'Street Future', sample: true, card: 'assets/feed/fave-street-future.webp', colors: ['#c6ff2e', '#0b0b0b', '#f1f1f1'], handle: 'street.future', tint: '#c6ff2e', cols: [[26,270],[278,522],[530,774]], rows: [[58,322],[332,592],[598,864],[872,1134]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
-          alt: 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date',
-          spark: 'Sample feed: a streetwear drop that reads as a poster wall.',
-          mess: 'Big type and busy collage kept stealing the show from the sneakers.',
-          magic: 'Black, lime and white only, so the grid hits hard from far away.' },
-        { title: 'Fresh at 6AM', w: 1080, h: 1080, sample: true, img: 'assets/feed/sample-bakery.webp', mood: 'warm, hand-drawn, friendly',
-          alt: 'Square feed post for a bakery: a hand-drawn croissant under the headline Fresh at 6AM on cream paper',
-          spark: 'Concept sample: a neighbourhood bakery that sells the first batch of the morning.',
-          mess: 'A whole counter of pastries crowded the square; one big croissant did the talking.',
-          magic: 'One hand-drawn shape and a short headline read at thumb speed.' },
-        { title: 'Glow From Within', sample: true, card: 'assets/feed/fave-glow-from-within.webp', colors: ['#f2b999', '#a9b89a', '#f3e9d2'], handle: 'glow.within', tint: '#ffc9b0', cols: [[0,258],[271,529],[542,800]], rows: [[32,302],[316,588],[602,876],[890,1164]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
-          alt: 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes',
-          spark: 'Sample feed: a skincare brand that feels like a slow breath.',
-          mess: 'Too many products made it clinical; quiet quote tiles gave it room to rest.',
-          magic: 'Pastel blocks alternate with photos so the eye always has a place to land.' },
         { title: 'Roam Far', sample: true, show: 5, colors: ['#ffd23f', '#2441e0', '#e8452c'], handle: 'roam.far', tint: '#ffd23f', cols: [[26,264],[284,520],[540,776]], rows: [[48,298],[328,580],[612,862],[900,1138]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp', mood: 'bright, playful, bold',
           alt: 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps',
           spark: 'Sample feed: a travel brand that wants you to pack tonight.',
@@ -292,24 +277,10 @@ window.BLAN = {
       /* ---- feed ---- */
       { id: 'feed-slow-mornings', slug: 'slow-mornings', category: 'feed', sector: 'Coffee & culture', title: 'Slow Mornings', year: null, tools: [], sample: true,
         description: 'A cosy coffee brand where twelve posts still feel like one voice. Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
-        files: [feed('overview', 'Feed Overview', cdn('work-swipe-1'), 'assets/catalog/slow-mornings-1.webp', 800, 1192, 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts', 'Feed grid · 2:3'),
-          // TEMPORARY: a second design (another picture, its own words) so a project with several designs can be previewed. Remove this entry.
-          Object.assign(feed('overview-2', 'Weekend Menu', cdn('work-swipe-2'), 'assets/catalog/street-future-1.webp', 800, 1192, 'A second feed grid used as a stand-in design', 'Feed grid · 2:3'), {
-            headline: 'Weekend Menu', sector: 'Food & weekends',
-            description: 'Stand-in design: a weekend menu series.',
-            notes: [['The spark', 'Stand-in design: weekends needed their own mood, louder than weekdays.'], ['The mess', 'Menu items, prices and photos all wanted the first row.'], ['The magic', 'One bold colour block per row sorted the order at a glance.']] })] },
+        files: [feed('overview', 'Feed Overview', cdn('work-swipe-1'), 'assets/catalog/slow-mornings-1.webp', 800, 1192, 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts', 'Feed grid · 2:3')] },
       { id: 'feed-jazz-after-dark', slug: 'jazz-after-dark', category: 'feed', sector: 'Music & culture', title: 'Jazz After Dark', year: null, tools: [], sample: true,
         description: 'A live-music night that has to feel like velvet before anyone hears a note. A clear frame and one hero shape calmed the gold ornament.',
         files: [feed('post', 'Concert Post', 'assets/feed/sample-jazz.webp', 'assets/catalog/jazz-after-dark-1.webp', 1080, 1350, 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line', 'Feed post · 4:5')] },
-      { id: 'feed-street-future', slug: 'street-future', category: 'feed', sector: 'Fashion & streetwear', title: 'Street Future', year: null, tools: [], sample: true,
-        description: 'A streetwear drop that reads as a poster wall. Black, lime and white only, so the grid hits hard from far away.',
-        files: [feed('overview', 'Feed Overview', cdn('work-swipe-2'), 'assets/catalog/street-future-1.webp', 800, 1192, 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date', 'Feed grid · 2:3')] },
-      { id: 'feed-fresh-at-6am', slug: 'fresh-at-6am', category: 'feed', sector: 'Food & beverage', title: 'Fresh at 6AM', year: null, tools: [], sample: true,
-        description: 'A neighbourhood bakery that sells the first batch of the morning. One hand-drawn shape and a short headline read at thumb speed.',
-        files: [Object.assign(feed('post', 'Bakery Post', 'assets/feed/sample-bakery.webp', 'assets/catalog/fresh-at-6am-1.webp', 1080, 1080, 'Square feed post for a bakery: a hand-drawn croissant under the headline Fresh at 6AM on cream paper', 'Feed post · 1:1'), { bg: '#fcf6e6' })] },
-      { id: 'feed-glow-from-within', slug: 'glow-from-within', category: 'feed', sector: 'Beauty & wellness', title: 'Glow From Within', year: null, tools: [], sample: true,
-        description: 'A skincare brand that feels like a slow breath. Pastel blocks alternate with photos so the eye always has a place to land.',
-        files: [feed('overview', 'Feed Overview', cdn('work-swipe-3'), 'assets/catalog/glow-from-within-1.webp', 800, 1192, 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes', 'Feed grid · 2:3')] },
       { id: 'feed-roam-far', slug: 'roam-far', category: 'feed', sector: 'Travel & adventure', title: 'Roam Far', year: null, tools: [], sample: true,
         description: 'A travel brand that wants you to pack tonight. Primary colours and chunky type make every tile read in half a second.',
         files: [feed('overview', 'Feed Overview', cdn('work-swipe-4'), 'assets/catalog/roam-far-1.webp', 800, 1192, 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps', 'Feed grid · 2:3')] },
@@ -629,14 +600,5 @@ window.BLAN = {
   BLAN.catalog.projects.filter((p) => p.category === 'story').forEach((p) => {
     const book = BLAN.worlds.mags.collections.find((b) => b.brand === p.title);
     if (book && book.industry && !p.sector) p.sector = book.industry;
-  });
-  // TEMPORARY: every feed project without a second design gets a stand-in one, the first design of the next project with that project's words,
-  // so the Previous / Next of the detail view can be tried on every feed. Remove this block when the real designs are added.
-  const feeds = BLAN.catalog.projects.filter((p) => p.category === 'feed');
-  const firsts = feeds.map((p) => ({ file: p.files[0], from: p }));
-  feeds.forEach((p, i) => {
-    if (p.files.length > 1) return;
-    const { file, from } = firsts[(i + 1) % firsts.length];
-    p.files.push({ ...file, id: 'design-2', title: `${from.title} (stand-in)`, headline: from.title, sector: from.sector, description: from.description, notes: from.notes, tools: from.tools });
   });
 })();

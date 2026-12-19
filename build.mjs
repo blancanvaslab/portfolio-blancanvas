@@ -15,9 +15,9 @@ const localMedia = new Set([
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
   ...['cuthief', 'pigogo', 'slownobi', 'chickenrekt'].map((name) => `assets/chapters/${name}.webp`),
   // "A Few Feed Faves": two temporary concept samples (1080 x 1350 and 1080 x 1080), replace with real work in js/content.js
-  'assets/feed/sample-jazz.webp', 'assets/feed/sample-bakery.webp',
+  'assets/feed/sample-jazz.webp',
   // "A Few Feed Faves": the frameless 4:5 cards cut from the original feed grids
-  ...['slow-mornings', 'street-future', 'glow-from-within'].map((name) => `assets/feed/fave-${name}.webp`),
+  ...['slow-mornings'].map((name) => `assets/feed/fave-${name}.webp`),
   // "Build Your Brief": the Website Design icon
   'assets/services/website.webp',
   // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
