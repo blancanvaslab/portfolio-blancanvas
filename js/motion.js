@@ -9,6 +9,7 @@
   if (!B || !window.Lenis || !window.gsap || !window.ScrollTrigger || B.calm.matches) return;
   const { gsap, ScrollTrigger, Lenis } = window;
   gsap.registerPlugin(ScrollTrigger);
+  if (window.__blanReload) ScrollTrigger.clearScrollMemory('manual');   // a refresh starts at the top: ScrollTrigger must not put the page back (see the head of index.html)
 
   /* ---------- places that must keep their own scrolling: dialogs, open previews, and any box that scrolls on its own ---------- */
   const ownScroll = (node) => {
@@ -22,6 +23,7 @@
 
   const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, anchors: false, prevent: ownScroll });
   window.lenis = lenis;
+  if (window.__blanReload) lenis.scrollTo(0, { immediate: true, force: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);

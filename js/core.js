@@ -149,8 +149,9 @@
   const menuLinks = scenes.map((s, i) => {
     const { name, swatch } = s.dataset;
     const [img, note] = BLAN.menu[s.id];
-    const f = frame({ href: `#${s.id}`, name, swatch, img, note });
-    $('#footMap').append(el('li', {}, el('a', { href: `#${s.id}` },
+    const place = s.id === 'canvas' ? '/' : `#${s.id}`;   // the top of the home page is the address itself, never #canvas
+    const f = frame({ href: place, name, swatch, img, note });
+    $('#footMap').append(el('li', {}, el('a', { href: place },
       el('b', { class: 'stop-num', text: pad(i + 1), 'aria-hidden': 'true' }), el('span', { class: 'stop-name', text: name }))));
     return f;
   });
@@ -192,13 +193,22 @@
   }
   // Slide the menu away, then glide to the chosen place (the page behind a modal cannot scroll while it is open).
   function leaveTo(e, hash) {
-    const target = hash && document.querySelector(hash);
+    const top = e.currentTarget?.getAttribute?.('href') === '/';   // the Home entry: the top of the page, with a clean address
+    const target = top ? $('#canvas') : hash && document.querySelector(hash);
     if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { closeMenu(); return; }
     e.preventDefault();
-    history.pushState(null, '', hash);
+    if (top) { if (location.hash) history.replaceState(history.state, '', location.pathname + location.search); } else history.pushState(null, '', hash);
     // Only once the dialog is gone: closing it hands focus back to the button, which would cancel a smooth scroll.
     closeMenu(() => setTimeout(() => target.scrollIntoView({ behavior: smooth() }), 80));
   }
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href="/"]');
+    if (!a || a.target === '_blank' || document.documentElement.classList.contains('is-catalog') || location.pathname !== '/') return;
+    e.preventDefault();
+    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    $('#canvas').scrollIntoView({ behavior: smooth() });
+  });
   function openMenu() {
     clearTimeout(leaving); menu.classList.remove('closing');
     openedAt = performance.now(); box.classList.remove('on');
