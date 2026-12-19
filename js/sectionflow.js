@@ -13,12 +13,12 @@
      #posters                                                          (none: js/swipe.js owns everything inside it)
      #mags head, tabs, .book-stage                                    arriving state from the feed, leaving state towards Web Chapters (multiplied)
      #chapters .wc-stack, .wc-head                                    arriving state only (the depth rail inside is untouched)
-     #blan .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
-     #blan .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
+     #behind-canvas .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
+     #behind-canvas .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
      #journey title, intro, hint, #slidebar                           arriving state only
      #journey cards                                                   the one timed piece: dealt from a pile when they come into view
-     #pricing head parts, #offer, #matrixWrap, #services, #slip      arriving state only (nothing of the brief itself ever leaves)
-     #pricing .brief-note                                            arriving state, then a leaving state (the two are multiplied)
+     #services head parts, #offer, #matrixWrap, #serviceMenu, #slip      arriving state only (nothing of the brief itself ever leaves)
+     #services .brief-note                                            arriving state, then a leaving state (the two are multiplied)
      #contact title words, note, board parts, #send                  arriving state only
    A wrapper that holds a focused text field (or the call to action while it is pressed) is never moved: it keeps its place until the field
    loses focus, then eases once to where the scroll position says it belongs. */
@@ -28,7 +28,7 @@
   const { calm, clamp } = B;
   const q = (s, r = document) => r.querySelector(s);
   const all = (s, r = document) => [...r.querySelectorAll(s)];
-  const blan = q('#blan'), journey = q('#journey'), pricing = q('#pricing'), contact = q('#contact');
+  const blan = q('#behind-canvas'), journey = q('#journey'), pricing = q('#services'), contact = q('#contact');
   const posters = q('#posters'), mags = q('#mags'), chapters = q('#chapters');
   if (!blan || !journey || !pricing || !contact || !posters || !mags || !chapters) return;
 
@@ -96,7 +96,7 @@
   add(q('.price-peek', pricing), { in: ['pricing', 0.12, 0.42], y: 24, op: 0 });
   add(q('#offer', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
   add(q('#matrixWrap', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
-  add(q('#services', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
+  add(q('#serviceMenu', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
   add(q('#serviceDrop', pricing), { in: ['pricing', 0.30, 0.66], y: 14, op: 0, guard: true });
   add(q('#slip', pricing), { in: ['pricing', 0.42, 0.80], y: 14, x: 22, op: 0, guard: true });
   // 2 and 3 · the closing line arrives with the brief, and is the only part of it that lets go on the way to the invitation

@@ -9,7 +9,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `index.html` | Page sections, metadata, and browser script order |
 | `js/content.js` | Portfolio worlds, story, pricing, and contact data |
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
-| `js/catalog.js`, `css/catalog.css` | Portfolio router and the folder pages `/work/instastory`, `/work/web`, `/work/all`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
+| `js/catalog.js`, `css/catalog.css` | Portfolio router and the portfolio pages `/feed-works`, `/story-works`, `/web-works`, `/all-works`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
 | `js/archive.js`, `css/archive.css` | Floating navbar of the portfolio pages, and the card-slab archive for a page with `look: 'slab'` (no page uses it today; all four are picture grids with popups, drawn by `js/catalog.js`) |
 | `js/transition.js`, `css/transition.css` | Page loading: the wordmark screen (outlined letters, 1.5s) when entering a category or the home page, a thin top bar for moves inside a category. Only the router in `js/catalog.js` calls it |
 | `css/tablet.css`, `BLAN.compact` in `js/core.js` | Phones and tablets share one experience: the query `(max-width: 760px), (pointer: coarse) and (max-width: 1500px)` in the CSS files, `js/core.js` and `js/loader.js` (keep them identical). Put phone layout and behaviour under that query; `css/tablet.css` holds tablet sizes only. Desktop-only rules need `(pointer: fine)` |
@@ -23,7 +23,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 ## Branches and deployment
 
 - Check `git status -sb` before starting. Use `develop` for local edits and preserve existing work in the checkout.
-- The `/work/...` and `/feed-design/...` addresses are views of `index.html` (rewrites and the `/work/feed` redirect in `vercel.json`, same in `tools/serve.mjs`); `index.html` uses `<base href="/">`. Run `node tools/serve.mjs` to preview locally. Run `node build.mjs` before pushing. It checks browser JavaScript and local HTML references, then builds `dist/`. Keep generated output out of Git.
+- The `/feed-works`, `/story-works`, `/web-works` and `/all-works` addresses (and the project popups under them) are views of `index.html` (rewrites in `vercel.json`, same in `tools/serve.mjs`); the old addresses (`/feed-design`, `/work/...`) redirect to them, and the old section fragments (`#designdeck`, `#blan`, `#pricing`) move to `#work`, `#behind-canvas`, `#services`; `index.html` uses `<base href="/">`. Run `node tools/serve.mjs` to preview locally. Run `node build.mjs` before pushing. It checks browser JavaScript and local HTML references, then builds `dist/`. Keep generated output out of Git.
 - Push to `develop` for an automatic Vercel Preview. Review the preview, then release through a pull request from `develop` to `main`. A merge to `main` triggers Vercel Production for `www.blancanvas.id`.
 - Commit code changes to `develop`. Production releases are handled through the pull request workflow.
 

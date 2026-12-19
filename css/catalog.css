@@ -1,6 +1,6 @@
-/* ================= THE CATALOG: /work/instastory  /work/web  /work/all =================
+/* ================= THE CATALOG: /story-works  /web-works  /all-works =================
    Folders, the gallery inside a folder, and one file shown large. A quiet off-white ground, bold type and the artwork in front.
-   Drawn by js/catalog.js. Feed Design (/feed-design) has its own look in css/archive.css. The home page's sections, "Let's Make Something" included, are hidden while a catalog page is open (html.is-catalog); only the footer stays. */
+   Drawn by js/catalog.js. Feed Design (/feed-works) has its own look in css/archive.css. The home page's sections, "Let's Make Something" included, are hidden while a catalog page is open (html.is-catalog); only the footer stays. */
 
 .catalog { display: none; }
 html.is-catalog .catalog { display: block; }
