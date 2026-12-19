@@ -16,7 +16,6 @@
       "permanent": true
     }
   ],
-  "functions": {},
   "rewrites": [
     {
       "source": "/work/:path*",
