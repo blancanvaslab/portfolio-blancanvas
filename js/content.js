@@ -101,24 +101,24 @@ window.BLAN = {
   },
 
   worlds: {
-    /* SWIPE SOCIETY (three cards side by side; click an artwork to unfold its story). `ring` lists which projects get a card (the first three) and is the order the story modal's Previous / Next follows.
+    /* SWIPE SOCIETY (three cards side by side; click an artwork to unfold its story). `ring` lists which projects get a card (the four of "A Few Feed Faves"; `card` is the frameless 4:5 picture each one shows) and is the order the story modal's Previous / Next follows.
        The other fields below (cols, rows, show, colors, handle, tint) are left from the earlier deck and are not used by the cards. These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
        feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
     posters: {
-      label: 'Nice to Feed You.', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
-      ring: [0, 1, 2, 4, 5],
+      label: 'A Few Feed Faves', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
+      ring: [0, 1, 2, 4],
       projects: [
-        { title: 'Slow Mornings', sample: true, colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
+        { title: 'Slow Mornings', sample: true, card: 'assets/feed/fave-slow-mornings.webp', colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
           alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
           spark: 'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.',
           mess: 'Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
           magic: 'A warm palette and one type style tie every tile together.' },
-        { title: 'Jazz After Dark', w: 1080, h: 1350, sample: true, img: 'assets/feed/sample-jazz.webp', mood: 'gold on midnight, art deco',
+        { title: 'Jazz After Dark', w: 1080, card: 'assets/feed/sample-jazz.webp', h: 1350, sample: true, img: 'assets/feed/sample-jazz.webp', mood: 'gold on midnight, art deco',
           alt: 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line',
           spark: 'Concept sample: a live-music night that has to feel like velvet before anyone hears a note.',
           mess: 'Gold ornament everywhere made the poster loud; a clear frame and one hero shape calmed it.',
           magic: 'Two colours and a strict border keep the headline readable on a small screen.' },
-        { title: 'Street Future', sample: true, colors: ['#c6ff2e', '#0b0b0b', '#f1f1f1'], handle: 'street.future', tint: '#c6ff2e', cols: [[26,270],[278,522],[530,774]], rows: [[58,322],[332,592],[598,864],[872,1134]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
+        { title: 'Street Future', sample: true, card: 'assets/feed/fave-street-future.webp', colors: ['#c6ff2e', '#0b0b0b', '#f1f1f1'], handle: 'street.future', tint: '#c6ff2e', cols: [[26,270],[278,522],[530,774]], rows: [[58,322],[332,592],[598,864],[872,1134]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-2.webp', mood: 'loud, black and lime',
           alt: 'Instagram feed grid for a streetwear brand in black and lime with sneakers, graffiti and a drop date',
           spark: 'Sample feed: a streetwear drop that reads as a poster wall.',
           mess: 'Big type and busy collage kept stealing the show from the sneakers.',
@@ -128,7 +128,7 @@ window.BLAN = {
           spark: 'Concept sample: a neighbourhood bakery that sells the first batch of the morning.',
           mess: 'A whole counter of pastries crowded the square; one big croissant did the talking.',
           magic: 'One hand-drawn shape and a short headline read at thumb speed.' },
-        { title: 'Glow From Within', sample: true, colors: ['#f2b999', '#a9b89a', '#f3e9d2'], handle: 'glow.within', tint: '#ffc9b0', cols: [[0,258],[271,529],[542,800]], rows: [[32,302],[316,588],[602,876],[890,1164]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
+        { title: 'Glow From Within', sample: true, card: 'assets/feed/fave-glow-from-within.webp', colors: ['#f2b999', '#a9b89a', '#f3e9d2'], handle: 'glow.within', tint: '#ffc9b0', cols: [[0,258],[271,529],[542,800]], rows: [[32,302],[316,588],[602,876],[890,1164]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-3.webp', mood: 'soft, calm, pastel',
           alt: 'Instagram feed grid for a skincare brand in sage, peach and cream with product photos and gentle quotes',
           spark: 'Sample feed: a skincare brand that feels like a slow breath.',
           mess: 'Too many products made it clinical; quiet quote tiles gave it room to rest.',
@@ -354,7 +354,7 @@ window.BLAN = {
         description: 'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.', files: homeOnly('doomspy', 'Doomspy') }
     ]
   };
-  // The stories behind the feeds are written once, in BLAN.worlds.posters ("Nice to Feed You."): the file pages read them from there.
+  // The stories behind the feeds are written once, in BLAN.worlds.posters ("A Few Feed Faves"): the file pages read them from there.
   const told = BLAN.worlds.posters.projects;
   BLAN.catalog.projects.filter((p) => p.category === 'feed').forEach((p) => {
     const t = told.find((x) => x.title === p.title);
@@ -362,7 +362,7 @@ window.BLAN = {
     p.mood = t.mood;
     p.notes = [['The spark', t.spark], ['The mess', t.mess], ['The magic', t.magic]];
     // and the other way round: the home page's detail view reads the industry, tools and notes from the catalog
-    t.sector = p.sector; t.tools = p.tools; t.remarks = p.remarks;
+    t.sector = p.sector; t.tools = p.tools; t.remarks = p.remarks; t.bg = p.files[0].bg;
   });
   // the industry of a story brand is written once, in the Story Time book
   BLAN.catalog.projects.filter((p) => p.category === 'story').forEach((p) => {

@@ -1,115 +1,79 @@
-/* ================= SWIPE SOCIETY =================
-   Six feed designs on the yellow artboard, in three columns, as taped-up printed sheets. js/swipe.js builds the cards: click an artwork and the same sheet
-   grows downward to show the story. The artwork keeps its size and place; only the panel beneath it grows. Each column drifts with the scroll (parallax). */
-.posters { --bg: var(--sun); display: flex; flex-direction: column; align-items: center; gap: clamp(1.4rem, 3.4svh, 2.4rem); overflow: clip; color: var(--ink); isolation: isolate; }
-.world.posters { min-height: 0; padding-top: 4.8rem; padding-bottom: clamp(7.5rem, 11vw, 9.5rem); }   /* the height follows the content: the cards, the hint, then generous breathing room below the dots */
-.posters .world-head { position: relative; z-index: 2; align-items: center; text-align: center; gap: .6rem; }
-.posters .world-head p { max-width: 44ch; color: var(--ink); }
-/* the subtitle and its handwritten continuation read as one line, joined by a small arrow */
-.posters .world-head p.ss-sub { max-width: none; display: flex; align-items: center; justify-content: center; gap: .75em; color: var(--ink); }
-.ss-arrow { flex: none; width: 1.7em; height: auto; color: var(--ink); }
-.ss-sub-b { display: inline-block; font-size: .88em; line-height: 1.2; font-weight: 400; rotate: -2deg; translate: 0 .06em; white-space: nowrap; }
-.posters .display .ss-l1, .posters .display .ss-l2 { display: inline; white-space: nowrap; }
-.posters .display .ss-to { display: inline-block; font: 400 .8em/1 var(--hand); letter-spacing: 0; rotate: -5deg; translate: .04em -.06em; margin-inline: .08em; }
-.posters .display { line-height: 1.02; color: var(--ink); font-size: clamp(2.6rem, 5.4vw, 5.4rem); rotate: -2deg; text-shadow: 0 .05em 0 #d9a000; margin-bottom: .15em; }
+/* ================= A FEW FEED FAVES (the "A Few Feed Faves" section) =================
+   Headline top left, body and invitation bottom left, two columns of feeds on the right that drift in opposite directions (js/swipe.js).
+   The ground is the paper white of "Hello, Creativity!" (--paper). Headline in ink; "Feed Faves" and the invitation in the brand blue (--cobalt), which
+   is 6.5:1 on that white. The headline wears the letters of "Hello, Creativity!". The feeds are 4:5 pictures that fill their cards to the edge: no border, no padding, no frame. */
+.posters { --bg: var(--paper); --ff-accent: var(--cobalt); display: block; overflow: clip; color: var(--ink); isolation: isolate; }
+.world.posters { min-height: 0; padding: 0; }
+.ff-wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); width: 100%; max-width: 1680px; margin-inline: auto; height: clamp(810px, calc(135svh - 50px), 1230px); }
 
-/* the background: the Story Time yellow with an open square artboard grid (1px ink lines, about 10% opacity). Two linear gradients, static and anchored to the
-   section's top-left corner, so a taller section just reveals more grid. It never takes clicks and does not affect layout. */
-.posters::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background-image: linear-gradient(rgb(21 19 26 / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .1) 1px, transparent 1px);
-  background-size: 40px 40px; background-position: 0 0; }
-@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .posters::after { background-size: 28px 28px; } }
+/* ---------- the words ---------- */
+.ff-text { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: clamp(5.4rem, 13svh, 7.4rem) 1.2rem clamp(12rem, 27.5svh, 15.5rem) var(--gut); }   /* the bottom is kept clear of Blan's speech bubble in the corner */
+.posters .world-head.ff-head { display: block; padding: 0; margin: 0; }
+.ff-title { margin: 0; color: var(--ink); text-shadow: none; rotate: none; font: 800 clamp(3.4rem, 9.2vw, 10.2rem)/.9 var(--sans); letter-spacing: -.045em; }   /* the same face as "Hello," in the first section */
+.ff-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ff-letters { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }   /* pressing and dragging letters must never select text (as on "Hello,") */
+.ff-letters .ch::selection { background: transparent; }
+.ff-line { display: block; white-space: nowrap; }          /* a line never wraps */
+.ff-line:nth-child(n + 2) { color: var(--ff-accent); }
+.ff-gap { display: inline-block; width: .22em; }
+.ch { color: var(--ink-ch, inherit); }                       /* (the letters themselves are styled in css/hero.css: hop on hover, grab and spring home) */
+/* before the section is first seen the letters wait out of sight; then they drop in one after another, as in the hero */
+.posters:not(.is-in) .ff-letters { visibility: hidden; }
+body.ready .posters .ff-letters .ch { animation: none; }       /* the hero's own entrance rule must not run these at page load */
+body.ready .posters.is-in .ff-letters .ch { animation: ff-letter-in .5s var(--spring) backwards; animation-delay: calc(var(--i) * 28ms); }
+@keyframes ff-letter-in { from { translate: 0 -40vh; rotate: -30deg; opacity: 0; } }
+.ff-body { max-width: 26ch; margin: 0; font: 500 clamp(1.05rem, 1.5vw, 1.4rem)/1.4 var(--sans); color: rgb(23 22 26 / .8); }
+.ff-cta { display: flex; align-items: flex-end; gap: .5rem; margin: 1.3rem 0 0; color: var(--ff-accent); }
+.ff-cta-t { font: 400 clamp(1.6rem, 2.5vw, 2.4rem)/1.05 var(--hand); rotate: -3deg; transform-origin: 0 100%; }
+.ff-arrow { flex: none; width: clamp(64px, 6vw, 96px); height: auto; margin-bottom: .4rem; }
+.ff-btn:focus-visible { outline: 3px solid var(--ff-accent); outline-offset: 4px; }
 
-.ss-row { --ease: cubic-bezier(.16, 1, .3, 1); position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 1.45rem; width: 100%; }
+/* ---------- the two columns: the left rises, the right falls; each loops by exactly the height of one copy of its list ---------- */
+.ff-cols { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(.9rem, 1.7vw, 1.6rem); padding-right: var(--gut); overflow: hidden; min-width: 0; }
+.ff-col { --set: 800px; --dur: 30s; min-width: 0; }
+.ff-track { --g: clamp(.9rem, 1.7vw, 1.6rem); display: flex; flex-direction: column; gap: var(--g); margin: 0; padding: 0; list-style: none; will-change: transform; }
+.ff-col-up .ff-track { animation: ff-up var(--dur) linear infinite; }
+.ff-col-down .ff-track { animation: ff-down var(--dur) linear infinite; animation-delay: calc(var(--dur) * -.38); }
+@keyframes ff-up { to { transform: translate3d(0, calc(var(--set) * -1), 0); } }
+@keyframes ff-down { from { transform: translate3d(0, calc(var(--set) * -1), 0); } to { transform: translate3d(0, 0, 0); } }
+.posters.is-off .ff-track, .ff-cols:hover .ff-track, .ff-cols:focus-within .ff-track { animation-play-state: paused; }
 
-/* the hero white box: hugs the active centre card tightly so the feed design is the hero, while flanking cards extend outside both sides */
-.ss-sheet { position: relative; width: min(44vw, 410px); background: #fff; color: var(--ink); border-radius: 26px; border: 3px solid var(--ink);
-  box-shadow: 10px 12px 0 rgb(21 19 26 / .22); padding: clamp(.95rem, 1.8vw, 1.3rem) 0;
-  display: flex; flex-direction: column; gap: clamp(.8rem, 1.5vw, 1.15rem); overflow: visible; }
-
-.ss-sheet-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: clamp(.75rem, 1.6vw, 1.05rem);
-  padding-inline: clamp(.95rem, 1.8vw, 1.3rem); }
-.ss-thumb { width: clamp(62px, 7.2vw, 80px); aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #eee;
-  border: 1.5px solid rgb(21 19 26 / .1); flex: none; }
-.ss-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-.ss-head-meta { display: flex; flex-direction: column; align-items: flex-start; gap: .18rem; min-width: 0; padding-top: .08rem; }
-.ss-head-title { margin: 0; font: 700 clamp(1.12rem, 1.9vw, 1.45rem)/1.2 var(--sans); color: var(--ink); letter-spacing: -.015em; }
-.ss-head-fixed { margin: 0; display: inline-flex; align-items: center; gap: .4em; font: 500 clamp(.88rem, 1.25vw, 1rem)/1.3 var(--sans); color: rgb(21 19 26 / .56); }
-.ss-pin { width: .88em; height: .88em; flex: none; color: rgb(21 19 26 / .52); }
-
-.ss-head-btn { margin-top: clamp(.4rem, .85vw, .65rem); padding: .2rem 0; border: 0; background: none; display: inline-flex; align-items: center; gap: .3em;
-  font: 650 clamp(.92rem, 1.3vw, 1.06rem)/1.2 var(--sans); color: var(--ink); cursor: pointer; transition: color .2s, gap .25s var(--ease); }
-.ss-head-btn .ss-chev { font-size: 1.15em; line-height: 1; transition: transform .25s var(--ease); }
-.ss-head-btn:hover { color: #0a84ff; }
-.ss-head-btn:hover .ss-chev { transform: translateX(3px); }
-.ss-head-btn:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; border-radius: 6px; }
-
-.ss-head-close { width: clamp(36px, 4vw, 42px); height: clamp(36px, 4vw, 42px); border-radius: 50%; border: 0; background: #f2f2f5; color: var(--ink);
-  display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgb(0 0 0 / .08); transition: transform .2s var(--ease), background .2s; }
-.ss-head-close svg { width: 15px; height: 15px; }
-.ss-head-close:hover { background: #e6e6ec; transform: scale(1.06); }
-.ss-head-close:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
-
-/* all 5 feed design projects visible in the lineup, extending outside the left and right edges of .ss-sheet */
-.ss-viewport { --sw: 88%; position: relative; z-index: 2; width: 100%; height: clamp(340px, 42vw, 450px); overflow: visible; touch-action: pan-y; user-select: none; outline: none; }
-.ss-viewport:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 6px; border-radius: 18px; }
-
-.ss-slide { position: absolute; top: 0; left: 50%; width: var(--sw); height: 100%;
-  transform: translate3d(calc(-50% + var(--dx, 0%)), 0, 0) scale(var(--sc, 1));
-  transition: transform .72s cubic-bezier(.22, 1, .36, 1), opacity .55s ease; will-change: transform, opacity; }
-.ss-slide.no-anim { transition: none !important; }
-.ss-slide.is-wrapping { opacity: 0 !important; }
-.ss-slide[data-rel="0"] { --dx: 0%; --sc: 1.02; z-index: 4; opacity: 1; }
-.ss-slide[data-rel="-1"] { --dx: -95%; --sc: .82; z-index: 3; opacity: 1; }
-.ss-slide[data-rel="1"] { --dx: 95%; --sc: .82; z-index: 3; opacity: 1; }
-.ss-slide[data-rel="-2"] { --dx: -172%; --sc: .66; z-index: 2; opacity: 1; }
-.ss-slide[data-rel="2"] { --dx: 172%; --sc: .66; z-index: 2; opacity: 1; }
-
-.ss-slide-btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
-  background: #15131a; cursor: pointer; box-shadow: 0 10px 28px rgb(21 19 26 / .18); transition: box-shadow .35s var(--ease); }
-.ss-slide[data-rel="-2"] .ss-slide-btn { box-shadow: none;
-  -webkit-mask-image: linear-gradient(to left, #000 18%, rgb(0 0 0 / .45) 58%, transparent 96%);
-  mask-image: linear-gradient(to left, #000 18%, rgb(0 0 0 / .45) 58%, transparent 96%); }
-.ss-slide[data-rel="2"] .ss-slide-btn { box-shadow: none;
-  -webkit-mask-image: linear-gradient(to right, #000 18%, rgb(0 0 0 / .45) 58%, transparent 96%);
-  mask-image: linear-gradient(to right, #000 18%, rgb(0 0 0 / .45) 58%, transparent 96%); }
-.ss-slide.is-active .ss-slide-btn { box-shadow: 0 14px 34px rgb(21 19 26 / .24); }
-.ss-slide-btn img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.ss-slide-btn:focus-visible { outline: 4px solid var(--cobalt); outline-offset: 3px; }
-
-.ss-check { position: absolute; right: 12px; bottom: 12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
-  background: rgb(0 0 0 / .24); color: transparent; display: grid; place-items: center;
-  transition: background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease), color .2s; }
-.ss-check svg { width: 15px; height: 15px; }
-.ss-slide.is-active .ss-check { background: #0a84ff; border-color: #fff; color: #fff; transform: scale(1.06); box-shadow: 0 2px 8px rgb(10 132 255 / .42); }
-
-/* plain dot-point slide indicator below the white box (no capsule background) */
-.ss-dots { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; padding: .25rem 0; }
-.ss-dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgb(21 19 26 / .28); cursor: pointer;
-  transition: transform .25s var(--ease), background .25s var(--ease); }
-.ss-dot:hover { background: rgb(21 19 26 / .58); }
-.ss-dot.is-active { background: var(--ink); transform: scale(1.28); }
-.ss-dot:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+/* a card is the picture, edge to edge; the name and the arrow appear over it */
+.ff-card { flex: none; list-style: none; }
+.ff-btn { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #ece9e1; cursor: pointer; isolation: isolate;
+  transition: transform .45s var(--ease, cubic-bezier(.2, .9, .25, 1)), box-shadow .45s var(--ease, cubic-bezier(.2, .9, .25, 1)); }
+.ff-img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.ff-chip { position: absolute; left: .8rem; bottom: .8rem; max-width: calc(100% - 4.4rem); padding: .5rem .95rem; border-radius: 99px; background: rgb(23 22 26 / .88); color: #fff; font: 700 .9rem/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; translate: 0 8px; transition: opacity .3s ease, translate .35s var(--ease, ease); }
+.ff-go { position: absolute; right: .8rem; bottom: .8rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #fff; color: var(--ink); font: 700 1.05rem/1 var(--sans); box-shadow: 0 6px 14px -6px rgb(23 22 26 / .5); transition: rotate .35s var(--ease, ease), background .25s ease, color .25s ease; }
+@media (hover: hover) {
+  .ff-btn:hover, .ff-btn:focus-visible { transform: scale(1.025); box-shadow: 0 30px 50px -26px rgb(23 22 26 / .55); }
+  .ff-btn:hover .ff-chip, .ff-btn:focus-visible .ff-chip { opacity: 1; translate: 0 0; }
+  .ff-btn:hover .ff-go, .ff-btn:focus-visible .ff-go { rotate: 45deg; background: var(--ff-accent); color: #fff; }
+}
+.ff-btn:focus-visible .ff-chip { opacity: 1; translate: 0 0; }
+.ff-btn:active { transform: scale(.985); }
 
 html.ss-lock { overflow: hidden; }
 
+/* ---------- phones and tablets: the words on top, the two columns below ---------- */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  .posters .display { font-size: clamp(2rem, 8.8vw, 4.2rem); }
-  .world.posters { padding-top: 4.2rem; padding-bottom: 7rem; }
-  .posters .world-head p.ss-sub { flex-direction: column; gap: .3em; }
-  .ss-arrow { display: none; }
-  .ss-sub-b { font-size: .95em; }
-  .ss-row { gap: 1.25rem; }
-  .ss-sheet { width: min(74vw, 310px); border-radius: 24px; box-shadow: 7px 9px 0 rgb(21 19 26 / .22); padding: .9rem 0; gap: .85rem; }
-  .ss-head-title { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* the card is as tall as its picture (800 x 1192, a 1.49 ratio) so nothing is cropped: card width is about 86% of the sheet (min(74vw, 310px)), so height = sheet x .86 x 1.49 */
-  .ss-viewport { --sw: 88%; height: calc(min(74vw, 310px) * 1.28); }
-  .ss-slide-btn { border-radius: 14px; }
-  .ss-check { right: 9px; bottom: 9px; width: 24px; height: 24px; }
+  .ff-wrap { display: block; height: auto; padding-bottom: 5rem; }
+  .ff-text { padding: clamp(5rem, 11svh, 5.8rem) var(--gut) 0; gap: 1.2rem; }
+  .ff-title { font-size: clamp(3.2rem, 18.5vw, 7rem); }
+  .ff-body { max-width: 26ch; font-size: 1.05rem; }
+  .ff-cta { margin-top: .9rem; }
+  .ff-cols { height: min(96svh, 820px); margin-top: 1.8rem; padding-inline: var(--gut); }
 }
+
+/* ---------- reduced motion: the first copy of each list, still; the right column a little lower ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ss-slide, .ss-head-btn, .ss-head-btn .ss-chev, .ss-head-close, .ss-check, .ss-dot { transition: none; }
+  .ff-track { animation: none !important; }
+  .ff-clone { display: none; }
+  .ff-col-down { padding-top: 3.2rem; }
+  .ff-btn, .ff-go, .ff-chip { transition: none; }
+  .posters .ff-letters { visibility: visible; }
+  body.ready .posters.is-in .ff-letters .ch { animation: none; }
 }
 
 /* ================= INSIDE THE FEED (the project story for this section) =================

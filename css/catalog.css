@@ -230,7 +230,7 @@ html.is-web .arc-id b { color: #fff; }
 
 
 
-/* the detail view of feed and story work: the "Nice to Feed You" dialog in the colours of these pages (white, black) */
+/* the detail view of feed and story work: the "A Few Feed Faves" dialog in the colours of these pages (white, black) */
 .fsc { --fs-cream: #fff; --cobalt: #17161a; --sun: #ececec; }
 .fsc .fs-stamp { border-color: rgb(21 19 26 / .85); color: #17161a; }
 .fsc .fs-close:hover { background: #ececec; color: #17161a; }

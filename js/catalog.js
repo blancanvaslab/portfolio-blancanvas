@@ -109,7 +109,7 @@
     box.querySelector('.peek-scroll, .peek-frame')?.focus({ preventScroll: true });
   }
 
-  /* Feed and story work opens in the same detail view as "Nice to Feed You" on the home page (same classes, so the same look, in the colours of
+  /* Feed and story work opens in the same detail view as "A Few Feed Faves" on the home page (same classes, so the same look, in the colours of
      these pages): the artwork on its artboard, the notes beside it, a way to enlarge it. Previous and Next walk through the designs of this one
      project (a client's collection); a project with a single design has no footer. */
   function detail(project) {

@@ -231,12 +231,19 @@
   </section>
 
   <!-- 4 · SWIPE SOCIETY: three feed projects side by side; click an artwork to unfold its story. js/swipe.js builds the cards from BLAN.worlds.posters -->
-  <section class="world posters" id="posters" data-name="Nice to Feed You." data-swatch="#ff4b2b" aria-labelledby="ssTitle">
-    <header class="world-head">
-      <h2 class="display" id="ssTitle"><span class="ss-l1">Nice <span class="ss-to">to</span></span> <span class="ss-l2">Feed you</span></h2>
-      <p class="ss-sub"><span class="ss-sub-a">Fresh feeds, served with personality.</span><svg class="ss-arrow" viewBox="0 0 28 12" aria-hidden="true" focusable="false"><path d="M1 6h24M20 1.5 26 6l-6 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ss-sub-b hand">Pick a design. Meet the story.</span></p>
-    </header>
-    <div class="ss-row" id="ssRow"></div>
+  <section class="world posters" id="posters" data-name="A Few Feed Faves" data-swatch="#fffefb" aria-labelledby="ssTitle">
+    <div class="ff-wrap">
+      <div class="ff-text">
+        <header class="world-head ff-head">
+          <h2 class="display ff-title" id="ssTitle"><span class="ff-sr">A Few Feed Faves</span><span class="ff-letters" aria-hidden="true"></span></h2>
+        </header>
+        <div class="ff-foot">
+          <p class="ff-body">Instagram grids with a little personality in every post.</p>
+          <p class="ff-cta"><span class="ff-cta-t">Pick a grid. Peek inside.</span><svg class="ff-arrow" viewBox="0 0 96 44" aria-hidden="true" focusable="false"><path d="M4 30C24 8 58 6 86 22M72 10l15 13-17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        </div>
+      </div>
+      <div class="ss-row" id="ssRow"></div>
+    </div>
   </section>
 
   <!-- 8 · STORY TIME!: a page-turning book of Instagram Stories (pages are 9:16) -->
@@ -554,7 +561,7 @@
   </div>
 </dialog>
 
-<!-- INSIDE THE FEED: the project story for "Nice to Feed you". Its own dialog (not the shared #file one), filled and driven by js/swipe.js -->
+<!-- INSIDE THE FEED: the project story for "A Few Feed Faves". Its own dialog (not the shared #file one), filled and driven by js/swipe.js -->
 <dialog class="fs" id="fsStory" aria-labelledby="fsTitle">
   <div class="fs-shell">
     <header class="fs-head">

@@ -1,4 +1,4 @@
-/* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("Nice to Feed You" on the home page, and the Feed and Instastory
+/* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("A Few Feed Faves" on the home page, and the Feed and Instastory
    pages), so they always read in the same order:
      Industry, Project name, The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
    A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.

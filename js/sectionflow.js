@@ -2,7 +2,7 @@
      1  TRACE THE JOURNEY      Behind the Canvas  <->  Where I've Been
      2  ASSEMBLE THE BRIEF     Where I've Been    <->  Build Your Brief
      3  OPEN THE INVITATION    Build Your Brief   <->  Let's Make Something.
-     4  UNFOLD INTO THE COLLECTION   Nice to Feed You  <->  Story Time!        (page order: feed first, stories after)
+     4  UNFOLD INTO THE COLLECTION   A Few Feed Faves  <->  Story Time!        (page order: feed first, stories after)
      5  SHIFT THE FRAME              Story Time!       <->  Web Chapters
      6  MAKE THE MARK                Web Chapters  ->  torn running text  ->  Behind the Canvas
    Every state is a pure function of the scroll position, so nothing plays once and nothing is timed: scrolling back retraces the same
@@ -10,7 +10,7 @@
    Only outer wrappers are touched, and only with transform, opacity and (for the two "reveal along a row" cases) clip-path. No layout box,
    section height or scroll range changes. The settled state is "no inline style at all", so nothing is left behind.
    Each property has one owner, and that owner is this file:
-     #posters head, .ss-row (transform), .ss-col (opacity only: swipe.js owns their transform)   arriving/withdrawing state
+     #posters                                                          (none: js/swipe.js owns everything inside it)
      #mags head, tabs, .book-stage                                    arriving state from the feed, leaving state towards Web Chapters (multiplied)
      #chapters .wc-stack, .wc-head                                    arriving state only (the depth rail inside is untouched)
      #blan .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
@@ -68,11 +68,7 @@
   const items = [];
   const add = (el, o) => { if (!el) return; if (o.origin) el.style.transformOrigin = o.origin; items.push({ el, o, last: '', frozen: false, timer: 0 }); };
 
-  // 4 · Nice to Feed You: the heading is unmasked, the cards come in column by column, and they withdraw the same way as Story Time! takes the page
-  add(q('#posters .world-head h2'), { in: ['pHead', 0, 0.7], y: 12, op: 0, clip: 'down' });
-  add(q('#posters .ss-sub'), { in: ['pHead', 0.25, 0.9], y: 8, op: 0 });
-  add(q('#posters .ss-row'), { in: ['postersOut', 0, 0.8], y: -22 });
-  all('#posters .ss-col').forEach((c, n) => add(c, { in: ['postersOut', 0.05 + n * 0.1, 0.55 + n * 0.1], op: 0.45 }));
+  // 4 · A Few Feed Faves is not handled here: js/swipe.js drives its own pinned stage, its entrance and its exit (the sheets gather into a pile)
   // 4 and 5 · Story Time!: it settles in from just above its place and a little smaller; towards Web Chapters it slides sideways instead
   add(q('#mags .world-head'), { in: ['magsIn', 0, 0.5], y: -16, op: 0.35, out: 'magsOut', ox: -26, oop: 0.7, keepX: true });
   add(q('#bookTabs'), { in: ['magsIn', 0.08, 0.55], y: -18, op: 0.4, out: 'magsOut', ox: -34, oop: 0.65, keepX: true });
