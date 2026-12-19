@@ -20,12 +20,11 @@
   const HOME_TITLE = document.title;
   const pages = C.pages, projects = C.projects;
   const pageOf = (p) => pages[C.categories[p.category]];
-  const fileCount = (p) => `${p.files.length} ${p.files.length === 1 ? 'file' : 'files'}`;
 
   /* ---------- addresses ---------- */
   const pagePath = (page) => page.path || `/work/${page.slug}`;
   const projectPath = (page, p) => `${pagePath(page)}/${p.slug}`;
-  const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;
+  const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;   // only for the archive's own file links
   const isWork = (path) => /^\/(work|feed-design)(\/|$)/.test(path);
   const projectsOf = (page) => (page.slug === 'all' ? projects : projects.filter((p) => pages[C.categories[p.category]] === page));
 
@@ -113,7 +112,7 @@
   /* Feed and story work opens in the same detail view as "A Few Feed Faves" on the home page (same classes, so the same look, in the colours of
      these pages): the artwork on its artboard, the notes beside it, a way to enlarge it. Previous and Next walk through the designs of this one
      project (a client's collection); a project with a single design has no footer. */
-  function detail(project, host = root) {
+  function detail(project, host = root, start = '') {
     // the same picture is shown once: a cover that is also a post is not a second slide. The counter, the dots and Previous / Next follow what is listed here.
     const items = project.files.filter((f, i, all) => all.findIndex((g) => g.asset === f.asset) === i);
     let pos = 0, zoom = 1;
@@ -178,14 +177,24 @@
     // Escape steps back from the enlarged view first; a second Escape closes the dialog
     box.addEventListener('cancel', (e) => { if (!zoomView.hidden) { e.preventDefault(); leaveZoom(); } });
     box.addEventListener('close', () => { box.remove(); opener?.focus?.({ preventScroll: true }); });
-    show(0);
+    show(Math.max(0, start ? items.findIndex((f) => f.asset === start) : 0));
     host.append(box);
     box.showModal();
     notes.querySelector('.fs-title')?.focus({ preventScroll: true });
   }
 
   // the home page's "A Few Feed Faves" opens a project in this same detail view
-  B.openProject = (title) => { const p = projects.find((x) => x.title === title && x.category !== 'web'); if (p) detail(p, document.body); return !!p; };   // on the home page the catalog is hidden, so the dialog sits in the body
+  // the home page ("A Few Feed Faves", "Story Time!") opens a project in this same detail view: by its id or its name, at one picture if the address of that
+  // picture is given. On the home page the catalog is hidden, so the dialog sits in the body; the page behind is locked and the focus comes back.
+  B.openProject = (key, asset = '') => {
+    const p = projects.find((x) => (x.id === key || x.title === key) && x.category !== 'web');
+    if (!p) return false;
+    const opener = document.activeElement, lock = document.documentElement;
+    detail(p, document.body, asset);
+    lock.classList.add('ss-lock');
+    document.querySelector('body > dialog.fsc[open]')?.addEventListener('close', () => { lock.classList.remove('ss-lock'); opener?.focus?.({ preventScroll: true }); }, { once: true });
+    return true;
+  };
 
   // one card: the cover picture with the project's name under it
   function tile(project, ctx, i) {

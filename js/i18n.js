@@ -121,6 +121,29 @@
     'Yes. I’ve heard that one.': 'Iya. Sudah sering dengar yang itu.',
     'Add a service first.': 'Tambahkan layanan dulu.', 'Brief copied. Paste it into any chat.': 'Brief tersalin. Tempel di chat mana saja.', 'Copied!': 'Tersalin!'
   };
+  // the texts of the Design Deck tickets, the hero note, the detail views and the portfolio pages (added to the dictionary above)
+  Object.assign(D, {
+    'The Design Deck': 'Dek Desain', 'Feed Design': 'Desain Feed', 'Instastory Design': 'Desain Instastory', 'Web Design': 'Desain Web', 'Story Time!': 'Waktunya Cerita!',
+    'Web Chapters': 'Bab Web', 'Build Your Brief': 'Susun Brief-mu', 'Work Archive': 'Arsip Karya',
+    'Websites': 'Situs Web', 'Pixel Perfect': 'Pixel Sempurna', 'blan artboard': 'artboard Blan', 'blan finishing': 'sentuhan akhir Blan', 'blan story mode': 'mode cerita Blan',
+    'blan browser time': 'waktu browser Blan', 'blan studio': 'studio Blan',
+    // the sticky note of the hero, and what Blan says back
+    'The canvas was blank for about five minutes.': 'Kanvasnya kosong sekitar lima menit.', 'Blan, allegedly': 'Blan, katanya', 'Then I found the colour swatches.': 'Lalu aku menemukan palet warnanya.',
+    'I shuffled the deck. Now I want to open everything.': 'Aku mengocok dek-nya. Sekarang aku ingin membuka semuanya.', 'Blan, easily distracted': 'Blan, gampang teralihkan', 'Go on. Pick a ticket.': 'Ayo. Pilih satu tiket.',
+    'I said one more scroll. That was three grids ago.': 'Katanya scroll sekali lagi. Itu sudah tiga grid yang lalu.', 'Blan, still scrolling': 'Blan, masih scroll', 'Pick a grid. You’re already here.': 'Pilih satu grid. Kamu sudah di sini.',
+    'This one’s a page-turner. Literally.': 'Yang ini bikin betah membalik halaman. Secara harfiah.', 'Blan, in story mode': 'Blan, mode cerita', 'Go ahead. Flip a page.': 'Silakan. Balik satu halaman.',
+    // the detail views
+    'The spark': 'Percikan', 'The mess': 'Kekacauan', 'The magic': 'Keajaiban', 'Tools': 'Alat', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
+    'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs',
+    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'Automotive & Rubber': 'Otomotif & Karet', 'Coffee and Beverage': 'Kopi dan Minuman',
+    'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
+    // the portfolio pages
+    'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',
+    'Stories Worth a Second Tap.': 'Story yang Layak Diketuk Dua Kali.', 'Explore my Instagram Story designs, from the opening frame to the final call to action.': 'Jelajahi desain Instagram Story-ku, dari frame pembuka sampai ajakan bertindak terakhir.',
+    'Not so blank anymore.': 'Sudah tidak sekosong dulu.', 'Every format, one archive. A little of everything I have been making, collected in one place.': 'Semua format, satu arsip. Sedikit dari semua yang kubuat, terkumpul di satu tempat.',
+    'Basic:': 'Dasar:', 'Standard:': 'Standar:', 'Premium:': 'Premium:', 'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Until': 'Hingga'
+  });
+  Object.assign(D, window.BLAN_I18N_ID || {});   // the names and words of the real projects (js/i18n-projects.js)
   const DAYS = { Mon: 'Sen', Tue: 'Sel', Wed: 'Rab', Thu: 'Kam', Fri: 'Jum', Sat: 'Sab', Sun: 'Min' };
   const PLACEHOLDERS = { 'Notes: size, theme, text…': 'Catatan: ukuran, tema, teks…' };
   const MONTHS = { May: 'Mei', Aug: 'Agu', Oct: 'Okt', Dec: 'Des' };
@@ -128,6 +151,10 @@
   const toId = (key) => {
     if (D[key]) return D[key];
     let m = /^(\d+) mos$/.exec(key); if (m) return `${m[1]} bln`;
+    m = /^(\d+) mo$/.exec(key); if (m) return `${m[1]} bln`;
+    m = /^(\d+) stories\.$/.exec(key); if (m) return `${m[1]} story.`;
+    m = /^(Post|Story) (\d{2})(?: · (slide|frame) (\d+) of (\d+))?$/.exec(key);
+    if (m) return `${m[1] === 'Post' ? 'Postingan' : 'Cerita'} ${m[2]}${m[3] ? ` · ${m[3]} ${m[4]} dari ${m[5]}` : ''}`;
     m = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(key); if (m && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]}`;
     m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) WIB$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} WIB`;
     return '';

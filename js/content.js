@@ -101,29 +101,11 @@ window.BLAN = {
   },
 
   worlds: {
-    /* SWIPE SOCIETY (three cards side by side; click an artwork to unfold its story). `ring` lists which projects get a card (the four of "A Few Feed Faves"; `card` is the frameless 4:5 picture each one shows) and is the order the story modal's Previous / Next follows.
-       The other fields below (cols, rows, show, colors, handle, tint) are left from the earlier deck and are not used by the cards. These four feed grids are PLACEHOLDERS made for the preview: swap each `img` for a real
-       feed design from your portfolio (portrait pictures with a 2:3 shape fit the cards best) and rewrite the words beside it. */
+    /* "A Few Feed Faves": the cards of the home page. They come from the real projects in REAL_FEEDS (below); `ring` lists which of them get a card. */
     posters: {
       label: 'A Few Feed Faves', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
-      ring: [0, 1],
-      projects: [
-        { title: 'Slow Mornings', sample: true, card: 'assets/feed/fave-slow-mornings.webp', colors: ['#c8602a', '#e8d8bf', '#3a2316'], handle: 'slow.mornings', tint: '#ffb067', cols: [[38,274],[282,518],[526,762]], rows: [[62,324],[332,594],[602,864],[872,1136]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', mood: 'warm, cosy, creamy',
-          alt: 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts',
-          spark: 'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.',
-          mess: 'Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
-          magic: 'A warm palette and one type style tie every tile together.' },
-        { title: 'Jazz After Dark', w: 1080, card: 'assets/feed/sample-jazz.webp', h: 1350, sample: true, img: 'assets/feed/sample-jazz.webp', mood: 'gold on midnight, art deco',
-          alt: 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line',
-          spark: 'Concept sample: a live-music night that has to feel like velvet before anyone hears a note.',
-          mess: 'Gold ornament everywhere made the poster loud; a clear frame and one hero shape calmed it.',
-          magic: 'Two colours and a strict border keep the headline readable on a small screen.' },
-        { title: 'Roam Far', sample: true, show: 5, colors: ['#ffd23f', '#2441e0', '#e8452c'], handle: 'roam.far', tint: '#ffd23f', cols: [[26,264],[284,520],[540,776]], rows: [[48,298],[328,580],[612,862],[900,1138]], w: 800, h: 1192, img: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-4.webp', mood: 'bright, playful, bold',
-          alt: 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps',
-          spark: 'Sample feed: a travel brand that wants you to pack tonight.',
-          mess: 'Postcards, maps and tips all shouted at once until colour blocks took turns.',
-          magic: 'Primary colours and chunky type make every tile read in half a second.' }
-      ]
+      ring: [],
+      projects: []   // the real feed projects are added here by REAL_FEEDS (below)
     },
     mags: {
       label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp',
@@ -170,8 +152,8 @@ window.BLAN = {
     sit: { w: 574, x: 89, s: 400 }
   },
 
-  /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the back are worked out
-     from `portfolio.designs` below, so nothing here is typed in by hand. */
+  /* THE DESIGN DECK (page two). The four cards and their buttons. The numbers on the tickets (design count, projects) are worked out from the
+     projects of the catalog (BLAN.catalog.projects, below), so nothing here is typed in by hand and they follow every project you add. */
   deck: [
     { tint: '#ffc414', category: 'feed', badge: 'Most Loved', from: 'Social Media', fromSub: 'blan artboard', to: 'Feed Design', toSub: 'blan finishing',
       note: 'A little creativity in every scroll.', button: 'View Details' },
@@ -182,15 +164,6 @@ window.BLAN = {
     { tint: '#ff77b7', category: 'all', badge: 'Full Set', from: 'Everything', fromSub: 'blan artboard', to: 'All Work', toSub: 'blan studio',
       note: 'A little bit of everything I’ve created.', button: 'View Details' }
   ],
-
-  /* PUBLISHED DESIGNS. Add one line per finished design and the Design Deck counts update by themselves:
-       { id: 'feed-001', category: 'feed', project: 'Project name', brand: 'Brand name' }
-     category is 'feed', 'story', 'web' or anything else (other work only counts in All Work). Leave
-     project or brand out when unknown and the deck shows N/A. Repeats are only counted once. It starts
-     empty on purpose: no figures are made up. */
-  portfolio: {
-    designs: []
-  },
 
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
@@ -274,16 +247,7 @@ window.BLAN = {
     // the three kinds of project and where each one lives
     categories: { feed: 'feed', story: 'instastory', web: 'web' },
     projects: [
-      /* ---- feed ---- */
-      { id: 'feed-slow-mornings', slug: 'slow-mornings', category: 'feed', sector: 'Coffee & culture', title: 'Slow Mornings', year: null, tools: [], sample: true,
-        description: 'A cosy coffee brand where twelve posts still feel like one voice. Photos, quotes and menu cards fought for space until a simple rhythm settled it.',
-        files: [feed('overview', 'Feed Overview', cdn('work-swipe-1'), 'assets/catalog/slow-mornings-1.webp', 800, 1192, 'Instagram feed grid for a coffee brand: latte art, coffee beans, a menu card and warm quote posts', 'Feed grid · 2:3')] },
-      { id: 'feed-jazz-after-dark', slug: 'jazz-after-dark', category: 'feed', sector: 'Music & culture', title: 'Jazz After Dark', year: null, tools: [], sample: true,
-        description: 'A live-music night that has to feel like velvet before anyone hears a note. A clear frame and one hero shape calmed the gold ornament.',
-        files: [feed('post', 'Concert Post', 'assets/feed/sample-jazz.webp', 'assets/catalog/jazz-after-dark-1.webp', 1080, 1350, 'Portrait concert poster in navy and gold art deco style: a saxophone, the headline Jazz After Dark and a date line', 'Feed post · 4:5')] },
-      { id: 'feed-roam-far', slug: 'roam-far', category: 'feed', sector: 'Travel & adventure', title: 'Roam Far', year: null, tools: [], sample: true,
-        description: 'A travel brand that wants you to pack tonight. Primary colours and chunky type make every tile read in half a second.',
-        files: [feed('overview', 'Feed Overview', cdn('work-swipe-4'), 'assets/catalog/roam-far-1.webp', 800, 1192, 'Instagram feed grid for a travel brand in blue, yellow and red with destination photos and illustrated maps', 'Feed grid · 2:3')] },
+      /* ---- feed: the real projects are added by REAL_FEEDS (below) ---- */
 
       /* ---- instastory ---- */
       { id: 'story-velo-motors', slug: 'velo-motors', category: 'story', title: 'Velo Motors', year: null, tools: [], sample: true,
@@ -582,8 +546,75 @@ window.BLAN = {
       description: '', cover: front.id, notes: [['The spark', r.spark], ['The mess', r.mess], ['The magic', r.magic]], files });
     // the home page's "A Few Feed Faves": a card with the cover, in front of the others
     const world = BLAN.worlds.posters;
-    world.projects.push({ title: r.title, sector: r.sector, card: r.folder + r.cover, img: r.folder + r.cover, w: 1080, h: 1350 });
+    world.projects.push({ id: `feed-${r.slug}`, title: r.title, sector: r.sector, card: r.folder + r.cover, img: r.folder + r.cover, w: 1080, h: 1350 });
     if (r.showcase) world.ring = [world.projects.length - 1, ...(world.ring || [])].filter((v, i, all) => all.indexOf(v) === i).slice(0, 4);
+  });
+  /* ================= REAL INSTAGRAM STORY PROJECTS: add yours here =================
+     The same idea as the feeds above, for the "Story Time!" book on the home page and the Instastory Design page. One entry per project; put its pictures
+     (9:16) in assets/projects/<folder>/ and list the file names: they are put in order by the number in each name (IGS 01, Igs 02, igs 03 ... IGS 10).
+     A story sequence (one campaign told over several frames) is several files with the same story number and a frame number: "IGS 03 - 1", "IGS 03 - 2".
+       cover      one story that fronts the project (the cover of the book and of the folder): name one of the posts and it stays in its place in the gallery
+                  (shown once), or name another file and it opens the detail view in front of the posts
+       details    optional, by file name: { headline, spark, mess, magic } for one story; color, ink, accent: the colours of the book
+       sector, title, tools, spark, mess, magic, remarks: as for the feeds. A part left empty is not shown at all.
+     To add another project, copy the whole { ... } entry, put a comma after it and change every field. */
+  const REAL_STORIES = [
+    { slug: 'kedai-rakyat-stories', title: 'Kedai Rakyat Sumber Berkat', sector: 'Food and Beverage',
+      folder: 'assets/projects/kedai-rakyat-stories/', cover: 'IGS 01.webp',
+      posts: ['IGS 03.webp', 'IGS 01.webp', 'IGS 04.webp', 'IGS 02.webp'],
+      color: '#0b5d33', ink: '#ffffff', accent: '#f58220',
+      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
+      spark: 'Placeholder: write the brief or goal of this project here.',
+      mess: 'Placeholder: write the design challenge and how it was handled here.',
+      magic: '',
+      tools: [],
+      remarks: '',
+      details: {
+        'IGS 01.webp': {
+          headline: 'Pasmaran – Coffee for Two',
+          description: 'I wanted to make sharing coffee feel special without making it expensive. Playful heart doodles, a retro grid background, and warm earth tones create a nostalgic mood, while prominent product photography and bold pricing keep the promotional message clear and easy to understand.',
+          tools: ['Adobe Photoshop'] },
+        'IGS 02.webp': {
+          headline: 'Lunar New Year – Together in Harmony',
+          description: 'I wanted to celebrate Lunar New Year through a message of unity and togetherness. Traditional red and gold tones, decorative lanterns, and a subtle Fire Horse silhouette create a festive atmosphere, while the balanced composition gives the heartfelt greeting room to stand out.',
+          tools: ['Adobe Photoshop'] },
+        'IGS 03.webp': {
+          headline: 'Ramadan Special – Naresteh',
+          description: 'I designed this story to present an affordable Ramadan meal in a warm and inviting way. Subtle geometric patterns and hanging lanterns set the seasonal mood, while generous product imagery and a highlighted price make the offer easy to grasp at a glance.',
+          tools: ['Adobe Photoshop'] },
+        'IGS 04.webp': {
+          headline: 'Eid al-Fitr – A Time for Togetherness',
+          description: 'I wanted to express the warmth of Eid while staying true to the brand’s identity. Bold typography, mosque architecture, and the signature green and orange palette bring a contemporary touch to a traditional celebration, creating a greeting that feels personal and familiar.',
+          tools: ['Adobe Photoshop'] } } }
+  ];
+  REAL_STORIES.slice().reverse().forEach((r) => {
+    const at = (name) => encodeURI(r.folder + name);
+    const words = { post: 'Story', slide: 'frame' };
+    const list = window.BlanFeedFiles ? BlanFeedFiles.order(r.posts, words) : r.posts.map((name, index) => ({ name, label: name, index }));
+    const posts = list.map((f) => ({ id: `story-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: 720, width: 1125, height: 2000,
+      alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? 'Instagram Story · sequence' : 'Instagram Story · 9:16', file: f.name }));
+    // a story with words of its own (r.details, by file name): its name, and either one bodycopy (`description`) or spark / mess / magic; `tools` and `remarks` too
+    Object.entries(r.details || {}).forEach(([name, d]) => {
+      const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase());
+      if (!f) return;
+      Object.assign(f, { headline: d.headline, notes: d.description ? [] : [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]] });
+      if (d.description) f.description = d.description;
+      if (d.tools) f.tools = d.tools;
+      if (d.remarks) f.remarks = d.remarks;
+    });
+    const same = posts.find((f) => f.file.toLowerCase() === r.cover.toLowerCase());
+    let front = same;
+    const files = posts.slice();
+    if (!same) { front = { id: 'cover', title: 'Cover', asset: at(r.cover), thumb: at(r.cover), tw: 720, width: 1125, height: 2000, alt: `${r.title}, the cover`, format: 'Cover · 9:16', file: r.cover }; files.unshift(front); }
+    const project = { id: `story-${r.slug}`, slug: r.slug, category: 'story', real: true, sector: r.sector, title: r.title, year: null, tools: r.tools || [], remarks: r.remarks,
+      description: '', cover: front.id, notes: [['The spark', r.spark], ['The mess', r.mess], ['The magic', r.magic]], files };
+    // the real projects come first among the stories
+    const at0 = BLAN.catalog.projects.findIndex((p) => p.category === 'story');
+    BLAN.catalog.projects.splice(at0 < 0 ? BLAN.catalog.projects.length : at0, 0, project);
+    // the "Story Time!" book: its cover is the cover picture itself; the other stories follow (the cover is not shown twice)
+    const picture = (f) => ({ img: f.asset, asset: f.asset, alt: f.alt });
+    BLAN.worlds.mags.collections.unshift({ id: project.id, real: true, brand: r.title, project: '', industry: r.sector, color: r.color, ink: r.ink, accent: r.accent,
+      cover: picture(front), stories: files.filter((f) => f !== front).map(picture) });
   });
   // The stories behind the feeds are written once, in BLAN.worlds.posters ("A Few Feed Faves"): the file pages read them from there.
   const told = BLAN.worlds.posters.projects;
@@ -598,6 +629,7 @@ window.BLAN = {
   });
   // the industry of a story brand is written once, in the Story Time book
   BLAN.catalog.projects.filter((p) => p.category === 'story').forEach((p) => {
+    if (p.real) return;
     const book = BLAN.worlds.mags.collections.find((b) => b.brand === p.title);
     if (book && book.industry && !p.sector) p.sector = book.industry;
   });

@@ -11,3 +11,13 @@ Satu proyek = satu folder gambar + satu entry di `js/content.js` (blok `REAL_FEE
 5. Jalankan `node build.mjs`, lalu cek di `http://localhost:4173` (`node tools/serve.mjs`).
 
 Entry `fresli-juice` memakai 12 gambar uji dan teks placeholder; ganti dengan yang asli. Aturan penamaan diuji oleh `tests/feed-files.test.mjs` (`node --test tests/feed-files.test.mjs`).
+
+# Memasukkan proyek Instagram Story asli
+
+Sama dengan Feed Design, tetapi untuk gambar 9:16 dan blok `REAL_STORIES` di `js/content.js` (tepat di bawah `REAL_FEEDS`). Hasilnya muncul di buku "Story Time!" di beranda (satu tab per proyek, sampulnya gambar cover 9:16 sampai ke tepi halaman) dan di halaman Instastory Design. Klik sampul atau halaman story membuka View Detail yang sama dengan Feed Design.
+
+1. Taruh gambar di `assets/projects/<nama-proyek>/`: satu gambar per story, dengan angka di nama file (`IGS 01.webp`, `Igs 02.webp`, `igs 03.webp`, … `IGS 10.webp`).
+2. Story Sequence (satu kampanye berurutan): beberapa file dengan nomor story yang sama dan nomor frame sesudahnya, misalnya `IGS 03 - 1.webp`, `IGS 03 - 2.webp`; label di View Detail menjadi "Story 03 · frame 1 of 2".
+3. Salin entry `kedai-rakyat-stories` di `REAL_STORIES`, beri koma, lalu isi `slug` (harus unik, jangan sama dengan slug proyek Feed), `title`, `sector`, `folder`, `cover`, `posts`, `spark`, `mess`, `tools`, serta `color`, `ink`, `accent` (warna buku). `cover` boleh salah satu story (tampil sekali, tetap di urutannya) atau file terpisah. `magic`, `remarks`, dan `tools` boleh kosong: bagian kosong tidak tampil.
+4. Teks khusus satu story: `details: { 'IGS 02.webp': { headline, spark, mess, magic } }`.
+5. Jalankan `node build.mjs`, lalu cek di `http://localhost:4173`.

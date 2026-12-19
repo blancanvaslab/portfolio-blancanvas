@@ -1,6 +1,5 @@
 /* A FEW FEED FAVES (the "A Few Feed Faves" section): two columns of Instagram grids that drift in opposite directions beside a big headline.
-   - The feeds are 4:5 pictures that fill their cards to the edge (assets/feed/fave-*.webp are the original grids with their outer frame cut away,
-     whole tiles and their text kept). The left column rises, the right one falls, each on a loop that never jumps: the list is repeated until it is
+   - The feeds are the covers (4:5 pictures) of the real projects in REAL_FEEDS (js/content.js); they fill their cards to the edge. The left column rises, the right one falls, each on a loop that never jumps: the list is repeated until it is
      taller than the window, and the loop moves by exactly the height of one copy. Only the first copy can take the keyboard focus; the copies are
      hidden from assistive technology. A card opens the project's detail view (the one of the portfolio pages).
    - The drift waits while a card is hovered or focused and while the section is off screen. Reduced motion shows the first copy of each list, still.
@@ -125,12 +124,5 @@
   // the story dialog below used to pause an autoplay; this section has none, but the dialog keeps the two hooks
   /* ---------- a card opens the project's detail view ----------
      The same view as on the portfolio pages (js/catalog.js, B.openProject): the cover first, then every post in order, with the project's notes beside it. */
-  function openStory(pi) {
-    const html = document.documentElement;
-    const opener = document.activeElement;
-    if (!B.openProject || !B.openProject(W.projects[pi].title)) return;
-    html.classList.add('ss-lock');
-    const box = document.querySelector('body > dialog.fsc[open]');
-    box?.addEventListener('close', () => { html.classList.remove('ss-lock'); opener?.focus?.({ preventScroll: true }); }, { once: true });
-  }
+  function openStory(pi) { B.openProject?.(W.projects[pi].id || W.projects[pi].title); }
 })();

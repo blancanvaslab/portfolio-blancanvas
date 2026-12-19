@@ -18,3 +18,8 @@ test('the slides of a carousel stay together, in slide order', () => {
 test('a name without a number goes last', () => {
   assert.deepEqual(names(order(['bonus.jpg', 'Feed 02.jpg', 'FEED 01.jpg'])), ['FEED 01.jpg', 'Feed 02.jpg', 'bonus.jpg']);
 });
+test('an Instagram Story set uses its own words and any prefix', () => {
+  const got = order(['IGS 03 - 2.webp', 'igs 03 - 1.webp', 'IGS 10.webp', 'Igs 02.webp'], { post: 'Story', slide: 'frame' });
+  assert.deepEqual(names(got), ['Igs 02.webp', 'igs 03 - 1.webp', 'IGS 03 - 2.webp', 'IGS 10.webp']);
+  assert.deepEqual(got.map((f) => f.label), ['Story 02', 'Story 03 · frame 1 of 2', 'Story 03 · frame 2 of 2', 'Story 10']);
+});
