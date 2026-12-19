@@ -12,22 +12,19 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml',
   '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.otf': 'font/otf' };
 
-// admin: the local stand-in for the functions in api/ (secrets from .env.local, data in .admin-data/)
+// the local stand-in for the functions in api/ (storage settings from .env.local, saved projects in .admin-data/)
 process.chdir(root);
 try {
   for (const line of readFileSync(join(root, '.env.local'), 'utf8').split('\n')) {
     const m = line.match(/^((?:ADMIN|BLOB)_\w+)=(.*)$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
-} catch { /* not set up: the admin says so, the site works as usual */ }
+} catch { /* not set up: the site works as usual from js/content.js */ }
 const api = async (name, req, res) => (await import(`../api/${name}.mjs`)).default(req, res);
 
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    // admin
-    if (/^\/Adminnya-Blancanvas\/?$/.test(path)) { req.url = '/api/admin?r=page'; return await api('admin', req, res); }
-    if (path === '/api/admin') return await api('admin', req, res);
     if (path === '/api/content') return await api('content', req, res);
     const upload = path.match(/^\/admin-uploads\/([\w-]+\.(webp|png|jpg))$/);
     if (upload) {

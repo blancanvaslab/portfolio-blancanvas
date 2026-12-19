@@ -78,8 +78,8 @@ html.ss-lock { overflow: hidden; }
 
 /* ================= INSIDE THE FEED (the project story for this section) =================
    A warm-cream presentation: a compact header, the artwork on a faint artboard grid with print registration marks, an editorial column of notes,
-   and a project footer. It is its own dialog (#fsStory), so nothing here touches the shared project modal used by other sections. */
-.fs { --fs-h: min(92svh, 880px); --fs-cream: #fff3df; width: min(1180px, 94vw); max-width: none; height: var(--fs-h); max-height: none; padding: 0; border: 3px solid var(--ink); border-radius: 22px; background: var(--fs-cream); color: var(--ink);
+   and a project footer. It is built by js/catalog.js (detail view of a project) and nothing here touches the shared project modal used by other sections. */
+.fs { --fs-h: min(92svh, 880px); --fs-cream: #fff; --cobalt: #17161a; --sun: #ececec; width: min(1180px, 94vw); max-width: none; height: var(--fs-h); max-height: none; padding: 0; border: 3px solid var(--ink); border-radius: 22px; background: var(--fs-cream); color: var(--ink);
   box-shadow: 10px 12px 0 rgb(0 0 0 / .85); overflow: hidden; overscroll-behavior: contain; }
 .fs[open] { display: block; animation: fs-in .38s var(--ease, cubic-bezier(.16, 1, .3, 1)); }
 .fs::backdrop { background: rgb(21 19 26 / .7); }
@@ -94,13 +94,14 @@ html.ss-lock { overflow: hidden; }
 .fs-count { font: 700 .8rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--cobalt); padding-left: 1rem; border-left: 1.5px solid rgb(21 19 26 / .3); }
 .fs-close { margin-left: auto; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: 0 1rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--paper); font: 700 .85rem/1 var(--sans); cursor: pointer; }
 .fs-close:hover { background: var(--sun); color: var(--ink); }
+.fs-close i { font-style: normal; }   /* the X is an <i>: upright, not italic */
 .fs button:focus-visible, .fs .fs-stage:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
 
-.fs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; position: relative; }
-.fs-story { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); min-height: 100%; }
+.fs-body { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }   /* nothing here scrolls but the notes: the artwork, its frame and "View larger" stay put */
+.fs-story { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
 
 /* the artwork on a faint artboard grid */
-.fs-art { margin: 0; position: relative; display: grid; place-items: center; align-content: center; gap: .9rem; padding: 2rem 2rem 1.4rem; border-right: 1.5px solid rgb(21 19 26 / .85);
+.fs-art { margin: 0; min-height: 0; overflow: hidden; position: relative; display: grid; place-items: center; align-content: center; gap: .9rem; padding: 2rem 2rem 1.4rem; border-right: 1.5px solid rgb(21 19 26 / .85);
   background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; background-position: 0 0; }
 .fs-proof { position: relative; margin: 14px; line-height: 0; }
 .fs-proof img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(var(--fs-h) - 235px); box-shadow: 0 14px 28px -16px rgb(0 0 0 / .5); }
@@ -113,15 +114,17 @@ html.ss-lock { overflow: hidden; }
 .fs-larger:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* the editorial column */
-.fs-notes { padding: 2rem 2.2rem 1.6rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.fs-notes { padding: 2rem 2.2rem 1.6rem; display: flex; flex-direction: column; gap: .5rem; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }   /* the only part that scrolls, and only when its words do not fit */
+.fs-notes > * { flex: none; }
 .fs-kind { margin: 0; font: 800 .7rem/1.2 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: rgb(21 19 26 / .62); }
 .fs-title { margin: 0 0 .5rem; font: 700 clamp(1.9rem, 3.1vw, 2.9rem)/1 var(--sans); font-stretch: 100%; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
 .fs-entries { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid rgb(21 19 26 / .85); }
 .fs-entries li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .1rem .5rem; padding: .85rem 0; border-bottom: 1px solid rgb(21 19 26 / .25); }
 .fs-entries b { grid-row: 1 / span 2; font: 800 .8rem/1.5 var(--sans); font-variant-numeric: tabular-nums; color: var(--cobalt); }
 .fs-entries h3 { margin: 0; font: normal 600 1.15rem/1.25 "Inter", "Segoe UI", system-ui, sans-serif; }   /* the the same family and weight as "Let’s bring it to life" in the contact section (its --ui stack is scoped to .contact, so it is repeated here) */
-.fs-entries p { margin: 0; font: 500 .95rem/1.5 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
-.fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 500 1rem/1.55 var(--sans); }
+/* the words of every detail view are set like the text of the Story Time book pages: Bricolage Grotesque, regular, .8rem on 1.45 */
+.fs-entries p { margin: 0; font: 400 .8rem/1.45 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
+.fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 400 .8rem/1.45 var(--sans); }
 .fs-entries li.fs-plain { grid-template-columns: minmax(0, 1fr); }
 .fs-entries li.fs-plain h3, .fs-entries li.fs-plain p, .fs-entries li.fs-plain ul { grid-column: 1; }
 .fs-tools { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 0; padding: 0; }
@@ -158,9 +161,9 @@ html.ss-lock { overflow: hidden; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .fs { --fs-h: 94dvh; width: 94vw; border-radius: 18px; box-shadow: 6px 8px 0 rgb(0 0 0 / .85); }
   .fs-head { padding-left: 1rem; }
-  .fs-story { grid-template-columns: 1fr; }
+  .fs-story { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .fs-art { padding: 1.4rem 1.4rem 1rem; border-right: 0; border-bottom: 1.5px solid rgb(21 19 26 / .85); }
-  .fs-proof img { max-height: none; }
+  .fs-proof img { max-height: 34dvh; }   /* the artwork keeps its place above; the notes below take the rest and scroll */
   .fs-notes { padding: 1.4rem 1.2rem 1.6rem; }
   .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
   .fs-dots { display: none; }
@@ -170,3 +173,7 @@ html.ss-lock { overflow: hidden; }
   .fs[open], .fs[open] .fs-art, .fs[open] .fs-notes { animation: none; }
   .fs-dots button { transition: none; }
 }
+
+/* every detail view (home feed story, story preview, the popups of the portfolio pages) is white and black, like the portfolio pages */
+.fs .fs-stamp { border-color: rgb(21 19 26 / .85); color: #17161a; }
+.fs .fs-nav:hover { background: #ececec; }

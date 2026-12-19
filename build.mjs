@@ -13,7 +13,7 @@ const localMedia = new Set([
   ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((name) => `assets/loader/${name}.webp`),
   'assets/loader/runner.png',
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
-  ...['cuthief', 'pigogo', 'slownobi'].map((name) => `assets/chapters/${name}.webp`),
+  ...['cuthief', 'pigogo', 'slownobi', 'chickenrekt'].map((name) => `assets/chapters/${name}.webp`),
   // "A Few Feed Faves": two temporary concept samples (1080 x 1350 and 1080 x 1080), replace with real work in js/content.js
   'assets/feed/sample-jazz.webp', 'assets/feed/sample-bakery.webp',
   // "A Few Feed Faves": the frameless 4:5 cards cut from the original feed grids
@@ -23,8 +23,8 @@ const localMedia = new Set([
   // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
   ...['blan-380', 'blan-560', 'blan-680', 'blink-380', 'blink-560', 'blink-680', 'invite-418', 'invite-616', 'invite-747', 'door-640'].map((name) => `assets/hero/${name}.webp`),
 ]);
-// the catalog's thumbnails and crops (assets/catalog/) are small local copies; every file in that folder is public
-const isLocal = (reference) => localMedia.has(reference) || reference.startsWith('assets/catalog/');
+// the catalog's thumbnails and crops (assets/catalog/) are small local copies, and the real projects' pictures live in assets/projects/<folder>/; every file in those folders is public
+const isLocal = (reference) => localMedia.has(reference) || reference.startsWith('assets/catalog/') || reference.startsWith('assets/projects/');
 function checkMedia(source, filename) {
   for (const [, reference] of source.matchAll(localMediaReference)) {
     if (!isLocal(reference)) throw new Error(`Unexpected local media in ${filename}: ${reference}. Use the public URL from media-manifest.json.`);

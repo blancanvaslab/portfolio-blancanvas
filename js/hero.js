@@ -189,12 +189,12 @@
     blip(440 + (mood % 4) * 90, 0.12);
   });
 
-  /* ---------- the sticky note: things every designer has heard ---------- */
+  /* ---------- the sticky note: Blan's own notes, one for each part of the site (the first one is in index.html) ---------- */
   const NOTES = [
-    ['Can you make the logo bigger?', 'every client, ever', 'Yes. I’ve heard that one.'],
-    ['Make it pop!', 'also every client', 'Pop. Got it. Totally clear.'],
-    ['Love it. Just one tiny change…', 'famous last words', 'Tiny. Sure. Of course.'],
-    ['I’ll know it when I see it.', 'a client, Friday, 5pm', 'Deep breaths, Blan.']
+    ['The canvas was blank for about five minutes.', 'Blan, allegedly', 'Then I found the colour swatches.'],
+    ['I shuffled the deck. Now I want to open everything.', 'Blan, easily distracted', 'Go on. Pick a ticket.'],
+    ['I said one more scroll. That was three grids ago.', 'Blan, still scrolling', 'Pick a grid. You’re already here.'],
+    ['This one’s a page-turner. Literally.', 'Blan, in story mode', 'Go ahead. Flip a page.']
   ];
   let note = 0;
   $('#heroNote').addEventListener('click', (e) => {

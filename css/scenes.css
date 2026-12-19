@@ -177,5 +177,5 @@
 
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .fs.sv .fs-story { grid-template-columns: 1fr; }
-  .fs.sv .fs-proof img { max-height: 62dvh; }
+  .fs.sv .fs-proof img { max-height: 34dvh; }
 }
