@@ -35,18 +35,21 @@
     node.addEventListener('pointercancel', up);
   }
 
-  /* ---- The Design Deck: its numbers come straight from BLAN.portfolio.designs, never typed in ---- */
-  const tidy = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
-  // Every published design counted once, however many times it is listed.
+  /* ---- The Design Deck: its numbers are worked out from the projects of the portfolio pages (BLAN.catalog.projects), never typed in ----
+     A design is one picture of a project: every post of a feed, every story of a set (a cover that is only added in front of the posts is not a design of
+     its own), and one per website. So the numbers follow whatever is in js/content.js (or saved in the project storage) by themselves. */
   const published = () => {
-    const seen = new Map();
-    for (const d of BLAN.portfolio?.designs || []) {
-      if (!d || typeof d !== 'object') continue;
-      const category = tidy(d.category);
-      const key = d.id != null && tidy(d.id) ? `id:${tidy(d.id)}` : `${category}|${tidy(d.project)}|${tidy(d.title)}|${tidy(d.img)}`;
-      if (key.replace(/[|:]/g, '') && !seen.has(key)) seen.set(key, { category, project: tidy(d.project), brand: tidy(d.brand) });
+    const out = [];
+    for (const p of BLAN.catalog?.projects || []) {
+      const files = (p.category === 'web' ? p.files.slice(0, 1) : p.files.filter((f) => f.id !== 'cover'));
+      const seen = new Set();
+      for (const f of files) {
+        if (!f || seen.has(f.asset)) continue;
+        seen.add(f.asset);
+        out.push({ category: p.category, project: p.id || p.title, brand: '' });
+      }
     }
-    return [...seen.values()];
+    return out;
   };
   const measure = (designs, field) => {
     const names = new Set(designs.map((d) => d[field]).filter(Boolean));
@@ -144,6 +147,13 @@
 
     /* ---- the pages ---- */
     const coverPage = (col) => {
+      // a real project: its cover picture is the cover of the book, edge to edge
+      if (col.real) {
+        const z = el('button', { type: 'button', class: 'page-zoom', 'aria-label': `View the cover of ${col.brand} larger` });
+        z.innerHTML = svg;
+        z.addEventListener('click', (e) => { e.stopPropagation(); openCover(); });
+        return el('div', { class: 'page page-story' }, el('img', { src: col.cover.img, alt: col.cover.alt || `${col.brand}, the cover`, draggable: false }), z);
+      }
       const n = col.stories.length;
       return el('div', { class: 'page page-cover' },
         el('p', { class: 'cv-ind', text: col.industry || 'Stories' }),
@@ -166,8 +176,8 @@
     const insidePage = (col) => el('div', { class: 'spread-text' },
       el('p', { class: 'hand', text: 'story time with' }),
       el('h3', { class: 'brand-h', text: col.brand }),
-      el('p', { text: `${col.project} · ${col.industry}` }),
-      el('p', { text: col.sample ? 'Sample stories, made as placeholders. Not real client work.' : `${col.stories.length} stories.` }));
+      ...(col.project ? [el('p', { text: `${col.project} · ${col.industry}` })] : (col.industry ? [el('p', { text: col.industry })] : [])),
+      el('p', { text: col.sample ? 'Sample stories, made as placeholders. Not real client work.' : `${col.stories.length + (col.real ? 1 : 0)} stories.` }));
 
     function buildPages() {
       const list = [{ k: 'cover' }, ...c.stories.map((_, i) => ({ k: 'story', i }))];
@@ -268,6 +278,7 @@
         const pg = pages[turned];
         const mid = x > r.width * 0.2 && x < r.width * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
         if (pg && pg.k === 'story' && mid) return openStory(pg.i);
+        if (pg && pg.k === 'cover' && c.real && mid) return openCover();
         if (turned === leaves.length) return go(-leaves.length);
         return go(x < r.width * 0.2 ? -1 : 1);
       }
@@ -276,13 +287,17 @@
       const px = right ? x - r.width / 2 : x, pw = r.width / 2;
       const mid = px > pw * 0.2 && px < pw * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
       if (pg && pg.k === 'story' && mid) return openStory(pg.i);
+      if (pg && pg.k === 'cover' && c.real && mid) return openCover();
       go(right ? 1 : -1);
     });
     single.addEventListener('change', () => mount(keepIndex()));
 
     /* ---- the big story ---- */
     let sv = 0;
+    // a real project opens the same detail view as the Feed Design projects (the notes beside the picture, every story in order)
+    const openCover = () => B.openProject?.(c.id, c.cover.asset);
     function openStory(i) {
+      if (c.real && B.openProject) return B.openProject(c.id, c.stories[i].asset);
       const N = c.stories.length;
       sv = (i + N) % N;
       const s = c.stories[sv];

@@ -63,6 +63,7 @@
 /* the stub: two numbers and the button */
 .tk-stub { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.5rem; border-top: 2px dashed rgb(23 19 26 / .3); }
 .tk-stub dl { display: flex; gap: 1.8rem; margin: 0; }
+.tk-stub dl > div { text-align: center; }   /* the label and its number are centred on each other */
 .tk-stub dt { font: 500 .85rem/1.2 var(--sans); opacity: .55; }
 .tk-stub dd { margin: .2rem 0 0; font: 800 1.7rem/1 var(--sans); font-variant-numeric: tabular-nums; }
 .tk-btn { flex: none; padding: .85rem 1.5rem; border: 0; border-radius: 12px; background: var(--ink); color: #fffaf0; font: 700 1rem/1 var(--sans); box-shadow: 0 4px 0 rgb(0 0 0 / .28); transition: translate .2s var(--spring), box-shadow .2s; }
