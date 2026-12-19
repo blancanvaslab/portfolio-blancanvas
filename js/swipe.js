@@ -1,6 +1,10 @@
-/* NICE TO FEED YOU.: hero white-box feed showcase with 5 feed designs, a 3-up sliding carousel (active center card with blue checkmark),
-   a fixed "Feed Design" badge, simple "See more ›" details button, and a 5-dot slide bar underneath.
-   Clicking "See more ›" (or the active center card) opens the #fsStory ("Inside the feed") dialog. */
+/* A FEW FEED FAVES (the "A Few Feed Faves" section): two columns of Instagram grids that drift in opposite directions beside a big headline.
+   - The feeds are 4:5 pictures that fill their cards to the edge (assets/feed/fave-*.webp are the original grids with their outer frame cut away,
+     whole tiles and their text kept). The left column rises, the right one falls, each on a loop that never jumps: the list is repeated until it is
+     taller than the window, and the loop moves by exactly the height of one copy. Only the first copy can take the keyboard focus; the copies are
+     hidden from assistive technology. A card opens the "Inside the feed" dialog (#fsStory, below) for its project.
+   - The drift waits while a card is hovered or focused and while the section is off screen. Reduced motion shows the first copy of each list, still.
+   - The headline uses the letters of "Hello, Creativity!" (same face, same hop, grab and spring, same drop-in the first time it is seen), on three lines. */
 (() => {
   const B = window.Blancanvas;
   const row = document.getElementById('ssRow');
@@ -9,173 +13,118 @@
   const { el, calm, clamp } = B;
   const W = BLAN.worlds.posters;
   const ring = W.ring || W.projects.map((_, i) => i);
-  const picks = ring.filter((i, k) => W.projects[i] && ring.indexOf(i) === k).slice(0, 5);
+  const picks = ring.filter((i, k) => W.projects[i] && ring.indexOf(i) === k).slice(0, 4);
   const N = picks.length;
   if (!N) return;
+  const pad = (n) => String(n).padStart(2, '0');
+  const fine = matchMedia('(pointer: fine) and (hover: hover)');
 
-  let active = 0;
-
-  /* ---------- header inside the white hero box ---------- */
-  const thumbImg = el('img', { src: '', alt: '', decoding: 'async', draggable: false });
-  const thumb = el('div', { class: 'ss-thumb' }, thumbImg);
-  const headTitle = el('h3', { class: 'ss-head-title' });
-
-  const pinSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  pinSvg.setAttribute('viewBox', '0 0 16 16');
-  pinSvg.setAttribute('aria-hidden', 'true');
-  pinSvg.setAttribute('class', 'ss-pin');
-  const pinPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  pinPath.setAttribute('d', 'M14.2 1.8 1.5 6.9l5.3 2.1 2.1 5.3 5.3-12.5Z');
-  pinPath.setAttribute('fill', 'currentColor');
-  pinSvg.append(pinPath);
-
-  const headFixed = el('p', { class: 'ss-head-fixed' }, pinSvg, el('span', { text: 'Feed Design' }));
-  const headBtn = el('button', { type: 'button', class: 'ss-head-btn' },
-    el('span', { text: 'See more' }),
-    el('span', { class: 'ss-chev', 'aria-hidden': 'true', text: '›' }));
-  const headMeta = el('div', { class: 'ss-head-meta' }, headTitle, headFixed, headBtn);
-
-  const closeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  closeSvg.setAttribute('viewBox', '0 0 16 16');
-  closeSvg.setAttribute('aria-hidden', 'true');
-  const closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  closePath.setAttribute('d', 'M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5');
-  closePath.setAttribute('stroke', 'currentColor');
-  closePath.setAttribute('stroke-width', '2.1');
-  closePath.setAttribute('stroke-linecap', 'round');
-  closeSvg.append(closePath);
-  const headReset = el('button', { type: 'button', class: 'ss-head-close', 'aria-label': 'Back to first design' }, closeSvg);
-
-  const sheetHead = el('div', { class: 'ss-sheet-head' }, thumb, headMeta, headReset);
-
-  /* ---------- 5-project sliding stage inside the white box ---------- */
-  const checkSvg = () => {
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.setAttribute('viewBox', '0 0 16 16');
-    s.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    p.setAttribute('d', 'M3.5 8.3 6.6 11.3 12.7 4.8');
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', 'currentColor');
-    p.setAttribute('stroke-width', '2.2');
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('stroke-linejoin', 'round');
-    s.append(p);
-    return s;
-  };
-
-  const slides = picks.map((pi, i) => {
-    const p = W.projects[pi];
-    const img = el('img', { src: p.img, alt: p.alt || p.title, loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', draggable: false });
-    const badge = el('span', { class: 'ss-check', 'aria-hidden': 'true' }, checkSvg());
-    const btn = el('button', { type: 'button', class: 'ss-slide-btn', 'aria-label': `${p.title}, Feed Design (${i + 1} of ${N})` }, img, badge);
-    const slide = el('div', { class: 'ss-slide', 'data-index': String(i) }, btn);
-    btn.addEventListener('click', () => {
-      if (i === active) openStory(pi, btn);
-      else select(i);
-    });
-    return slide;
+  /* ---------- the two columns ---------- */
+  const originals = [];                                                    // one button per project: the only ones in the focus order
+  function card(pi, i, clone) {
+    const p = W.projects[pi], sector = p.sector || 'Feed Design';
+    const src = p.card || p.img;
+    const img = el('img', { class: 'ff-img', src, alt: '', loading: i < 2 && !clone ? 'eager' : 'lazy', decoding: 'async', draggable: false, width: 1080, height: 1350 });
+    const btn = el('button', { type: 'button', class: 'ff-btn', 'aria-label': `${p.title}, ${sector} (${i + 1} of ${N}). Open the story` },
+      img,
+      el('span', { class: 'ff-chip', 'aria-hidden': 'true', text: p.title }),
+      el('span', { class: 'ff-go', 'aria-hidden': 'true', text: '↗' }));
+    if (clone) { btn.tabIndex = -1; btn.setAttribute('aria-hidden', 'true'); } else originals[i] = btn;
+    btn.addEventListener('click', () => openStory(pi, originals[i] || btn));
+    return el('li', { class: clone ? 'ff-card ff-clone' : 'ff-card' }, btn);
+  }
+  const cols = [0, 1].map((c) => {
+    const mine = picks.map((pi, i) => ({ pi, i })).filter((x) => x.i % 2 === c);
+    const track = el('ul', { class: 'ff-track', 'aria-label': c ? 'Feed designs, second column' : 'Feed designs, first column' });
+    const first = mine.map((x) => card(x.pi, x.i, false));
+    track.append(...first);
+    return { mine, track, first, box: el('div', { class: `ff-col ${c ? 'ff-col-down' : 'ff-col-up'}` }, track) };
   });
+  row.classList.add('ff-cols');
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', 'Feed designs');
+  row.replaceChildren(...cols.map((c) => c.box));
 
-  const viewport = el('div', { class: 'ss-viewport', tabindex: '0', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Feed design showcase' }, ...slides);
-  const sheet = el('div', { class: 'ss-sheet' }, sheetHead, viewport);
-
-  /* ---------- dot-dot slide bar below the white box ---------- */
-  const dotBtns = picks.map((pi, i) => {
-    const p = W.projects[pi];
-    const b = el('button', { type: 'button', class: 'ss-dot', 'aria-label': `Show ${p.title} (${i + 1} of ${N})` });
-    b.addEventListener('click', () => select(i));
-    return b;
-  });
-  const dotsNav = el('nav', { class: 'ss-dots', 'aria-label': 'Feed design slides' }, ...dotBtns);
-
-  row.replaceChildren(sheet, dotsNav);
-
-  function render() {
-    const pi = picks[active];
-    const p = W.projects[pi];
-    thumbImg.src = p.img;
-    thumbImg.alt = p.alt || p.title;
-    headTitle.textContent = p.title;
-
-    slides.forEach((slide, i) => {
-      const rel = ((i - active + N + 2) % N) - 2; // -2, -1, 0, +1, +2
-      const prevRel = Number(slide.dataset.rel);
-      const wrapped = !Number.isNaN(prevRel) && Math.abs(rel - prevRel) > 2;
-      if (wrapped && !calm.matches) {
-        slide.classList.add('no-anim', 'is-wrapping');
-        slide.dataset.rel = String(rel);
-        void slide.offsetWidth;
-        requestAnimationFrame(() => {
-          slide.classList.remove('no-anim', 'is-wrapping');
-        });
-      } else {
-        slide.dataset.rel = String(rel);
-      }
-      const isActive = rel === 0;
-      slide.classList.toggle('is-active', isActive);
-      const btn = slide.firstElementChild;
-      btn.setAttribute('aria-pressed', String(isActive));
-    });
-
-    dotBtns.forEach((b, i) => {
-      const on = i === active;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-current', on ? 'true' : 'false');
+  // repeat each column's list until it is taller than the window, and measure the height of one copy: the loop moves by exactly that
+  function loops() {
+    const h = row.clientHeight || innerHeight;
+    cols.forEach((c) => {
+      c.track.replaceChildren(...c.first);
+      const one = c.first[0].offsetHeight ? c.track.offsetHeight : 0;
+      const gap = parseFloat(getComputedStyle(c.track).rowGap) || 0;
+      const set = one + gap;
+      if (!set) return;
+      const copies = Math.max(2, Math.ceil(h / set) + 1);
+      for (let k = 1; k < copies; k++) c.track.append(...c.mine.map((x) => card(x.pi, x.i, true)));
+      c.box.style.setProperty('--set', `${set.toFixed(2)}px`);
+      c.box.style.setProperty('--dur', `${(set / 30).toFixed(1)}s`);          // about 30 px a second
     });
   }
+  loops();
+  let rl = 0;
+  const relayout = () => { cancelAnimationFrame(rl); rl = requestAnimationFrame(loops); };
+  if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(row); else addEventListener('resize', relayout);
+  document.fonts?.ready.then(relayout);
+  addEventListener('load', relayout);
 
-  const AUTO_MS = 3000;
-  let autoTimer = 0;
-  let hovering = false;
-
-  function stopAuto() {
-    clearInterval(autoTimer);
-    autoTimer = 0;
+  // the drift waits while the section is off screen (and, in the stylesheet, while a card is hovered or focused)
+  let inView = true;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; section.classList.toggle('is-off', !inView); }, { threshold: 0 }).observe(section);
+  }
+  // the first time the section is seen, the headline's letters drop in (the same entrance as "Hello, Creativity!")
+  if (!('IntersectionObserver' in window) || calm.matches) section.classList.add('is-in');
+  else {
+    const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { section.classList.add('is-in'); seen.disconnect(); } }, { threshold: 0.2 });
+    seen.observe(section);
   }
 
-  function startAuto() {
-    stopAuto();
-    const storyDlg = document.getElementById('fsStory');
-    if (calm.matches || document.hidden || hovering || storyDlg?.open) return;
-    autoTimer = setInterval(() => select(active + 1, false), AUTO_MS);
+  /* ---------- the headline: the letters of "Hello, Creativity!" ----------
+     The same face (Bricolage Grotesque at 800, tight) and the same letters: they hop on hover (.ch:hover in css/hero.css), take hold when pressed and
+     spring home when let go, change colour each time they are grabbed, and drop in one after another when the section first comes into view. The
+     text is read from the page, so the language switch can translate it; it is set on three lines: everything before the last two words, then
+     each of the last two. */
+  const title = section.querySelector('#ssTitle');
+  const src = title?.querySelector('.ff-sr'), out = title?.querySelector('.ff-letters');
+  const INKS = ['#2845f0', '#ff4b2b', '#15131a', '#17a862'];
+  let heard = 0;
+  function build() {
+    if (!src || !out) return;
+    const words = src.textContent.trim().split(/\s+/).filter(Boolean);
+    const lines = words.length > 2 ? [words.slice(0, -2).join(' '), words[words.length - 2], words[words.length - 1]] : words;
+    let n = 0;
+    out.replaceChildren(...lines.map((text) => el('span', { class: 'ff-line' }, ...[...text].map((c) => {
+      if (c === ' ') return el('span', { class: 'ff-gap', text: ' ' });
+      const s = el('span', { class: 'ch', text: c });
+      s.style.setProperty('--i', String(n++));
+      const note = 220 + heard++ * 28;
+      let start = null;
+      s.addEventListener('pointerdown', (e) => {
+        start = [e.clientX, e.clientY];
+        s.setPointerCapture(e.pointerId);
+        s.classList.add('held');
+        s.style.setProperty('--ink-ch', B.pick(INKS.filter((k) => k !== s.style.getPropertyValue('--ink-ch'))));
+        B.blip?.(note);
+      });
+      s.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        const dx = e.clientX - start[0], dy = e.clientY - start[1];
+        s.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 8}deg)`;
+      });
+      const drop = () => { if (!start) return; start = null; s.classList.remove('held'); s.style.transform = ''; };
+      s.addEventListener('pointerup', drop);
+      s.addEventListener('pointercancel', drop);
+      return s;
+    }))));
+  }
+  if (title) {
+    build();
+    new MutationObserver(() => build()).observe(src, { childList: true, characterData: true, subtree: true });   // the language switch rewrites this text
   }
 
-  function select(i, restart = true) {
-    active = ((i % N) + N) % N;
-    render();
-    if (restart) startAuto();
-  }
-
-  headBtn.addEventListener('click', () => openStory(picks[active], headBtn));
-  headReset.addEventListener('click', () => select(0));
-
-  viewport.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); select(active - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); select(active + 1); }
-  });
-
-  // Touch / pointer swipe on the carousel viewport
-  let dragX = null;
-  viewport.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    dragX = e.clientX;
-  });
-  viewport.addEventListener('pointerup', (e) => {
-    if (dragX === null) return;
-    const dx = e.clientX - dragX;
-    dragX = null;
-    if (Math.abs(dx) > 36) select(active + (dx < 0 ? 1 : -1));
-  });
-  viewport.addEventListener('pointercancel', () => { dragX = null; });
-
-  sheet.addEventListener('mouseenter', () => { hovering = true; stopAuto(); });
-  sheet.addEventListener('mouseleave', () => { hovering = false; startAuto(); });
-  document.addEventListener('visibilitychange', () => (document.hidden ? stopAuto() : startAuto()));
-  calm.addEventListener?.('change', () => (calm.matches ? stopAuto() : startAuto()));
-
-  render();
-  startAuto();
+  // the story dialog below used to pause an autoplay; this section has none, but the dialog keeps the two hooks
+  const stopAuto = () => {};
+  const startAuto = () => {};
 
   /* ---------- "Inside the feed": this section's own project story dialog (#fsStory) ----------
      One dialog with two views, the story and the enlarged artwork, so nothing stacks on top of anything. It reuses the project data in
@@ -188,7 +137,6 @@
   const ui = { count: q('fsCount'), img: q('fsImg'), 
     art: q('fsArt'), notes: q('fsNotes'), body: q('fsBody'), story: q('fsStoryView'), zoom: q('fsZoomView'), larger: q('fsLarger'), back: q('fsBack'), stage: q('fsStage'),
     big: q('fsBig'), level: q('fsLevel'), prev: q('fsPrev'), next: q('fsNext'), prevName: q('fsPrevName'), nextName: q('fsNextName'), dots: q('fsDots') };
-  const pad = (n) => String(n).padStart(2, '0');
   let order = picks, total = picks.length;      // the projects the story steps through: the ones on screen
   let pos = 0, back = null, y = 0, token = 0;
   const proj = (i) => W.projects[order[(i + total) % total]];

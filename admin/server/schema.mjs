@@ -22,7 +22,7 @@ const category = (v, at) => (['feed', 'story', 'web'].includes(v) ? v : bad(`${a
 const pair = list(num, 4);
 const file = shape({ id: slug, title: need(120), asset: media, thumb: media, tw: num, bg: hex, headline: text(120), sector: text(120), mood: text(200), description: text(), notes: list(list(text(), 2), 6), tools: list(text(80), 30), remarks: text(), alt: text(400), width: num, height: num, format: text(80) }, ['id', 'title', 'asset', 'thumb']);
 const show = shape({ title: need(), sample: yes, colors: list(hex, 6), handle: text(60), tint: hex, cols: list(pair), rows: list(pair), show: num, w: num, h: num, img: media,
-  mood: text(200), alt: text(400), spark: text(), mess: text(), magic: text(), sector: text(120), tools: list(text(80), 30), remarks: text() }, ['title', 'img']);
+  mood: text(200), alt: text(400), spark: text(), mess: text(), magic: text(), sector: text(120), tools: list(text(80), 30), remarks: text(), bg: hex, card: media }, ['title', 'img']);
 const book = shape({ brand: need(), project: text(200), industry: text(80), color: hex, ink: hex, accent: hex, sample: yes,
   stories: list(shape({ img: media, alt: text(400) }, ['img'])) }, ['brand', 'stories']);
 const chapter = shape({ title: need(), kind: text(120), year: nul(text(12)), deco: (v, at) => (['thief', 'pig', 'ninja', 'bath', 'bloom', 'kopi', 'orbit', 'clay', ''].includes(v) ? v : bad(`${at}: dekorasi tidak dikenal`)),
@@ -50,8 +50,8 @@ export function validate(projects) {
     if (p.category === 'story' && !s.book?.stories.length) bad(`${name}: data Story Time hilang`);
   }
   const shown = (c) => clean.filter((p) => p.category === c && p.visible);
-  if (!shown('feed').some((p) => p.featured)) bad('Minimal satu project Feed harus tampil di Nice to Feed You');
-  if (shown('feed').filter((p) => p.featured).length > 5) bad('Nice to Feed You memuat paling banyak 5 project');
+  if (!shown('feed').some((p) => p.featured)) bad('Minimal satu project Feed harus tampil di A Few Feed Faves');
+  if (shown('feed').filter((p) => p.featured).length > 4) bad('A Few Feed Faves memuat paling banyak 4 project');
   if (!shown('story').length) bad('Minimal satu project Instastory harus tampil');
   if (!shown('web').some((p) => p.surfaces.chapter)) bad('Minimal satu project Web di Web Chapters harus tampil');
   return clean;

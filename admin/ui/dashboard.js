@@ -64,7 +64,7 @@
       return el('li', { class: p.visible ? 'item' : 'item off' },
         el('img', { src: coverOf(p).thumb, alt: '', loading: 'lazy' }),
         el('div', { class: 'who' }, el('b', { text: c.title }),
-          el('small', { text: [p.visible ? 'Tampil' : 'Disembunyikan', p.featured && p.visible ? 'di Nice to Feed You' : '', `${c.files.length} gambar`].filter(Boolean).join(' · ') })),
+          el('small', { text: [p.visible ? 'Tampil' : 'Disembunyikan', p.featured && p.visible ? 'di A Few Feed Faves' : '', `${c.files.length} gambar`].filter(Boolean).join(' · ') })),
         el('div', { class: 'acts' },
           el('button', { type: 'button', class: 'btn', text: '↑', 'aria-label': `Naikkan ${c.title}`, disabled: i === 0, onclick: () => move(p, -1) }),
           el('button', { type: 'button', class: 'btn', text: '↓', 'aria-label': `Turunkan ${c.title}`, disabled: i === rows.length - 1, onclick: () => move(p, 1) }),
@@ -95,7 +95,7 @@
       ['name', 'Nama project', 'text'], ['category', 'Kategori', 'select', CATS],
       ['visible', 'Tampilkan di website', 'check'], ['sample', 'Tandai sebagai contoh konsep', 'check'],
     ];
-    if (cat === 'feed') list.push(['featured', 'Tampil di Nice to Feed You (maks. 5)', 'check'], ['short', 'Deskripsi singkat', 'area'], ['spark', 'Detail: The spark', 'area'], ['mess', 'Detail: The mess', 'area'], ['magic', 'Detail: The magic', 'area'], ['sector', 'Bidang (mis. Coffee & culture)', 'text'], ['mood', 'Mood', 'text']);
+    if (cat === 'feed') list.push(['featured', 'Tampil di A Few Feed Faves (maks. 4)', 'check'], ['short', 'Deskripsi singkat', 'area'], ['spark', 'Detail: The spark', 'area'], ['mess', 'Detail: The mess', 'area'], ['magic', 'Detail: The magic', 'area'], ['sector', 'Bidang (mis. Coffee & culture)', 'text'], ['mood', 'Mood', 'text']);
     if (cat === 'story') list.push(['short', 'Deskripsi singkat (judul kampanye)', 'text'], ['detail', 'Deskripsi detail', 'area'], ['industry', 'Industri', 'text'], ['color', 'Warna buku', 'color'], ['ink', 'Warna teks', 'color'], ['accent', 'Warna aksen', 'color']);
     if (cat === 'web') list.push(['short', 'Deskripsi singkat (jenis website)', 'text'], ['detail', 'Deskripsi detail', 'area'], ['url', 'Alamat website (https://)', 'text'], ['bg', 'Warna latar', 'color'], ['accent', 'Warna aksen', 'color'], ['ink', 'Warna teks', 'color'], ['deco', 'Dekorasi', 'select', Object.fromEntries(DECO.map((d) => [d, d || 'tanpa']))]);
     return list;
@@ -120,7 +120,7 @@
 
   function drawShots() {
     const files = draft.files;
-    $('#imageHint').textContent = { feed: 'Cover tampil di Nice to Feed You dan folder Feed Design. Disarankan 800×1192.', story: 'Urutan gambar = urutan halaman buku Story Time. Disarankan 720×1280.', web: 'Gambar pertama: homepage (16:10). Gambar kedua: halaman penuh yang tinggi, dipakai di Web Chapters.' }[draft.form.category];
+    $('#imageHint').textContent = { feed: 'Cover tampil di A Few Feed Faves dan folder Feed Design. Disarankan 800×1192.', story: 'Urutan gambar = urutan halaman buku Story Time. Disarankan 720×1280.', web: 'Gambar pertama: homepage (16:10). Gambar kedua: halaman penuh yang tinggi, dipakai di Web Chapters.' }[draft.form.category];
     $('#shots').replaceChildren(...files.map((f, i) => el('li', { class: 'shot' },
       el('img', { src: f.thumb, alt: '' }),
       el('label', { text: 'Judul' }, el('input', { value: f.title, maxlength: '120', oninput: (e) => { f.title = e.target.value; } })),
