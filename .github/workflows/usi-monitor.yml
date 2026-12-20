@@ -1,0 +1,149 @@
+name: Blancanvas USI monitoring
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+      timezone: Asia/Jakarta
+  workflow_dispatch:
+    inputs:
+      reset_state:
+        description: Start a new baseline if the previous artifact has expired
+        type: boolean
+        default: false
+  push:
+    branches: [develop]
+    paths:
+      - '.github/workflows/usi-monitor.yml'
+      - 'tools/usi-monitor.py'
+      - 'tools/usi-state.mjs'
+      - 'tests/test_usi_monitor.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: usi-monitor-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test monitoring logic
+        run: python3 -B -m unittest discover -s tests -p 'test_usi_monitor.py' -v
+      - name: Restore last successful encrypted state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
+          USI_BOOTSTRAP_STATE: ${{ secrets.USI_BOOTSTRAP_STATE }}
+          RESET_STATE: ${{ inputs.reset_state || false }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/usi"
+          if [[ "$RESET_STATE" == true ]]; then
+            echo 'Explicit baseline reset requested.'
+            exit 0
+          fi
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=usi-state-$GITHUB_REF_NAME&per_page=100" --jq "[.artifacts[] | select(.expired == false and .workflow_run.head_branch == \"$GITHUB_REF_NAME\")][0].workflow_run.id // empty")
+          if [[ -n "$previous" ]]; then
+            gh run download "$previous" -n "usi-state-$GITHUB_REF_NAME" -D "$RUNNER_TEMP/usi"
+            node tools/usi-state.mjs decrypt "$RUNNER_TEMP/usi/state.enc" "$RUNNER_TEMP/usi/state.json"
+          else
+            previous_run=$(gh run list --workflow usi-monitor.yml --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [[ -n "$previous_run" ]]; then
+              echo '::error::Previous state is unavailable. Review and explicitly reset the baseline.'
+              exit 1
+            fi
+          fi
+          if [[ -z "$previous" && "$GITHUB_REF_NAME" == main && -n "$USI_BOOTSTRAP_STATE" ]]; then
+            python3 - <<'PY'
+          import base64, os, pathlib
+          data = base64.b64decode(os.environ['USI_BOOTSTRAP_STATE'], validate=True)
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'usi', 'state.json').write_bytes(data)
+          PY
+          elif [[ -z "$previous" && "$GITHUB_REF_NAME" == main ]]; then
+            echo '::error::Initial migration requires USI_BOOTSTRAP_STATE or an explicit reset.'
+            exit 1
+          elif [[ -z "$previous" ]]; then
+            echo 'No previous state. Starting a baseline.'
+          fi
+      - name: Run authenticated monitoring
+        id: monitor
+        env:
+          USI_CLOUD: '1'
+          USI_STATE_PATH: ${{ runner.temp }}/usi/state.json
+          USI_GOOGLE_CLIENT_ID: ${{ secrets.USI_GOOGLE_CLIENT_ID }}
+          USI_GOOGLE_CLIENT_SECRET: ${{ secrets.USI_GOOGLE_CLIENT_SECRET }}
+          USI_GOOGLE_REFRESH_TOKEN: ${{ secrets.USI_GOOGLE_REFRESH_TOKEN }}
+          USI_BING_API_KEY: ${{ secrets.USI_BING_API_KEY }}
+          USI_INDEXNOW_KEY: ${{ secrets.USI_INDEXNOW_KEY }}
+          USI_INDEXNOW: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+        run: |
+          set -uo pipefail
+          umask 077
+          python3 -B tools/usi-monitor.py check > "$RUNNER_TEMP/usi/output.json"
+          status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [[ -s "$RUNNER_TEMP/usi/output.json" && -f "$USI_STATE_PATH" ]]; then
+            echo "has_report=true" >> "$GITHUB_OUTPUT"
+            node tools/usi-state.mjs summary "$USI_STATE_PATH"
+          else
+            echo "has_report=false" >> "$GITHUB_OUTPUT"
+            echo '::error::Monitor failed before producing a report.'
+          fi
+      - name: Encrypt report and state
+        if: steps.monitor.outputs.has_report == 'true'
+        env:
+          USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
+        run: node tools/usi-state.mjs encrypt "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/state.enc"
+      - name: Store successful state and daily report
+        if: steps.monitor.outputs.status == '0'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: usi-state-${{ github.ref_name }}
+          path: ${{ runner.temp }}/usi/state.enc
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+      - name: Store failed run report
+        if: always() && steps.monitor.outputs.status != '0' && steps.monitor.outputs.has_report == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: usi-failed-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/usi/state.enc
+          retention-days: 14
+          if-no-files-found: error
+      - name: Mark monitoring failure
+        if: always() && steps.monitor.outputs.status != '0'
+        run: |
+          echo '::error::USI monitoring failed. Review the run and encrypted report.'
+          exit 1
+
+  notify:
+    needs: monitor
+    if: always() && github.ref == 'refs/heads/main' && (needs.monitor.result == 'failure' || needs.monitor.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Update failure notification
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.monitor.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          issue=$(gh issue list --state open --search '"USI monitoring failure" in:title' --json number,title --jq '[.[] | select(.title == "USI monitoring failure")][0].number // empty')
+          if [[ "$RESULT" == failure && -z "$issue" ]]; then
+            gh issue create --title 'USI monitoring failure' --body "The daily monitoring workflow failed. Review the restricted details in the encrypted artifact. Run: $RUN_URL"
+          elif [[ "$RESULT" == success && -n "$issue" ]]; then
+            gh issue close "$issue" --comment "Monitoring recovered. Run: $RUN_URL"
+          fi
