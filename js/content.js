@@ -61,7 +61,7 @@ window.BLAN = {
     universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
     posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Pick a design, meet the story'],
     work: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
-    mags: ['https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', 'Instagram Stories in a book'],
+    mags: ['assets/projects/kedai-rakyat-stories/IGS%2001.webp', 'Instagram Stories in a book'],
     chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
     services: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
     contact: ['https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp', 'Let’s make something'],
@@ -108,27 +108,8 @@ window.BLAN = {
       projects: []   // the real feed projects are added here by REAL_FEEDS (below)
     },
     mags: {
-      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp',
-      collections: [
-        { brand: 'Velo Motors', project: 'Electric launch', industry: 'Automotive', color: '#1d4bff', ink: '#ffffff', accent: '#c6ff3d', sample: true,
-          stories: [
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-1.webp', alt: 'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-2.webp', alt: 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-3.webp', alt: 'Story: a car with four colour swatches and the headline Pick your colour' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-velo-4.webp', alt: 'Story: car front view with a Book a test drive button' } ] },
-        { brand: 'Nari Studio', project: 'Fall drop 01', industry: 'Fashion', color: '#c8714a', ink: '#fff6ea', accent: '#15131a', sample: true,
-          stories: [
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-1.webp', alt: 'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-2.webp', alt: 'Story: a lookbook of three illustrated outfits' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-3.webp', alt: 'Story: bold 30% off sale typography on terracotta' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nari-4.webp', alt: 'Story: the quote Wear your mood beside a line drawing of a dress' } ] },
-        { brand: 'Yuzu Fizz', project: 'Summer flavours', industry: 'Food & Beverage', color: '#ffc414', ink: '#15131a', accent: '#ff6a2b', sample: true,
-          stories: [
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-1.webp', alt: 'Story: a soda can bursting with citrus and the headline Fizz Time' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-2.webp', alt: 'Story: a flavour menu with yuzu, lychee and peach' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-3.webp', alt: 'Story: a poll asking which can, A or B' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] }
-      ]
+      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/projects/kedai-rakyat-stories/IGS%2001.webp',
+      collections: []   // the real story projects are added here by REAL_STORIES (below)
     }
   },
 
@@ -238,21 +219,6 @@ window.BLAN = {
       /* ---- feed: the real projects are added by REAL_FEEDS (below) ---- */
 
       /* ---- instastory ---- */
-      { id: 'story-velo-motors', slug: 'velo-motors', category: 'story', title: 'Velo Motors', year: null, tools: [], sample: true,
-        description: 'Electric launch: four stories for an automotive brand, from the hero shot to a test-drive button.',
-        files: stories('velo', ['Silent. Fast. Yours.', 'The numbers', 'Pick your colour', 'Book a test drive'], [
-          'Story: a sleek electric coupe on a blue gradient with the headline Silent. Fast. Yours.', 'Story: spec sheet with 0 to 100 in 3.2 seconds and 520 km range',
-          'Story: a car with four colour swatches and the headline Pick your colour', 'Story: car front view with a Book a test drive button']) },
-      { id: 'story-nari-studio', slug: 'nari-studio', category: 'story', title: 'Nari Studio', year: null, tools: [], sample: true,
-        description: 'Fall drop 01: four stories for a fashion label, with illustration, a lookbook, a sale and a quote.',
-        files: stories('nari', ['Fall Drop 01', 'The lookbook', 'Thirty percent off', 'Wear your mood'], [
-          'Story: fashion illustration of a figure in a long coat with the headline Fall Drop 01', 'Story: a lookbook of three illustrated outfits',
-          'Story: bold 30% off sale typography on terracotta', 'Story: the quote Wear your mood beside a line drawing of a dress']) },
-      { id: 'story-yuzu-fizz', slug: 'yuzu-fizz', category: 'story', title: 'Yuzu Fizz', year: null, tools: [], sample: true,
-        description: 'Summer flavours: four stories for a soda brand, from a bursting can to a buy-two-get-one promo.',
-        files: stories('yuzu', ['Fizz time', 'Flavour menu', 'Can A or can B?', 'Buy 2, get 1'], [
-          'Story: a soda can bursting with citrus and the headline Fizz Time', 'Story: a flavour menu with yuzu, lychee and peach',
-          'Story: a poll asking which can, A or B', 'Story: Buy 2 get 1 free promo with three cans']) },
 
       /* ---- web: the pictures are screenshots of the live sites (made by tools/shot-sites.mjs); the Homepage file is the top of that same capture, cut to 16:10 ---- */
       { id: 'web-cuthief', slug: 'cuthief', category: 'web', title: 'Cuthief', year: null, tools: [], live: 'https://cuthief.xyz/',
