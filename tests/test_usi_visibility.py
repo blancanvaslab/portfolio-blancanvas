@@ -63,8 +63,8 @@ class VisibilityTests(unittest.TestCase):
 
     def test_empty_provider_does_not_create_zero(self):
         with patch.object(v.usi, "access", side_effect=[{}, {"api_key": "fixture"}]), \
-             patch.object(v, "fetch_google", return_value=({}, [])), \
-             patch.object(v, "fetch_bing", return_value={}):
+             patch.object(v, "fetch_google", return_value=({}, [], [])), \
+             patch.object(v, "fetch_bing", return_value=({}, [])):
             result = v.collect(config, {}, dt.datetime(2026, 2, 1, tzinfo=dt.timezone.utc))
         self.assertEqual(result["google"], {})
         self.assertEqual(next(iter(result["runs"].values()))["providers"]["bing"], "UNAVAILABLE")

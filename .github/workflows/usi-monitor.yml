@@ -32,7 +32,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: usi-monitor-${{ github.ref }}
+  group: usi-monitor
   cancel-in-progress: false
 
 jobs:
@@ -173,7 +173,9 @@ jobs:
             --monitor-status "$MONITOR_STATUS"
           echo '## Private report sizes' >> "$GITHUB_STEP_SUMMARY"
           for file in "$RUNNER_TEMP"/usi/reports/*; do
-            echo "- $(basename "$file"): $(wc -c < "$file" | tr -d ' ') bytes" >> "$GITHUB_STEP_SUMMARY"
+            size=$(wc -c < "$file" | tr -d ' ')
+            echo "- $(basename "$file"): $size bytes" >> "$GITHUB_STEP_SUMMARY"
+            echo "$(basename "$file"): $size bytes"
           done
       - name: Archive and deliver authorized reports
         id: reporting

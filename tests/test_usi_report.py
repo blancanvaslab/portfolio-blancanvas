@@ -125,6 +125,24 @@ class ReportingTests(unittest.TestCase):
                 report.deliver(r, {"pdf": b"pdf"})
             self.assertEqual(send.call_args.kwargs["kind"], "alert")
 
+    def test_monthly_csv_is_idempotent_and_preserves_history(self):
+        v = {"google": {"2026-11-01": {"date": {"total": {"c": 2, "i": 20, "p": 3}}}}}
+        original = report.merge_csv(b"", v, "2026-11")
+        self.assertEqual(report.merge_csv(original, v, "2026-11"), original)
+        self.assertEqual(report.merge_csv(original, {}, "2026-11"), original)
+        v["google"]["2026-11-01"]["date"]["total"]["c"] = 4
+        updated = report.merge_csv(original, v, "2026-11")
+        self.assertIn(b",4,20,3", updated)
+        self.assertEqual(len(updated.splitlines()), 2)
+
+    def test_weekly_and_monthly_are_separate(self):
+        monday = dt.datetime(2026, 11, 2, tzinfo=dt.timezone.utc)
+        sections = report.intelligence_sections({}, report.CONFIG, monday)
+        self.assertIn("Weekly summary", [h for h, _ in sections])
+        monthly = report.monthly_report(report.build_report(sample()), {}, "2026-11")
+        self.assertTrue(report.pdf_bytes(monthly).startswith(b"%PDF"))
+        self.assertIn("UNAVAILABLE", str(monthly["custom_sections"]))
+
     def test_missing_state_is_not_healthy(self):
         with patch.object(report, "probe_public_endpoints", return_value={"sitemap": "Unavailable"}):
             r = report.build_report(None, monitor_status=1, failure="Monitoring stopped")

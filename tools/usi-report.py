@@ -236,7 +236,14 @@ def intelligence_sections(v, config, now=None):
         result.append(("Search audiences", [
             *[f'{k}: {format_metrics(m)}' for k, m in intel["branded"].items()],
             "Devices: " + (", ".join(intel["devices"]) or "UNAVAILABLE"),
-            "Countries: " + (", ".join(sorted(intel["countries"], key=lambda k: -intel["countries"][k]["impressions"])[:8]) or "UNAVAILABLE")]))
+            "Countries: " + (", ".join(sorted(intel["countries"], key=lambda k: -intel["countries"][k]["impressions"])[:8]) or "UNAVAILABLE"),
+            *[f"Observed group {name}: " + (", ".join(keys[:5]) or "UNVERIFIED target keywords")
+              for name, keys in intel["groups"].items()]]))
+        days = visibility.dates(dt.date.fromisoformat(intel["latest"]), 28)
+        pages = visibility.entities(v, "page", days)
+        if pages:
+            result.append(("Leading landing pages", [f"{k}: {format_metrics(pages[k])}" for k in
+                sorted(pages, key=lambda k: (-pages[k]["clicks"], -pages[k]["impressions"]))[:5]]))
     day = (now or dt.datetime.now(WIB)).astimezone(ZoneInfo(config["timezone"])).weekday()
     if day == config["weekly_day"]:
         result.append(("Weekly summary", [
@@ -244,6 +251,28 @@ def intelligence_sections(v, config, now=None):
             "Review observed keyword movement and indexing changes before prioritizing content.",
             "Optimization opportunities require owner review. No website changes are automated."]))
     return result
+
+
+def finding_details(report):
+    descriptions = {
+        "website": ("Public URL checks failed.", "Visitors or crawlers may be unable to load pages.", "Check hosting and affected URLs."),
+        "sitemap": ("The sitemap could not be read.", "Discovery may be affected.", "Check the sitemap response."),
+        "google": ("Google API checks failed.", "Indexing evidence may be incomplete.", "Check Search Console authorization and the workflow."),
+        "bing": ("Bing API checks failed.", "Discovery evidence may be incomplete.", "Check Bing authorization and the workflow."),
+        "regression": ("Google indexed coverage fell significantly.", "Fewer monitored URLs have a PASS verdict.", "Inspect affected URLs in Search Console."),
+        "robots": ("Crawler access checks changed or failed repeatedly.", "Crawlers may be blocked.", "Review robots.txt and the recorded responses."),
+        "indexing": ("Google reports a new restriction.", "Affected pages may not be indexed.", "Inspect the restriction in Search Console."),
+        "monitor": ("Monitoring stopped early.", "Current evidence is incomplete.", "Review the failed workflow."),
+        "indexnow": ("IndexNow verification or submission failed.", "Change notifications may be delayed.", "Review the ownership file and workflow.")
+    }
+    out = []
+    for key, evidence in report["findings"].items():
+        what, why, action = descriptions.get(key, ("A provider reported a failure.",
+            "Monitoring evidence may be incomplete.", "Review the provider authorization and workflow."))
+        out.append(f"{what} Why it matters: {why} Evidence: {evidence}. Next: {action} Owner review required.")
+    for key, evidence in report.get("observations", {}).items():
+        out.append(f"Review recommended. Evidence: {evidence}. Check the next finalized data and workflow before making changes. Owner review optional.")
+    return out or ["No action required."]
 
 
 def sections(report):
@@ -278,7 +307,7 @@ def sections(report):
           f"Bing: {infra['providers'].get('bing', 'unknown')}",
           f"Cloud monitor exit: {infra['monitor_exit']}", f"Email: {infra['email']}",
           f"Drive archive: {infra['drive']}", "Delivery and archive acceptance are recorded in the workflow."]),
-        ("Required actions", report["required_actions"] or ["No action required."])
+        ("Required actions", finding_details(report))
     ]
     return base[:2] + intelligence_sections(report.get("visibility", {}), CONFIG) + base[2:]
 
@@ -323,7 +352,7 @@ def pdf_bytes(report):
             new_page()
         y -= 8
         line(heading, 13, True)
-        if heading == "Observed position distribution":
+        if heading == "Observed position distribution" and all(re.search(r": (\d+)", str(item)) for item in lines):
             counts_ = [int(re.search(r": (\d+)", str(item)).group(1)) for item in lines]
             scale = max(counts_, default=0) or 1
             for item, count in zip(lines, counts_):
@@ -341,8 +370,8 @@ def pdf_bytes(report):
     if ops:
         pages.append("\n".join(ops).encode())
     objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"" ,
-               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"]
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"]
     kids = []
     for content in pages:
         page_id = len(objects) + 1
@@ -561,9 +590,11 @@ def monthly_report(report, v, month):
                                f"Finalized days observed: {period['observed_days']}/{period['expected_days']}"]),
         ("Website health and indexing", [
             f"Monitoring runs recorded: {len(runs)}",
+            "Recorded Google PASS counts: " + (", ".join(str(r.get("monitor", {}).get("google_pass"))
+                 for r in runs if r.get("monitor", {}).get("google_pass") is not None) or "UNAVAILABLE"),
             "Latest indexing evidence: " + str(report["seo"]["indexed"]) + " Google PASS verdicts",
             "Bing crawl evidence does not establish indexing."]),
-        ("Observed position distribution", [f"Top {k}: {n} queries" for k, n in visibility.bands(queries).items()]),
+        ("Observed position distribution", [f"Top {k}: {n} queries" for k, n in visibility.bands(queries).items()] if queries else ["UNAVAILABLE"]),
         ("Top observed queries", [f"{k}: {format_metrics(queries[k])}" for k in
              sorted(queries, key=lambda k: (-queries[k]["clicks"], -queries[k]["impressions"]))[:10]] or ["UNAVAILABLE"]),
         ("Keyword movement", [f"{k.replace('_', ' ')}: " + (", ".join(values[:10]) or "None observed")
@@ -622,6 +653,7 @@ def deliver(report, files, test=False):
     marker = props.get(key, "")
     if marker == today + ":attempted":
         raise ProviderError("prior email acceptance uncertain; review before retry")
+    delivery_result = "deduplicated" if marker == today + ":sent" else "accepted"
     if marker != today + ":sent":
         props[key] = today + ":attempted"
         drive.update_props(item["id"], props)
@@ -648,21 +680,22 @@ def deliver(report, files, test=False):
         if ready:
             target = ready[:7]
             folder = drive.destination(target)
-            monthly = monthly_report(report, v, target)
-            pdf = pdf_bytes(monthly)
             filename = "BLNC_Monthly_Report_" + target + ".pdf"
             existing = drive.find_file(filename, folder)
-            pdfitem = drive.upsert(filename, "application/pdf", pdf, folder, existing=existing)
-            p = dict(pdfitem.get("appProperties", {}))
+            p = dict(existing.get("appProperties", {}))
             if p.get("monthlyDelivery") == "attempted":
                 raise ProviderError("prior monthly email acceptance uncertain; review before retry")
             if p.get("monthlyDelivery") != "sent":
+                monthly = monthly_report(report, v, target)
+                pdf = pdf_bytes(monthly)
+                pdfitem = drive.upsert(filename, "application/pdf", pdf, folder, existing=existing)
+                p = dict(pdfitem.get("appProperties", {}))
                 p["monthlyDelivery"] = "attempted"
                 drive.update_props(pdfitem["id"], p)
                 send_mail(token, monthly, {"pdf": pdf}, "https://drive.google.com/drive/folders/" + folder, kind="monthly")
                 p["monthlyDelivery"] = "sent"
                 drive.update_props(pdfitem["id"], p)
-    return {"archive": "verified", "email": "accepted or previously sent", "mode": "test" if test else "daily"}
+    return {"archive": "verified", "email": delivery_result, "mode": "test" if test else "daily"}
 
 
 def reporting_issue_open():
@@ -709,7 +742,7 @@ def main():
         if status in ("ERROR HTTP 400", "ERROR HTTP 401", "ERROR HTTP 403"):
             report["findings"]["visibility_" + provider] = provider.capitalize() + " performance API authorization failed"
             report["health"] = "critical"
-        elif status.startswith("ERROR") or status == "UNAVAILABLE":
+        elif status.startswith("ERROR") or status in ("UNAVAILABLE", "PARTIAL"):
             report["observations"]["visibility_" + provider] = provider.capitalize() + " performance data unavailable"
             if report["health"] == "healthy":
                 report["health"] = "warning"

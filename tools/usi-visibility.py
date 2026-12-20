@@ -43,7 +43,7 @@ def metrics(rows):
 def fetch_google(config, auth, start, end):
     endpoint = ("https://www.googleapis.com/webmasters/v3/sites/" +
                 urllib.parse.quote(config["google_property"], safe="") + "/searchAnalytics/query")
-    result, truncated = {}, []
+    result, truncated, errors = {}, [], []
     # Short windows reduce top-row truncation during the initial baseline.
     cursor = start
     while cursor <= end:
@@ -55,8 +55,14 @@ def fetch_google(config, auth, start, end):
                 body = {"startDate": cursor.isoformat(), "endDate": stop.isoformat(),
                         "dimensions": dimensions, "dataState": "final",
                         "rowLimit": 25000, "startRow": offset}
-                response = usi.request(endpoint, json.dumps(body).encode(),
-                                       {**auth, "Content-Type": "application/json"})
+                try:
+                    response = usi.request(endpoint, json.dumps(body).encode(),
+                                           {**auth, "Content-Type": "application/json"})
+                except RuntimeError as exc:
+                    if str(exc) in ("HTTP 401", "HTTP 403"):
+                        raise
+                    errors.append(f"{dim}: {exc}")
+                    break
                 rows = response.get("rows", [])
                 for row in rows:
                     keys = row.get("keys", [])
@@ -74,7 +80,7 @@ def fetch_google(config, auth, start, end):
                     truncated.append(f"{dim}:{cursor}:{stop}")
                     break
         cursor = stop + dt.timedelta(days=1)
-    return result, truncated
+    return result, truncated, errors
 
 
 def bing_date(value):
@@ -96,12 +102,18 @@ def bing_date(value):
 
 
 def fetch_bing(config, api_key):
-    result = {}
+    result, errors = {}, []
     for operation, dimension in (("GetRankAndTrafficStats", "total"), ("GetQueryStats", "query"),
                                  ("GetPageStats", "page")):
         endpoint = ("https://ssl.bing.com/webmaster/api.svc/json/" + operation + "?" +
                     urllib.parse.urlencode({"siteUrl": config["bing_property"], "apikey": api_key}))
-        rows = usi.request(endpoint, headers={"Content-Type": "application/json; charset=utf-8"}).get("d") or []
+        try:
+            rows = usi.request(endpoint, headers={"Content-Type": "application/json; charset=utf-8"}).get("d") or []
+        except RuntimeError as exc:
+            if str(exc) in ("HTTP 401", "HTTP 403"):
+                raise
+            errors.append(f"{operation}: {exc}")
+            continue
         for row in rows:
             day = bing_date(row.get("Date"))
             key = "total" if dimension == "total" else row.get("Query")
@@ -111,7 +123,7 @@ def fetch_bing(config, api_key):
             if isinstance(row.get("AvgImpressionPosition"), (int, float)) and row["AvgImpressionPosition"] > 0:
                 value["p"] = row["AvgImpressionPosition"]
             result.setdefault(day, {}).setdefault(dimension, {})[key] = value
-    return result
+    return result, errors
 
 
 def collect(config, state, now=None):
@@ -125,25 +137,30 @@ def collect(config, state, now=None):
     start = end - dt.timedelta(days=(config["refresh_days"] if v["google"] else config["backfill_days"]) - 1)
     try:
         auth = usi.access("google")
-        data, truncated = fetch_google(config, auth, start, end)
+        data, truncated, errors = fetch_google(config, auth, start, end)
         # Replace only dates/dimensions actually returned. No empty response becomes a zero.
         for day, dims in data.items():
             v["google"].setdefault(day, {}).update(dims)
-        run["providers"]["google"] = "available" if data else "UNAVAILABLE"
+        run["providers"]["google"] = "PARTIAL" if errors else "available" if data else "UNAVAILABLE"
         run["truncated"] = truncated
+        run["google_errors"] = errors
     except RuntimeError as exc:
         run["providers"]["google"] = "ERROR " + str(exc)
     try:
         bing = usi.access("bing")["api_key"]
-        data = fetch_bing(config, bing)
+        data, errors = fetch_bing(config, bing)
         history = v.setdefault("bing", {})
         for day, dims in data.items():
             history.setdefault(day, {}).update(dims)
-        run["providers"]["bing"] = "available" if data else "UNAVAILABLE"
+        run["providers"]["bing"] = "PARTIAL" if errors else "available" if data else "UNAVAILABLE"
+        run["bing_errors"] = errors
     except RuntimeError as exc:
         run["providers"]["bing"] = "ERROR " + str(exc)
     monitor = state.get("report", {})
+    google_states = [(r.get("google") or {}).get("verdict") for r in monitor.get("urls", {}).values()]
     run["monitor"] = {"urls": monitor.get("sitemap_count"),
+                      "google_pass": sum(x == "PASS" for x in google_states) if any(google_states) else None,
+                      "google_unknown": sum(not x for x in google_states) if google_states else None,
                       "changes": monitor.get("changes", {}),
                       "providers": monitor.get("providers", {}),
                       "indexnow": monitor.get("indexnow", "unavailable"),
@@ -249,9 +266,11 @@ def intelligence(v, config, now=None):
     previous_days = dates(end - dt.timedelta(days=28), 28)
     q, prev = entities(v, "query", current_days), entities(v, "query", previous_days)
     page, prev_page = entities(v, "page", current_days), entities(v, "page", previous_days)
-    # Do not infer new/lost observations from an absent comparison dimension.
-    moves = movement(q, prev, config) if q and prev else {}
-    pages = movement(page, prev_page, config) if page and prev_page else {}
+    # Comparisons require complete total-day coverage in both windows. Query
+    # subsets can still be anonymized or truncated by the provider.
+    complete = all(periods["28d"][i]["observed_days"] == 28 for i in (0, 1))
+    moves = movement(q, prev, config) if complete and q and prev else {}
+    pages = movement(page, prev_page, config) if complete and page and prev_page else {}
     branded = {}
     for kind in ("branded", "non-branded"):
         branded[kind] = metrics([{"c": m["clicks"], "i": m["impressions"], "p": m["position"] or 0}
@@ -291,7 +310,11 @@ def main():
     tmp.write_text(json.dumps(state, separators=(",", ":"), ensure_ascii=False))
     os.chmod(tmp, 0o600)
     os.replace(tmp, path)
-    print("Search visibility collected; provider availability recorded in encrypted state.")
+    visibility = state["visibility"]
+    latest = visibility["runs"][max(visibility["runs"])]
+    print("Search visibility providers: " + json.dumps(latest["providers"], sort_keys=True))
+    print("Finalized Google days: " + str(sum("total" in d.get("date", {}) for d in visibility["google"].values())))
+    print("Bing dated observations: " + str(len(visibility.get("bing", {}))))
 
 
 if __name__ == "__main__":
