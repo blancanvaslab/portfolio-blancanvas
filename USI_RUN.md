@@ -157,5 +157,7 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
   optimizations are unchanged. No paid infrastructure was enabled. The
   repository is public and uses standard GitHub-hosted runners, which GitHub
   documents as free for public repositories. No public Drive sharing is enabled.
-- Scheduled delivery activation and the first scheduled run are recorded below
-  after repository release.
+- The repository variable `USI_REPORTING_ENABLED` was set to `true` after
+  successful hosted verification. Scheduled delivery takes effect when this PR
+  merges into main. The next expected run is 09:00 WIB on 21 December 2026.
+  The first automatic run and monthly delivery remain unobserved.
