@@ -1,5 +1,6 @@
 // Encrypt monitoring artifacts because this repository is public.
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 
 const [operation, input, output] = process.argv.slice(2);
@@ -28,14 +29,16 @@ try {
     if (operation === 'encrypt') {
       const iv = randomBytes(12);
       const cipher = createCipheriv('aes-256-gcm', key, iv);
-      const data = Buffer.concat([cipher.update(readFileSync(input)), cipher.final()]);
-      writeFileSync(output, Buffer.concat([Buffer.from('USI1'), iv, cipher.getAuthTag(), data]), { mode: 0o600 });
+      const data = Buffer.concat([cipher.update(gzipSync(readFileSync(input), { level: 9 })), cipher.final()]);
+      writeFileSync(output, Buffer.concat([Buffer.from('USI2'), iv, cipher.getAuthTag(), data]), { mode: 0o600 });
     } else if (operation === 'decrypt') {
       const data = readFileSync(input);
-      if (data.subarray(0, 4).toString() !== 'USI1') throw new Error('Invalid artifact');
+      const version = data.subarray(0, 4).toString();
+      if (!['USI1', 'USI2'].includes(version)) throw new Error('Invalid artifact');
       const decipher = createDecipheriv('aes-256-gcm', key, data.subarray(4, 16));
       decipher.setAuthTag(data.subarray(16, 32));
-      writeFileSync(output, Buffer.concat([decipher.update(data.subarray(32)), decipher.final()]), { mode: 0o600 });
+      const plain = Buffer.concat([decipher.update(data.subarray(32)), decipher.final()]);
+      writeFileSync(output, version === 'USI2' ? gunzipSync(plain) : plain, { mode: 0o600 });
     } else throw new Error('Unknown operation');
   }
 } catch {

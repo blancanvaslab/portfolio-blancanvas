@@ -82,3 +82,82 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - [Run hosted develop](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) percobaan kedua sukses. Runner Ubuntu mengembalikan 15 hasil Google dan 15 hasil Bing, tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan.
 - Artifact terenkripsi berhasil diunduh dan didekripsi dengan autentikasi AES-GCM. Pengiriman IndexNow dinonaktifkan pada develop dan akan diperiksa pada main.
 - PR #9 siap dilanjutkan setelah pemeriksaan repository. Verifikasi run main dan penghentian tugas lokal dicatat setelah selesai.
+
+### Hasil akhir migrasi hosted — 21 Desember 2026 WIB
+
+- [PR #9](https://github.com/blancanvaslab/portfolio-blancanvas/pull/9) telah digabung ke `main` setelah Preview dan pemeriksaan Vercel berhasil. Tidak ada perubahan desain atau optimasi situs dalam migrasi ini.
+- [Run main pertama](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50663761692) berhasil dengan 15 hasil Google, 15 hasil Bing, dan tanpa kesalahan URL. Kepemilikan IndexNow terverifikasi dan tidak ada URL berubah untuk dikirim.
+- [Run main berikutnya](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50664100905) berhasil memulihkan state terenkripsi dari artifact sebelumnya dan kembali memperoleh 15 hasil per API tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan. Kutipan AI tetap belum terverifikasi.
+- Tugas Codex lokal yang sama telah dijeda setelah verifikasi hosted. Tidak ada tugas duplikat. Runner GitHub mengakses API dan state tanpa Keychain, Mac, atau Codex. Jadwal aktif setiap hari pukul 09.00 Asia/Jakarta. Eksekusi otomatis pertama belum diamati dan GitHub dapat menunda jadwal.
+- Secrets disimpan di GitHub Actions. Artifact state dan laporan dienkripsi. Notifikasi kegagalan menggunakan issue GitHub. Tidak ada infrastruktur berbayar yang diaktifkan.
+- **Batas otorisasi Google saat migrasi awal**. Aplikasi OAuth lama berstatus External / Testing dan memiliki batas token tujuh hari. Batas ini telah ditangani melalui aplikasi Personal di bagian berikut. Bing dan IndexNow tidak bergantung pada token Google.
+- Hasil crawl Bing yang tidak tersedia tetap tidak diketahui. Hasil inspeksi API tidak memastikan seluruh URL terindeks. Deteksi perubahan dan pengiriman IndexNow berlaku sesuai dukungan yang dijelaskan di [USI_CLOUD.md](USI_CLOUD.md).
+
+### Otorisasi Google Personal terverifikasi — 21 Desember 2026 WIB
+
+- Google Auth Platform mengonfirmasi tipe pengguna **Personal** untuk akun pemilik Blancanvas. Search Console API diaktifkan pada proyek baru. Consent satu kali selesai dengan scope `webmasters.readonly` saja.
+- Refresh token berhasil diuji dan API mengembalikan akses `siteOwner` untuk properti Blancanvas. Tiga Google Actions Secrets diperbarui melalui input aman GitHub CLI. Kredensial tidak dicatat di repository atau laporan.
+- [Run hosted main](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50669428644) sukses. State terenkripsi dipulihkan dan disimpan kembali, refresh Google berhasil, 15 hasil Google dan 15 hasil Bing diterima tanpa kesalahan URL. IndexNow memverifikasi kepemilikan dan tidak menemukan perubahan untuk dikirim.
+- Menurut [dokumentasi Google](https://support.google.com/cloud/answer/15544987), aplikasi Personal bebas dari kedaluwarsa token uji tujuh hari. Token tetap dapat dicabut atau menjadi tidak berlaku karena kebijakan Google. Pantau notifikasi kegagalan.
+- Jadwal GitHub tetap 09.00 Asia/Jakarta, integrasi Bing dan IndexNow tetap aktif, dan tugas Codex lokal tetap dijeda. Kutipan AI masih belum terverifikasi. Tidak ada deployment situs untuk perubahan otorisasi ini.
+
+### Integrasi pelaporan dan pengiriman — persiapan 21 Desember 2026 WIB
+
+- Implementasi laporan PDF, JSON, HTML, pengiriman Gmail, arsip Drive privat, dan deduplikasi disiapkan pada workflow yang sama. Jadwal 09.00 WIB dan tugas lokal yang dijeda tetap dipertahankan.
+- Penerima dikonfirmasi sebagai akun Blancanvas Lab. Gmail API dan Drive API diaktifkan pada proyek Personal. Otorisasi client pelaporan terpisah dan pengujian hosted masih menunggu.
+- Format laporan diuji dengan data hosted terverifikasi sebelumnya. Pengiriman email dan arsip belum dinyatakan berhasil sebelum ada bukti provider. Lihat [USI_REPORTING.md](USI_REPORTING.md).
+
+### Audit favicon Google Search — 21 Desember 2026 WIB
+
+- Sebelum perbaikan, homepage merujuk favicon WebP pada host eksternal. Probe Googlebot dan Googlebot-Image menerima HTTP 403, meskipun browser biasa menerima 200. WebP juga tidak tercantum dalam format favicon Google Search yang didokumentasikan. Penyebab pemilihan ikon globe oleh Google sendiri tidak dapat dipastikan dari probe.
+- Canonical dan `WebSite` sudah konsisten pada `https://www.blancanvas.id/` dan nama Blancanvas. Tidak ada manifest pada head. Domain tanpa `www` mengarahkan ke host canonical. Robots mengizinkan crawler.
+- [PR #11](https://github.com/blancanvaslab/portfolio-blancanvas/pull/11) dirilis melalui Preview dan merge normal. Homepage kini merujuk PNG asli 180×180 dan ICO 16/32/48/64 pada host canonical. ICO dibuat dengan mengubah ukuran favicon asli tanpa mengubah desain. Sinyal `og:site_name` ditambahkan sebagai Blancanvas.
+- Build dan 11 tes JavaScript lulus. Preview berhasil membuka homepage dan navigasi Feed Design. Produksi mengembalikan HTTP 200 untuk PNG dan ICO dengan `image/png` dan `image/vnd.microsoft.icon`. Byte file cocok dengan sumber lokal. Probe Googlebot dan Googlebot-Image berhasil pada kedua hostname melalui redirect ke `www`. Robots tetap mengizinkan akses.
+- Search Console menerima permintaan indexing homepage dan menampilkan konfirmasi masuk antrean crawl prioritas. Tampilan favicon pada hasil Google Search belum terverifikasi berubah. Pemrosesan bergantung pada Google.
+- Referensi [panduan favicon Google](https://developers.google.com/search/docs/appearance/favicon-in-search) dan [site name](https://developers.google.com/search/docs/appearance/site-names). Workflow monitoring, integrasi pencarian, Admin Studio, konten dan Master Command Kit tidak diubah dalam perbaikan ini.
+
+### Search visibility and storage-efficient reporting — 21 December 2026 WIB
+
+- Reused the existing USI workflow, Google Search Console read-only authorization,
+  Bing Webmaster API, IndexNow, encrypted state, and paused local Codex task.
+  The existing 09:00 Asia/Jakarta schedule is unchanged. No new scheduler was created.
+- Reused the existing Blancanvas Daily Reporting Desktop OAuth client. The owner
+  completed one-time consent for Gmail send and app-specific Drive access. The
+  separate reporting credentials were stored in GitHub Actions Secrets without
+  writing tokens to the repository. No new OAuth client or cloud project was created.
+- Search Analytics and supported Bing traffic, query and page endpoints were
+  queried on GitHub-hosted runners. The [final hosted test](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675934612)
+  completed successfully. Google and Bing returned no performance rows during
+  the historical baseline. Search performance and keyword movement remain
+  UNAVAILABLE until provider data arrives. Missing days are never counted as zero.
+- The [first delivery test](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675215420)
+  was accepted by Gmail and verified private Drive files. The final hosted test
+  reported deduplicated email delivery. Gmail acceptance does not confirm inbox
+  placement. The separate reporting grant does not include mailbox read access.
+- Daily HTML, weekly summaries in the same email, consolidated monthly JSON/CSV,
+  and monthly PDF generation are implemented. A monthly PDF is pending finalized
+  provider data for a complete month. The synthetic PDF fixture passed validation
+  and measured 4,846 bytes. It was not sent as real performance data.
+- The [hosted size check](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675934612)
+  measured 7,979 bytes for HTML, 7,855 bytes for the daily JSON preview and
+  1,830 bytes for encrypted state. The initial private Drive JSON and CSV measured
+  365 and 63 bytes respectively. With similar sparse data, daily HTML email traffic
+  is about 239 KB/month or 2.9 MB/year. Monitoring JSON grows by roughly 365 bytes
+  per run, about 11 KB/month or 133 KB/year, plus one CSV header per month.
+  Actual search rows and monthly PDFs will increase storage. Encrypted artifacts
+  retain 30 days and are compressed before encryption.
+- Twenty-eight unit tests passed. Tests cover missing data, weighted positions,
+  keyword classification, delayed months, partial failures, duplicate delivery,
+  incremental CSV updates, and daily versus monthly attachments.
+- AI crawler accessibility remains simulated. AI retrieval, mentions, citations
+  and referrals remain UNVERIFIED without independent authorized evidence.
+  Bing crawl evidence is not an indexing verdict. Search query data may be
+  anonymized or truncated.
+- Public website files, Admin Studio, the Master Command Kit and existing
+  optimizations are unchanged. No paid infrastructure was enabled. The
+  repository is public and uses standard GitHub-hosted runners, which GitHub
+  documents as free for public repositories. No public Drive sharing is enabled.
+- The repository variable `USI_REPORTING_ENABLED` was set to `true` after
+  successful hosted verification. Scheduled delivery takes effect when this PR
+  merges into main. The next expected run is 09:00 WIB on 21 December 2026.
+  The first automatic run and monthly delivery remain unobserved.

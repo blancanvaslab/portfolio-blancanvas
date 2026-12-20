@@ -10,20 +10,29 @@ on:
         description: Start a new baseline if the previous artifact has expired
         type: boolean
         default: false
+      reporting_test:
+        description: Send one authorized test report and archive it privately
+        type: boolean
+        default: false
   push:
     branches: [develop]
     paths:
       - '.github/workflows/usi-monitor.yml'
       - 'tools/usi-monitor.py'
       - 'tools/usi-state.mjs'
+      - 'tools/usi-report.py'
+      - 'tools/usi-visibility.py'
+      - 'config/usi-clients/**'
+      - 'tests/test_usi_visibility.py'
       - 'tests/test_usi_monitor.py'
+      - 'tests/test_usi_report.py'
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: usi-monitor-${{ github.ref }}
+  group: usi-monitor
   cancel-in-progress: false
 
 jobs:
@@ -31,12 +40,22 @@ jobs:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    outputs:
+      reporting: ${{ steps.reporting.outcome }}
+      monitor_status: ${{ steps.monitor.outputs.status }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Test monitoring logic
-        run: python3 -B -m unittest discover -s tests -p 'test_usi_monitor.py' -v
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_usi_monitor.py' -v
+          python3 -B -m unittest discover -s tests -p 'test_usi_report.py' -v
+          python3 -B -m unittest discover -s tests -p 'test_usi_visibility.py' -v
       - name: Restore last successful encrypted state
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,6 +93,12 @@ jobs:
           elif [[ -z "$previous" ]]; then
             echo 'No previous state. Starting a baseline.'
           fi
+      - name: Preserve previous report for comparison
+        run: |
+          umask 077
+          if [[ -f "$RUNNER_TEMP/usi/state.json" ]]; then
+            cp "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/previous.json"
+          fi
       - name: Run authenticated monitoring
         id: monitor
         env:
@@ -98,12 +123,25 @@ jobs:
             echo "has_report=false" >> "$GITHUB_OUTPUT"
             echo '::error::Monitor failed before producing a report.'
           fi
+      - name: Collect finalized search visibility
+        id: visibility
+        if: steps.monitor.outputs.has_report == 'true'
+        continue-on-error: true
+        env:
+          USI_CLOUD: '1'
+          USI_GOOGLE_CLIENT_ID: ${{ secrets.USI_GOOGLE_CLIENT_ID }}
+          USI_GOOGLE_CLIENT_SECRET: ${{ secrets.USI_GOOGLE_CLIENT_SECRET }}
+          USI_GOOGLE_REFRESH_TOKEN: ${{ secrets.USI_GOOGLE_REFRESH_TOKEN }}
+          USI_BING_API_KEY: ${{ secrets.USI_BING_API_KEY }}
+        run: |
+          umask 077
+          python3 -B tools/usi-visibility.py --state "$RUNNER_TEMP/usi/state.json" --previous "$RUNNER_TEMP/usi/previous.json"
       - name: Encrypt report and state
         if: steps.monitor.outputs.has_report == 'true'
         env:
           USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
         run: node tools/usi-state.mjs encrypt "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/state.enc"
-      - name: Store successful state and daily report
+      - name: Store successful encrypted state
         if: steps.monitor.outputs.status == '0'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -120,6 +158,47 @@ jobs:
           path: ${{ runner.temp }}/usi/state.enc
           retention-days: 14
           if-no-files-found: error
+      - name: Generate daily private reports
+        if: always() && steps.monitor.outputs.status != ''
+        env:
+          MONITOR_STATUS: ${{ steps.monitor.outputs.status }}
+          HAS_REPORT: ${{ steps.monitor.outputs.has_report }}
+        run: |
+          set -euo pipefail
+          umask 077
+          state="$RUNNER_TEMP/usi/missing.json"
+          if [[ "$HAS_REPORT" == true ]]; then state="$RUNNER_TEMP/usi/state.json"; fi
+          python3 -B tools/usi-report.py --state "$state" \
+            --previous "$RUNNER_TEMP/usi/previous.json" --output "$RUNNER_TEMP/usi/reports" \
+            --monitor-status "$MONITOR_STATUS"
+          echo '## Private report sizes' >> "$GITHUB_STEP_SUMMARY"
+          for file in "$RUNNER_TEMP"/usi/reports/*; do
+            size=$(wc -c < "$file" | tr -d ' ')
+            echo "- $(basename "$file"): $size bytes" >> "$GITHUB_STEP_SUMMARY"
+            echo "$(basename "$file"): $size bytes"
+          done
+      - name: Archive and deliver authorized reports
+        id: reporting
+        if: always() && steps.monitor.outputs.status != '' && ((github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.reporting_test))
+        env:
+          USI_REPORT_CLIENT_ID: ${{ secrets.USI_REPORT_CLIENT_ID }}
+          USI_REPORT_CLIENT_SECRET: ${{ secrets.USI_REPORT_CLIENT_SECRET }}
+          USI_REPORT_REFRESH_TOKEN: ${{ secrets.USI_REPORT_REFRESH_TOKEN }}
+          USI_DRIVE_ROOT_ID: ${{ vars.USI_DRIVE_ROOT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MONITOR_STATUS: ${{ steps.monitor.outputs.status }}
+          HAS_REPORT: ${{ steps.monitor.outputs.has_report }}
+          REPORT_TEST: ${{ inputs.reporting_test || false }}
+        run: |
+          set -euo pipefail
+          umask 077
+          state="$RUNNER_TEMP/usi/missing.json"
+          if [[ "$HAS_REPORT" == true ]]; then state="$RUNNER_TEMP/usi/state.json"; fi
+          args=()
+          if [[ "$REPORT_TEST" == true ]]; then args+=(--test); fi
+          python3 -B tools/usi-report.py --state "$state" --previous "$RUNNER_TEMP/usi/previous.json" \
+            --output "$RUNNER_TEMP/usi/reports" --monitor-status "$MONITOR_STATUS" --deliver "${args[@]}"
       - name: Mark monitoring failure
         if: always() && steps.monitor.outputs.status != '0'
         run: |
@@ -132,12 +211,34 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
+      contents: read
     steps:
+      - name: Check out alert code for early workflow failures
+        if: needs.monitor.result == 'failure' && needs.monitor.outputs.reporting == 'skipped' && github.event_name == 'schedule' && vars.USI_REPORTING_ENABLED == 'true'
+        continue-on-error: true
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Alert on an early workflow failure
+        if: needs.monitor.result == 'failure' && needs.monitor.outputs.reporting == 'skipped' && github.event_name == 'schedule' && vars.USI_REPORTING_ENABLED == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          USI_REPORT_CLIENT_ID: ${{ secrets.USI_REPORT_CLIENT_ID }}
+          USI_REPORT_CLIENT_SECRET: ${{ secrets.USI_REPORT_CLIENT_SECRET }}
+          USI_REPORT_REFRESH_TOKEN: ${{ secrets.USI_REPORT_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          issue=$(gh issue list --state open --search '"USI monitoring failure" in:title' --json number,title --jq '[.[] | select(.title == "USI monitoring failure")][0].number // empty')
+          if [[ -z "$issue" ]]; then
+            python3 -B tools/usi-report.py --state /nonexistent --output "$RUNNER_TEMP/usi-alert" --monitor-status 1 --workflow-alert
+          fi
       - name: Update failure notification
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULT: ${{ needs.monitor.result }}
+          RESULT: ${{ needs.monitor.outputs.monitor_status == '0' && 'success' || 'failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -146,4 +247,19 @@ jobs:
             gh issue create --title 'USI monitoring failure' --body "The daily monitoring workflow failed. Review the restricted details in the encrypted artifact. Run: $RUN_URL"
           elif [[ "$RESULT" == success && -n "$issue" ]]; then
             gh issue close "$issue" --comment "Monitoring recovered. Run: $RUN_URL"
+          fi
+      - name: Track reporting delivery failures
+        if: always() && needs.monitor.outputs.reporting != 'skipped' && needs.monitor.outputs.reporting != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.monitor.outputs.reporting }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          issue=$(gh issue list --state open --search '"BLNC reporting delivery failure" in:title' --json number,title --jq '[.[] | select(.title == "BLNC reporting delivery failure")][0].number // empty')
+          if [[ "$RESULT" == failure && -z "$issue" ]]; then
+            gh issue create --title 'BLNC reporting delivery failure' --body "Reporting failed. Review the workflow and private archive state before retrying. Run: $RUN_URL"
+          elif [[ "$RESULT" == success && -n "$issue" ]]; then
+            gh issue close "$issue" --comment "Reporting recovered. Run: $RUN_URL"
           fi
