@@ -1,0 +1,48 @@
+{
+  "domain": "www.blancanvas.id",
+  "google_property": "https://www.blancanvas.id/",
+  "bing_property": "https://www.blancanvas.id/",
+  "recipient": "blancanvaslab@gmail.com",
+  "archive": [
+    "BLNC Monitoring Reports",
+    "Blancanvas.id"
+  ],
+  "timezone": "Asia/Jakarta",
+  "weekly_day": 0,
+  "monthly_min_age_days": 7,
+  "backfill_days": 95,
+  "refresh_days": 8,
+  "brand_patterns": [
+    "blancanvas",
+    "blan canvas"
+  ],
+  "keyword_groups": {
+    "Feed Design": [
+      "feed design",
+      "instagram feed",
+      "social media design"
+    ],
+    "Instagram Story": [
+      "instagram stor",
+      "ig story"
+    ],
+    "Web Design": [
+      "web design",
+      "website design",
+      "web designer"
+    ]
+  },
+  "thresholds": {
+    "minimum_impressions": 20,
+    "low_ctr": 0.02,
+    "position_change": 2,
+    "impression_growth": 0.25,
+    "sustained_decline": 0.25
+  },
+  "content_sources": [
+    {
+      "path": "js/content.js",
+      "pattern": "(?:name|kind): '([^']*design)'"
+    }
+  ]
+}

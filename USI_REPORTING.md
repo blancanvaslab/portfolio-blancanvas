@@ -1,25 +1,53 @@
-# Blancanvas daily reporting
+# USI search intelligence reporting
 
-The existing `Blancanvas USI monitoring` workflow generates private PDF, JSON and HTML reports from its monitoring result. Scheduled delivery runs only on `main` when the repository Actions variable `USI_REPORTING_ENABLED` is `true`. The existing 09:00 Asia/Jakarta schedule remains unchanged. A manual dispatch with `reporting_test=true` sends one clearly labelled test report. Ordinary dispatches and develop pushes do not send mail.
+The existing USI workflow runs on GitHub-hosted runners at 09:00 Asia/Jakarta.
+Monitoring, search analytics and reporting share that schedule. Local monitoring
+remains paused. GitHub may start scheduled jobs late.
 
-## Authorization
+## Configuration and credentials
 
-Use a separate Google Desktop OAuth client in the Blancanvas Personal-mode project. Enable Gmail API and Google Drive API. Request only `gmail.send` and `drive.file`; keep the existing Search Console read-only client and token unchanged. Personal mode avoids the seven-day Testing expiration, although tokens can still be revoked.
+Client settings live in `config/usi-clients/`. Configure each site's properties,
+recipient, archive path, brand patterns, content sources, keyword groups, thresholds
+and reporting days separately. No client is provisioned automatically.
 
-Download the new client JSON outside the repository. Run `python3 -B tools/usi-report-auth.py authorize /path/to/client.json` locally, open the displayed localhost URL in Chrome, and approve the two scopes as Blancanvas Lab. The listener expires after 30 minutes. Credentials are stored in macOS Keychain for the one-time setup. Then run `python3 -B tools/usi-report-auth.py sync` to transfer the three reporting credentials directly to GitHub Actions Secrets. The cloud runner uses only these Secrets.
+Search Console uses the existing read-only monitoring authorization. The existing
+Blancanvas Daily Reporting Desktop client supplies only `gmail.send` and
+`drive.file` through the separate reporting Secrets. Use
+`python3 -B tools/usi-report-auth.py authorize CLIENT_JSON` for one-time consent,
+then `python3 -B tools/usi-report-auth.py sync` to transfer the resulting Keychain
+entry to GitHub Secrets. Never commit the JSON or tokens. Personal mode avoids
+Testing-mode seven-day expiry, though authorization can still be revoked.
 
-The assistant can also start `python3 -B tools/usi-report-auth.py wait-download` before client creation. It waits for a new Desktop client JSON in Downloads for this Personal project, then starts the consent listener. This avoids entering credentials in chat or the repository.
+## Reporting and storage
 
-The recipient is fixed to the owner-confirmed `blancanvaslab@gmail.com`. No mailbox read permission is requested. The workflow uses Gmail's send endpoint and checks provider acceptance. Verify the test message and PDF attachment in the recipient mailbox.
+Daily email is HTML only. Monday's email includes the weekly summary. A monthly
+PDF is generated and emailed after the previous calendar month is at least seven
+days old and every day has a finalized Search Console total. This conservative
+rule can leave low-volume months pending. Google dates follow Pacific time.
+Queries may be anonymized or truncated and do not sum to site totals. Position
+bands are cumulative observed averages, not live rankings. Missing rows remain
+unknown. Bing traffic includes supported verticals such as Chat. Bing query and
+page statistics are provider snapshots, not complete site totals.
 
-## Archive and deduplication
+The workflow maintains encrypted compressed state and private monthly JSON and
+CSV files under BLNC Monitoring Reports / Blancanvas.id / YYYY / MM. Existing
+files are updated by name and content hash. Monthly PDFs are added when ready.
+No historical files are deleted. Drive verifies owner-only permissions and
+checksums. A configured `USI_DRIVE_ROOT_ID` can point to an app-authorized private
+root folder. The `drive.file` scope cannot discover arbitrary pre-existing folders.
 
-The app creates or reuses app-visible folders under `BLNC Monitoring Reports/Blancanvas.id/YYYY/MM`. Drive's `drive.file` scope can only see files created by or explicitly shared with the app. An existing manually created folder is not discoverable through this scope until explicitly granted to the app using Google Picker. Check for an existing destination before initial activation. An optional `USI_DRIVE_ROOT_ID` Actions variable can identify an already app-authorized root folder. The workflow rejects unverified or shared destinations and checks uploaded file parents and checksums.
-
-Files are updated in place on same-date retries. Private Drive app properties track attempted and accepted email delivery and active alerts. An ambiguous send is never automatically repeated. Inspect the recipient mailbox and file properties before manually resolving an ambiguous attempt. A test and daily message have separate markers. No public sharing is enabled.
-
-Critical alerts are sent for new findings. Transient provider errors are reported as warnings until repeated, except explicit authorization errors. A significant Google coverage regression means a decrease of at least 10 percentage points and two indexed URLs. Bing crawl evidence does not establish indexing. AI citations remain unverified. Drive failure uses the existing GitHub failure issue as a fallback deduplication marker. Early workflow failure uses the existing monitoring issue and Gmail where available. Gmail or OAuth failure is surfaced through a GitHub issue because the same Gmail credential cannot independently notify about its own failure.
+Private Drive file properties prevent duplicate messages and alerts. An ambiguous
+send is not automatically retried. Inspect the recipient mailbox and file
+properties before resolving it. Reporting failures use a deduplicated GitHub issue
+when email cannot be sent. AI crawler accessibility is simulated and does not
+establish retrieval, mentions, citations or referrals. Those remain unverified
+without an authorized evidence source.
 
 ## Verification and activation
 
-Run the develop-branch workflow with `reporting_test=true` after configuring secrets and while daily delivery is disabled. Verify the accepted Gmail message, PDF attachment, private Drive files and their folder, then repeat the same-date test to confirm no duplicate delivery. Enable `USI_REPORTING_ENABLED=true` on the repository only after successful verification and required repository approvals. Observe the first scheduled run separately. GitHub-hosted runners perform all daily work. No paid resources or public Drive sharing are configured.
+Run the existing workflow on develop with `reporting_test=true` after reporting
+consent and secret configuration. This sends a labelled test email and verifies
+private archive files. Repeat on the same day to verify deduplication. Scheduled
+delivery on main requires `USI_REPORTING_ENABLED=true`. Ordinary dispatches do
+not send emails. Activate only after hosted verification and required repository
+approvals. No paid infrastructure or public sharing is configured.

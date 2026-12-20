@@ -2,6 +2,9 @@
 """Private USI reports and Google Workspace delivery. No credentials are written to disk."""
 import argparse
 import base64
+import csv
+import io
+import importlib.util
 import datetime as dt
 from email.message import EmailMessage
 from email import policy
@@ -19,6 +22,15 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+def load_visibility():
+    spec = importlib.util.spec_from_file_location("visibility", Path(__file__).with_name("usi-visibility.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+visibility = load_visibility()
+CONFIG = json.loads(visibility.DEFAULT_CONFIG.read_text())
 WIB = ZoneInfo("Asia/Jakarta")
 RECIPIENT = "blancanvaslab@gmail.com"
 DOMAIN = "www.blancanvas.id"
@@ -181,13 +193,68 @@ def probe_public_endpoints():
     return issues
 
 
+def format_metrics(m):
+    if not m:
+        return "UNAVAILABLE"
+    ctr = "UNAVAILABLE" if m["ctr"] is None else f'{100*m["ctr"]:.2f}%'
+    pos = "UNAVAILABLE" if m["position"] is None else f'{m["position"]:.2f}'
+    return f'{m["clicks"]:g} clicks | {m["impressions"]:g} impressions | CTR {ctr} | average position {pos}'
+
+
+def intelligence_sections(v, config, now=None):
+    intel = visibility.intelligence(v, config, now)
+    run = v.get("runs", {}).get((now or dt.datetime.now(WIB)).astimezone(ZoneInfo(config["timezone"])).date().isoformat(), {})
+    lines = ["Google finalized data: " + intel.get("latest", "UNAVAILABLE"),
+             "Bing query statistics: " + run.get("providers", {}).get("bing", "UNAVAILABLE"),
+             "Search Console queries can be anonymized or truncated. Observed positions are averages."]
+    for label in ("day", "7d", "28d", "month"):
+        if label not in intel["periods"]:
+            continue
+        for name, period in zip(("current", "previous"), intel["periods"][label]):
+            lines.append(f'{label} {name} ({period["from"]} to {period["to"]}, '
+                         f'{period["observed_days"]}/{period["expected_days"]} observed days): '
+                         + format_metrics(period["metrics"]))
+    bing = v.get("bing", {})
+    bing_days = sorted(d for d, dims in bing.items() if dims.get("total", {}).get("total"))
+    if bing_days:
+        latest = bing_days[-1]
+        m = bing[latest]["total"]["total"]
+        lines.append(f'Bing {latest}: {m["c"]:g} clicks, {m["i"]:g} impressions across supported verticals including Chat.')
+    result = [("Organic search performance", lines)]
+    if intel.get("sustained_decline"):
+        result.append(("Performance finding", ["Finalized 28-day impressions declined beyond the configured threshold.",
+            "Review the comparable periods and affected landing pages before making changes. Owner review is recommended."]))
+    if intel.get("status") == "available":
+        result.append(("Observed keyword movement (28 days)", [
+            "Cumulative average-position bands: " + ", ".join(f'Top {k}: {n}' for k, n in intel["bands"].items()),
+            *[k.replace("_", " ").capitalize() + ": " + (", ".join(values[:8]) or "None observed")
+              for k, values in intel["keywords"].items()],
+            "Top observed queries: " + (", ".join(intel["top_queries"]) or "UNAVAILABLE"),
+            "No longer observed does not establish ranking loss.",
+            "Landing pages: " + (", ".join((intel["pages"] or {}).get("improving", [])[:5]) or "No qualifying improvements"),
+            "Declining landing pages: " + (", ".join((intel["pages"] or {}).get("declining", [])[:5]) or "No qualifying declines")]))
+        result.append(("Search audiences", [
+            *[f'{k}: {format_metrics(m)}' for k, m in intel["branded"].items()],
+            "Devices: " + (", ".join(intel["devices"]) or "UNAVAILABLE"),
+            "Countries: " + (", ".join(sorted(intel["countries"], key=lambda k: -intel["countries"][k]["impressions"])[:8]) or "UNAVAILABLE")]))
+    day = (now or dt.datetime.now(WIB)).astimezone(ZoneInfo(config["timezone"])).weekday()
+    if day == config["weekly_day"]:
+        result.append(("Weekly summary", [
+            "Compare the latest finalized 7 days with the preceding 7 days. See organic performance above.",
+            "Review observed keyword movement and indexing changes before prioritizing content.",
+            "Optimization opportunities require owner review. No website changes are automated."]))
+    return result
+
+
 def sections(report):
+    if "custom_sections" in report:
+        return report["custom_sections"]
     s, a, c, infra = (report[k] for k in ("seo", "aeo_geo", "changes", "infrastructure"))
     def show(v):
         return "unknown" if v is None else str(v)
-    return [
+    base = [
         ("Executive summary", [f"Domain: {report['domain']}", f"Time: {report['time_wib']}",
-          f"System health: {report['health']}", *report["findings"].values(),
+          f"System health: {dict(healthy='HEALTHY', warning='NEEDS ATTENTION', critical='CRITICAL', unknown='UNAVAILABLE').get(report['health'], report['health'])}", *report["findings"].values(),
           *report.get("observations", {}).values()] or ["No findings"]),
         ("SEO & indexing", [f"Public sitemap URLs: {s['total']}",
           f"Google indexed: {s['indexed']} | discovered: {s['discovered']} | crawled not indexed: {s['crawled_not_indexed']}",
@@ -211,8 +278,9 @@ def sections(report):
           f"Bing: {infra['providers'].get('bing', 'unknown')}",
           f"Cloud monitor exit: {infra['monitor_exit']}", f"Email: {infra['email']}",
           f"Drive archive: {infra['drive']}", "Delivery and archive acceptance are recorded in the workflow."]),
-        ("Required actions", report["required_actions"] or ["No action identified."])
+        ("Required actions", report["required_actions"] or ["No action required."])
     ]
+    return base[:2] + intelligence_sections(report.get("visibility", {}), CONFIG) + base[2:]
 
 
 def render_html(report, link=None):
@@ -249,12 +317,22 @@ def pdf_bytes(report):
         ops.append(f"0.65 G 46 {y} m 549 {y} l S")
         y -= 24
     new_page()
-    line("Daily Search Intelligence Report", 19, True)
+    line(report.get("title", "Monthly Search Intelligence Report"), 19, True)
     for heading, lines in sections(report):
         if y < 105:
             new_page()
         y -= 8
         line(heading, 13, True)
+        if heading == "Observed position distribution":
+            counts_ = [int(re.search(r": (\d+)", str(item)).group(1)) for item in lines]
+            scale = max(counts_, default=0) or 1
+            for item, count in zip(lines, counts_):
+                if y < 65:
+                    new_page()
+                line(item)
+                ops.append(f"0.25 g 46 {y + 2} {max(1, 400 * count / scale):.1f} 3 re f")
+                y -= 6
+            continue
         for item in lines:
             for part in textwrap.wrap(str(item), width=94, break_long_words=True) or [""]:
                 if y < 54:
@@ -288,7 +366,7 @@ def generate(report, directory):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     stem = "BLNC_Daily_Monitoring_" + report["date"]
-    files = {"pdf": pdf_bytes(report), "json": json.dumps(report, indent=2, ensure_ascii=False).encode(),
+    files = {"json": json.dumps({k: v for k, v in report.items() if k != "visibility"}, separators=(",", ":"), ensure_ascii=False).encode(),
              "html": render_html(report).encode()}
     for ext, data in files.items():
         path = directory / (stem + "." + ext)
@@ -362,45 +440,55 @@ class Drive:
                 + data + f"\r\n--{boundary}--\r\n".encode())
         url = UPLOAD + "/files" + ("/" + existing if existing else "") + "?uploadType=multipart&fields=id,name,parents,webViewLink,appProperties"
         return api(url, self.token, body, "multipart/related; boundary=" + boundary, "PATCH" if existing else "POST")
-    def archive(self, report, files, test=False):
-        date = report["date"]
+    def destination(self, month):
         root_id = os.environ.get("USI_DRIVE_ROOT_ID", "")
         if root_id:
             root = api(DRIVE + "/files/" + urllib.parse.quote(root_id, safe="") + "?fields=id,name,mimeType", self.token)
-            if root.get("mimeType") != FOLDER or root.get("name") != "BLNC Monitoring Reports":
+            if root.get("mimeType") != FOLDER or root.get("name") != CONFIG["archive"][0]:
                 raise ProviderError("configured root folder does not match")
             parent = root["id"]
             self.require_private(parent)
         else:
-            parent = self.folder("BLNC Monitoring Reports")
-        for part in ("Blancanvas.id", date[:4], date[5:7]):
+            parent = self.folder(CONFIG["archive"][0])
+        for part in (*CONFIG["archive"][1:], month[:4], month[5:7]):
             parent = self.folder(part, parent)
-        stem = "BLNC_Daily_Monitoring_" + date
-        existing = {}
-        for ext in ("pdf", "json"):
-            found = self.list(f"name = '{stem}.{ext}' and '{parent}' in parents")
-            if len(found) > 1:
-                raise ProviderError("duplicate archive files require review")
-            existing[ext] = found[0] if found else {}
-        props = existing["json"].get("appProperties", {})
-        if props.get("dailyDelivery") in ("attempted", "sent"):
-            self.require_private(existing["json"]["id"])
-            return existing["json"], props, parent
-        for item in existing.values():
-            if item:
-                self.require_private(item["id"])
-        common = {"blncDate": date, "blncKind": "test" if test else "daily"}
-        pdf = self.upload(stem + ".pdf", "application/pdf", files["pdf"], parent, common, existing["pdf"].get("id"))
-        self.verify_file(pdf["id"], stem + ".pdf", parent, files["pdf"])
-        props = {**props, **common, "pdfId": pdf["id"]}
-        js = self.upload(stem + ".json", "application/json", files["json"], parent, props, existing["json"].get("id"))
-        self.verify_file(js["id"], stem + ".json", parent, files["json"])
-        return js, props, parent
+        return parent
+
+    def find_file(self, name, parent):
+        found = self.list(f"name = '{drive_quote(name)}' and '{drive_quote(parent)}' in parents")
+        if len(found) > 1:
+            raise ProviderError("duplicate archive files require review")
+        if found:
+            self.require_private(found[0]["id"])
+            return found[0]
+        return {}
+
+    def read_file(self, file_id):
+        url = DRIVE + "/files/" + urllib.parse.quote(file_id, safe="") + "?alt=media"
+        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + self.token})
+        try:
+            with urllib.request.build_opener(NoRedirect).open(req, timeout=45) as response:
+                return response.read()
+        except (OSError, urllib.error.URLError):
+            raise ProviderError("archive read failed") from None
+
+    def upsert(self, name, mime, data, parent, props=None, existing=None):
+        existing = self.find_file(name, parent) if existing is None else existing
+        old = existing.get("appProperties", {})
+        digest = hashlib.sha256(data).hexdigest()
+        if old.get("contentHash") == digest:
+            self.verify_file(existing["id"], name, parent, data)
+            return existing
+        meta = {**old, **(props or {}), "contentHash": digest}
+        result = self.upload(name, mime, data, parent, meta, existing.get("id"))
+        self.verify_file(result["id"], name, parent, data)
+        return result
+
     def previous_alerts(self, date):
-        rows = self.list("appProperties has { key='blncKind' and value='daily' }", "createdTime desc")
+        rows = self.list("appProperties has { key='blncKind' and value='monthlyData' }", "createdTime desc")
         for row in rows:
             p = row.get("appProperties", {})
-            if row.get("mimeType") == "application/json" and p.get("blncDate", "") < date:
+            if p.get("lastRun", "") <= date and p.get("activeAlerts") is not None:
                 return set(filter(None, p.get("activeAlerts", "").split(",")))
         return set()
 
@@ -408,62 +496,173 @@ class Drive:
 def send_mail(token, report, files, link, kind="daily", test=False):
     msg = EmailMessage(policy=policy.SMTP)
     date = dt.date.fromisoformat(report["date"]).strftime("%d %b %Y")
-    label = "Critical alert" if kind == "alert" else "Daily Search Intelligence Report"
-    msg["To"] = RECIPIENT
-    msg["From"] = RECIPIENT
+    label = {"alert": "Critical alert", "monthly": "Monthly Search Intelligence", "daily": "Daily Search Intelligence"}.get(kind, kind)
+    msg["To"] = CONFIG["recipient"]
+    msg["From"] = CONFIG["recipient"]
     msg["Subject"] = f"[BLNC USI] {'Test — ' if test else ''}{label} — {date}"
     msg.set_content("\n\n".join(h + "\n" + "\n".join(lines) for h, lines in sections(report))
                     + ("\n\nPrivate Drive archive: " + link if link else ""))
     msg.add_alternative(render_html(report, link), subtype="html")
-    if kind == "daily":
+    if kind == "monthly":
         msg.add_attachment(files["pdf"], maintype="application", subtype="pdf",
-                           filename="BLNC_Daily_Monitoring_" + report["date"] + ".pdf")
+                           filename="BLNC_Monthly_Report_" + report["month"] + ".pdf")
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode().rstrip("=")
     result = api(GMAIL, token, {"raw": raw})
     if not result.get("id"):
         raise ProviderError("Gmail did not confirm acceptance")
 
 
+CSV_FIELDS = ("site", "provider", "date", "dimension", "value", "clicks", "impressions", "position")
+
+
+def merge_csv(existing, v, month):
+    rows = {}
+    if existing:
+        for row in csv.DictReader(io.StringIO(existing.decode())):
+            rows[tuple(row[k] for k in CSV_FIELDS[:5])] = row
+    for day, dims in v.get("google", {}).items():
+        if not day.startswith(month + "-"):
+            continue
+        for dim, values in dims.items():
+            for value, m in values.items():
+                key = (CONFIG["domain"], "google", day, dim, value)
+                rows[key] = dict(zip(CSV_FIELDS, (*key, m["c"], m["i"], m["p"])))
+    for day, dims in v.get("bing", {}).items():
+        if not day.startswith(month + "-"):
+            continue
+        for dim, values in dims.items():
+            for value, m in values.items():
+                key = (CONFIG["domain"], "bing", day, dim, value)
+                rows[key] = dict(zip(CSV_FIELDS, (*key, m["c"], m["i"], m.get("p", ""))))
+    out = io.StringIO(newline="")
+    writer = csv.DictWriter(out, fieldnames=CSV_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for key in sorted(rows):
+        writer.writerow(rows[key])
+    return out.getvalue().encode()
+
+
+def monthly_report(report, v, month):
+    end = dt.date.fromisoformat(month + "-01")
+    import calendar
+    days = [f"{month}-{n:02d}" for n in range(1, calendar.monthrange(end.year, end.month)[1] + 1)]
+    period = visibility.period(v, days)
+    queries = visibility.entities(v, "query", days)
+    runs = [r for day, r in sorted(v.get("runs", {}).items()) if day.startswith(month + "-")]
+    changes = {k: sum(len(r.get("monitor", {}).get("changes", {}).get(k, [])) for r in runs)
+               for k in ("new", "updated", "removed_from_sitemap")}
+    previous_end = end - dt.timedelta(days=1)
+    previous_start = previous_end.replace(day=1)
+    previous_days = visibility.dates(previous_end, (previous_end - previous_start).days + 1)
+    previous_queries = visibility.entities(v, "query", previous_days)
+    moves = visibility.movement(queries, previous_queries, CONFIG) if queries and previous_queries else {}
+    sections_ = [
+        ("Executive summary", [f"Reporting month: {month}", format_metrics(period["metrics"]),
+                               f"Finalized days observed: {period['observed_days']}/{period['expected_days']}"]),
+        ("Website health and indexing", [
+            f"Monitoring runs recorded: {len(runs)}",
+            "Latest indexing evidence: " + str(report["seo"]["indexed"]) + " Google PASS verdicts",
+            "Bing crawl evidence does not establish indexing."]),
+        ("Observed position distribution", [f"Top {k}: {n} queries" for k, n in visibility.bands(queries).items()]),
+        ("Top observed queries", [f"{k}: {format_metrics(queries[k])}" for k in
+             sorted(queries, key=lambda k: (-queries[k]["clicks"], -queries[k]["impressions"]))[:10]] or ["UNAVAILABLE"]),
+        ("Keyword movement", [f"{k.replace('_', ' ')}: " + (", ".join(values[:10]) or "None observed")
+             for k, values in moves.items()] or ["UNAVAILABLE"]),
+        ("Changes and discovery", [f"{k}: {n}" for k, n in changes.items()]),
+        ("AI observations", ["Crawler accessibility is monitored. Retrieval, mentions, citations and referrals remain unverified without independent evidence."]),
+        ("Technical issues and next priorities", report["required_actions"] or
+            ["Review observed search opportunities and indexing evidence. No urgent action identified."]),
+        ("Measurement notes", ["Positions are impression-weighted provider averages. Query data may be anonymized or truncated.",
+          "Indexing and health figures reflect the latest available monitoring run, not a historical index snapshot."])]
+    return {**report, "month": month, "title": "Monthly Search Intelligence — " + month,
+            "custom_sections": sections_}
+
+
+def archive_month(drive, report, v, month):
+    parent = drive.destination(month)
+    name = "BLNC_Monitoring_Data_" + month + ".json"
+    existing = drive.find_file(name, parent)
+    old = json.loads(drive.read_file(existing["id"])) if existing else {}
+    runs = {**old.get("runs", {}), **{d: r for d, r in v.get("runs", {}).items() if d.startswith(month + "-")}}
+    dataset = {"site": CONFIG["domain"], "month": month, "runs": runs}
+    data = json.dumps(dataset, separators=(",", ":"), ensure_ascii=False).encode()
+    item = drive.upsert(name, "application/json", data, parent,
+                        {"blncKind": "monthlyData"}, existing)
+    csvname = "BLNC_Search_Performance_" + month + ".csv"
+    csvitem = drive.find_file(csvname, parent)
+    prior = drive.read_file(csvitem["id"]) if csvitem else b""
+    csvdata = merge_csv(prior, v, month)
+    drive.upsert(csvname, "text/csv", csvdata, parent, existing=csvitem)
+    return item, parent
+
+
 def deliver(report, files, test=False):
     token = refresh()
     drive = Drive(token)
+    v = report.get("visibility", {})
+    month = report["date"][:7]
     try:
         old_alerts = drive.previous_alerts(report["date"])
-        js, props, _ = drive.archive(report, files, test)
-    except ProviderError:
-        # The existing GitHub failure issue provides a durable deduplication
-        # marker when Drive itself cannot store one. Never repeat a test alert.
+        item, parent = archive_month(drive, report, v, month)
+        # Backfill provider months into consolidated files, preserving earlier data.
+        months = sorted({d[:7] for d in v.get("google", {})} | {d[:7] for d in v.get("bing", {})} | {d[:7] for d in v.get("runs", {})})
+        for other in months:
+            if other != month:
+                archive_month(drive, report, v, other)
+    except (ProviderError, ValueError):
         if not test and os.environ.get("GH_REPO") and not reporting_issue_open():
             alert = {**report, "findings": {"drive": "Google Drive archive failed"},
                      "required_actions": ["Check Drive authorization and the archive destination."]}
             send_mail(token, alert, files, None, kind="alert")
         raise ProviderError("Drive archive failed; review the workflow and failure issue") from None
-    file_id = js["id"]
-    link = "https://drive.google.com/file/d/" + props["pdfId"] + "/view" if props.get("pdfId") else None
+    link = "https://drive.google.com/drive/folders/" + parent
+    props = dict(item.get("appProperties", {}))
     key = "testDelivery" if test else "dailyDelivery"
-    if props.get(key) == "attempted":
+    today = report["date"]
+    marker = props.get(key, "")
+    if marker == today + ":attempted":
         raise ProviderError("prior email acceptance uncertain; review before retry")
-    if props.get(key) != "sent":
-        props[key] = "attempted"
-        drive.update_props(file_id, props)
+    if marker != today + ":sent":
+        props[key] = today + ":attempted"
+        drive.update_props(item["id"], props)
         send_mail(token, report, files, link, test=test)
-        props[key] = "sent"
-        drive.update_props(file_id, props)
-    active = set(report["findings"])
+        props[key] = today + ":sent"
+        drive.update_props(item["id"], props)
     if not test:
+        active = set(report["findings"])
         new = active - old_alerts
-        if new and props.get("alertDelivery") != "sent":
-            if props.get("alertDelivery") == "attempted":
+        if new and props.get("alertDelivery") != today + ":sent":
+            if props.get("alertDelivery") == today + ":attempted":
                 raise ProviderError("prior alert acceptance uncertain; review before retry")
-            alert_report = {**report, "findings": {k: report["findings"][k] for k in sorted(new)},
-                            "required_actions": [report["findings"][k] for k in sorted(new)]}
-            props["alertDelivery"] = "attempted"
-            drive.update_props(file_id, props)
-            send_mail(token, alert_report, files, link, kind="alert")
-            props["alertDelivery"] = "sent"
+            alert = {**report, "findings": {k: report["findings"][k] for k in sorted(new)},
+                     "required_actions": [report["findings"][k] for k in sorted(new)]}
+            props["alertDelivery"] = today + ":attempted"
+            drive.update_props(item["id"], props)
+            send_mail(token, alert, files, link, kind="alert")
+            props["alertDelivery"] = today + ":sent"
         props["activeAlerts"] = ",".join(sorted(active))
-        drive.update_props(file_id, props)
-    return {"archive": "verified", "email": "accepted", "mode": "test" if test else "daily"}
+        props["lastRun"] = today
+        drive.update_props(item["id"], props)
+        intel = visibility.intelligence(v, CONFIG)
+        ready = intel.get("monthly_ready")
+        if ready:
+            target = ready[:7]
+            folder = drive.destination(target)
+            monthly = monthly_report(report, v, target)
+            pdf = pdf_bytes(monthly)
+            filename = "BLNC_Monthly_Report_" + target + ".pdf"
+            existing = drive.find_file(filename, folder)
+            pdfitem = drive.upsert(filename, "application/pdf", pdf, folder, existing=existing)
+            p = dict(pdfitem.get("appProperties", {}))
+            if p.get("monthlyDelivery") == "attempted":
+                raise ProviderError("prior monthly email acceptance uncertain; review before retry")
+            if p.get("monthlyDelivery") != "sent":
+                p["monthlyDelivery"] = "attempted"
+                drive.update_props(pdfitem["id"], p)
+                send_mail(token, monthly, {"pdf": pdf}, "https://drive.google.com/drive/folders/" + folder, kind="monthly")
+                p["monthlyDelivery"] = "sent"
+                drive.update_props(pdfitem["id"], p)
+    return {"archive": "verified", "email": "accepted or previously sent", "mode": "test" if test else "daily"}
 
 
 def reporting_issue_open():
@@ -503,6 +702,23 @@ def main():
         send_mail(refresh(), report, {}, None, kind="alert")
         print("Workflow alert accepted by Gmail.")
         return 0
+    if args.state and Path(args.state).exists():
+        report["visibility"] = json.loads(Path(args.state).read_text()).get("visibility", {})
+    current_run = report.get("visibility", {}).get("runs", {}).get(report["date"], {})
+    for provider, status in current_run.get("providers", {}).items():
+        if status in ("ERROR HTTP 400", "ERROR HTTP 401", "ERROR HTTP 403"):
+            report["findings"]["visibility_" + provider] = provider.capitalize() + " performance API authorization failed"
+            report["health"] = "critical"
+        elif status.startswith("ERROR") or status == "UNAVAILABLE":
+            report["observations"]["visibility_" + provider] = provider.capitalize() + " performance data unavailable"
+            if report["health"] == "healthy":
+                report["health"] = "warning"
+    intel = visibility.intelligence(report.get("visibility", {}), CONFIG)
+    if intel.get("sustained_decline"):
+        report["observations"]["performance"] = "Sustained decline in finalized impressions; review affected pages"
+        if report["health"] == "healthy":
+            report["health"] = "warning"
+    report["required_actions"] = list(report["findings"].values()) + list(report["observations"].values())
     files = generate(report, args.output)
     if args.deliver:
         try:
@@ -512,7 +728,7 @@ def main():
             return 1
         print("Reporting delivery: " + json.dumps(result))
     else:
-        print("Private PDF, JSON and HTML generated.")
+        print("Private JSON and HTML generated.")
     return 0
 
 

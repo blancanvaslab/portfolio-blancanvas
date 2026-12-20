@@ -62,14 +62,16 @@ class ReportingTests(unittest.TestCase):
         r["findings"]["x"] = "<script>alert(1)</script>"
         with tempfile.TemporaryDirectory() as d:
             files = report.generate(r, d)
-            self.assertTrue(files["pdf"].startswith(b"%PDF-1.4"))
-            self.assertIn(b"startxref", files["pdf"])
+            pdf = report.pdf_bytes(report.monthly_report(r, {}, "2026-11"))
+            self.assertTrue(pdf.startswith(b"%PDF-1.4"))
+            self.assertIn(b"startxref", pdf)
+            self.assertNotIn("pdf", files)
             self.assertEqual(json.loads(files["json"])["domain"], report.DOMAIN)
             self.assertNotIn(b"<script>", files["html"])
-            self.assertEqual(len(list(Path(d).glob("*"))), 3)
+            self.assertEqual(len(list(Path(d).glob("*"))), 2)
             self.assertTrue(all(p.stat().st_mode & 0o077 == 0 for p in Path(d).glob("*")))
 
-    def test_email_has_pdf_and_fixed_recipient(self):
+    def test_daily_email_has_no_attachment_and_monthly_has_pdf(self):
         r = report.build_report(sample())
         files = {"pdf": b"pdf"}
         with patch.object(report, "api", return_value={"id": "accepted"}) as api:
@@ -79,32 +81,37 @@ class ReportingTests(unittest.TestCase):
         raw = api.call_args.args[2]["raw"]
         msg = message_from_bytes(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)), policy=policy.default)
         self.assertEqual(msg["To"], report.RECIPIENT)
+        self.assertEqual(list(msg.iter_attachments()), [])
+        r["month"] = "2026-11"
+        with patch.object(report, "api", return_value={"id": "accepted"}) as api:
+            report.send_mail("test", r, files, None, kind="monthly")
+        raw = api.call_args.args[2]["raw"]
+        msg = message_from_bytes(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)), policy=policy.default)
         self.assertEqual(next(msg.iter_attachments()).get_payload(decode=True), b"pdf")
-        self.assertIn("Test", msg["Subject"])
+        self.assertIn("Monthly", msg["Subject"])
 
     def test_delivery_deduplicates_and_blocks_ambiguous_retry(self):
         r = report.build_report(sample())
-        props = {"pdfId": "pdf", "dailyDelivery": "sent"}
+        props = {"dailyDelivery": r["date"] + ":sent"}
         with patch.object(report, "refresh", return_value="token"), patch.object(report, "Drive") as drive, \
+             patch.object(report, "archive_month", return_value=({"id": "json", "appProperties": props}, "folder")), \
              patch.object(report, "send_mail") as send:
-            d = drive.return_value
-            d.previous_alerts.return_value = set()
-            d.archive.return_value = ({"id": "json"}, props, "folder")
-            report.deliver(r, {"pdf": b"pdf"}, False)
+            drive.return_value.previous_alerts.return_value = set()
+            report.deliver(r, {}, test=False)
             send.assert_not_called()
-            props["dailyDelivery"] = "attempted"
+            props["dailyDelivery"] = r["date"] + ":attempted"
             with self.assertRaisesRegex(report.ProviderError, "uncertain"):
-                report.deliver(r, {"pdf": b"pdf"}, False)
+                report.deliver(r, {})
 
     def test_alerts_only_for_new_critical_findings(self):
         r = report.build_report(sample())
         r["findings"] = {"google": "Google failure", "bing": "Bing failure"}
-        props = {"pdfId": "pdf", "dailyDelivery": "sent"}
+        props = {"dailyDelivery": r["date"] + ":sent"}
         with patch.object(report, "refresh", return_value="token"), patch.object(report, "Drive") as drive, \
+             patch.object(report, "archive_month", return_value=({"id": "json", "appProperties": props}, "folder")), \
              patch.object(report, "send_mail") as send:
             drive.return_value.previous_alerts.return_value = {"google"}
-            drive.return_value.archive.return_value = ({"id": "json"}, props, "folder")
-            report.deliver(r, {"pdf": b"pdf"})
+            report.deliver(r, {})
             self.assertEqual(send.call_count, 1)
             self.assertEqual(set(send.call_args.args[1]["findings"]), {"bing"})
 

@@ -21,6 +21,9 @@ on:
       - 'tools/usi-monitor.py'
       - 'tools/usi-state.mjs'
       - 'tools/usi-report.py'
+      - 'tools/usi-visibility.py'
+      - 'config/usi-clients/**'
+      - 'tests/test_usi_visibility.py'
       - 'tests/test_usi_monitor.py'
       - 'tests/test_usi_report.py'
 
@@ -52,6 +55,7 @@ jobs:
         run: |
           python3 -B -m unittest discover -s tests -p 'test_usi_monitor.py' -v
           python3 -B -m unittest discover -s tests -p 'test_usi_report.py' -v
+          python3 -B -m unittest discover -s tests -p 'test_usi_visibility.py' -v
       - name: Restore last successful encrypted state
         env:
           GH_TOKEN: ${{ github.token }}
@@ -119,12 +123,25 @@ jobs:
             echo "has_report=false" >> "$GITHUB_OUTPUT"
             echo '::error::Monitor failed before producing a report.'
           fi
+      - name: Collect finalized search visibility
+        id: visibility
+        if: steps.monitor.outputs.has_report == 'true'
+        continue-on-error: true
+        env:
+          USI_CLOUD: '1'
+          USI_GOOGLE_CLIENT_ID: ${{ secrets.USI_GOOGLE_CLIENT_ID }}
+          USI_GOOGLE_CLIENT_SECRET: ${{ secrets.USI_GOOGLE_CLIENT_SECRET }}
+          USI_GOOGLE_REFRESH_TOKEN: ${{ secrets.USI_GOOGLE_REFRESH_TOKEN }}
+          USI_BING_API_KEY: ${{ secrets.USI_BING_API_KEY }}
+        run: |
+          umask 077
+          python3 -B tools/usi-visibility.py --state "$RUNNER_TEMP/usi/state.json" --previous "$RUNNER_TEMP/usi/previous.json"
       - name: Encrypt report and state
         if: steps.monitor.outputs.has_report == 'true'
         env:
           USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
         run: node tools/usi-state.mjs encrypt "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/state.enc"
-      - name: Store successful state and daily report
+      - name: Store successful encrypted state
         if: steps.monitor.outputs.status == '0'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -154,6 +171,10 @@ jobs:
           python3 -B tools/usi-report.py --state "$state" \
             --previous "$RUNNER_TEMP/usi/previous.json" --output "$RUNNER_TEMP/usi/reports" \
             --monitor-status "$MONITOR_STATUS"
+          echo '## Private report sizes' >> "$GITHUB_STEP_SUMMARY"
+          for file in "$RUNNER_TEMP"/usi/reports/*; do
+            echo "- $(basename "$file"): $(wc -c < "$file" | tr -d ' ') bytes" >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: Archive and deliver authorized reports
         id: reporting
         if: always() && steps.monitor.outputs.status != '' && ((github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.reporting_test))
