@@ -75,3 +75,10 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - [Run GitHub Actions pertama](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) gagal pada langkah monitoring. Secrets belum dikonfigurasi, sehingga hasil API hosted belum dapat diverifikasi.
 - Otorisasi GitHub CLI diperlukan untuk transfer Secrets secara aman. Jalankan `gh auth login --hostname github.com --git-protocol ssh --web` dan selesaikan otorisasi. Setelah itu skrip `tools/usi-cloud-setup.py` dapat memindahkan kredensial yang sudah ada dari Keychain.
 - Tugas Codex lokal tetap aktif. Tunggu run hosted yang sukses sebelum menonaktifkannya.
+
+### Verifikasi GitHub-hosted
+
+- Ketujuh Actions Secrets dikonfigurasi langsung dari Keychain melalui GitHub CLI tanpa menampilkan nilainya.
+- [Run hosted develop](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) percobaan kedua sukses. Runner Ubuntu mengembalikan 15 hasil Google dan 15 hasil Bing, tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan.
+- Artifact terenkripsi berhasil diunduh dan didekripsi dengan autentikasi AES-GCM. Pengiriman IndexNow dinonaktifkan pada develop dan akan diperiksa pada main.
+- PR #9 siap dilanjutkan setelah pemeriksaan repository. Verifikasi run main dan penghentian tugas lokal dicatat setelah selesai.
