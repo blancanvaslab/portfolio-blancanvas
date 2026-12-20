@@ -83,11 +83,34 @@
   /* ---------- sliding: drag, swipe, arrows and the slide bar all move the same track ---------- */
   const room = () => track.scrollWidth - track.clientWidth;
 
+  /* phones and tablets show a row of dots (one per card) instead of the slide bar: the card in view is the full white one, a tap goes to a card */
+  const dots = el('div', { class: 'slidedots', role: 'group', 'aria-label': 'Experience cards' });
+  const cards = () => [...track.children];
+  const dotFor = new Map();
+  const toCard = (c) => track.scrollTo({ left: clamp(c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, 0, room()), behavior: B.calm.matches ? 'auto' : 'smooth' });
+  function buildDots() {
+    const list = cards();
+    if (dots.children.length === list.length) return;
+    dotFor.clear();
+    dots.replaceChildren(...list.map((c, i) => {
+      const b = el('button', { type: 'button', 'aria-label': `Card ${i + 1} of ${list.length}` });
+      b.addEventListener('click', () => toCard(c));
+      dotFor.set(c, b);
+      return b;
+    }));
+  }
+  bar.append(dots);
   function sync() {
     const max = room(), at = max > 0 ? clamp(track.scrollLeft / max, 0, 1) : 0;
     bar.hidden = max <= 1;
     range.value = Math.round(at * 1000);
     bar.style.setProperty('--at', at);
+    buildDots();
+    // the card whose middle is nearest the middle of the track
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = null, gap = Infinity;
+    cards().forEach((c) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < gap) { gap = d; best = c; } });
+    dotFor.forEach((b, c) => b.setAttribute('aria-current', String(c === best)));
   }
   track.addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', sync);

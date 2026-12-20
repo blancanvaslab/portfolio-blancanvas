@@ -127,19 +127,7 @@ window.BLAN = {
             { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-1.webp', alt: 'Story: a soda can bursting with citrus and the headline Fizz Time' },
             { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-2.webp', alt: 'Story: a flavour menu with yuzu, lychee and peach' },
             { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-3.webp', alt: 'Story: a poll asking which can, A or B' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] },
-        { brand: 'Pixel Pulse', project: 'Season 2 launch', industry: 'Gaming', color: '#2a1458', ink: '#ffffff', accent: '#32e6ff', sample: true,
-          stories: [
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-1.webp', alt: 'Story: a pixel hero leaping over neon platforms with the headline Press Start' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-2.webp', alt: 'Story: a Cup Night tournament bracket of eight teams' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-3.webp', alt: 'Story: a character select screen with four pixel heroes' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-pixel-4.webp', alt: 'Story: Version 2.0 patch notes with a pixel hero and sword' } ] },
-        { brand: 'Nimbus Mobile', project: '11.11 mega sale', industry: 'Commercial', color: '#6cc4f4', ink: '#0d2b45', accent: '#ff5a4d', sample: true,
-          stories: [
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-1.webp', alt: 'Story: a smartphone floating among clouds with the headline New phone, new you' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-2.webp', alt: 'Story: three phone features, camera, battery and 5G' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-3.webp', alt: 'Story: 11.11 mega sale with a countdown strip' },
-            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-nimbus-4.webp', alt: 'Story: two hands passing a phone with a Swipe up button' } ] }
+            { img: 'https://img.adhityaalba.com/blancanvas/assets-stories-yuzu-4.webp', alt: 'Story: Buy 2 get 1 free promo with three cans' } ] }
       ]
     }
   },
@@ -265,16 +253,6 @@ window.BLAN = {
         files: stories('yuzu', ['Fizz time', 'Flavour menu', 'Can A or can B?', 'Buy 2, get 1'], [
           'Story: a soda can bursting with citrus and the headline Fizz Time', 'Story: a flavour menu with yuzu, lychee and peach',
           'Story: a poll asking which can, A or B', 'Story: Buy 2 get 1 free promo with three cans']) },
-      { id: 'story-pixel-pulse', slug: 'pixel-pulse', category: 'story', title: 'Pixel Pulse', year: null, tools: [], sample: true,
-        description: 'Season 2 launch: four stories for a game, with a tournament bracket, a character select and patch notes.',
-        files: stories('pixel', ['Press Start', 'Cup Night', 'Pick your hero', 'Version 2.0'], [
-          'Story: a pixel hero leaping over neon platforms with the headline Press Start', 'Story: a Cup Night tournament bracket of eight teams',
-          'Story: a character select screen with four pixel heroes', 'Story: Version 2.0 patch notes with a pixel hero and sword']) },
-      { id: 'story-nimbus-mobile', slug: 'nimbus-mobile', category: 'story', title: 'Nimbus Mobile', year: null, tools: [], sample: true,
-        description: '11.11 mega sale: four stories for a phone shop, from a floating phone to a swipe-up button.',
-        files: stories('nimbus', ['New phone, new you', 'Three features', '11.11 mega sale', 'Swipe up'], [
-          'Story: a smartphone floating among clouds with the headline New phone, new you', 'Story: three phone features, camera, battery and 5G',
-          'Story: 11.11 mega sale with a countdown strip', 'Story: two hands passing a phone with a Swipe up button']) },
 
       /* ---- web: the pictures are screenshots of the live sites (made by tools/shot-sites.mjs); the Homepage file is the top of that same capture, cut to 16:10 ---- */
       { id: 'web-cuthief', slug: 'cuthief', category: 'web', title: 'Cuthief', year: null, tools: [], live: 'https://cuthief.xyz/',

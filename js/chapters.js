@@ -86,7 +86,8 @@
     const go = el('button', { type: 'button', class: 'wc-go' }, `Explore Website`, el('i', { 'aria-hidden': 'true' }));
     go.lastChild.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7m-8 0h8v8"/></svg>';
     go.setAttribute('aria-label', `Explore Website: ${p.title}`);
-    go.addEventListener('click', () => openPreview(i, go));
+    // on a phone or tablet the site opens in the same popup as on the Web Design page (the whole page as a picture, scrolling by touch) instead of a frame
+    go.addEventListener('click', () => { if (window.BLAN.compact.matches && window.Blancanvas?.openProject?.(p.title)) return; openPreview(i, go); });
     const info = el('div', { class: 'wc-info' },
       el('h3', { class: 'wc-name', text: p.title }),
       el('p', { class: 'wc-kind' }, el('span', { text: p.kind || 'Website' }), p.year ? el('small', { text: p.year }) : ''),

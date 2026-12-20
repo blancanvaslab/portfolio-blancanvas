@@ -92,7 +92,7 @@
     'May': 'Mei', 'Aug': 'Agu', 'Oct': 'Okt', 'Dec': 'Des', 'MO': 'SN', 'TU': 'SL', 'WE': 'RB', 'TH': 'KM', 'FR': 'JM', 'SA': 'SB', 'SU': 'MG',
     'Confirm': 'Konfirmasi', 'Cancel': 'Batal', 'Clear': 'Hapus',
     'Let’s': 'Yuk', 'Make': 'Bikin', 'Something': 'Sesuatu', 'Got an idea?': 'Punya ide?', 'Let’s bring it to life': 'Ayo wujudkan',
-    'Blan is on standby': 'Blan siap sedia', 'YOU': 'KAMU', 'Your idea': 'Ideamu', 'Studio in': 'Studio di', 'Studio time ·': 'Jam studio ·',
+    'Blan is on standby': 'Blan siap sedia', 'YOU': 'KAMU', 'Your idea': 'Ideamu', 'FROM': 'DARI', 'TO': 'KE', 'Anywhere': 'Di mana saja', 'Blancanvas': 'Blancanvas', 'Studio in': 'Studio di', 'Studio time ·': 'Jam studio ·', 'Destination time ·': 'Jam tujuan ·',
     'On the line': 'Tersambung', 'Copy address': 'Salin alamat', 'Slide to send': 'Geser untuk kirim',
     'Just a human having fun with': 'Cuma manusia yang lagi asyik main', 'pixels': 'pixel', 'What’s Inside?': 'Apa Isinya?',
     'Build with AI, powered by effort,': 'Dibangun dengan AI, ditenagai usaha,', 'Nothing’s free': 'Gak ada yang gratis', ', dude!': ', bro!',
