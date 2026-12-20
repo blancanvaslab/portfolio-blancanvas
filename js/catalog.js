@@ -16,7 +16,7 @@
   if (!B || !C || !root) return;
   const { el, calm } = B;
   const html = document.documentElement;
-  const HOME_TITLE = document.title;
+  const HOME_TITLE = window.BLANCANVAS_HOME_META?.[0] || document.title;
   const pages = C.pages, projects = C.projects;
   const pageOf = (p) => pages[C.categories[p.category]];
 
@@ -253,7 +253,7 @@
   const SITE = 'https://www.blancanvas.id';
   const metas = ['link[rel="canonical"]', 'meta[property="og:url"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="description"]']
     .map((q) => { const n = document.head.querySelector(q); return n && { n, key: n.tagName === 'LINK' ? 'href' : 'content' }; });
-  const homeMeta = metas.map((m) => m && m.n.getAttribute(m.key));
+  const homeMeta = window.BLANCANVAS_HOME_META?.slice(1) || metas.map((m) => m && m.n.getAttribute(m.key));
   const describe = (values) => metas.forEach((m, i) => { if (m) m.n.setAttribute(m.key, values[i]); });
 
   const settle = () => {

@@ -3,6 +3,8 @@ import { statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
+import { searchPages, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
+import { writeFile } from 'node:fs/promises';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
@@ -72,4 +74,9 @@ for (const entry of publicEntries) {
     filter: (source) => !mediaExtension.test(source) || isLocal(relative(root, source)),
   });
 }
+// Validate the seed catalog. Published dashboard changes are resolved at request time.
+const pages = await searchPages();
+for (const record of pages.values()) renderSearchPage(html, record);
+searchSitemap(pages);
+await writeFile(join(output, 'robots.txt'), searchRobots);
 console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);
