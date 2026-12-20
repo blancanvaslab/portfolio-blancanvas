@@ -106,3 +106,12 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - Implementasi laporan PDF, JSON, HTML, pengiriman Gmail, arsip Drive privat, dan deduplikasi disiapkan pada workflow yang sama. Jadwal 09.00 WIB dan tugas lokal yang dijeda tetap dipertahankan.
 - Penerima dikonfirmasi sebagai akun Blancanvas Lab. Gmail API dan Drive API diaktifkan pada proyek Personal. Otorisasi client pelaporan terpisah dan pengujian hosted masih menunggu.
 - Format laporan diuji dengan data hosted terverifikasi sebelumnya. Pengiriman email dan arsip belum dinyatakan berhasil sebelum ada bukti provider. Lihat [USI_REPORTING.md](USI_REPORTING.md).
+
+### Audit favicon Google Search — 21 Desember 2026 WIB
+
+- Sebelum perbaikan, homepage merujuk favicon WebP pada host eksternal. Probe Googlebot dan Googlebot-Image menerima HTTP 403, meskipun browser biasa menerima 200. WebP juga tidak tercantum dalam format favicon Google Search yang didokumentasikan. Penyebab pemilihan ikon globe oleh Google sendiri tidak dapat dipastikan dari probe.
+- Canonical dan `WebSite` sudah konsisten pada `https://www.blancanvas.id/` dan nama Blancanvas. Tidak ada manifest pada head. Domain tanpa `www` mengarahkan ke host canonical. Robots mengizinkan crawler.
+- [PR #11](https://github.com/blancanvaslab/portfolio-blancanvas/pull/11) dirilis melalui Preview dan merge normal. Homepage kini merujuk PNG asli 180×180 dan ICO 16/32/48/64 pada host canonical. ICO dibuat dengan mengubah ukuran favicon asli tanpa mengubah desain. Sinyal `og:site_name` ditambahkan sebagai Blancanvas.
+- Build dan 11 tes JavaScript lulus. Preview berhasil membuka homepage dan navigasi Feed Design. Produksi mengembalikan HTTP 200 untuk PNG dan ICO dengan `image/png` dan `image/vnd.microsoft.icon`. Byte file cocok dengan sumber lokal. Probe Googlebot dan Googlebot-Image berhasil pada kedua hostname melalui redirect ke `www`. Robots tetap mengizinkan akses.
+- Search Console menerima permintaan indexing homepage dan menampilkan konfirmasi masuk antrean crawl prioritas. Tampilan favicon pada hasil Google Search belum terverifikasi berubah. Pemrosesan bergantung pada Google.
+- Referensi [panduan favicon Google](https://developers.google.com/search/docs/appearance/favicon-in-search) dan [site name](https://developers.google.com/search/docs/appearance/site-names). Workflow monitoring, integrasi pencarian, Admin Studio, konten dan Master Command Kit tidak diubah dalam perbaikan ini.
