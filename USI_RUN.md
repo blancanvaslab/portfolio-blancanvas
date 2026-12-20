@@ -82,3 +82,13 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - [Run hosted develop](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) percobaan kedua sukses. Runner Ubuntu mengembalikan 15 hasil Google dan 15 hasil Bing, tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan.
 - Artifact terenkripsi berhasil diunduh dan didekripsi dengan autentikasi AES-GCM. Pengiriman IndexNow dinonaktifkan pada develop dan akan diperiksa pada main.
 - PR #9 siap dilanjutkan setelah pemeriksaan repository. Verifikasi run main dan penghentian tugas lokal dicatat setelah selesai.
+
+### Hasil akhir migrasi hosted — 21 Desember 2026 WIB
+
+- [PR #9](https://github.com/blancanvaslab/portfolio-blancanvas/pull/9) telah digabung ke `main` setelah Preview dan pemeriksaan Vercel berhasil. Tidak ada perubahan desain atau optimasi situs dalam migrasi ini.
+- [Run main pertama](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50663761692) berhasil dengan 15 hasil Google, 15 hasil Bing, dan tanpa kesalahan URL. Kepemilikan IndexNow terverifikasi dan tidak ada URL berubah untuk dikirim.
+- [Run main berikutnya](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50664100905) berhasil memulihkan state terenkripsi dari artifact sebelumnya dan kembali memperoleh 15 hasil per API tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan. Kutipan AI tetap belum terverifikasi.
+- Tugas Codex lokal yang sama telah dijeda setelah verifikasi hosted. Tidak ada tugas duplikat. Runner GitHub mengakses API dan state tanpa Keychain, Mac, atau Codex. Jadwal aktif setiap hari pukul 09.00 Asia/Jakarta. Eksekusi otomatis pertama belum diamati dan GitHub dapat menunda jadwal.
+- Secrets disimpan di GitHub Actions. Artifact state dan laporan dienkripsi. Notifikasi kegagalan menggunakan issue GitHub. Tidak ada infrastruktur berbayar yang diaktifkan.
+- **Batas otorisasi Google**. Aplikasi OAuth saat ini berstatus External / Testing. Google umumnya membatasi refresh token untuk scope ini hingga tujuh hari. Uji refresh berhasil pada run di atas, tetapi akses Google jangka panjang belum terjamin. Otorisasi permanen perlu diselesaikan sebelum token kedaluwarsa. Pantau notifikasi kegagalan dan lihat [dokumentasi OAuth Google](https://developers.google.com/identity/protocols/oauth2). Bing dan IndexNow tidak bergantung pada token Google.
+- Hasil crawl Bing yang tidak tersedia tetap tidak diketahui. Hasil inspeksi API tidak memastikan seluruh URL terindeks. Deteksi perubahan dan pengiriman IndexNow berlaku sesuai dukungan yang dijelaskan di [USI_CLOUD.md](USI_CLOUD.md).
