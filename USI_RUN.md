@@ -2,6 +2,18 @@
 
 **COMPLETE WITH PENDING ACTIONS** · Profil Preservation: portofolio visual interaktif. Tidak ada perubahan desain atau teks pemasaran.
 
+## Hasil rilis dan pemantauan
+
+PR [#6](https://github.com/blancanvaslab/portfolio-blancanvas/pull/6) telah digabung ke `main` pada commit `b4de432`. Vercel melaporkan Preview `dc4b203` dan Production `b4de432` Ready. Preview memuat metadata proyek, sitemap XML dan robots yang benar.
+
+Pemeriksaan produksi 20 Desember 2026 menemukan 15 URL unik dalam sitemap, semuanya merespons HTTP 200. Beranda dan halaman proyek memiliki canonical yang sesuai. URL proyek tidak dikenal merespons 404. Robots merujuk sitemap. Permintaan uji dengan nama agen Googlebot, bingbot, OAI-SearchBot dan PerplexityBot mendapat HTTP 200. Ini pengujian sintetis, sehingga akses dari IP crawler asli dan status indeks belum terverifikasi.
+
+Google Search Console terbuka pada akun Blancanvas Lab dan meminta verifikasi kepemilikan URL prefix. File verifikasi disiapkan untuk rilis. Bing Webmaster Tools masih meminta login. Setelah file live, buka dialog verifikasi Google dan tekan Verify, lalu kirim sitemap melalui Sitemaps. Di Bing, masuk dan impor properti Google setelah verifikasi atau verifikasi melalui file yang diberikan Bing.
+
+Pemantauan harian pukul 09.00 dibuat sebagai tugas lokal pada perangkat ini. Tugas memeriksa HTTP, metadata, sitemap, robots dan status layanan jika tersedia. ID tugas `cf3fdadf-86ab-4561-a134-7cf3be6aa37b`. Hasil eksekusi terjadwal pertama belum tersedia.
+
+Key publik IndexNow disiapkan untuk rilis. Notifikasi akan dikirim setelah key dapat diakses pada domain produksi.
+
 ## Temuan dan tindakan
 
 | Prioritas | Bukti dan tindakan | Status |
@@ -14,11 +26,11 @@
 
 SEO: canonical dan tautan awal membantu penemuan. AEO/GEO: konteks proyek tersedia dalam HTML awal; bukti kutipan dan jawaban belum terukur. Tidak ada klaim peningkatan peringkat.
 
-## Validasi
+## Validasi awal
 
 `node build.mjs` dan `node --test tests/search-pages.test.mjs` lulus. Preview lokal proyek Cuthief dibuka di browser, termasuk viewport 390 × 844; dialog dan tautan tampil, tanpa pesan error/warn yang tertangkap. Rewrite Vercel belum diuji di deployment. Pemeriksaan lapangan CWV belum tersedia.
 
-## Penemuan dan tindak lanjut
+## Catatan penemuan sebelum rilis
 
 Domain produksi dari konfigurasi: https://www.blancanvas.id. Akses produksi melalui alat web tidak berhasil; HTTP, WAF dan sitemap produksi belum terverifikasi. Tidak ada deployment atau pengiriman URL.
 
