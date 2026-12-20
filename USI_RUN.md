@@ -1,50 +1,84 @@
-# USI full — 20 Desember 2026
+# USI — Laporan akhir pemantauan 20 Desember 2026
 
-**COMPLETE WITH PENDING ACTIONS** · Profil Preservation: portofolio visual interaktif. Tidak ada perubahan desain atau teks pemasaran.
+**Implementasi lokal terverifikasi.** Uji proses baru tanpa terminal berhasil mengakses Keychain dan kedua API. Eksekusi pada waktu jadwal berikutnya masih perlu diamati.
 
-## Hasil rilis dan pemantauan
+## Hasil API
 
-PR [#6](https://github.com/blancanvaslab/portfolio-blancanvas/pull/6) telah digabung ke `main` pada commit `b4de432`. Vercel melaporkan Preview `dc4b203` dan Production `b4de432` Ready. Preview memuat metadata proyek, sitemap XML dan robots yang benar.
+Pemeriksaan 2026-12-20T18:41:21+0700 menemukan 15 URL. Google berhasil memperbarui token dan mengembalikan 15 hasil inspeksi. Bing mengembalikan 15 hasil GetUrlInfo. Tidak ada kesalahan API pada uji akhir.
 
-Pemeriksaan produksi 20 Desember 2026 menemukan 15 URL unik dalam sitemap, semuanya merespons HTTP 200. Beranda dan halaman proyek memiliki canonical yang sesuai. URL proyek tidak dikenal merespons 404. Robots merujuk sitemap. Permintaan uji dengan nama agen Googlebot, bingbot, OAI-SearchBot dan PerplexityBot mendapat HTTP 200. Ini pengujian sintetis, sehingga akses dari IP crawler asli dan status indeks belum terverifikasi.
+Google melaporkan 1 URL terindeks, 11 ditemukan tetapi belum terindeks, dan 3 tidak dikenal. Hasil menggambarkan versi indeks saat inspeksi. Bing menyediakan bukti penemuan dan crawl. Nilai IsPage tidak menetapkan status indeks.
 
-Google Search Console terbuka pada akun Blancanvas Lab dan meminta verifikasi kepemilikan URL prefix. File verifikasi disiapkan untuk rilis. Bing Webmaster Tools masih meminta login. Setelah file live, buka dialog verifikasi Google dan tekan Verify, lalu kirim sitemap melalui Sitemaps. Di Bing, masuk dan impor properti Google setelah verifikasi atau verifikasi melalui file yang diberikan Bing.
-
-Pemantauan harian pukul 09.00 dibuat sebagai tugas lokal pada perangkat ini. Tugas memeriksa HTTP, metadata, sitemap, robots dan status layanan jika tersedia. ID tugas `cf3fdadf-86ab-4561-a134-7cf3be6aa37b`. Hasil eksekusi terjadwal pertama belum tersedia.
-
-PR [#7](https://github.com/blancanvaslab/portfolio-blancanvas/pull/7) telah digabung. Preview memuat kedua file verifikasi dengan benar dan Vercel menyelesaikan Production pada `4bdaba9`. Kedua file merespons HTTP 200 dengan isi yang sesuai di domain produksi.
-
-IndexNow menerima notifikasi untuk 15 URL canonical melalui endpoint global dan merespons HTTP 202. Validasi key oleh layanan masih dapat tertunda. Penerimaan notifikasi belum membuktikan URL terindeks. Jangan kirim ulang URL yang sama tanpa perubahan.
-
-Verifikasi Google masih menunggu tindakan pemilik. File `google450767374bb841eb.html` sudah tersedia di root produksi. Buka properti `https://www.blancanvas.id/` pada akun Blancanvas Lab dan tekan Verify. Setelah berhasil, buka Sitemaps dan kirim `https://www.blancanvas.id/sitemap.xml`. Di Bing Webmaster Tools, masuk dengan akun Microsoft yang berwenang, pilih impor dari Google Search Console atau tambahkan situs dan verifikasi, lalu kirim sitemap yang sama. Status indeks Google dan Bing belum terverifikasi.
-
-## Temuan dan tindakan
-
-| Prioritas | Bukti dan tindakan | Status |
+| URL | Google | Bukti Bing |
 | --- | --- | --- |
-| P1 | HTML katalog sebelumnya memakai metadata beranda. Implementasi yang sudah ada di checkout menghasilkan judul, deskripsi, heading dan tautan awal dari katalog publik melalui `search-pages.mjs` dan `api/search.mjs`. | AUTO, tervalidasi lokal |
-| P1 | Sitemap dan robots kini tersedia melalui build dan rewrite di `build.mjs`, `vercel.json`, `tools/serve.mjs`. Data proyek tersembunyi disaring. | AUTO, tervalidasi lokal |
-| P2 | URL file sebelumnya menjadi canonical tersendiri walau membuka dialog proyek yang sama. Kini canonical menunjuk proyek; sitemap menghindari duplikat. Ringkasan memakai catatan proyek publik bila deskripsi kosong. | AUTO, keyakinan tinggi |
-| P2 | Beranda belum memiliki identitas situs terstruktur. `index.html` kini memuat WebSite dengan nama dan URL resmi. | AUTO, keyakinan tinggi |
-| P2 | Pertanyaan tentang peran, tujuan dan hasil tiap proyek belum selalu terjawab. Tambahkan fakta yang boleh dipublikasikan jika tersedia. | DECISION REQUIRED, tanpa perubahan copy |
+| [https://www.blancanvas.id/](https://www.blancanvas.id/) | Submitted and indexed | Tanggal crawl tersedia |
+| [https://www.blancanvas.id/feed-works](https://www.blancanvas.id/feed-works) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/feed-works/fresli-juice](https://www.blancanvas.id/feed-works/fresli-juice) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/feed-works/pt-indra-mulya](https://www.blancanvas.id/feed-works/pt-indra-mulya) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/feed-works/kedai-rakyat-sumber-berkat](https://www.blancanvas.id/feed-works/kedai-rakyat-sumber-berkat) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/feed-works/mandailing-estate-coffee](https://www.blancanvas.id/feed-works/mandailing-estate-coffee) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/story-works](https://www.blancanvas.id/story-works) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/story-works/kedai-rakyat-stories](https://www.blancanvas.id/story-works/kedai-rakyat-stories) | URL is unknown to Google | Tidak diketahui |
+| [https://www.blancanvas.id/web-works](https://www.blancanvas.id/web-works) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/web-works/cuthief](https://www.blancanvas.id/web-works/cuthief) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/web-works/pigogo](https://www.blancanvas.id/web-works/pigogo) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/web-works/slownobi](https://www.blancanvas.id/web-works/slownobi) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/web-works/chicken-rekt](https://www.blancanvas.id/web-works/chicken-rekt) | URL is unknown to Google | Tidak diketahui |
+| [https://www.blancanvas.id/web-works/doomspy](https://www.blancanvas.id/web-works/doomspy) | Discovered - currently not indexed | Tidak diketahui |
+| [https://www.blancanvas.id/all-works](https://www.blancanvas.id/all-works) | URL is unknown to Google | Tidak diketahui |
 
-SEO: canonical dan tautan awal membantu penemuan. AEO/GEO: konteks proyek tersedia dalam HTML awal; bukti kutipan dan jawaban belum terukur. Tidak ada klaim peningkatan peringkat.
+Bing mengembalikan HTTP 400 untuk `/feed-works/pt-indra-mulya` pada hasil awal. Permintaan ulang langsung berhasil dengan HTTP 200, dan uji akhir juga berhasil. Penyebab awal belum diketahui. Monitor mencoba ulang sekali untuk HTTP 400. Respons API yang berhasil tidak memastikan halaman terindeks.
 
-## Validasi awal
+Tanggal Bing tahun 1 dan HTTP status 0 dinormalisasi menjadi tidak diketahui. Hanya satu URL memiliki tanggal crawl, 14 URL belum memiliki bukti tanggal yang valid. Seluruh verdict indeks Bing tetap tidak diketahui.
 
-`node build.mjs` dan `node --test tests/search-pages.test.mjs` lulus. Preview lokal proyek Cuthief dibuka di browser, termasuk viewport 390 × 844; dialog dan tautan tampil, tanpa pesan error/warn yang tertangkap. Rewrite Vercel belum diuji di deployment. Pemeriksaan lapangan CWV belum tersedia.
+## Implementasi dan pengujian
 
-## Catatan penemuan sebelum rilis
+- `tools/usi-monitor.py` memakai kredensial Keychain yang sudah tersedia. Tidak ada kredensial di laporan atau berkas sumber. Hasil lokal disimpan di `.admin-data/usi-monitor.json`, yang diabaikan Git.
+- Uji setara tugas terjadwal memakai proses baru tanpa TTY dan tanpa input, dengan lingkungan minimal. Uji selesai dengan kode 0 dan 15 hasil untuk masing-masing API. Akses Keychain dan jaringan memerlukan eksekusi lokal yang diizinkan. Sandbox bawaan tidak dapat membaca Keychain.
+- Lima pengujian otomatis lulus untuk nilai Bing kosong, bukti crawl, percobaan ulang HTTP 400, deteksi URL baru/berubah/dihapus, dan fingerprint halaman.
+- Deteksi perubahan membandingkan daftar sitemap dan metadata/katalog HTML yang dirender server. Penghapusan dari sitemap diperiksa melalui respons URL. Perubahan aset saja atau konten yang hanya muncul di JavaScript mungkin tidak terdeteksi. Perubahan HTML beranda dapat memicu pembaruan beranda.
+- Tidak ada perubahan proyek pada uji akhir. Pengiriman URL otomatis dan deployment tetap dinonaktifkan.
 
-Domain produksi dari konfigurasi: https://www.blancanvas.id. Akses produksi melalui alat web tidak berhasil; HTTP, WAF dan sitemap produksi belum terverifikasi. Tidak ada deployment atau pengiriman URL.
+## Jadwal dan pemantauan eksternal
 
-- Google Search Console: belum terhubung; status indeks dan crawl belum diketahui. Setelah rilis yang disetujui, verifikasi sitemap dan daftarkan di properti terverifikasi.
-- Bing Webmaster Tools: belum terhubung; status indeks dan AI Performance belum diketahui. Daftarkan sitemap setelah rilis. IndexNow memerlukan verifikasi kepemilikan dan integrasi yang disetujui.
-- ChatGPT, Perplexity, Gemini dan Copilot: akses produksi serta kutipan belum terverifikasi. Robots lokal tidak menambahkan larangan; kebijakan pelatihan tetap keputusan pemilik.
-- Pemantauan terjadwal belum aktif. Setelah rilis, periksa pada hari 1, 3 dan 7 melalui konsol yang tersedia. Catat tanggal, bahasa, platform, pertanyaan dan URL kutipan untuk benchmark.
+Tugas **Monitor Blancanvas search discovery** tetap ACTIVE setiap hari pukul 09.00 waktu lokal, ID `cf3fdadf-86ab-4561-a134-7cf3be6aa37b`. Konfigurasi tugas yang sama diperbarui dan diperiksa. Tidak ada tugas duplikat. Instruksi meminta eksekusi lokal melalui izin yang disetujui jika sandbox membatasi akses. Persetujuan otomatis dan akses pada eksekusi terjadwal nyata bergantung pada lingkungan aplikasi. Jika ditolak, tugas harus melaporkan hambatan.
 
-## Pemulihan
+Tugas juga memeriksa robots, canonical dan akses crawler simulasi, serta mencari bukti publik pengindeksan dan kutipan AI bila alat tersedia. Pencarian publik untuk Blancanvas dan Cuthief pada pemeriksaan ini tidak mengembalikan hasil. Kutipan AI belum terverifikasi. Akses crawler simulasi tidak membuktikan kunjungan crawler asli atau kutipan AI.
 
-Pulihkan hanya perubahan USI pada `index.html`, `search-pages.mjs` dan `tests/search-pages.test.mjs` dari diff. Pertahankan pekerjaan awal yang belum di-commit. Perubahan awal terkait pencarian tercatat di `SEARCH_AUDIT.md`; tinjau diff sebelum memulihkannya.
+## Tindak lanjut
 
-Referensi: [Google JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics), [OpenAI crawlers](https://developers.openai.com/api/docs/bots), [IndexNow](https://www.indexnow.org/documentation).
+Pantau pemrosesan Google untuk 14 URL yang belum terindeks atau belum dikenal dan bukti Bing yang belum tersedia. Periksa hasil eksekusi 09.00 berikutnya untuk memastikan izin lokal tetap tersedia. Tinjau kegagalan otorisasi jika token dicabut atau kedaluwarsa. Tidak diperlukan pengiriman sitemap berulang.
+
+## Riwayat rilis
+
+
+PR [#6](https://github.com/blancanvaslab/portfolio-blancanvas/pull/6) merilis metadata katalog, canonical, sitemap, robots dan identitas situs. PR [#7](https://github.com/blancanvaslab/portfolio-blancanvas/pull/7) merilis file verifikasi Google dan key IndexNow. PR [#8](https://github.com/blancanvaslab/portfolio-blancanvas/pull/8) mencatat hasil rilis. Pemeriksaan produksi sebelumnya menemukan 15 URL merespons HTTP 200 dan URL proyek tidak dikenal merespons 404. Build dan empat tes lulus. Tidak ada perubahan situs atau deployment baru pada pemeriksaan ini.
+
+## Referensi
+
+- [Google URL Inspection API](https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect)
+- [Google OAuth scopes](https://developers.google.com/webmaster-tools/v1/how-tos/authorizing)
+- [Bing API access](https://learn.microsoft.com/bingwebmaster/getting-access)
+- [Bing GetUrlInfo](https://learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi.geturlinfo)
+
+## Migrasi GitHub Actions — 20 Desember 2026
+
+Implementasi cloud disiapkan di `.github/workflows/usi-monitor.yml`. Pengujian lokal mode cloud berhasil untuk 15 URL Google dan Bing, enam agen crawler simulasi, serta enkripsi dan dekripsi state. Tujuh tes monitor dan delapan tes proyek lulus. Build berhasil.
+
+Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository terlihat publik. Menurut dokumentasi GitHub, menit runner standar pada repositori publik gratis. Penyimpanan artifact mengikuti kuota akun dan dapat menimbulkan biaya di luar kuota. Workflow menggunakan artifact terenkripsi berukuran kecil dengan retensi terbatas. Tidak ada runner atau layanan berbayar yang diaktifkan.
+
+**Status migrasi** masih menunggu otorisasi GitHub CLI, konfigurasi Secrets, dan verifikasi run GitHub-hosted. Tugas Codex lokal tetap aktif sampai run cloud berhasil. Petunjuk operasional tersedia di [USI_CLOUD.md](USI_CLOUD.md).
+
+### Hasil hosted sementara
+
+- Commit `8a0ea39` berada di develop dan [PR #9](https://github.com/blancanvaslab/portfolio-blancanvas/pull/9) berstatus draft.
+- [Vercel Preview](https://portfolio-blancanvas-git-develop-blancanvas1.vercel.app) berstatus Ready dan halaman dapat dibuka.
+- [Run GitHub Actions pertama](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) gagal pada langkah monitoring. Secrets belum dikonfigurasi, sehingga hasil API hosted belum dapat diverifikasi.
+- Otorisasi GitHub CLI diperlukan untuk transfer Secrets secara aman. Jalankan `gh auth login --hostname github.com --git-protocol ssh --web` dan selesaikan otorisasi. Setelah itu skrip `tools/usi-cloud-setup.py` dapat memindahkan kredensial yang sudah ada dari Keychain.
+- Tugas Codex lokal tetap aktif. Tunggu run hosted yang sukses sebelum menonaktifkannya.
+
+### Verifikasi GitHub-hosted
+
+- Ketujuh Actions Secrets dikonfigurasi langsung dari Keychain melalui GitHub CLI tanpa menampilkan nilainya.
+- [Run hosted develop](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) percobaan kedua sukses. Runner Ubuntu mengembalikan 15 hasil Google dan 15 hasil Bing, tanpa kesalahan URL. Enam pemeriksaan crawler simulasi dijalankan.
+- Artifact terenkripsi berhasil diunduh dan didekripsi dengan autentikasi AES-GCM. Pengiriman IndexNow dinonaktifkan pada develop dan akan diperiksa pada main.
+- PR #9 siap dilanjutkan setelah pemeriksaan repository. Verifikasi run main dan penghentian tugas lokal dicatat setelah selesai.
