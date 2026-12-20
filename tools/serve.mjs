@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
+import { searchRobots } from '../search-pages.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
@@ -38,6 +39,13 @@ createServer(async (req, res) => {
       if (hit) { res.writeHead(308, { location: encodeURI(to + (hit[1] || '').replace(/\/+$/, '')) }); res.end(); return; }
     }
     if (/^\/work(\/|$)/.test(path)) { res.writeHead(308, { location: '/all-works' }); res.end(); return; }
+    if (path === '/robots.txt') {
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); res.end(searchRobots); return;
+    }
+    if (path === '/sitemap.xml' || /^\/(feed-works|story-works|web-works|all-works)(\/|$)/.test(path)) {
+      req.url = '/api/search?' + new URLSearchParams(path === '/sitemap.xml' ? { kind: 'sitemap' } : { path });
+      return await api('search', req, res);
+    }
     if (/^\/(feed-works|story-works|web-works|all-works)(\/|$)/.test(path)) path = '/index.html'; // the catalog pages are views of the one page (see vercel.json)
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));

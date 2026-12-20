@@ -68,36 +68,77 @@
   ],
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/search?kind=sitemap"
+    },
+    {
+      "source": "/feed-works/:project/:file",
+      "destination": "/api/search?path=/feed-works/:project/:file"
+    },
+    {
+      "source": "/feed-works/:project",
+      "destination": "/api/search?path=/feed-works/:project"
+    },
+    {
       "source": "/feed-works",
-      "destination": "/index.html"
+      "destination": "/api/search?path=/feed-works"
     },
     {
       "source": "/feed-works/:path*",
       "destination": "/index.html"
     },
     {
+      "source": "/story-works/:project/:file",
+      "destination": "/api/search?path=/story-works/:project/:file"
+    },
+    {
+      "source": "/story-works/:project",
+      "destination": "/api/search?path=/story-works/:project"
+    },
+    {
       "source": "/story-works",
-      "destination": "/index.html"
+      "destination": "/api/search?path=/story-works"
     },
     {
       "source": "/story-works/:path*",
       "destination": "/index.html"
     },
     {
+      "source": "/web-works/:project/:file",
+      "destination": "/api/search?path=/web-works/:project/:file"
+    },
+    {
+      "source": "/web-works/:project",
+      "destination": "/api/search?path=/web-works/:project"
+    },
+    {
       "source": "/web-works",
-      "destination": "/index.html"
+      "destination": "/api/search?path=/web-works"
     },
     {
       "source": "/web-works/:path*",
       "destination": "/index.html"
     },
     {
+      "source": "/all-works/:project/:file",
+      "destination": "/api/search?path=/all-works/:project/:file"
+    },
+    {
+      "source": "/all-works/:project",
+      "destination": "/api/search?path=/all-works/:project"
+    },
+    {
       "source": "/all-works",
-      "destination": "/index.html"
+      "destination": "/api/search?path=/all-works"
     },
     {
       "source": "/all-works/:path*",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/search.mjs": {
+      "includeFiles": "{index.html,js/content.js,admin/**}"
+    }
+  }
 }
