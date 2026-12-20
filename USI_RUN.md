@@ -100,3 +100,9 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - [Run hosted main](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50669428644) sukses. State terenkripsi dipulihkan dan disimpan kembali, refresh Google berhasil, 15 hasil Google dan 15 hasil Bing diterima tanpa kesalahan URL. IndexNow memverifikasi kepemilikan dan tidak menemukan perubahan untuk dikirim.
 - Menurut [dokumentasi Google](https://support.google.com/cloud/answer/15544987), aplikasi Personal bebas dari kedaluwarsa token uji tujuh hari. Token tetap dapat dicabut atau menjadi tidak berlaku karena kebijakan Google. Pantau notifikasi kegagalan.
 - Jadwal GitHub tetap 09.00 Asia/Jakarta, integrasi Bing dan IndexNow tetap aktif, dan tugas Codex lokal tetap dijeda. Kutipan AI masih belum terverifikasi. Tidak ada deployment situs untuk perubahan otorisasi ini.
+
+### Integrasi pelaporan dan pengiriman — persiapan 21 Desember 2026 WIB
+
+- Implementasi laporan PDF, JSON, HTML, pengiriman Gmail, arsip Drive privat, dan deduplikasi disiapkan pada workflow yang sama. Jadwal 09.00 WIB dan tugas lokal yang dijeda tetap dipertahankan.
+- Penerima dikonfirmasi sebagai akun Blancanvas Lab. Gmail API dan Drive API diaktifkan pada proyek Personal. Otorisasi client pelaporan terpisah dan pengujian hosted masih menunggu.
+- Format laporan diuji dengan data hosted terverifikasi sebelumnya. Pengiriman email dan arsip belum dinyatakan berhasil sebelum ada bukti provider. Lihat [USI_REPORTING.md](USI_REPORTING.md).

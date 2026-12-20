@@ -7,3 +7,6 @@ graphify-out/
 /.vercel/
 node_modules/
 .admin-data/
+client_secret*.json
+BLNC_Daily_Monitoring_*
+__pycache__/
