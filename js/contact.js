@@ -155,7 +155,7 @@
   channels.filter(isLive).slice(0, 2).forEach((c) => $('#menuContact').append(link(c, `${c.name}: ${c.value}`)));
 
   /* ---------- where we are, and both clocks ---------- */
-  $('#basePlace').textContent = C.cities.join(' & ');
+  // the place under TO is written in index.html ("Blancanvas studio"); the cities stay in BLAN.contact for the other places that use them
   const face = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: C.timezone });
   const tick = () => { $('#studioTime').textContent = `${face.format(new Date()).replace(',', '')} ${C.timeLabel}`; };
   try { tick(); setInterval(tick, 1000); } catch { $('.studio-time').hidden = true; }

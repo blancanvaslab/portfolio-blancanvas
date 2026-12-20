@@ -58,12 +58,13 @@ html.ss-lock { overflow: hidden; }
 
 /* ---------- phones and tablets: the words on top, the two columns below ---------- */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  .ff-wrap { display: block; height: auto; padding-bottom: 5rem; }
+  .ff-wrap { display: block; height: auto; padding-bottom: 1.4rem; }
   .ff-text { padding: clamp(5rem, 11svh, 5.8rem) var(--gut) 0; gap: 1.2rem; }
   .ff-title { font-size: clamp(3.2rem, 18.5vw, 7rem); }
   .ff-body { max-width: 26ch; font-size: 1.05rem; }
   .ff-cta { margin-top: .9rem; }
-  .ff-cols { height: min(96svh, 820px); margin-top: 1.8rem; padding-inline: var(--gut); }
+  .ff-cols { height: min(96svh, 820px); margin-top: 1.8rem; padding-inline: var(--gut);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5.5rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 5.5rem), transparent); }   /* the cards fade out at the bottom instead of being cut off by a straight edge */
 }
 
 /* ---------- reduced motion: the first copy of each list, still; the right column a little lower ---------- */
@@ -168,6 +169,7 @@ html.ss-lock { overflow: hidden; }
   .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
   .fs-dots { display: none; }
   .fs-nav small { display: none; }
+  .fs-count { display: none; }   /* the counter (01 / 04) of every detail view is left out on phones and tablets */
 }
 @media (prefers-reduced-motion: reduce) {
   .fs[open], .fs[open] .fs-art, .fs[open] .fs-notes { animation: none; }

@@ -87,6 +87,13 @@
 .slidebar input::-moz-range-track { height: 8px; border-radius: 99px; background: rgb(255 243 223 / .18); }
 .slidebar input::-moz-range-thumb { width: var(--thumb); height: 16px; border: 3px solid var(--cream); border-radius: 99px; background: var(--card); cursor: grab; }
 
+/* phones and tablets: a row of dots in place of the bar (see the query at the end of this block); the desktop keeps the bar */
+.slidedots { display: none; }
+.slidedots button { position: relative; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #fff; opacity: .38; cursor: pointer; transition: opacity .25s, transform .25s var(--spring, ease); -webkit-tap-highlight-color: transparent; }
+.slidedots button::after { content: ""; position: absolute; inset: -12px -4px; }   /* the tap area stays finger-sized while the dot is small */
+.slidedots button[aria-current="true"] { opacity: 1; transform: scale(1.18); }
+.slidedots button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
 /* the cards arrive with the scroll position (js/sectionflow.js), not with a one-off entrance */
 
 @media (min-width: 761px) and (pointer: fine) and (max-height: 760px), (min-width: 1501px) and (max-height: 760px) {
@@ -102,6 +109,8 @@
 }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .journey { --card-h: clamp(430px, 100svh - 300px, 560px); padding: 88px 0 5.5rem; gap: .8rem; }
+  .slidebar input { display: none; }
+  .slidedots { display: flex; flex: 1; justify-content: center; align-items: center; gap: .55rem; min-height: 44px; }   /* centred under the cards, close together */
   .jobs { scroll-snap-type: x mandatory; }
   .jobs.free { scroll-snap-type: none; }
   .job { scroll-snap-align: center; }

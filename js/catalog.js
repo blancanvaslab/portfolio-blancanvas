@@ -82,7 +82,7 @@
   /* A project opens over the catalog, not as a page. A website is shown live, with the way to it; feed and story work shows every picture,
      then the notes. The name and the story run along the bottom. The card stays a real link, so a new tab or a shared address still opens
      the project's own page. */
-  function peek(project) {
+  function peek(project, host = root) {
     const close = el('button', { type: 'button', class: 'peek-close' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
     const picture = (f) => el('img', { class: 'peek-page', src: f.asset, alt: f.alt || project.title, width: f.width, height: f.height, decoding: 'async', draggable: false });
     const web = project.category === 'web';
@@ -107,7 +107,7 @@
     close.addEventListener('click', () => box.close());
     box.addEventListener('click', (e) => { if (e.target === box) box.close(); });   // a press on the dimmed page around it
     box.addEventListener('close', () => box.remove());
-    root.append(box);
+    host.append(box);
     box.showModal();
     box.querySelector('.peek-scroll, .peek-frame')?.focus({ preventScroll: true });
   }
@@ -190,12 +190,12 @@
   // the home page ("A Few Feed Faves", "Story Time!") opens a project in this same detail view: by its id or its name, at one picture if the address of that
   // picture is given. On the home page the catalog is hidden, so the dialog sits in the body; the page behind is locked and the focus comes back.
   B.openProject = (key, asset = '') => {
-    const p = projects.find((x) => (x.id === key || x.title === key) && x.category !== 'web');
+    const p = projects.find((x) => x.id === key || x.title === key);
     if (!p) return false;
     const opener = document.activeElement, lock = document.documentElement;
-    detail(p, document.body, asset);
+    if (p.category === 'web') peek(p, document.body); else detail(p, document.body, asset);   // a website opens in the same popup as on the Web Design page
     lock.classList.add('ss-lock');
-    document.querySelector('body > dialog.fsc[open]')?.addEventListener('close', () => { lock.classList.remove('ss-lock'); opener?.focus?.({ preventScroll: true }); }, { once: true });
+    document.querySelector('body > dialog.fsc[open], body > dialog.peek[open]')?.addEventListener('close', () => { lock.classList.remove('ss-lock'); opener?.focus?.({ preventScroll: true }); }, { once: true });
     return true;
   };
 
