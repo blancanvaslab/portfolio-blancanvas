@@ -67,3 +67,11 @@ Implementasi cloud disiapkan di `.github/workflows/usi-monitor.yml`. Pengujian l
 Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository terlihat publik. Menurut dokumentasi GitHub, menit runner standar pada repositori publik gratis. Penyimpanan artifact mengikuti kuota akun dan dapat menimbulkan biaya di luar kuota. Workflow menggunakan artifact terenkripsi berukuran kecil dengan retensi terbatas. Tidak ada runner atau layanan berbayar yang diaktifkan.
 
 **Status migrasi** masih menunggu otorisasi GitHub CLI, konfigurasi Secrets, dan verifikasi run GitHub-hosted. Tugas Codex lokal tetap aktif sampai run cloud berhasil. Petunjuk operasional tersedia di [USI_CLOUD.md](USI_CLOUD.md).
+
+### Hasil hosted sementara
+
+- Commit `8a0ea39` berada di develop dan [PR #9](https://github.com/blancanvaslab/portfolio-blancanvas/pull/9) berstatus draft.
+- [Vercel Preview](https://portfolio-blancanvas-git-develop-blancanvas1.vercel.app) berstatus Ready dan halaman dapat dibuka.
+- [Run GitHub Actions pertama](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50662007469) gagal pada langkah monitoring. Secrets belum dikonfigurasi, sehingga hasil API hosted belum dapat diverifikasi.
+- Otorisasi GitHub CLI diperlukan untuk transfer Secrets secara aman. Jalankan `gh auth login --hostname github.com --git-protocol ssh --web` dan selesaikan otorisasi. Setelah itu skrip `tools/usi-cloud-setup.py` dapat memindahkan kredensial yang sudah ada dari Keychain.
+- Tugas Codex lokal tetap aktif. Tunggu run hosted yang sukses sebelum menonaktifkannya.
