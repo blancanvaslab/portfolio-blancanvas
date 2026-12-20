@@ -12,7 +12,11 @@ Google Search Console terbuka pada akun Blancanvas Lab dan meminta verifikasi ke
 
 Pemantauan harian pukul 09.00 dibuat sebagai tugas lokal pada perangkat ini. Tugas memeriksa HTTP, metadata, sitemap, robots dan status layanan jika tersedia. ID tugas `cf3fdadf-86ab-4561-a134-7cf3be6aa37b`. Hasil eksekusi terjadwal pertama belum tersedia.
 
-Key publik IndexNow disiapkan untuk rilis. Notifikasi akan dikirim setelah key dapat diakses pada domain produksi.
+PR [#7](https://github.com/blancanvaslab/portfolio-blancanvas/pull/7) telah digabung. Preview memuat kedua file verifikasi dengan benar dan Vercel menyelesaikan Production pada `4bdaba9`. Kedua file merespons HTTP 200 dengan isi yang sesuai di domain produksi.
+
+IndexNow menerima notifikasi untuk 15 URL canonical melalui endpoint global dan merespons HTTP 202. Validasi key oleh layanan masih dapat tertunda. Penerimaan notifikasi belum membuktikan URL terindeks. Jangan kirim ulang URL yang sama tanpa perubahan.
+
+Verifikasi Google masih menunggu tindakan pemilik. File `google450767374bb841eb.html` sudah tersedia di root produksi. Buka properti `https://www.blancanvas.id/` pada akun Blancanvas Lab dan tekan Verify. Setelah berhasil, buka Sitemaps dan kirim `https://www.blancanvas.id/sitemap.xml`. Di Bing Webmaster Tools, masuk dengan akun Microsoft yang berwenang, pilih impor dari Google Search Console atau tambahkan situs dan verifikasi, lalu kirim sitemap yang sama. Status indeks Google dan Bing belum terverifikasi.
 
 ## Temuan dan tindakan
 
