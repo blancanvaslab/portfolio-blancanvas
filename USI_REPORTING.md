@@ -1,12 +1,14 @@
 # Blancanvas daily reporting
 
-The existing `Blancanvas USI monitoring` workflow generates private PDF, JSON and HTML reports from its monitoring result. Scheduled delivery runs only on `main` when the repository Actions variable `USI_REPORTING_ENABLED` is `true`. The existing 09:00 Asia/Jakarta schedule remains unchanged. A manual main-branch dispatch with `reporting_test=true` sends one clearly labelled test report. Ordinary dispatches and develop pushes do not send mail.
+The existing `Blancanvas USI monitoring` workflow generates private PDF, JSON and HTML reports from its monitoring result. Scheduled delivery runs only on `main` when the repository Actions variable `USI_REPORTING_ENABLED` is `true`. The existing 09:00 Asia/Jakarta schedule remains unchanged. A manual dispatch with `reporting_test=true` sends one clearly labelled test report. Ordinary dispatches and develop pushes do not send mail.
 
 ## Authorization
 
 Use a separate Google Desktop OAuth client in the Blancanvas Personal-mode project. Enable Gmail API and Google Drive API. Request only `gmail.send` and `drive.file`; keep the existing Search Console read-only client and token unchanged. Personal mode avoids the seven-day Testing expiration, although tokens can still be revoked.
 
 Download the new client JSON outside the repository. Run `python3 -B tools/usi-report-auth.py authorize /path/to/client.json` locally, open the displayed localhost URL in Chrome, and approve the two scopes as Blancanvas Lab. The listener expires after 30 minutes. Credentials are stored in macOS Keychain for the one-time setup. Then run `python3 -B tools/usi-report-auth.py sync` to transfer the three reporting credentials directly to GitHub Actions Secrets. The cloud runner uses only these Secrets.
+
+The assistant can also start `python3 -B tools/usi-report-auth.py wait-download` before client creation. It waits for a new Desktop client JSON in Downloads for this Personal project, then starts the consent listener. This avoids entering credentials in chat or the repository.
 
 The recipient is fixed to the owner-confirmed `blancanvaslab@gmail.com`. No mailbox read permission is requested. The workflow uses Gmail's send endpoint and checks provider acceptance. Verify the test message and PDF attachment in the recipient mailbox.
 
@@ -20,4 +22,4 @@ Critical alerts are sent for new findings. Transient provider errors are reporte
 
 ## Verification and activation
 
-Run the main-branch workflow with `reporting_test=true` after configuring secrets. Verify the accepted Gmail message, PDF attachment, private Drive files and their folder, then repeat the same-date test to confirm no duplicate delivery. Enable `USI_REPORTING_ENABLED=true` only after successful verification and required repository approvals. Observe the first scheduled run separately. GitHub-hosted runners perform all daily work. No paid resources or public Drive sharing are configured.
+Run the develop-branch workflow with `reporting_test=true` after configuring secrets and while daily delivery is disabled. Verify the accepted Gmail message, PDF attachment, private Drive files and their folder, then repeat the same-date test to confirm no duplicate delivery. Enable `USI_REPORTING_ENABLED=true` on the repository only after successful verification and required repository approvals. Observe the first scheduled run separately. GitHub-hosted runners perform all daily work. No paid resources or public Drive sharing are configured.

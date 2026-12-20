@@ -5,6 +5,7 @@ import hashlib
 import http.server
 import importlib.util
 import json
+import os
 from pathlib import Path
 import secrets
 import subprocess
@@ -80,13 +81,39 @@ def sync():
     return 0
 
 
+def wait_download():
+    # Wait for the newly downloaded reporting client without printing its contents.
+    downloads = Path.home() / "Downloads"
+    def files():
+        return {p: p.stat().st_mtime_ns for p in downloads.glob("client_secret*.json") if p.is_file()}
+    before = files()
+    print("Waiting for the new reporting client JSON in Downloads.", flush=True)
+    deadline = time.monotonic() + 1800
+    while time.monotonic() < deadline:
+        for path, mtime in files().items():
+            if before.get(path) == mtime:
+                continue
+            try:
+                client = json.loads(path.read_text()).get("installed", {})
+                if client.get("project_id") == "intense-clarity-518319-c9" and client.get("client_id") and client.get("client_secret"):
+                    os.chmod(path, 0o600)
+                    return authorize(str(path))
+            except (ValueError, OSError):
+                continue
+        time.sleep(2)
+    print("Download wait expired.")
+    return 1
+
+
 if __name__ == "__main__":
     try:
         if len(sys.argv) == 3 and sys.argv[1] == "authorize":
             sys.exit(authorize(sys.argv[2]))
         if sys.argv[1:] == ["sync"]:
             sys.exit(sync())
-        print("Usage: usi-report-auth.py authorize CLIENT_JSON | sync", file=sys.stderr)
+        if sys.argv[1:] == ["wait-download"]:
+            sys.exit(wait_download())
+        print("Usage: usi-report-auth.py authorize CLIENT_JSON | wait-download | sync", file=sys.stderr)
     except (KeyError, RuntimeError, OSError, ValueError):
         print("Reporting authorization setup failed.", file=sys.stderr)
     sys.exit(1)

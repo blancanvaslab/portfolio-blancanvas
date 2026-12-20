@@ -156,7 +156,7 @@ jobs:
             --monitor-status "$MONITOR_STATUS"
       - name: Archive and deliver authorized reports
         id: reporting
-        if: always() && steps.monitor.outputs.status != '' && github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.reporting_test))
+        if: always() && steps.monitor.outputs.status != '' && ((github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.reporting_test))
         env:
           USI_REPORT_CLIENT_ID: ${{ secrets.USI_REPORT_CLIENT_ID }}
           USI_REPORT_CLIENT_SECRET: ${{ secrets.USI_REPORT_CLIENT_SECRET }}
