@@ -331,7 +331,10 @@ def pdf_bytes(report):
     """Small dependency-free paginated PDF using standard Helvetica fonts."""
     pages, ops, y = [], [], 0
     def escape(s):
-        return str(s).encode("ascii", "replace").decode().replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        return "".join(
+            "\\" + chr(b) if b in (40, 41, 92) else chr(b) if 32 <= b < 127 else f"\\{b:03o}"
+            for b in str(s).encode("cp1252", "replace")
+        )
     def line(s, size=10, bold=False, color="0.12 0.12 0.12"):
         nonlocal y
         ops.append(f"BT /{'F2' if bold else 'F1'} {size} Tf {color} rg 46 {y} Td ({escape(s)}) Tj ET")

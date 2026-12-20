@@ -115,3 +115,47 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
 - Build dan 11 tes JavaScript lulus. Preview berhasil membuka homepage dan navigasi Feed Design. Produksi mengembalikan HTTP 200 untuk PNG dan ICO dengan `image/png` dan `image/vnd.microsoft.icon`. Byte file cocok dengan sumber lokal. Probe Googlebot dan Googlebot-Image berhasil pada kedua hostname melalui redirect ke `www`. Robots tetap mengizinkan akses.
 - Search Console menerima permintaan indexing homepage dan menampilkan konfirmasi masuk antrean crawl prioritas. Tampilan favicon pada hasil Google Search belum terverifikasi berubah. Pemrosesan bergantung pada Google.
 - Referensi [panduan favicon Google](https://developers.google.com/search/docs/appearance/favicon-in-search) dan [site name](https://developers.google.com/search/docs/appearance/site-names). Workflow monitoring, integrasi pencarian, Admin Studio, konten dan Master Command Kit tidak diubah dalam perbaikan ini.
+
+### Search visibility and storage-efficient reporting — 21 December 2026 WIB
+
+- Reused the existing USI workflow, Google Search Console read-only authorization,
+  Bing Webmaster API, IndexNow, encrypted state, and paused local Codex task.
+  The existing 09:00 Asia/Jakarta schedule is unchanged. No new scheduler was created.
+- Reused the existing Blancanvas Daily Reporting Desktop OAuth client. The owner
+  completed one-time consent for Gmail send and app-specific Drive access. The
+  separate reporting credentials were stored in GitHub Actions Secrets without
+  writing tokens to the repository. No new OAuth client or cloud project was created.
+- Search Analytics and supported Bing traffic, query and page endpoints were
+  queried on GitHub-hosted runners. The [final hosted test](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675934612)
+  completed successfully. Google and Bing returned no performance rows during
+  the historical baseline. Search performance and keyword movement remain
+  UNAVAILABLE until provider data arrives. Missing days are never counted as zero.
+- The [first delivery test](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675215420)
+  was accepted by Gmail and verified private Drive files. The final hosted test
+  reported deduplicated email delivery. Gmail acceptance does not confirm inbox
+  placement. The separate reporting grant does not include mailbox read access.
+- Daily HTML, weekly summaries in the same email, consolidated monthly JSON/CSV,
+  and monthly PDF generation are implemented. A monthly PDF is pending finalized
+  provider data for a complete month. The synthetic PDF fixture passed validation
+  and measured 4,846 bytes. It was not sent as real performance data.
+- The [hosted size check](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50675934612)
+  measured 7,979 bytes for HTML, 7,855 bytes for the daily JSON preview and
+  1,830 bytes for encrypted state. The initial private Drive JSON and CSV measured
+  365 and 63 bytes respectively. With similar sparse data, daily HTML email traffic
+  is about 239 KB/month or 2.9 MB/year. Monitoring JSON grows by roughly 365 bytes
+  per run, about 11 KB/month or 133 KB/year, plus one CSV header per month.
+  Actual search rows and monthly PDFs will increase storage. Encrypted artifacts
+  retain 30 days and are compressed before encryption.
+- Twenty-eight unit tests passed. Tests cover missing data, weighted positions,
+  keyword classification, delayed months, partial failures, duplicate delivery,
+  incremental CSV updates, and daily versus monthly attachments.
+- AI crawler accessibility remains simulated. AI retrieval, mentions, citations
+  and referrals remain UNVERIFIED without independent authorized evidence.
+  Bing crawl evidence is not an indexing verdict. Search query data may be
+  anonymized or truncated.
+- Public website files, Admin Studio, the Master Command Kit and existing
+  optimizations are unchanged. No paid infrastructure was enabled. The
+  repository is public and uses standard GitHub-hosted runners, which GitHub
+  documents as free for public repositories. No public Drive sharing is enabled.
+- Scheduled delivery activation and the first scheduled run are recorded below
+  after repository release.
