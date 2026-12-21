@@ -16,7 +16,7 @@
      #behind-canvas .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
      #behind-canvas .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
      #journey title, intro, hint, #slidebar                           arriving state only
-     #journey cards                                                   the one timed piece: dealt from a pile when they come into view
+     #journey cards                                                   the one timed piece: revealed top-down like a ticket, once, when they come into view
      #services head parts, #offer, #matrixWrap, #serviceMenu, #slip      arriving state only (nothing of the brief itself ever leaves)
      #services .brief-note                                            arriving state, then a leaving state (the two are multiplied)
      #contact title words, note, board parts, #send                  arriving state only
@@ -107,41 +107,52 @@
   ['.route', '.ticket', '#speed'].forEach((s, n) => add(q(s, contact), { in: ['contact', 0.34 + n * 0.04, 0.64 + n * 0.04], y: 14, op: 0 }));
   add(q('#send', contact), { in: ['contact', 0.56, 0.90], y: 16, op: 1, guard: true, press: true });
 
-  /* ---------- the experience cards: a deck that is dealt ----------
-     This is played in time, not tied to the wheel, so it stays smooth however the page is scrolled. The cards wait unseen while the section is still
-     below the window, fly out of one pile to their places when a quarter of the row shows, and wait again only once the section is below once more.
-     Only translate, rotate, scale and opacity are animated, so the flip (transform on .job-inner) and the dragging are untouched. */
+  /* ---------- the experience cards: a ticket coming out of a machine ----------
+     Played once, in time, the first time the row comes into view (never again, however the page is scrolled afterwards). Each card that is on screen is
+     revealed from the top down (a clip on its front face), sliding down about 20 px into place; the date shows first, then the character and the role,
+     and a thin line of light rides the edge of the reveal and is gone when the card is open. The cards go one after the other from left to right.
+     The animation lives on the front face and the card itself, so the flip (transform on .job-inner) and the dragging are untouched. */
   const track = q('#jobs', journey), deck = track ? all('.job', track) : [];
-  let armed = false, deals = [];
-  const clearDeck = () => { deals.forEach((d) => d.cancel()); deals = []; track?.classList.remove('free'); deck.forEach((c) => { c.style.opacity = ''; c.style.zIndex = ''; }); };
-  function deal() {
-    armed = false;
-    track.classList.add('free');                                 // no snapping while the cards are away from their places, or the row would jump
-    const box = track.getBoundingClientRect(), mid = box.left + box.width / 2;
-    deck.forEach((card, n) => {
-      const r = card.getBoundingClientRect(), i = Math.min(n, 5), delay = i * 130;
-      const tilt = (n % 2 ? 1 : -1) * (4 + (n % 3) * 2);
-      card.style.opacity = ''; card.style.zIndex = String(deck.length - n);
-      const fly = card.animate([
-        { translate: `${(mid - r.left - r.width / 2).toFixed(0)}px 56px`, rotate: `${tilt}deg`, scale: '.82', opacity: 0 },
-        { opacity: 1, offset: 0.25 },
-        { translate: '0px 0px', rotate: '0deg', scale: '1', opacity: 1 },
-      ], { duration: 1100, delay, easing: 'cubic-bezier(.2, 1.12, .32, 1)', fill: 'backwards' });
-      fly.finished.then(() => { card.style.zIndex = ''; }, () => {});
-      deals.push(fly);
-      if (n === deck.length - 1) fly.finished.then(() => track.classList.remove('free'), () => {});
-      const fig = q('.job-front .job-figure', card);               // the character hops up as its card lands
-      if (fig) deals.push(fig.animate([{ translate: '0 44px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
-        { duration: 700, delay: delay + 420, easing: 'cubic-bezier(.2, 1.5, .4, 1)', fill: 'backwards' }));
+  const REVEAL = 560, GAP = 90, RISE = 20;
+  let played = false, shows = [];
+  const unhide = () => deck.forEach((c) => { c.style.opacity = ''; });
+  function reveal() {
+    played = true;
+    const view = { l: 0, r: innerWidth, t: 0, b: innerHeight };
+    const seen = (c) => { const r = c.getBoundingClientRect(); return r.right > view.l && r.left < view.r && r.bottom > view.t && r.top < view.b; };
+    const ease = 'cubic-bezier(.22, .8, .24, 1)';
+    let n = 0;
+    deck.slice().sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left).forEach((card) => {
+      const front = q('.job-front', card);
+      card.style.opacity = '';
+      if (!front || !seen(card)) return;                             // a card off to the side just stays as it is
+      const delay = n++ * GAP, h = front.offsetHeight;
+      const go = (node, frames, opts) => { const an = node.animate(frames, { fill: 'backwards', easing: ease, ...opts }); shows.push(an); return an; };
+      go(card, [{ translate: `0 -${RISE}px` }, { translate: '0 0' }], { duration: REVEAL, delay });
+      go(front, [{ clipPath: 'inset(0 0 100% 0 round 28px)' }, { clipPath: 'inset(0 0 0% 0 round 28px)' }], { duration: REVEAL, delay });
+      // the date first, then the character and the role
+      const date = q('.job-front > .job-when', card), fig = q('.job-figure', card), info = q('.job-info', card);
+      if (date) go(date, [{ opacity: 0 }, { opacity: 1 }], { duration: REVEAL * 0.3, delay, easing: 'ease-out' });
+      [fig, info].forEach((node) => node && go(node, [{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }], { duration: REVEAL * 0.5, delay: delay + REVEAL * 0.3, easing: 'ease-out' }));
+      // the line of light on the edge of the reveal
+      const line = document.createElement('span');
+      line.className = 'job-scan'; line.setAttribute('aria-hidden', 'true');
+      front.append(line);
+      const sweep = go(line, [
+        { translate: '0 -3px', opacity: 1 },
+        { translate: `0 ${h - 3}px`, opacity: 1, offset: 0.92 },
+        { translate: `0 ${h - 3}px`, opacity: 0 },
+      ], { duration: REVEAL, delay, easing: 'linear' });
+      sweep.finished.then(() => line.remove(), () => line.remove());
     });
   }
-  const dealer = track && deck.length && 'IntersectionObserver' in window && track.animate ? new IntersectionObserver(([e]) => {
-    if (calm.matches) { armed = false; clearDeck(); return; }
-    if (!e.isIntersecting && e.boundingClientRect.top > 0) { clearDeck(); armed = true; deck.forEach((c) => { c.style.opacity = '0'; }); }
-    else if (armed && e.intersectionRatio >= 0.25) deal();
-  }, { threshold: [0, 0.25] }) : null;
-  dealer?.observe(track);
-  calm.addEventListener?.('change', () => { if (calm.matches) { armed = false; clearDeck(); } }, { signal: ac.signal });
+  const showUp = track && deck.length && 'IntersectionObserver' in window && track.animate && !calm.matches ? new IntersectionObserver(([e]) => {
+    if (played || !e.isIntersecting || e.intersectionRatio < 0.2) return;
+    showUp.disconnect();
+    reveal();
+  }, { threshold: [0, 0.2] }) : null;
+  if (showUp) { deck.forEach((c) => { c.style.opacity = '0'; }); showUp.observe(track); }       // waiting, unseen, until the row shows
+  calm.addEventListener?.('change', () => { if (calm.matches) { played = true; showUp?.disconnect(); shows.forEach((a) => a.cancel()); shows = []; unhide(); } }, { signal: ac.signal });
 
   const typing = (n) => !!n && !!n.matches && n.matches('input, textarea, select, [contenteditable]');
   let pressed = false;
