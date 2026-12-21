@@ -2,14 +2,18 @@ name: Blancanvas USI monitoring
 
 on:
   schedule:
-    - cron: '0 9 * * *'
-      timezone: Asia/Jakarta
+    - cron: '0 2 * * *'
+    - cron: '30 2 * * *'
   workflow_dispatch:
     inputs:
       reset_state:
         description: Start a new baseline if the previous artifact has expired
         type: boolean
         default: false
+      recovery_date:
+        description: Recover the specified current WIB date on main
+        type: string
+        default: ''
       reporting_test:
         description: Send one authorized test report and archive it privately
         type: boolean
@@ -21,6 +25,8 @@ on:
       - 'tools/usi-monitor.py'
       - 'tools/usi-state.mjs'
       - 'tools/usi-report.py'
+      - 'tools/usi-delivery-guard.py'
+      - 'tests/test_usi_delivery_guard.py'
       - 'tools/usi-visibility.py'
       - 'config/usi-clients/**'
       - 'tests/test_usi_visibility.py'
@@ -46,17 +52,59 @@ jobs:
       issues: read
     outputs:
       reporting: ${{ steps.reporting.outcome }}
-      monitor_status: ${{ steps.monitor.outputs.status }}
+      monitor_status: ${{ steps.monitor.outputs.status || (steps.gate.outputs.run == 'false' && '0') || '' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Gate scheduled and recovery delivery
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          REF: ${{ github.ref }}
+          RECOVERY_DATE: ${{ inputs.recovery_date || '' }}
+          REPORT_TEST: ${{ inputs.reporting_test || false }}
+          REPORTING_ENABLED: ${{ vars.USI_REPORTING_ENABLED }}
+          USI_REPORT_CLIENT_ID: ${{ secrets.USI_REPORT_CLIENT_ID }}
+          USI_REPORT_CLIENT_SECRET: ${{ secrets.USI_REPORT_CLIENT_SECRET }}
+          USI_REPORT_REFRESH_TOKEN: ${{ secrets.USI_REPORT_REFRESH_TOKEN }}
+          USI_DRIVE_ROOT_ID: ${{ vars.USI_DRIVE_ROOT_ID }}
+        run: |
+          set -euo pipefail
+          decision=needed
+          if [[ -n "$RECOVERY_DATE" ]]; then
+            if [[ "$EVENT" != workflow_dispatch || "$REF" != refs/heads/main || "$REPORT_TEST" == true ]]; then
+              echo '::error::Recovery requires main and cannot be a test.'
+              exit 1
+            fi
+            decision=$(python3 -B tools/usi-delivery-guard.py --recovery-date "$RECOVERY_DATE")
+          elif [[ "$EVENT" == schedule ]]; then
+            if [[ "$SCHEDULE" == '30 2 * * *' ]]; then
+              if [[ "$REPORTING_ENABLED" != true ]]; then
+                decision=outside-window
+              else
+                decision=$(python3 -B tools/usi-delivery-guard.py --window watchdog --check)
+              fi
+            else
+              decision=$(python3 -B tools/usi-delivery-guard.py --window primary)
+            fi
+          fi
+          case "$decision" in
+            needed) echo 'run=true' >> "$GITHUB_OUTPUT" ;;
+            sent|outside-window) echo 'run=false' >> "$GITHUB_OUTPUT" ;;
+            *) echo '::error::Unexpected delivery decision.'; exit 1 ;;
+          esac
+          echo "Delivery gate: $decision"
       - name: Test monitoring logic
+        if: steps.gate.outputs.run == 'true'
         run: |
           python3 -B -m unittest discover -s tests -p 'test_usi_monitor.py' -v
           python3 -B -m unittest discover -s tests -p 'test_usi_report.py' -v
           python3 -B -m unittest discover -s tests -p 'test_usi_visibility.py' -v
+          python3 -B -m unittest discover -s tests -p 'test_usi_delivery_guard.py' -v
       - name: Restore last successful encrypted state
+        if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
@@ -94,12 +142,14 @@ jobs:
             echo 'No previous state. Starting a baseline.'
           fi
       - name: Preserve previous report for comparison
+        if: steps.gate.outputs.run == 'true'
         run: |
           umask 077
           if [[ -f "$RUNNER_TEMP/usi/state.json" ]]; then
             cp "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/previous.json"
           fi
       - name: Run authenticated monitoring
+        if: steps.gate.outputs.run == 'true'
         id: monitor
         env:
           USI_CLOUD: '1'
@@ -125,7 +175,7 @@ jobs:
           fi
       - name: Collect finalized search visibility
         id: visibility
-        if: steps.monitor.outputs.has_report == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.monitor.outputs.has_report == 'true'
         continue-on-error: true
         env:
           USI_CLOUD: '1'
@@ -137,12 +187,12 @@ jobs:
           umask 077
           python3 -B tools/usi-visibility.py --state "$RUNNER_TEMP/usi/state.json" --previous "$RUNNER_TEMP/usi/previous.json"
       - name: Encrypt report and state
-        if: steps.monitor.outputs.has_report == 'true'
+        if: steps.gate.outputs.run == 'true' && steps.monitor.outputs.has_report == 'true'
         env:
           USI_STATE_KEY: ${{ secrets.USI_STATE_KEY }}
         run: node tools/usi-state.mjs encrypt "$RUNNER_TEMP/usi/state.json" "$RUNNER_TEMP/usi/state.enc"
       - name: Store successful encrypted state
-        if: steps.monitor.outputs.status == '0'
+        if: steps.gate.outputs.run == 'true' && steps.monitor.outputs.status == '0'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: usi-state-${{ github.ref_name }}
@@ -151,7 +201,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
       - name: Store failed run report
-        if: always() && steps.monitor.outputs.status != '0' && steps.monitor.outputs.has_report == 'true'
+        if: always() && steps.gate.outputs.run == 'true' && steps.monitor.outputs.status != '0' && steps.monitor.outputs.has_report == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: usi-failed-report-${{ github.run_id }}
@@ -159,7 +209,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       - name: Generate daily private reports
-        if: always() && steps.monitor.outputs.status != ''
+        if: always() && steps.gate.outputs.run == 'true' && steps.monitor.outputs.status != ''
         env:
           MONITOR_STATUS: ${{ steps.monitor.outputs.status }}
           HAS_REPORT: ${{ steps.monitor.outputs.has_report }}
@@ -179,7 +229,7 @@ jobs:
           done
       - name: Archive and deliver authorized reports
         id: reporting
-        if: always() && steps.monitor.outputs.status != '' && ((github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.reporting_test))
+        if: always() && steps.gate.outputs.run == 'true' && steps.monitor.outputs.status != '' && ((github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.USI_REPORTING_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && (inputs.reporting_test || (inputs.recovery_date != '' && github.ref == 'refs/heads/main'))))
         env:
           USI_REPORT_CLIENT_ID: ${{ secrets.USI_REPORT_CLIENT_ID }}
           USI_REPORT_CLIENT_SECRET: ${{ secrets.USI_REPORT_CLIENT_SECRET }}
@@ -200,7 +250,7 @@ jobs:
           python3 -B tools/usi-report.py --state "$state" --previous "$RUNNER_TEMP/usi/previous.json" \
             --output "$RUNNER_TEMP/usi/reports" --monitor-status "$MONITOR_STATUS" --deliver "${args[@]}"
       - name: Mark monitoring failure
-        if: always() && steps.monitor.outputs.status != '0'
+        if: always() && steps.gate.outputs.run == 'true' && steps.monitor.outputs.status != '0'
         run: |
           echo '::error::USI monitoring failed. Review the run and encrypted report.'
           exit 1
