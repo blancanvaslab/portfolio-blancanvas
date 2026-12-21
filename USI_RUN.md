@@ -161,3 +161,41 @@ Workflow memakai runner Ubuntu standar dan jadwal 09.00 Asia/Jakarta. Repository
   successful hosted verification. Scheduled delivery takes effect when this PR
   merges into main. The next expected run is 09:00 WIB on 21 December 2026.
   The first automatic run and monthly delivery remain unobserved.
+
+### Scheduled reporting incident — 21 December 2026 WIB
+
+**Recovered manually on GitHub Actions. Automatic execution remains unverified.**
+
+- The workflow history contained no `schedule` events. The workflow was active
+  on the actual default branch `main`, and reporting was enabled. The previous
+  main run was a manual dispatch whose delivery step correctly skipped.
+- The earlier email was a test. Drive contained `testDelivery` for the date
+  and no `dailyDelivery` marker. Test and production markers are independent.
+  The absence of a scheduled event prevented the operational report from running.
+  GitHub does not expose the internal reason the event was not emitted.
+  The former timezone-aware cron was valid according to
+  [GitHub documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+  GitHub documents that scheduled events may be delayed or dropped under load.
+- [PR #12](https://github.com/blancanvaslab/portfolio-blancanvas/pull/12) changed
+  the primary schedule to the equivalent `0 2 * * *` UTC, or 09:00 WIB.
+  A distinct 09:30 WIB watchdog in the same workflow checks the private
+  production marker and runs only when the daily report is missing. Scheduled
+  recovery is bounded to 09:30–18:00 WIB. Ambiguous prior sends require review.
+  The watchdog shares GitHub's scheduler and cannot guarantee recovery if both
+  events are dropped.
+- [Manual production recovery](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50743341231)
+  succeeded. Gmail accepted the daily email at approximately 13:31:55 WIB and
+  Drive verified the private archive. The run inspected 15 sitemap URLs.
+  Search Analytics returned one finalized day and Bing performance was
+  unavailable. Neither blocked daily reporting. Gmail acceptance does not
+  confirm inbox placement.
+- The private December JSON and CSV were verified at 463 and 419 bytes. The
+  JSON contains the recovered run and both separate sent markers. A
+  [repeat recovery](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/50743845317)
+  skipped monitoring and delivery after finding the production marker.
+- Thirty-one unit tests passed. The next primary schedule is 09:00 WIB on
+  22 December 2026, followed by the 09:30 watchdog if needed. No automatic
+  scheduled run has yet been observed after the correction.
+- Existing credentials, historical reports, local pause, website, Master
+  Command Kit, daily HTML, weekly summary and monthly PDF behavior are preserved.
+  No paid infrastructure or additional workflow was enabled.
