@@ -130,7 +130,8 @@
   const art = $('#offerArt'), qtyNum = $('#qtyNum'), qtyLess = $('#qtyLess'), qtyMore = $('#qtyMore');
   /* the three preview cards take turns in front. A new service fades the old set out first and stops its timer. */
   const stage = el('div', { class: 'art-stage' }), still = matchMedia('(prefers-reduced-motion: reduce)');
-  art.append(stage);
+  const tag = el('span', { class: 'art-tag', text: 'Concept Sample' });      // only on services whose pictures are examples, not client work
+  art.append(stage, tag);
   let front = 0, spin = 0, swapTimer = 0, onScreen = true;
   const placeCards = () => {
     const n = stage.children.length;
@@ -143,7 +144,7 @@
   };
   function swapArt(s) {
     clearInterval(spin); clearTimeout(swapTimer);
-    const build = () => { front = 0; stage.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
+    const build = () => { front = 0; tag.hidden = !s.concept; stage.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
     if (!stage.children.length) return build();
     stage.classList.add('swap');
     swapTimer = setTimeout(build, 260);

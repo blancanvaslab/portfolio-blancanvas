@@ -23,8 +23,8 @@ const localMedia = new Set([
   // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
   ...['blan-380', 'blan-560', 'blan-680', 'blink-380', 'blink-560', 'blink-680', 'invite-418', 'invite-616', 'invite-747', 'door-640'].map((name) => `assets/hero/${name}.webp`),
 ]);
-// the catalog's thumbnails and crops (assets/catalog/) are small local copies, and the real projects' pictures live in assets/projects/<folder>/; every file in those folders is public
-const isLocal = (reference) => localMedia.has(reference) || reference.startsWith('assets/catalog/') || reference.startsWith('assets/projects/');
+// the catalog's thumbnails and crops (assets/catalog/) are small local copies, and the real projects' pictures live in assets/projects/<folder>/; every file in those folders is public; so are the service card pictures in assets/services/brief/ (made by tools/brief-cards.mjs)
+const isLocal = (reference) => localMedia.has(reference) || reference.startsWith('assets/catalog/') || reference.startsWith('assets/projects/') || reference.startsWith('assets/services/brief/');
 function checkMedia(source, filename) {
   for (const [, reference] of source.matchAll(localMediaReference)) {
     if (!isLocal(reference)) throw new Error(`Unexpected local media in ${filename}: ${reference}. Use the public URL from media-manifest.json.`);

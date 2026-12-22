@@ -45,6 +45,8 @@
 .offer-art { container-type: inline-size; }
 .art-stage { position: absolute; inset: 0; transition: opacity .25s; }
 .art-stage.swap { opacity: 0; }
+.art-tag { position: absolute; left: 12px; top: 12px; z-index: 4; padding: .3rem .65rem; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: .72rem; font-weight: 600; line-height: 1.2; }
+.art-tag[hidden] { display: none; }
 .offer-art img { --x: 0%; --k: 1; position: absolute; left: 50%; top: 50%; height: min(80%, 56cqw); aspect-ratio: 4 / 5; object-fit: cover; border: 5px solid var(--paper); border-radius: 14px; box-shadow: 0 22px 30px -16px rgb(6 12 60 / .6); translate: calc(-50% + var(--x)) -50%; scale: var(--k); z-index: 1; transition: translate .8s cubic-bezier(.65, 0, .35, 1), scale .8s cubic-bezier(.65, 0, .35, 1); will-change: translate, scale; }
 .offer-art img[data-p="0"] { z-index: 3; }
 .offer-art img[data-p="-1"] { --x: -72%; --k: .68; }
@@ -200,6 +202,7 @@
   .price-head > div:first-child { padding-right: 108px; }
   .price-head > div:first-child p { max-width: 34ch; }
   .offer-art { flex: none; height: 230px; }
+  .art-tag { left: 10px; top: 9px; max-width: 5.6rem; padding: .3rem .6rem; border-radius: 10px; font-size: .68rem; line-height: 1.1; }
   .includes { grid-template-columns: 1fr; }
   .sizes { gap: .4rem; }
   .sizes small { font-size: .72rem; }

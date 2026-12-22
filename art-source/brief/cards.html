@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- The pictures on the service cards of "Build Your Brief" (27 of them, 720 x 900). Rendered to assets/services/brief/ by tools/brief-cards.mjs.
+     Real work: feed, story, web, monthly. Concept samples: carousel, banner, poster, card, custom. -->
+<html lang="en"><head><meta charset="utf-8"><base href="../../">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:wdth,wght@75..100,400..800&family=Outfit:wght@400;500;600;700;800&display=block">
+<link rel="stylesheet" href="css/wordmark.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #888; font-family: Outfit; display: flex; flex-wrap: wrap; gap: 20px; width: 2220px; color: #15131a; }
+.c { position: relative; width: 720px; height: 900px; overflow: hidden; flex: none; }
+.c > img.full { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.abs { position: absolute; }
+.grid { display: grid; width: 100%; height: 100%; gap: 8px; background: #fff; }
+.grid img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+.big { font-family: "Bricolage Grotesque"; font-weight: 800; letter-spacing: -.045em; line-height: .9; }
+/* story: the frame in the middle, its neighbours at the edges */
+.st img { position: absolute; border-radius: 26px; }
+.st .m { height: 836px; left: 50%; top: 32px; translate: -50% 0; box-shadow: 0 26px 50px rgb(0 0 0 / .38); z-index: 2; }
+.st .l, .st .r { height: 700px; top: 100px; filter: brightness(.72); } .st .l { right: 610px; } .st .r { left: 610px; }
+/* posters on a wall */
+.wall { background: linear-gradient(118deg, #fff0 38%, rgb(255 255 255 / .34) 38.3% 58%, #fff0 58.4%), var(--w); display: grid; place-items: center; }
+.wall > * { box-shadow: 0 3px 5px rgb(0 0 0 / .3), 0 30px 46px rgb(0 0 0 / .34); }
+.wall > img { height: 826px; display: block; }
+/* carousel slides, 540 x 675 */
+.s { position: absolute; width: 540px; height: 675px; overflow: hidden; color: var(--i, #15131a); background: var(--b); }
+.s h3 { position: absolute; left: 42px; top: 48px; font: 800 98px/.88 "Bricolage Grotesque"; letter-spacing: -.05em; }
+.s p { position: absolute; left: 46px; bottom: 44px; font: 600 33px/1.15 Outfit; }
+.s svg { position: absolute; left: 0; top: 0; }
+.s .n { position: absolute; right: 38px; bottom: 40px; width: 62px; height: 62px; border-radius: 50%; background: var(--i, #15131a); color: var(--b); display: grid; place-items: center; font: 800 34px/1 Outfit; }
+.dots { position: absolute; bottom: 38px; left: 0; right: 0; display: flex; gap: 14px; justify-content: center; }
+.dots i { width: 17px; height: 17px; border-radius: 50%; background: #fff; opacity: .4; } .dots i.on { opacity: 1; }
+/* banners, 640 x 250 */
+.bn { position: relative; width: 640px; height: 250px; overflow: hidden; background: var(--b); color: var(--i); }
+.bn b { position: absolute; left: 34px; top: 38px; font: 800 59px/.92 "Bricolage Grotesque"; letter-spacing: -.045em; }
+.bn small { position: absolute; left: 38px; bottom: 28px; font: 700 23px/1 Outfit; }
+.bare small { display: none; }
+.bn svg { position: absolute; right: 0; top: 0; height: 100%; }
+.ph { position: absolute; border: 13px solid #141318; border-radius: 58px; overflow: hidden; background: #fff; box-shadow: 0 40px 60px rgb(0 0 0 / .4); }
+.sk { position: absolute; height: 16px; border-radius: 9px; background: #dfe3dc; }
+/* business cards, 540 x 324 */
+.bc { position: absolute; width: 540px; height: 324px; border-radius: 9px; overflow: hidden; box-shadow: 0 2px 2px rgb(0 0 0 / .35), 0 34px 44px rgb(0 0 0 / .38); background: var(--b); }
+.bc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgb(255 255 255 / .28), #fff0 45%, rgb(0 0 0 / .1)); }
+.front { --b: #ffd54a; } .front .wm { position: absolute; left: 38px; top: 104px; font-size: 90px; line-height: 1.2; color: #15131a; }
+.front i { position: absolute; right: 34px; bottom: 32px; width: 46px; height: 46px; border-radius: 50%; background: #ff4b2b; }
+.back { --b: #fffefb; } .back h4 { position: absolute; left: 38px; top: 34px; font: 800 74px/.9 "Bricolage Grotesque"; letter-spacing: -.05em; }
+.back p { position: absolute; left: 40px; font: 600 24px/1.35 Outfit; } .back .bar { position: absolute; right: 0; top: 0; bottom: 0; width: 92px; background: #2845f0; }
+.back .bar::before { content: ""; position: absolute; left: 23px; bottom: 32px; width: 46px; height: 46px; border-radius: 50%; background: #ffd54a; }
+/* the kite festival */
+.kp { position: relative; width: 560px; height: 790px; overflow: hidden; background: #1c3fd6; color: #fff3df; flex: none; }
+.kp h2 { position: absolute; left: 30px; right: 0; bottom: 126px; font: 400 186px/.9 Anton; letter-spacing: -.01em; }
+.kp h5 { position: absolute; left: 36px; bottom: 34px; font: 700 29px/1.15 Outfit; }
+.kp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tk { position: absolute; width: 600px; height: 236px; border-radius: 16px; overflow: hidden; background: var(--b); color: var(--i); box-shadow: 0 26px 36px rgb(0 0 0 / .34); }
+.tk b { position: absolute; left: 30px; top: 24px; font: 400 118px/1 Anton; } .tk span { position: absolute; left: 32px; bottom: 26px; font: 700 26px/1 Outfit; }
+.tk .stub { position: absolute; right: 0; top: 0; bottom: 0; width: 150px; border-left: 5px dashed var(--g); display: grid; place-items: center; }
+</style></head><body><script>
+const P = 'assets/projects/', F = P + 'fresli-juice/FEED ', K = P + 'kedai-rakyat-sumber-berkat/FEED ', I = P + 'pt-indra-mulya/FEED ', S = P + 'kedai-rakyat-stories/IGS ';
+const card = (id, html, style = '', cls = '') => document.body.insertAdjacentHTML('beforeend', `<div class="c ${cls}" id="${id}" style="${style}">${html}</div>`);
+const full = (id, src) => card(id, `<img class="full" src="${src}">`);
+const grid = (id, n, list) => card(id, `<div class="grid" style="grid-template:repeat(${n},minmax(0,1fr))/repeat(${n},minmax(0,1fr))">${list.map((s) => `<img src="${s}">`).join('')}</div>`);
+/* ---- real work ---- */
+full('feed-1', F + '02 - Perfect Fruit Pair.jpg'); full('feed-2', F + '07 - Summer Duo.jpg'); full('feed-3', F + '06 - Everyone Wants Paradise.jpg');
+const story = (id, l, m, r, bg) => card(id, `<img class="l" src="${S}0${l}.webp"><img class="m" src="${S}0${m}.webp"><img class="r" src="${S}0${r}.webp">`, `background:${bg}`, 'st');
+story('story-1', 4, 1, 2, '#c98a4b'); story('story-2', 1, 3, 4, '#1d6b48'); story('story-3', 3, 2, 1, '#e9b44c');
+full('web-1', 'assets/chapters/pigogo.webp'); full('web-2', 'assets/chapters/chickenrekt.webp'); full('web-3', 'assets/chapters/cuthief.webp');
+grid('monthly-1', 3, ['02 - Perfect Fruit Pair', '04 - Meet The Fruit Pineapple', '07 - Summer Duo', '06 - Everyone Wants Paradise', '08 - Mini Fresh Reset', '12 - PROMO SHOPEE FOOD', '09 - Find Your Code', '03 - Your Strawberry Personality', '05 - One Fresh Pause'].map((n) => F + n + '.jpg'));
+grid('monthly-2', 3, [1, 8, 3, 7, 5, 2, 4, 9, 6].map((n) => `${I}0${n}.webp`));
+grid('monthly-3', 2, [1, 3, 7, 4].map((n) => `${K}0${n}.webp`));
+/* ---- concept: posters ---- */
+[['jazz', '#d9643a'], ['robot', '#e8b93f'], ['rain', '#8fa7e8']].forEach(([n, w], i) => card('poster-' + (i + 1), `<img src="assets/work/poster-${n}.webp">`, `--w:${w}`, 'wall'));
+/* ---- concept: a four-slide carousel, one line of paint running through it ---- */
+const wave = (n) => `<svg width="540" height="675" viewBox="${n * 540} 0 540 675"><path d="M-40 470C160 330 330 640 560 450S900 300 1090 430 1420 600 1640 420 2000 380 2220 470" fill="none" stroke="var(--l)" stroke-width="74" stroke-linecap="round"/></svg>`;
+const slides = [
+  `<div class="s" style="--b:#ffd54a;--l:#2845f0">${wave(0)}<h3 style="font-size:88px">3 things<br>a good<br>brief needs</h3><img class="abs" src="assets/mascot/paint.webp" style="height:345px;right:-6px;bottom:-14px"><p>Swipe →</p></div>`,
+  `<div class="s" style="--b:#2845f0;--i:#fff3df;--l:#ffd54a">${wave(1)}<h3>The<br>goal</h3><svg viewBox="0 0 540 675" width="540"><g transform="translate(372 400)"><circle r="128" fill="#fff3df"/><circle r="92" fill="#ff4b2b"/><circle r="55" fill="#fff3df"/><circle r="22" fill="#ff4b2b"/></g></svg><p>What should<br>it do?</p><span class="n">1</span></div>`,
+  `<div class="s" style="--b:#ff4b2b;--i:#fff3df;--l:#ffb3c7">${wave(2)}<h3>The<br>people</h3><svg viewBox="0 0 540 675" width="540"><g><circle cx="150" cy="345" r="52" fill="#ffd54a"/><path d="M62 510a88 88 0 0 1 176 0z" fill="#ffd54a"/><circle cx="400" cy="345" r="52" fill="#2845f0"/><path d="M312 510a88 88 0 0 1 176 0z" fill="#2845f0"/><circle cx="275" cy="318" r="62" fill="#15131a"/><path d="M170 510a105 105 0 0 1 210 0z" fill="#15131a"/></g></svg><p>Who is it for?</p><span class="n">2</span></div>`,
+  `<div class="s" style="--b:#fff3df;--l:#ff4b2b">${wave(3)}<h3>The<br>date</h3><svg viewBox="0 0 540 675" width="540"><g transform="translate(275 250) rotate(7)"><rect width="215" height="235" rx="24" fill="#15131a"/><path d="M0 62V24A24 24 0 0 1 24 0h167a24 24 0 0 1 24 24v38z" fill="#2845f0"/><text x="107" y="190" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="138" letter-spacing="-8" fill="#ffd54a">14</text></g></svg><p>When do you<br>need it?</p><span class="n">3</span></div>`];
+const at = (n, x, y, k, extra = '') => `<div class="abs" style="left:${x}px;top:${y}px;scale:${k};transform-origin:0 0;${extra}">${slides[n]}</div>`;
+const dots = (on) => `<div class="dots">${[0, 1, 2, 3].map((i) => `<i class="${i === on ? 'on' : ''}"></i>`).join('')}</div>`;
+card('carousel-1', at(0, 28, 60, 1.1) + at(1, 636, 60, 1.1) + dots(0), 'background:#15131a');
+card('carousel-2', at(1, -508, 60, 1.1) + at(2, 100, 60, 1.1) + at(3, 708, 60, 1.1) + dots(2), 'background:#15131a');
+card('carousel-3', at(0, 24, 24, .614) + at(1, 364, 24, .614) + at(2, 24, 456, .614) + at(3, 364, 456, .614), 'background:#fff');
+/* ---- concept: banners for a made-up plant shop ---- */
+const leaf = (a, b, c) => `<svg viewBox="0 0 300 250"><g><path d="M150 250C150 150 80 110 40 100 40 190 90 240 150 250z" fill="${a}"/><path d="M150 250C150 120 210 60 280 40 296 150 230 236 150 250z" fill="${b}"/><path d="M150 250C100 150 110 60 160 0c56 70 50 170-10 250z" fill="${c}"/><path d="M150 250C152 170 156 90 160 30M150 250C190 190 230 130 268 62" stroke="#0f3d2c" stroke-width="5" fill="none"/></g></svg>`;
+const bans = [
+  `<div class="bn" style="--b:#0f4d36;--i:#f6efd9">${leaf('#ff7a4d', '#8ed06c', '#d8ee8a')}<b>Grow some<br>green.</b><small>Daun Daun Plant Shop</small></div>`,
+  `<div class="bn" style="--b:#ffb8c9;--i:#0f4d36">${leaf('#0f8a56', '#ff7a4d', '#8ed06c')}<b>New leaves<br>every Friday</b><small>Daun Daun Plant Shop</small></div>`,
+  `<div class="bn" style="--b:#f7d154;--i:#0f4d36">${leaf('#ff7a4d', '#0f8a56', '#8ed06c')}<b>Free Sunday<br>repotting</b><small>Bring your own pot</small></div>`];
+const logo = (d) => `<div style="width:${d}px;height:${d}px;border-radius:50%;background:#d8ee8a;border:${d * .06}px solid #fff;display:grid;place-items:center"><svg viewBox="0 0 100 100" width="62%"><path d="M50 92C18 70 14 34 50 6c36 28 32 64 0 86z" fill="#0f4d36"/><path d="M50 92V34" stroke="#d8ee8a" stroke-width="7"/></svg></div>`;
+card('banner-1', `<div class="abs" style="left:24px;top:96px;width:672px;height:708px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 34px 50px rgb(0 0 0/.26)">
+  <div class="bare" style="zoom:1.05">${bans[0]}</div><div class="abs" style="left:32px;top:204px">${logo(148)}</div>
+  <div class="abs big" style="left:200px;top:284px;font-size:50px">Daun Daun</div><div class="abs" style="right:28px;top:282px;background:#0f4d36;color:#fff;font:700 24px/1 Outfit;padding:16px 26px;border-radius:40px">Follow</div>
+  <i class="sk" style="left:34px;top:378px;width:520px"></i><i class="sk" style="left:34px;top:408px;width:380px"></i>
+  <div class="abs" style="left:34px;right:34px;top:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${['#ffb8c9', '#f7d154', '#0f4d36'].map((b, i) => `<div style="height:214px;background:${b};border-radius:14px;overflow:hidden;display:grid;place-items:end center">${leaf('#ff7a4d', i ? '#8ed06c' : '#0f8a56', i > 1 ? '#d8ee8a' : '#0f8a56').replace('<svg', '<svg width="180"')}</div>`).join('')}</div></div>`, 'background:#9fd8b4');
+card('banner-2', bans.map((b, i) => `<div class="abs" style="left:${40 + (i - 1) * 14}px;top:${46 + i * 279}px;border-radius:18px;overflow:hidden;box-shadow:0 20px 30px rgb(0 0 0/.28)">${b}</div>`).join(''), 'background:#ff7a4d');
+card('banner-3', `<div class="ph" style="left:120px;top:50px;width:480px;height:960px"><div style="height:62px;background:#0f4d36"></div><div class="bare" style="width:640px;zoom:.71">${bans[1]}</div><div class="abs" style="left:22px;top:178px">${logo(124)}</div>
+  <div class="abs big" style="left:24px;top:322px;font-size:52px">Daun Daun</div><i class="sk" style="left:26px;top:388px;width:360px"></i><i class="sk" style="left:26px;top:416px;width:250px"></i>
+  <div class="abs" style="left:24px;top:460px;width:406px;height:70px;border-radius:40px;background:#0f4d36;color:#fff;display:grid;place-items:center;font:700 27px/1 Outfit">Visit the shop</div>
+  <div class="abs" style="left:24px;top:556px;width:406px;border-radius:18px;overflow:hidden"><div style="zoom:.6344">${bans[2]}</div></div></div>`, 'background:#0f8a56');
+/* ---- concept: Blancanvas business card ---- */
+const front = (st) => `<div class="bc front" style="${st}"><span class="wm">blancanvas</span><i></i></div>`;
+const back = (st) => `<div class="bc back" style="${st}"><h4>Hi, I’m<br>Blan.</h4><p style="top:186px">Graphic &amp; Web Designer</p><p style="bottom:30px;color:#2845f0">www.blancanvas.id</p><div class="bar"></div></div>`;
+const light = 'linear-gradient(118deg,#fff0 30%,rgb(255 255 255/.2) 30.4% 52%,#fff0 52.4% 58%,rgb(255 255 255/.14) 58.4% 66%,#fff0 66.4%)';
+card('card-1', back('left:112px;top:508px;rotate:6deg;scale:1.12') + front('left:72px;top:78px;rotate:-8deg;scale:1.12'), `background:${light},#2845f0`);
+// the edge: a pile of cards seen from the front corner, with a painted red side
+card('card-2', `<div class="abs" style="left:-70px;top:150px;rotate:-14deg;transform-origin:50% 50%">${Array.from({ length: 13 }, (_, i) => `<div class="abs" style="left:${(i * 37) % 9}px;top:${(13 - i) * 21}px;width:900px;height:460px;border-radius:12px;background:${i % 2 ? '#e23c1e' : '#ff4b2b'};box-shadow:0 8px 10px rgb(0 0 0/.24)"></div>`).join('')}
+  <div class="abs" style="left:0;top:0;width:900px;height:460px;border-radius:12px;overflow:hidden;background:linear-gradient(115deg,#fff5,#fff0 50%),#ffd54a"><span class="wm abs" style="left:120px;top:128px;font-size:142px;color:#15131a;filter:drop-shadow(0 2px 0 #fff8)">blancanvas</span></div></div>`, `background:${light},#f2ece0`);
+card('card-3', `<div class="abs" style="left:-230px;top:-90px;rotate:-14deg;width:1200px;height:1200px">${Array.from({ length: 8 }, (_, i) => { const x = (i % 2) * 574 + 20, y = (i >> 1) * 356 - 90; return ((i + (i >> 1)) % 2 ? back : front)(`left:${x}px;top:${y}px`); }).join('')}</div>`, `background:#ff4b2b`);
+/* ---- concept: one event, printed and on screen ---- */
+const kite = (x, y, k, r, a, b, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path d="M0-130 92 0 0 170-92 0z" fill="${a}"/><path d="M0-130 92 0H0z" fill="${b}"/><path d="M0 170-92 0H0z" fill="${c}"/><path d="M0 170c40 50-44 76 0 130" fill="none" stroke="${b}" stroke-width="9" stroke-linecap="round"/><path d="m-26 226 52 22v-26l-52 26z" fill="${a}"/></g>`;
+const sky = (h) => `<svg viewBox="0 0 560 ${h}" preserveAspectRatio="xMidYMin slice"><circle cx="430" cy="150" r="104" fill="#ffd54a"/><path d="M0 ${h - 250}c120-60 210 20 320-20s170-50 260-10V${h}H0z" fill="#ff4b2b"/>${kite(190, 210, 1.18, -20, '#ff4b2b', '#fff3df', '#ffd54a')}${kite(432, 268, .74, 24, '#ffb3c7', '#15131a', '#fff3df')}${kite(300, 66, .34, 8, '#8fe0b0', '#ffd54a', '#fff3df')}</svg>`;
+const poster = `<div class="kp">${sky(790)}<h2>LAYANG</h2><h5>Kite festival · Saturday 14 June<br>Sunrise to sunset, open field</h5></div>`;
+card('custom-1', `<div class="abs" style="left:34px;top:46px;rotate:-3deg;box-shadow:0 30px 44px rgb(0 0 0/.34);zoom:.98">${poster}</div>
+  <div class="ph" style="right:26px;top:392px;width:262px;height:476px;border-width:9px;border-radius:40px"><div class="kp" style="width:560px;height:1054px;zoom:.4357">${sky(1054)}<h2 style="bottom:210px">LAYANG</h2><h5 style="bottom:62px;font-size:41px">Sat 14 June<br>Get your ticket</h5></div></div>`, 'background:linear-gradient(118deg,#fff0 40%,rgb(255 255 255/.3) 40.3% 64%,#fff0 64.4%),#ffd54a');
+card('custom-2', `<div style="zoom:1.04">${poster}</div>`, '--w:#ffb3c7', 'wall');
+const kt = (c) => `<svg width="104" viewBox="-100 -140 200 320">${kite(0, 0, 1, 0, ...c).replace(/<path d="M0 170c.*$/, '</g>')}</svg>`;
+const tick = (st, b, i, g, c, t) => `<div class="tk" style="${st};--b:${b};--i:${i};--g:${g}"><b>LAYANG</b><span>${t}</span><div class="stub">${kt(c)}</div></div>`;
+card('custom-3', tick('left:44px;top:66px;rotate:-7deg', '#1c3fd6', '#fff3df', '#fff3df', ['#ff4b2b', '#fff3df', '#ffd54a'], 'Day ticket · 14 June') + tick('left:78px;top:332px;rotate:4deg', '#ffd54a', '#15131a', '#15131a', ['#ff4b2b', '#15131a', '#1c3fd6'], 'Kite workshop') + tick('left:40px;top:598px;rotate:-4deg', '#ff4b2b', '#fff3df', '#fff3df', ['#ffb3c7', '#15131a', '#fff3df'], 'Flyer pass'), 'background:#8fe0b0');
+</script></body></html>

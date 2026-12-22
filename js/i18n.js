@@ -96,7 +96,7 @@
     'On the line': 'Tersambung', 'Copy address': 'Salin alamat', 'Slide to send': 'Geser untuk kirim',
     'Just a human having fun with': 'Cuma manusia yang lagi asyik main', 'pixels': 'pixel', 'What’s Inside?': 'Apa Isinya?',
     'Build with AI, powered by effort,': 'Dibangun dengan AI, ditenagai usaha,', 'Nothing’s free': 'Gak ada yang gratis', ', dude!': ', bro!',
-    'Up, Up & Away!': 'Terbang ke Atas!', 'Sample design': 'Contoh desain', 'Previous': 'Sebelumnya', 'Next': 'Berikutnya', 'Concept sample': 'Contoh konsep',
+    'Up, Up & Away!': 'Terbang ke Atas!', 'Sample design': 'Contoh desain', 'Previous': 'Sebelumnya', 'Next': 'Berikutnya', 'Concept Sample': 'Contoh Konsep', 'Concept sample': 'Contoh konsep',
     'Inside the feed': 'Di dalam feed', 'View larger': 'Lihat lebih besar', 'Back to story': 'Kembali ke story', 'Fit': 'Pas',
     'Hello,': 'Halo,', 'Creativity!': 'Kreativitas!',
     'Pick a card. It unfolds into a whole story.': 'Pilih kartu. Isinya terbuka jadi satu cerita utuh.',
