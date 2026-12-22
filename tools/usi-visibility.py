@@ -159,6 +159,10 @@ def collect(config, state, now=None):
     monitor = state.get("report", {})
     google_states = [(r.get("google") or {}).get("verdict") for r in monitor.get("urls", {}).values()]
     run["monitor"] = {"urls": monitor.get("sitemap_count"),
+                      "url_evidence": {url: {
+                          "google": (row.get("google") or {}).get("coverageState"),
+                          "bing": (row.get("bing") or {}).get("evidence", "unknown")
+                      } for url, row in monitor.get("urls", {}).items()},
                       "google_pass": sum(x == "PASS" for x in google_states) if any(google_states) else None,
                       "google_unknown": sum(not x for x in google_states) if google_states else None,
                       "changes": monitor.get("changes", {}),

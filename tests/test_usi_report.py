@@ -25,6 +25,30 @@ def sample():
 
 
 class ReportingTests(unittest.TestCase):
+    def test_daily_email_shows_only_changed_or_problem_urls(self):
+        old, new = sample(), sample()
+        url = "https://www.blancanvas.id/a"
+        new["urls"][url]["google"]["coverageState"] = "URL is unknown to Google"
+        r = report.build_report(new, old)
+        self.assertEqual(list(r["url_changes"]), [url])
+        body = report.render_daily_html(r, "https://drive.google.com/file/d/example/view")
+        self.assertIn("Laporan Harian Pencarian", body)
+        self.assertIn(url, body)
+        self.assertNotIn("https://www.blancanvas.id/:", body)
+        self.assertIn("Arsip Google Drive pribadi", body)
+        self.assertNotIn("<script>", body)
+
+    def test_daily_report_handles_finalized_and_missing_metrics(self):
+        r = report.build_report(sample(), now=dt.datetime(2026, 12, 22, tzinfo=report.WIB))
+        r["visibility"] = {"google": {"2026-12-20": {
+            "date": {"total": {"c": 4, "i": 22, "p": 2.59}},
+            "query": {"blancanvas": {"c": 3, "i": 13, "p": 2.0}}}}}
+        body = report.render_daily_html(r)
+        self.assertIn("CTR 18.18%", body)
+        self.assertIn("blancanvas", body)
+        self.assertIn("belum terverifikasi", body)
+        self.assertNotIn("UNAVAILABLE", body)
+
     def test_metrics_do_not_infer_bing_indexing(self):
         r = report.build_report(sample())
         self.assertEqual(r["seo"]["coverage_pct"], 50)

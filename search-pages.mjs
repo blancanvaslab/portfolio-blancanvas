@@ -19,9 +19,9 @@ export async function searchPages(publishedProjects = null) {
     ? publishedProjects.filter((p) => p.visible).map((p) => p.surfaces.catalog)
     : context.BLAN.catalog.projects;
   const records = new Map();
-  const add = (path, canonical, title, description, links = [], heading = title) => {
+  const add = (path, canonical, title, description, links = [], heading = title, searchDescription = description) => {
     if (records.has(path)) throw new Error(`Duplicate search path: ${path}`);
-    records.set(path, { path, canonical, title, description, links, heading });
+    records.set(path, { path, canonical, title, description, searchDescription, links, heading });
   };
   const valid = (s) => { if (!slugPattern.test(s)) throw new Error(`Invalid public slug: ${s}`); };
   for (const page of Object.values(pages)) {
@@ -37,14 +37,16 @@ export async function searchPages(publishedProjects = null) {
       const canonical = `${pagePath(pages[categories[project.category]])}/${project.slug}`;
       const category = pages[categories[project.category]];
       const summary = projectSummary(project, category.body);
+      const searchDescription = /\bPlaceholder:\s*write\b/i.test(summary)
+        ? `${project.title} in the Blancanvas ${category.label} portfolio.` : summary;
       add(path, canonical, `${project.title} · ${category.label} · Blancanvas`, summary,
-        project.files.map((file) => [`${path}/${file.id}`, file.title]), project.title);
+        project.files.map((file) => [`${path}/${file.id}`, file.title]), project.title, searchDescription);
       for (const file of project.files) {
         valid(file.id);
         // The current catalog opens one project dialog for file addresses too.
         // Consolidate these aliases with the project rather than indexing duplicate views.
         add(`${path}/${file.id}`, canonical, `${project.title} · ${category.label} · Blancanvas`,
-          summary, [[path, project.title]], project.title);
+          summary, [[path, project.title]], project.title, searchDescription);
       }
     }
   }
@@ -54,6 +56,7 @@ export async function searchPages(publishedProjects = null) {
 export function renderSearchPage(html, record) {
   if (!record) return html;
   const canonical = site + record.canonical;
+  const searchDescription = record.searchDescription ?? record.description;
   const meta = (value) => escapeHtml(value);
   // Real links and headings are present in the initial response. The existing router replaces
   // this content with its interactive view when JavaScript starts.
@@ -67,11 +70,11 @@ export function renderSearchPage(html, record) {
   const restore = `<script>window.BLANCANVAS_HOME_META=${JSON.stringify(home).replace(/</g, '\\u003c')};</script>`;
   return html
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${meta(record.title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(">)/, (_, a, b) => a + meta(record.description) + b)
+    .replace(/(<meta name="description" content=")[^"]*(">)/, (_, a, b) => a + meta(searchDescription) + b)
     .replace(/(<link rel="canonical" href=")[^"]*(">)/, (_, a, b) => a + meta(canonical) + b)
     .replace(/(<meta property="og:url" content=")[^"]*(">)/, (_, a, b) => a + meta(canonical) + b)
     .replace(/(<meta property="og:title" content=")[^"]*(">)/, (_, a, b) => a + meta(record.title) + b)
-    .replace(/(<meta property="og:description" content=")[^"]*(">)/, (_, a, b) => a + meta(record.description) + b)
+    .replace(/(<meta property="og:description" content=")[^"]*(">)/, (_, a, b) => a + meta(searchDescription) + b)
     .replace('</head>', restore + '\n</head>')
     .replace('<html lang="en">', '<html lang="en" class="is-catalog is-web">')
     .replace('<div class="catalog" id="catalog" tabindex="-1"></div>',
