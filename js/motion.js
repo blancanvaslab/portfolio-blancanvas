@@ -2,7 +2,7 @@
    - Lenis and GSAP live in js/vendor/ (Lenis 1.1.20, GSAP and ScrollTrigger 3.12.5), so the site still needs nothing from the network.
    - Touch screens keep their own native scrolling, which is already smooth and inertial.
    - Reduced motion: none of this runs, and the page scrolls exactly as the browser does by default.
-   - The pinned sections, the dock, the progress ring and every scroll-linked effect keep reading the real scroll position,
+   - The pinned sections and every scroll-linked effect keep reading the real scroll position,
      because Lenis moves the actual window scroll on every frame. */
 (() => {
   const B = window.Blancanvas;
@@ -39,7 +39,7 @@
   document.addEventListener('close', syncLock, true);
   syncLock();
 
-  /* ---------- every smooth jump in the site (dock, menu, buttons, links) goes through this one controller ----------
+  /* ---------- every smooth jump in the site (menu, buttons, links) goes through this one controller ----------
      B.nav.busy is true from the moment a jump starts until it arrives or the visitor takes over. The pinned Web Chapters section reads it
      and lets the page pass: it only holds the page for the visitor's own scrolling. A new jump replaces the one before it (Lenis
      retargets from where the page is), and on arrival the target is measured again, so a layout that moved on the way is corrected. */

@@ -187,10 +187,6 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
 @media (max-width: 900px) and (orientation: landscape) {
   .note { display: none; }
 }
-/* narrow, short landscape windows: the navigator would cover the button, so it waits like on phones */
-@media (max-width: 1000px) and (orientation: landscape) and (max-height: 720px) {
-  .dock.at-home { translate: 0 180%; visibility: hidden; }
-}
 
 /* ---------- upright tablets and phones: Hello, Blan, Creativity, then the rest ---------- */
 @media (max-width: 1180px) and (orientation: portrait), (pointer: coarse) and (max-width: 1500px) and (min-height: 561px) {
@@ -236,8 +232,6 @@ body.ready .bubble-hero.pop { animation: pop .45s var(--spring); }
   .hero-body { max-width: 38ch; font-size: .9rem; line-height: 1.35; }
   .hero .hero-go { flex: none; min-height: 46px; font-size: .92rem; white-space: nowrap; }
   .hero .hero-go i { width: 32px; height: 32px; }
-  /* as on upright phones, the navigator waits until the entrance has been passed */
-  .dock.at-home { translate: 0 180%; visibility: hidden; }
 }
 
 /* phones (upright or sideways): "Creativity!" stays black, touching a letter does not repaint it (js/hero.js still lets it be dragged) */

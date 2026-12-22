@@ -25,7 +25,8 @@ window.BLAN = {
 
   /* THE BRIEF BUILDER (the Services page). Pick what you need, set how many, and the brief fills up. There are no prices here on
      purpose: they are agreed privately in chat. `deliverables` is what each one is, `imgs` the pictures that fan out on the card, `icon` and `tint` the little picture on its button.
-     The pictures come from art-source/brief/cards.html (node tools/brief-cards.mjs). Feed, Instastory, Website and Monthly show real projects; `concept: true` marks
+     The pictures come from art-source/brief/cards.html (node tools/brief-cards.mjs). The first picture starts in front, the second at its right, the third at its left. `look`
+     changes the 4:5 cards: 'story' makes all three 9:16, 'mix' gives each one the format named in `shapes`. Feed, Instastory, Website, Monthly and Custom show real projects; `concept: true` marks
      a service whose pictures are made-up examples and shows the "Concept Sample" tag: remove it when real work takes their place.
      Monthly Packages has `packages: true` and uses the three packages below instead of deliverables. */
   brief: {
@@ -35,7 +36,7 @@ window.BLAN = {
       { id: 'carousel', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s2.webp', tint: '#cfe3ff', name: 'Carousel Design', detail: '4 slides per carousel', line: 'Swipeable carousels that tell a story slide by slide.',
         imgs: ['assets/services/brief/carousel-1.webp', 'assets/services/brief/carousel-2.webp', 'assets/services/brief/carousel-3.webp'], concept: true, deliverables: ['4 slides per carousel', 'Soft file'] },
       { id: 'story', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s3.webp', tint: '#ffd9cf', name: 'Instastory Design', detail: 'Single story', line: 'Vertical story designs made for small screens.',
-        imgs: ['assets/services/brief/story-1.webp', 'assets/services/brief/story-2.webp', 'assets/services/brief/story-3.webp'], deliverables: ['Single story design', 'Soft file'] },
+        imgs: ['assets/services/brief/story-ramadhan.webp', 'assets/services/brief/story-imlek.webp', 'assets/services/brief/story-pasmaran.webp'], look: 'story', deliverables: ['Single story design', 'Soft file'] },
       { id: 'banner', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s4.webp', tint: '#d6f5e3', name: 'Social Media Banner', line: 'Banners and covers for your social media profiles.',
         imgs: ['assets/services/brief/banner-1.webp', 'assets/services/brief/banner-2.webp', 'assets/services/brief/banner-3.webp'], concept: true, deliverables: ['Social media banner design', 'Soft file'] },
       { id: 'poster', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
@@ -47,7 +48,7 @@ window.BLAN = {
       { id: 'monthly', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
         imgs: ['assets/services/brief/monthly-1.webp', 'assets/services/brief/monthly-2.webp', 'assets/services/brief/monthly-3.webp'], deliverables: [] },
       { id: 'custom', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
-        imgs: ['assets/services/brief/custom-1.webp', 'assets/services/brief/custom-2.webp', 'assets/services/brief/custom-3.webp'], concept: true, deliverables: ['A design made to your own request'] }
+        imgs: ['assets/services/brief/custom-story.webp', 'assets/catalog/web-cuthief-home.webp', 'assets/services/brief/custom-feed.webp'], look: 'mix', shapes: ['story', 'web', 'feed'], deliverables: ['A design made to your own request'] }
     ],
     packages: [
       { name: 'Basic', line: '6 Feed Designs', includes: ['6 Feed Designs per month', 'Soft file', '2 revisions per week'] },

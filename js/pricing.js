@@ -144,7 +144,7 @@
   };
   function swapArt(s) {
     clearInterval(spin); clearTimeout(swapTimer);
-    const build = () => { front = 0; tag.hidden = !s.concept; stage.replaceChildren(...s.imgs.map((src) => el('img', { src, alt: '' }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
+    const build = () => { front = 0; tag.hidden = !s.concept; stage.dataset.look = s.look || ''; stage.replaceChildren(...s.imgs.map((src, i) => el('img', { src, alt: '', ...(s.shapes ? { 'data-shape': s.shapes[i] } : {}) }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
     if (!stage.children.length) return build();
     stage.classList.add('swap');
     swapTimer = setTimeout(build, 260);

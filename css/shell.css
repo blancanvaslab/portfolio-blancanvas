@@ -41,22 +41,6 @@ body.on-dark .burger-lines i { background: var(--ink); }
 
 /* ================= FULL-SCREEN MENU ================= */
 
-/* ================= SECTION NAVIGATOR ================= */
-.dock { position: fixed; right: clamp(8px, 1.4vw, 20px); bottom: max(clamp(8px, 1.4vw, 20px), env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 4px; padding: 5px; background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: 99px; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .6), 0 0 0 2px var(--ink); transition: translate .4s var(--spring), visibility 0s; }
-.dock.away { translate: 0 180%; visibility: hidden; transition: translate .4s, visibility 0s .4s; }
-.dock button { display: grid; place-items: center; height: 44px; padding: 0; border: 0; border-radius: 99px; background: transparent; color: inherit; }
-.dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.dock-top, .dock-step { width: 44px; }
-.dock-top svg { width: 44px; height: 44px; }
-.dock-top circle { stroke: rgb(255 254 251 / .22); stroke-width: 3; }
-.dock-top .ring { stroke: var(--sun); stroke-dasharray: 100; stroke-dashoffset: 100; transform-origin: center; rotate: -90deg; }
-.dock-step:hover:not(:disabled) { background: rgb(255 254 251 / .18); }
-.dock-next { background: var(--sun) !important; color: var(--ink) !important; }
-.dock-next:hover:not(:disabled) { background: var(--lime) !important; }
-.dock .dock-now { display: flex; align-items: center; gap: .55rem; min-width: 11.5rem; justify-content: center; padding: 0 .8rem; font-weight: 700; font-size: .92rem; white-space: nowrap; }
-.dock-now b { padding: .05rem .45rem; border-radius: 6px; background: var(--paper); color: var(--ink); font-variant-numeric: tabular-nums; }
-.dock-now:hover span { text-decoration: underline wavy var(--sun); text-underline-offset: 4px; }
-
 /* the footer has its own stylesheet: footer.css */
 
 @media (max-width: 1100px), (pointer: coarse) and (max-width: 1500px) {
@@ -66,13 +50,6 @@ body.on-dark .burger-lines i { background: var(--ink); }
   .logo { font-size: 1.1rem; }
   .topbar .pill { min-height: 40px; padding-inline: .8rem; font-size: .85rem; }
   .burger { min-height: 42px; padding-inline: .8rem .95rem; font-size: .9rem; }
-  /* the first phone screen belongs to the paint tools; the navigator arrives once you leave it */
-  .dock.at-home { translate: 0 180%; visibility: hidden; }
-  .dock .dock-now { min-width: 0; padding: 0 .35rem; }
-  .dock-now span { display: none; }
-  .dock-top, .dock-step, .dock button { height: 40px; }
-  .dock-top, .dock-step { width: 40px; }
-  .dock-top svg { width: 40px; height: 40px; }
 }
 /* very narrow panes: the burger keeps its name for screen readers only */
 @media (max-width: 340px) {
@@ -83,39 +60,13 @@ body.on-dark .burger-lines i { background: var(--ink); }
 /* hidden pin labels must never widen the page */
 .meet { overflow-x: clip; }
 
-/* ---------- the section navigator, kept small and quiet: just where you are and a way on ---------- */
-.dock { gap: 2px; padding: 3px; background: rgb(23 22 26 / .74); border: 0; box-shadow: 0 6px 18px -8px rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.dock .dock-top, .dock .dock-step:not(.dock-next), .dock .dock-now span { display: none; }
-.dock .dock-now { min-width: 0; height: 34px; padding: 0 .55rem; font-size: .8rem; }
-.dock-now b { padding: .05rem .4rem; background: transparent; color: var(--paper); }
-.dock-next { width: 34px; height: 34px !important; background: rgb(255 254 251 / .16) !important; color: var(--paper) !important; }
-.dock-next svg { width: 18px; height: 18px; }
-.dock-next:hover:not(:disabled) { background: rgb(255 254 251 / .3) !important; }
-.dock-now:hover b { text-decoration: underline; text-underline-offset: 3px; }
-
-/* the navigator as a tiny ruler, like the one in the footer: a tick for every page */
-.dock { gap: 6px; padding: 4px 6px 4px 4px; background: rgb(23 22 26 / .88); }
-.dock-ruler { display: flex; align-items: flex-end; width: clamp(72px, 6.5vw, 92px); height: 28px; margin: 0; padding: 0 2px; list-style: none; border-bottom: 1px solid rgb(255 244 220 / .4);
-  background: repeating-linear-gradient(90deg, rgb(255 244 220 / .3) 0 1px, transparent 1px 6px) left bottom / 100% 4px no-repeat; }
-.dock-ruler li { position: relative; flex: 1; height: 100%; }
-.dock-ruler button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.dock-ruler button::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1.5px; height: 13px; border-radius: 1px; background: rgb(255 244 220 / .78); transition: height .3s var(--spring), background-color .2s; }
-.dock-ruler li[data-here] button::before { height: 26px; width: 3px; background: var(--sun); }
-.dock-ruler button:hover::before { height: 20px; background: var(--paper); }
-.dock-ruler li[data-here] button:hover::before { background: var(--sun); }
-.dock-ruler button::after { content: attr(data-name); position: absolute; left: 0; bottom: calc(100% + 12px); padding: .25rem .6rem; border-radius: 99px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: .75rem; white-space: nowrap; opacity: 0; translate: 0 4px; pointer-events: none; transition: opacity .2s, translate .25s var(--spring); }
-.dock-ruler li:nth-last-child(-n+4) button::after { left: auto; right: 0; }
-.dock-ruler button:hover::after { opacity: 1; translate: 0 0; }
-@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .dock-ruler { width: 72px; } .dock-ruler button::after { display: none; } }
-
-/* phones (upright or sideways) have no ruler navigator: the Menu button does that job */
-@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .dock { display: none !important; } }
-
 /* ================= LANGUAGE SWITCH (computers) =================
    Takes the Menu button's place at the right of the top bar and is built like the capsule in the middle: same height, border and type, one black capsule that slides under the chosen language. Phones and tablets keep the Menu button (and the ID | EN text in the menu). */
 .lang-switch { display: none; }
+/* a wide window has the capsule in the middle, so it needs no Menu button; a narrow one (up to 1100px) hides the capsule and keeps the button next to the language switch */
+@media (min-width: 1101px) and (pointer: fine), (min-width: 1501px) { .topbar-actions #menuBtn { display: none; } }
+@media (min-width: 761px) and (pointer: fine) { html.is-catalog .topbar-actions #menuBtn { display: none; } }   /* the portfolio pages have their own bar */
 @media (min-width: 761px) and (pointer: fine), (min-width: 1501px) {
-  .topbar-actions #menuBtn { display: none; }
   .lang-switch { --pill-ease: cubic-bezier(.65, 0, .35, 1); position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .15rem; padding: .25rem; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; }
   .lang-switch button { position: relative; z-index: 1; padding: .35rem 1.05rem; border: 0; border-radius: 99px; background: none; color: var(--ink); font-weight: 700; font-size: .95rem; font-family: inherit; line-height: inherit; text-align: center; cursor: pointer; transition: color .42s var(--pill-ease), background-color .2s; }
   .lang-switch button[aria-pressed="true"] { color: var(--paper); }
