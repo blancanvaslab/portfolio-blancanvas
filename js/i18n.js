@@ -28,7 +28,7 @@
     'Concept sample: a neighbourhood bakery that sells the first batch of the morning.': 'Contoh konsep: toko roti lingkungan yang menjual adonan pertama pagi hari.',
     'Sample feed: a skincare brand that feels like a slow breath.': 'Contoh feed: brand skincare yang terasa seperti napas pelan.',
     'Sample feed: a travel brand that wants you to pack tonight.': 'Contoh feed: brand travel yang bikin kamu ingin packing malam ini.',
-    'A little collection of my Instagram Story designs.': 'Koleksi kecil desain Instagram Story-ku.', 'story time with': 'waktu cerita bersama',
+    'Designed to Disappear.': 'Dirancang untuk Menghilang.', 'Instagram Stories get 24 hours. Here, you can take your time with every frame.': 'Instagram Story hanya punya 24 jam. Di sini, kamu bisa menikmati setiap frame tanpa terburu-buru.', 'story time with': 'waktu cerita bersama',
     'Electric launch · Automotive': 'Peluncuran listrik · Otomotif', 'Sample stories, made as placeholders. Not real client work.': 'Contoh story, dibuat sebagai placeholder. Bukan karya klien sungguhan.',
     'fin.': 'tamat.', 'That’s every story in this book. Turn back, or pick another one above.': 'Itu semua cerita di buku ini. Kembali, atau pilih yang lain di atas.',
     'Automotive': 'Otomotif', 'Electric launch': 'Peluncuran listrik', '4 stories': '4 cerita', 'Sample': 'Contoh', 'that was': 'itu tadi',

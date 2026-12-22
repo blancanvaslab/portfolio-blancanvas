@@ -157,8 +157,9 @@
   linear-gradient(180deg, var(--bg), transparent 120px),
   radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px,
   var(--bg); }
-.mags .display { color: #ffc414; text-shadow: none; }
-.mags .world-head p { font-weight: 600; color: #fff4dc; }
+.mags .display { color: #ffc414; text-shadow: none; font-size: clamp(3rem, min(6.6vw, 12svh), 8rem); text-wrap: balance; }   /* sized so the headline stays on one line in a desktop window, in English and in Indonesian */
+.mags .world-head p { font-weight: 600; color: #fff4dc; text-wrap: balance; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .mags .display { font-size: max(min(11.4vw, 3rem), min(9vw, 8svh)); } }   /* two lines on an upright phone or tablet */
 .book-stage { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; width: 100%; }
 .book-stage .book { color: var(--ink); }
 .book-stage .round { box-shadow: 0 4px 0 #ffc414; border-color: #17161a; }
