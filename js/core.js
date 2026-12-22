@@ -82,7 +82,7 @@
   Promise.all($$('.m-blink').map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())))
     .then(() => $$('.m-blink').forEach((n) => watcher.observe(n)));
 
-  /* ---------- navigation: burger menu, section navigator, quick links ---------- */
+  /* ---------- navigation: burger menu, quick links ---------- */
   const scenes = $$('main > section');
   const menu = $('#menu'), menuList = $('#menuList');
   const pad = (n) => String(n).padStart(2, '0');
@@ -221,37 +221,17 @@
     menuLinks[at].show();
   }
   $('#menuBtn').addEventListener('click', openMenu);
-  $('#dockNow').addEventListener('click', openMenu);
   // The menu slides back out before it closes; other pop-ups close at once.
   const closeNow = (d) => (d === menu ? closeMenu() : d.close());
   $$('dialog [data-close]').forEach((b) => b.addEventListener('click', () => closeNow(b.closest('dialog'))));
   $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) closeNow(d); }));
   menu.addEventListener('cancel', (e) => { e.preventDefault(); closeMenu(); });
 
-  const dock = $('#dock'), prevBtn = $('#dockPrev'), nextBtn = $('#dockNext');
   const quick = $$('.quick a');
   const smooth = () => (calm.matches ? 'auto' : 'smooth');
-  const go = (i) => scenes[clamp(i, 0, scenes.length - 1)].scrollIntoView({ behavior: smooth() });
-  // "Previous" first returns to the top of the current section, then steps back.
-  prevBtn.addEventListener('click', () => go(scenes[at].getBoundingClientRect().top < -80 ? at : at - 1));
-  nextBtn.addEventListener('click', () => go(at + 1));
-  $('#dockTop').addEventListener('click', () => scrollTo({ top: 0, behavior: smooth() }));
-  // A little ruler: one tick per page, the one you are on lit up. Click a tick to go there.
-  const ticks = scenes.map((s, i) => {
-    const b = el('button', { type: 'button', tabindex: '-1', 'data-name': s.dataset.name, text: '' });
-    b.addEventListener('click', () => go(i));
-    const li = el('li', {}, b);
-    $('#dockRuler').append(li);
-    return li;
-  });
+  // the section you are in: the menu opens on its entry
   function markPlace(i) {
-    ticks.forEach((t, k) => t.toggleAttribute('data-here', k === i));
     at = i;
-    $('#dockNum').textContent = `${pad(i + 1)}/${scenes.length}`;
-    $('#dockName').textContent = scenes[i].dataset.name;
-    $('#dockNow').setAttribute('aria-label', `${scenes[i].dataset.name}, section ${i + 1} of ${scenes.length}. Open the menu`);
-    nextBtn.disabled = i === scenes.length - 1;
-    dock.classList.toggle('at-home', i === 0);
     followScroll();
   }
 
@@ -374,13 +354,9 @@
     const s = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
     if (s) enter(s.id);
     followScroll();                      // the lit link is read from the position every time, so it is right after a refresh, an anchor, a resize or the footer
-    // The guide and the navigator step aside when the footer arrives.
+    // The guide steps aside when the footer arrives.
     const atEnd = $('.footer').getBoundingClientRect().top < innerHeight - 90;
     buddy.classList.toggle('away', atEnd);
-    dock.classList.toggle('away', atEnd);
-    prevBtn.disabled = scrollY < 10;
-    const span = document.documentElement.scrollHeight - innerHeight;
-    $('#dockRing').style.strokeDashoffset = 100 - (span > 0 ? (scrollY / span) * 100 : 0);
     // The top bar takes the colour of whatever is underneath, so it stays readable.
     const under = scenes.find((n) => { const r = n.getBoundingClientRect(); return r.top <= 36 && r.bottom > 36; });
     document.body.classList.toggle('on-dark', !!under && ['services', 'journey', 'behind-canvas', 'work', 'mags'].includes(under.id));

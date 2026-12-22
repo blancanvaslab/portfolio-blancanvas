@@ -1,4 +1,4 @@
-/* Renders the pictures of the "Build Your Brief" service cards: art-source/brief/cards.html -> assets/services/brief/<name>.webp (720 x 900).
+/* Renders the pictures of the "Build Your Brief" service cards: art-source/brief/cards.html -> assets/services/brief/<name>.webp (720 x 900; Stories 720 x 1280).
    Run: node tools/brief-cards.mjs   (needs Google Chrome; the fonts come from Google Fonts) */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';

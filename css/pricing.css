@@ -51,6 +51,18 @@
 .offer-art img[data-p="0"] { z-index: 3; }
 .offer-art img[data-p="-1"] { --x: -72%; --k: .68; }
 .offer-art img[data-p="1"] { --x: 72%; --k: .68; }
+/* Instastory Design: all three cards are 9:16 (the picture area itself, inside the white edge), so a Story fills its card whole. The side ones sit closer because they are narrow */
+.art-stage[data-look="story"] img { box-sizing: content-box; height: calc(min(88%, 62cqw) - 10px); aspect-ratio: 9 / 16; }
+.art-stage[data-look="story"] img[data-p="-1"] { --x: -84%; --k: .78; }
+.art-stage[data-look="story"] img[data-p="1"] { --x: 84%; --k: .78; }
+/* Custom Design: a feed grid (4:5), a Story (9:16) and a website (16:10) side by side, each in its own proportions. --s and --o are a card's size and distance when it waits at the side */
+.art-stage[data-look="mix"] img { --h: min(84%, 54cqw); box-sizing: content-box; }
+.art-stage[data-look="mix"] img[data-shape="story"] { --s: .74; --o: 112%; height: calc(var(--h) - 10px); aspect-ratio: 9 / 16; }
+.art-stage[data-look="mix"] img[data-shape="feed"] { --s: .74; --o: 67%; height: calc(var(--h) * .96 - 10px); aspect-ratio: 4 / 5; }
+.art-stage[data-look="mix"] img[data-shape="web"] { --s: .65; --o: 46.5%; height: calc(var(--h) * .72 - 10px); aspect-ratio: 16 / 10; }
+.art-stage[data-look="mix"]:has(img[data-shape="feed"][data-p="0"]) img[data-shape="story"] { --o: 98%; }   /* the feed is narrower than the website, so the Story moves in to keep overlapping it */
+.art-stage[data-look="mix"] img[data-p="-1"] { --x: calc(var(--o) * -1); --k: var(--s); }
+.art-stage[data-look="mix"] img[data-p="1"] { --x: var(--o); --k: var(--s); }
 
 .offer-sheet { display: flex; flex-direction: column; gap: clamp(.65rem, 1.7svh, 1.1rem); padding: clamp(1rem, 2.2svh, 1.6rem) clamp(1rem, 1.8vw, 1.8rem); }
 .offer-title { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }

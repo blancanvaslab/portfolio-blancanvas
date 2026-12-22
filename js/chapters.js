@@ -347,7 +347,7 @@
     if (calm.matches && !slider) return;
     if (!shown()) { standDown(); return; }
     const r = section.getBoundingClientRect();
-    // carried away (menu, dock) while a website was open: let the page go again
+    // carried away (menu) while a website was open: let the page go again
     if (previewing && (r.bottom < 0 || r.top > innerHeight)) closePreview();
     if (slider) return;                                                   // the page is never held or moved here
     if (native) {                                                         // scroll-linked: read once, derive everything from the offset
@@ -359,7 +359,7 @@
       return;
     }
     const offset = -r.top, z = zone();
-    // a jump made by the site's own navigation (navbar, menu, dock) passes straight through: the chapters hold the page only for the visitor's own scrolling
+    // a jump made by the site's own navigation (navbar, menu) passes straight through: the chapters hold the page only for the visitor's own scrolling
     if (window.Blancanvas.nav?.busy) {
       inside = engaged = false; acc = 0; prevOffset = offset;
       // the sticky stage would stand still while the page passes through the catch zone, which reads as a stop: during the jump it travels with the page
@@ -377,7 +377,7 @@
       inside = false; engaged = false;
     } else if (engaged && Math.abs(offset - heldOffset()) > 1.5) {
       if (performance.now() - engagedAt < 250) moveTo(heldOffset());     // still settling on arrival
-      else engaged = false;                                               // moved by something else (dock, scrollbar): do not fight it
+      else engaged = false;                                               // moved by something else (scrollbar): do not fight it
     }
     prevOffset = offset;
   }

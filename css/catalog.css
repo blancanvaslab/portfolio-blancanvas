@@ -4,7 +4,7 @@
 
 .catalog { display: none; }
 html.is-catalog .catalog { display: block; }
-html.is-catalog main > section, html.is-catalog .torn-wrap, html.is-catalog .dock, html.is-catalog .buddy, html.is-catalog .loader { display: none !important; }
+html.is-catalog main > section, html.is-catalog .torn-wrap, html.is-catalog .buddy, html.is-catalog .loader { display: none !important; }
 
 .catalog { --paper-2: #f4f1ea; --line: rgb(21 19 26 / .14); min-height: 72svh; padding: clamp(6.2rem, 11vw, 8.6rem) var(--gut) clamp(3.5rem, 7vw, 6rem); background: var(--paper-2); color: var(--ink); }
 .cat-view h1:focus { outline: none; box-shadow: none; }
