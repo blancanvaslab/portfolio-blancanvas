@@ -1,5 +1,101 @@
 # USI — Laporan akhir pemantauan 20 Desember 2026
 
+## Temuan dan perbaikan terarah — 22 Desember 2026 WIB
+
+### Indeks dan akses
+
+Snapshot terarsip menunjukkan 15 URL: 1 terindeks, 8 ditemukan tetapi belum
+terindeks, 6 belum dikenal Google, 0 kesalahan indeks yang dilaporkan. Dibanding
+21 Desember (1/10/4), perubahan bersih belum dikenal adalah +2. Status inspeksi
+dapat berubah setelah snapshot; ini bukan bukti penalti atau kegagalan crawl.
+Lima berubah dari ditemukan menjadi belum dikenal: Fresli Juice, Mandailing
+Estate Coffee, /story-works, Cuthief dan Doomspy. Tiga berubah dari belum dikenal
+menjadi ditemukan: PT Kedai Rakyat Sumber Berkat pada feed dan story, serta
+/all-works. Tidak ada tindakan pengiriman ulang yang diperlukan.
+
+Pemeriksaan produksi atas empat kategori dan empat proyek prioritas memperoleh
+HTTP 200, canonical yang sesuai, URL sitemap yang konsisten, tautan HTML awal
+dan tampilan interaktif yang berfungsi. Robots mengizinkan akses; URL proyek
+yang tidak dikenal mengembalikan 404. Tidak ada bukti soft 404 atau alasan
+spesifik penolakan dari Google. Inspeksi URL nonindeks tidak memberikan
+status fetch atau canonical Google yang dapat dipakai untuk menyimpulkan
+penyebab. Tidak ada pengiriman ulang URL yang tidak berubah.
+
+Metadata beberapa proyek memuat catatan `Placeholder: write`. Metadata
+description dan Open Graph kini memakai nama proyek dan kategori yang sudah
+ada bila catatan tersebut terdeteksi, baik pada HTML awal maupun navigasi
+klien. Isi yang terlihat dan desain tetap dipertahankan. Ini memperbaiki sinyal
+metadata, belum terbukti sebagai penyebab status indeks. Penggantian catatan
+yang terlihat memerlukan persetujuan pemilik.
+
+### Visibilitas dan peluang
+
+Baseline Google final 20 Desember: 4 klik, 22 impresi, CTR 18,18%, posisi
+rata-rata 2,59. Halaman beranda memperoleh data yang teramati. Kueri
+blancanvas 3 klik/13 impresi, blank canvas 1/2, blikanvas 0/3. Kueri lain
+dapat dianonimkan. Volume ini terlalu kecil untuk menyimpulkan tren ranking.
+Berikut usulan komersial, bukan ranking atau volume terverifikasi:
+
+| Layanan | Usulan kueri | Halaman yang sudah ada |
+| --- | --- | --- |
+| Feed | jasa desain feed Instagram | /feed-works |
+| Story | jasa desain Instagram Story | /story-works |
+| Web | jasa pembuatan website | /web-works |
+| Carousel | jasa desain carousel Instagram | /feed-works |
+| Media sosial | jasa desain media sosial | /feed-works |
+| Poster | jasa desain poster | /#services |
+| Kartu nama | jasa desain kartu nama | /#services |
+| Custom | jasa desain custom | /#services |
+
+Kategori memiliki heading dan tautan proyek pada HTML awal. Pemetaan ini
+memerlukan evaluasi data berikutnya; tidak ada halaman, artikel, atau teks
+layar baru yang diterbitkan.
+
+### Bing
+
+GetUserSites mengonfirmasi properti https://www.blancanvas.id/ dan akses API
+berhasil. GetRankAndTrafficStats, GetQueryStats dan GetPageStats merespons
+HTTP 200 dengan daftar kosong. Tidak ada bukti kegagalan autentikasi,
+properti keliru, atau endpoint tidak didukung pada pemeriksaan ini.
+Keterlambatan pelaporan versus tidak adanya data belum dapat dibedakan tanpa
+memeriksa antarmuka Bing. Bukti crawl tidak menetapkan status indeks.
+
+### Jadwal dan arsip
+
+- [Primary](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/51012908192):
+  event schedule pada main dibuat dan dimulai 15.39.17 WIB; job mulai 15.39.32,
+  pemeriksaan 15.39.48–15.41.35, performa 15.41.35–15.41.37, HTML dibuat
+  15.41.39, Gmail menerima 15.41.48, job selesai 15.41.49 dan workflow
+  selesai 15.42.02. Semua waktu WIB. Gmail menerima pesan; penempatan inbox
+  tidak dapat dibuktikan dari API pengiriman.
+- [Watchdog](https://github.com/blancanvaslab/portfolio-blancanvas/actions/runs/51020245716):
+  dibuat dan dimulai 16.17.40 WIB, job mulai 16.17.46, gate menemukan laporan
+  terkirim 16.17.54 dan melewati pengiriman; workflow selesai 16.18.09.
+- Keterlambatan terjadi sebelum event terlihat, sekitar 6 jam 39 menit untuk
+  primary dan 6 jam 48 menit untuk watchdog. Tidak ada timestamp antrean
+  terpisah atau penyebab internal scheduler yang tersedia. GitHub
+  mendokumentasikan kemungkinan keterlambatan saat beban tinggi, terutama
+  awal jam. Waktu eksekusi dan pelaporan tidak menjelaskan selisih tersebut.
+- Jadwal tetap 09.00 dan 09.30 WIB. Usulan 09.07 dan 09.37 WIB
+  (`7 2 * * *` dan `37 2 * * *` UTC) memerlukan persetujuan pemilik.
+  Watchdog dan pencegahan duplikat tetap aktif.
+- Folder Desember privat telah diperiksa melalui Drive API: JSON dan CSV
+  berada pada parent yang benar, dibuat 21 Desember 03.24 WIB dan diperbarui
+  22 Desember sekitar 15.41.48 dan 15.41.46 WIB. JSON memuat run 21 dan
+  22 Desember dengan marker pengiriman 22 Desember; CSV memuat 15 baris
+  Google, tanggal data terbaru 20 Desember. File lama diperbarui, bukan
+  file baru setiap hari. ID file disampaikan melalui percakapan agar tidak
+  dipublikasikan dalam repo.
+
+### Laporan harian
+
+Tampilan HTML harian menggunakan ringkasan dan kartu KPI berbahasa Indonesia.
+Detail URL ditampilkan saat status berubah atau ada masalah; bukti per URL
+disimpan dalam riwayat JSON untuk run berikutnya. Data performa opsional yang
+kosong tidak memicu status kritis. Ringkasan mingguan dan PDF bulanan tetap
+menggunakan alur yang ada. Kutipan AI tetap belum terverifikasi. Pengujian
+lokal tidak mengirim email. Verifikasi rilis dicatat dalam percakapan.
+
 **Implementasi lokal terverifikasi.** Uji proses baru tanpa terminal berhasil mengakses Keychain dan kedua API. Eksekusi pada waktu jadwal berikutnya masih perlu diamati.
 
 ## Hasil API

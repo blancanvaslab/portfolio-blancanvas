@@ -37,6 +37,21 @@ test('metadata escapes content and preserves home restoration', async () => {
   assert.ok(!page.includes('<title><Test>'));
 });
 
+test('placeholder notes are excluded from metadata without changing visible text', async () => {
+  const pages = await searchPages([{ visible: true, surfaces: { catalog: {
+    slug: 'example', category: 'feed', title: 'Example', description: '',
+    notes: [['Brief', 'Placeholder: write the brief here.']], files: []
+  } } }]);
+  const record = pages.get('/feed-works/example');
+  assert.match(record.description, /Placeholder:/);
+  assert.equal(record.searchDescription, 'Example in the Blancanvas Feed Design portfolio.');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const rendered = renderSearchPage(html, record);
+  const head = rendered.split('</head>')[0];
+  assert.ok(!head.includes('Placeholder:'));
+  assert.ok(rendered.includes('Placeholder: write the brief here.'));
+});
+
 test('unknown and non-read routes are rejected', async () => {
   const invoke = async (method, url) => {
     let status;

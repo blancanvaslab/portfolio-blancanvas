@@ -157,6 +157,18 @@ def build_report(monitor, previous=None, now=None, monitor_status=0, failure=Non
     if indexnow.startswith("IndexNow HTTP") or indexnow in ("IndexNow network error", "IndexNow ownership file mismatch"):
         issues["indexnow"] = "IndexNow submission or ownership check failed"
     changes = (monitor or {}).get("changes", {})
+    url_changes = {}
+    for url, row in rows.items():
+        prior_row = previous_rows.get(url)
+        def evidence(r):
+            return {"google": (r.get("google") or {}).get("coverageState"),
+                    "bing": (r.get("bing") or {}).get("evidence", "unknown")}
+        current_evidence = evidence(row)
+        state = (current_evidence["google"] or "").lower()
+        if ((prior_row is not None and evidence(prior_row) != current_evidence)
+                or any(x in state for x in ("error", "soft 404", "blocked"))
+                or row.get("public_error")):
+            url_changes[url] = current_evidence
     return {"domain": DOMAIN, "date": now.strftime("%Y-%m-%d"),
             "time_wib": now.strftime("%Y-%m-%d %H:%M:%S WIB"),
             "health": "critical" if issues else "warning" if observations else "healthy" if monitor_status == 0 else "unknown",
@@ -164,7 +176,7 @@ def build_report(monitor, previous=None, now=None, monitor_status=0, failure=Non
             "seo": {**current, "coverage_change_pp": delta, "previous": prior},
             "aeo_geo": {"simulated_agents": agents, "robots_error": crawlers.get("robots_error"),
                         "citations": crawlers.get("citation_status", "unverified")},
-            "changes": changes, "indexnow": indexnow,
+            "changes": changes, "url_changes": url_changes, "indexnow": indexnow,
             "infrastructure": {"providers": providers, "monitor_exit": monitor_status,
                                "email": "pending at report generation",
                                "drive": "pending at report generation"},
@@ -327,6 +339,107 @@ def render_html(report, link=None):
     return "".join(parts)
 
 
+def daily_sections(report):
+    s, a, changes = (report[k] for k in ("seo", "aeo_geo", "changes"))
+    monitor = report.get("monitoring") or {}
+    intel = visibility.intelligence(report.get("visibility", {}), CONFIG)
+    providers = report.get("infrastructure", {}).get("providers", {})
+    day = intel.get("periods", {}).get("day", [])
+    def metrics(m):
+        return (f'{m["clicks"]:g} klik, {m["impressions"]:g} impresi, '
+                f'CTR {100*m["ctr"]:.2f}%, posisi {m["position"]:.2f}'
+                if m and m.get("ctr") is not None and m.get("position") is not None else "Data belum tersedia")
+    health = {"healthy": "Normal", "warning": "Perlu ditinjau", "critical": "Ada masalah", "unknown": "Belum diketahui"}
+    descriptions = {
+        "website": "Sebagian URL publik tidak dapat diakses.",
+        "sitemap": "Sitemap belum dapat dibaca.",
+        "google": "Pemeriksaan API Google gagal.",
+        "bing": "Pemeriksaan API Bing gagal.",
+        "robots": "Pemeriksaan akses crawler perlu ditinjau.",
+        "indexing": "Google melaporkan pembatasan indeks baru.",
+        "regression": "Jumlah URL terindeks Google turun signifikan.",
+        "indexnow": "Pengiriman IndexNow atau verifikasi kepemilikan gagal.",
+        "monitor": "Pemantauan berhenti sebelum hasil tersedia.",
+    }
+    actions = {"website": "Periksa hosting dan URL yang gagal.",
+               "sitemap": "Periksa respons sitemap.",
+               "google": "Periksa akses Search Console dan log API.",
+               "bing": "Periksa akses Bing Webmaster dan log API.",
+               "robots": "Periksa robots.txt dan akses crawler.",
+               "indexing": "Tinjau pembatasan indeks di Search Console.",
+               "regression": "Bandingkan URL yang kehilangan status indeks.",
+               "indexnow": "Periksa verifikasi dan respons IndexNow.",
+               "monitor": "Tinjau log GitHub Actions."}
+    findings = [(descriptions.get(k, "Periksa integrasi " + k.replace("visibility_", "") + ".")
+                 + " " + actions.get(k, "Tinjau log pemantauan."))
+                for k in report["findings"]]
+    sections_ = [
+        ("Ringkasan", [f'Kesehatan sistem: {health.get(report["health"], "Belum diketahui")}.',
+                       (f'Website: {sum(not r.get("public_error") for r in monitor["urls"].values())}/{len(monitor["urls"])} URL berhasil diperiksa.'
+                        if monitor.get("urls") else "Kesehatan website belum diketahui."),
+                       f'Google: {s["indexed"]}/{s["total"]} URL terindeks; {s["discovered"]} ditemukan, {s["unknown"]} belum dikenal.',
+                       "Keterlambatan pemrosesan indeks tidak otomatis berarti gangguan."]),
+        ("Indeks dan penelusuran", [
+            f'Google: {s["crawled_not_indexed"]} sudah dirayapi tetapi belum terindeks; {s["indexing_errors"]} kesalahan dilaporkan.',
+            f'Bing: {s["bing_crawl"]} bukti crawl, {s["bing_discovery"]} bukti penemuan, {s["bing_unknown"]} belum diketahui. Status indeks Bing belum terverifikasi.',
+            (f'Data Google final {intel["latest"]}: {metrics(day[0]["metrics"])}.' if day else "Data performa Google belum tersedia."),
+            (f'Periode sebelumnya: {metrics(day[1]["metrics"])}.' if len(day) > 1 else "Perbandingan belum tersedia."),
+            "Data performa Bing: " + ("tersedia." if providers.get("bing") == "available" else "belum tersedia atau belum lengkap.")]),
+        ("Visibilitas pencarian", [
+            *([f'{("Branded" if k == "branded" else "Non-branded")} (28 hari): {metrics(m)}.'
+               for k, m in intel.get("branded", {}).items()] if intel.get("status") == "available" else []),
+            "Kata kunci teratas yang teramati (28 hari): " + (", ".join(intel.get("top_queries", [])[:5]) or "belum tersedia") + ".",
+            "Sebagian kueri dapat dianonimkan oleh Google."]),
+        ("AEO dan GEO", [
+            "Akses crawler simulasi: " + (", ".join(f'{n}: {"diizinkan" if v.get("robots_allowed") else "dibatasi"} / {v.get("simulated_fetch", "unknown")}'
+                for n, v in a["simulated_agents"].items()) or "belum tersedia") + ".",
+            "Kutipan AI: belum terverifikasi; akses crawler tidak menjamin kutipan."]),
+    ]
+    evidence = []
+    for url, current in report.get("url_changes", {}).items():
+        state = current["google"] or ""
+        evidence.append(f'{url}: Google {state or "belum diketahui"}; Bing {current["bing"]}.')
+    for kind, label in (("new", "Baru"), ("updated", "Diperbarui"), ("removed_from_sitemap", "Dihapus dari sitemap")):
+        evidence.extend(f"{label}: {url}" for url in changes.get(kind, []))
+    sections_.append(("Perubahan URL dan masalah", evidence or ["Tidak ada perubahan status URL yang teramati."]))
+    sections_.append(("Tindakan", findings or ["Tidak ada tindakan teknis mendesak yang terkonfirmasi. Pantau pemrosesan berikutnya."]))
+    checked = monitor.get("checked_at")
+    try:
+        checked = dt.datetime.fromisoformat(checked).astimezone(WIB).strftime("%Y-%m-%d %H:%M:%S WIB")
+    except (TypeError, ValueError):
+        checked = "belum tercatat"
+    sections_.append(("Pemantauan", [f'Jadwal: 09.00 WIB; watchdog 09.30 WIB. Pemeriksaan mulai: {checked}.',
+                                     f'Laporan dibuat: {report["time_wib"]}.']))
+    today = dt.date.fromisoformat(report["date"])
+    if today.weekday() == CONFIG["weekly_day"]:
+        period = intel.get("periods", {}).get("7d", [])
+        sections_.append(("Ringkasan mingguan", [f'{p["from"]} s.d. {p["to"]}: {metrics(p["metrics"])}.' for p in period]
+                          or ["Data mingguan belum tersedia."]))
+    return sections_
+
+
+def render_daily_html(report, link=None):
+    s = report["seo"]
+    esc = lambda v: html.escape(str(v), quote=True)
+    cards = [("URL publik", s["total"]), ("Google terindeks", s["indexed"]),
+             ("Ditemukan", s["discovered"]), ("Belum dikenal", s["unknown"])]
+    out = ['<!doctype html><html lang="id"><body style="margin:0;background:#f1f1f1;color:#171717;font-family:Arial,sans-serif">',
+           '<table role="presentation" width="100%"><tr><td align="center"><table role="presentation" width="100%" style="max-width:640px;background:#fff"><tr><td style="padding:24px">',
+           '<p style="letter-spacing:3px;font-size:12px">BLANCANVAS / USI</p>',
+           f'<h1 style="font-size:24px">Laporan Harian Pencarian · {esc(report["date"])}</h1>',
+           '<table role="presentation" width="100%" cellspacing="4"><tr>']
+    for label, value in cards:
+        out.append(f'<td style="background:#eee;padding:10px;text-align:center"><strong style="font-size:20px">{esc(value)}</strong><br><span style="font-size:11px">{esc(label)}</span></td>')
+    out.append('</tr></table>')
+    for heading, lines in daily_sections(report):
+        out.append(f'<h2 style="font-size:17px;border-top:1px solid #ddd;padding-top:14px">{esc(heading)}</h2>')
+        out.extend(f'<p style="font-size:14px;line-height:1.5;overflow-wrap:anywhere">{esc(line)}</p>' for line in lines)
+    if link:
+        out.append(f'<p><a href="{esc(link)}">Arsip Google Drive pribadi</a></p>')
+    out.append('</td></tr></table></td></tr></table></body></html>')
+    return "".join(out)
+
+
 def pdf_bytes(report):
     """Small dependency-free paginated PDF using standard Helvetica fonts."""
     pages, ops, y = [], [], 0
@@ -399,7 +512,7 @@ def generate(report, directory):
     directory.mkdir(parents=True, exist_ok=True)
     stem = "BLNC_Daily_Monitoring_" + report["date"]
     files = {"json": json.dumps({k: v for k, v in report.items() if k != "visibility"}, separators=(",", ":"), ensure_ascii=False).encode(),
-             "html": render_html(report).encode()}
+             "html": render_daily_html(report).encode()}
     for ext, data in files.items():
         path = directory / (stem + "." + ext)
         path.write_bytes(data)
@@ -528,13 +641,14 @@ class Drive:
 def send_mail(token, report, files, link, kind="daily", test=False):
     msg = EmailMessage(policy=policy.SMTP)
     date = dt.date.fromisoformat(report["date"]).strftime("%d %b %Y")
-    label = {"alert": "Critical alert", "monthly": "Monthly Search Intelligence", "daily": "Daily Search Intelligence"}.get(kind, kind)
+    label = {"alert": "Critical alert", "monthly": "Monthly Search Intelligence", "daily": "Laporan Harian Pencarian"}.get(kind, kind)
     msg["To"] = CONFIG["recipient"]
     msg["From"] = CONFIG["recipient"]
     msg["Subject"] = f"[BLNC USI] {'Test — ' if test else ''}{label} — {date}"
-    msg.set_content("\n\n".join(h + "\n" + "\n".join(lines) for h, lines in sections(report))
-                    + ("\n\nPrivate Drive archive: " + link if link else ""))
-    msg.add_alternative(render_html(report, link), subtype="html")
+    content = daily_sections(report) if kind == "daily" else sections(report)
+    msg.set_content("\n\n".join(h + "\n" + "\n".join(lines) for h, lines in content)
+                    + ("\n\nArsip Google Drive: " + link if link else ""))
+    msg.add_alternative(render_daily_html(report, link) if kind == "daily" else render_html(report, link), subtype="html")
     if kind == "monthly":
         msg.add_attachment(files["pdf"], maintype="application", subtype="pdf",
                            filename="BLNC_Monthly_Report_" + report["month"] + ".pdf")
@@ -742,12 +856,12 @@ def main():
         report["visibility"] = json.loads(Path(args.state).read_text()).get("visibility", {})
     current_run = report.get("visibility", {}).get("runs", {}).get(report["date"], {})
     for provider, status in current_run.get("providers", {}).items():
-        if status in ("ERROR HTTP 400", "ERROR HTTP 401", "ERROR HTTP 403"):
+        if status in ("ERROR HTTP 401", "ERROR HTTP 403"):
             report["findings"]["visibility_" + provider] = provider.capitalize() + " performance API authorization failed"
             report["health"] = "critical"
         elif status.startswith("ERROR") or status in ("UNAVAILABLE", "PARTIAL"):
             report["observations"]["visibility_" + provider] = provider.capitalize() + " performance data unavailable"
-            if report["health"] == "healthy":
+            if status != "UNAVAILABLE" and report["health"] == "healthy":
                 report["health"] = "warning"
     intel = visibility.intelligence(report.get("visibility", {}), CONFIG)
     if intel.get("sustained_decline"):

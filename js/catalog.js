@@ -290,8 +290,13 @@
     root.replaceChildren(built.view);
     root.dataset.view = r.view;
     document.title = opens ? `${opens.title} · ${r.page.label} · Blancanvas` : `${r.page.label} · Blancanvas`;
-    const about = opens ? (opens.description || r.page.body) : r.page.body;
     const canonicalPage = opens ? pageOf(opens) : r.page;
+    const rawAbout = opens ? (opens.description || r.page.body) : r.page.body;
+    const placeholder = /\bPlaceholder:\s*write\b/i;
+    const hasPlaceholder = opens && (placeholder.test(rawAbout) ||
+      (!opens.description && (opens.notes || []).some((note) => placeholder.test(note[1] || ''))));
+    const about = hasPlaceholder
+      ? `${opens.title} in the Blancanvas ${canonicalPage.label} portfolio.` : rawAbout;
     const address = SITE + (opens ? projectPath(canonicalPage, opens) : pagePath(r.page));
     describe([address, address, document.title, about, about]);
     if (built.count) roll(built.count, popped || first || covered);
