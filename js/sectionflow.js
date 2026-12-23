@@ -11,7 +11,7 @@
    section height or scroll range changes. The settled state is "no inline style at all", so nothing is left behind.
    Each property has one owner, and that owner is this file:
      #posters                                                          (none: js/swipe.js owns everything inside it)
-     #mags head, tabs, .book-stage                                    arriving state from the feed, leaving state towards Web Chapters (multiplied)
+     #mags head, .story-stage                                         arriving state from the feed, leaving state towards Web Chapters (multiplied)
      #chapters .wc-stack, .wc-head                                    arriving state only (the depth rail inside is untouched)
      #behind-canvas .meet-stage                                               arriving state (Make the Mark) and leaving state (Trace the Journey)
      #behind-canvas .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
@@ -71,8 +71,7 @@
   // 4 · A Few Feed Faves is not handled here: js/swipe.js drives its own pinned stage, its entrance and its exit (the sheets gather into a pile)
   // 4 and 5 · Story Time!: it settles in from just above its place and a little smaller; towards Web Chapters it slides sideways instead
   add(q('#mags .world-head'), { in: ['magsIn', 0, 0.5], y: -16, op: 0.35, out: 'magsOut', ox: -26, oop: 0.7, keepX: true });
-  add(q('#bookTabs'), { in: ['magsIn', 0.08, 0.55], y: -18, op: 0.4, out: 'magsOut', ox: -34, oop: 0.65, keepX: true });
-  add(q('#mags .book-stage'), { in: ['magsIn', 0.05, 0.8], y: -34, sc: 0.965, op: 0.7, origin: '50% 0', out: 'magsOut', ox: -56, oop: 0.6, keepX: true });
+  add(q('#mags .story-stage'), { in: ['magsIn', 0.05, 0.8], y: -34, sc: 0.965, op: 0.7, origin: '50% 0', out: 'magsOut', ox: -56, oop: 0.6, keepX: true });
   // 5 · Web Chapters comes forward out of depth (uniform scale only, so every frame keeps its proportions)
   add(q('#chapters .wc-stack'), { in: ['chIn', 0, 0.8], sc: 0.955, op: 0.55, origin: '50% 45%' });
   add(q('#chapters .wc-head'), { in: ['chIn', 0.25, 0.85], x: -26, op: 0, keepX: true });

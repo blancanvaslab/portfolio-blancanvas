@@ -10,31 +10,6 @@
     return b;
   };
 
-  /* Pointer drag with a small threshold, so taps still count as taps. */
-  function draggable(node, { start, move, end }) {
-    let o = null, moved = false;
-    node.addEventListener('pointerdown', (e) => {
-      if (e.button > 0 || e.target.closest('button, a')) return;
-      o = [e.clientX, e.clientY]; moved = false;
-      start?.(e);
-    });
-    node.addEventListener('pointermove', (e) => {
-      if (!o) return;
-      const dx = e.clientX - o[0], dy = e.clientY - o[1];
-      if (!moved && Math.hypot(dx, dy) < 6) return;
-      if (!moved) { moved = true; node.setPointerCapture(e.pointerId); }
-      move(dx, dy, e);
-    });
-    const up = (e) => {
-      if (!o) return;
-      const d = [e.clientX - o[0], e.clientY - o[1]];
-      o = null;
-      end?.(d[0], d[1], moved, e.type === 'pointercancel');
-    };
-    node.addEventListener('pointerup', up);
-    node.addEventListener('pointercancel', up);
-  }
-
   /* ---- The Design Deck: its numbers are worked out from the projects of the portfolio pages (BLAN.catalog.projects), never typed in ----
      A design is one picture of a project: every post of a feed, every story of a set (a cover that is only added in front of the posts is not a design of
      its own), and one per website. So the numbers follow whatever is in js/content.js (or saved in the project storage) by themselves. */
@@ -132,193 +107,85 @@
     }, calm.matches ? 0 : 420);
   });
 
-  /* ==================== STORY TIME!: a book of Instagram Stories ====================
-     Every page is one 9:16 story. Wide screens show a spread (two pages), narrow ones one page at a time, and the book is rebuilt
-     when the window crosses that line. The collections live in BLAN.worlds.mags.collections. */
+  /* ==================== DESIGNED TO DISAPPEAR.: the Instagram Story spotlight ====================
+     The pictures are every story of the real projects (BLAN.worlds.mags, made from REAL_STORIES in js/content.js). They are only looked at: nothing here
+     can be clicked. One story stands upright in the middle, with two at each side on a desktop and one at each side on phones and tablets.
+     One clock drives everything: a story is held for HOLD seconds while the line under it fills, then the row slides one place in SLIDE seconds and the title
+     changes halfway. A card's look comes from u, how many places it is from the middle (0 in the middle, -1 and 1 beside it, -2 and 2 at the outside). */
   (() => {
-    const book = $('#book'), note = $('#bookNote'), tabs = $('#bookTabs');
-    const prev = $('#pagePrev'), next = $('#pageNext');
-    const cols = W.mags.collections || [];
-    if (!cols.length) return;
-    const single = matchMedia('(max-width: 1100px), (pointer: coarse) and (max-width: 1500px)');
-    const view = $('#storyView');
-    let ci = 0, turned = 0, pages = [], leaves = [], c = cols[0];
-    const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
-
-    /* ---- the pages ---- */
-    const coverPage = (col) => {
-      // a real project: its cover picture is the cover of the book, edge to edge
-      if (col.real) {
-        const z = el('button', { type: 'button', class: 'page-zoom', 'aria-label': `View the cover of ${col.brand} larger` });
-        z.innerHTML = svg;
-        z.addEventListener('click', (e) => { e.stopPropagation(); openCover(); });
-        return el('div', { class: 'page page-story' }, el('img', { src: col.cover.img, alt: col.cover.alt || `${col.brand}, the cover`, draggable: false }), z);
-      }
-      const n = col.stories.length;
-      return el('div', { class: 'page page-cover' },
-        el('p', { class: 'cv-ind', text: col.industry || 'Stories' }),
-        el('div', { class: 'cv-mid' }, el('h3', { text: col.brand }), el('p', { class: 'cv-proj', text: col.project })),
-        el('p', { class: 'cv-count', text: `${n} ${n === 1 ? 'story' : 'stories'}` }),
-        col.sample ? el('p', { class: 'cv-stamp', text: 'Sample' }) : '');
-    };
-    const storyPage = (col, i) => {
-      const s = col.stories[i];
-      const zoom = el('button', { type: 'button', class: 'page-zoom', 'aria-label': `View story ${i + 1} of ${col.stories.length} larger` });
-      zoom.innerHTML = svg;
-      zoom.addEventListener('click', (e) => { e.stopPropagation(); openStory(i); });
-      return el('div', { class: 'page page-story' },
-        el('img', { src: s.img, alt: s.alt || `${col.brand} story ${i + 1}`, loading: 'lazy', draggable: false }),
-        col.sample ? el('span', { class: 'page-tag', text: 'Sample' }) : '', zoom);
-    };
-    const thanksPage = (col) => el('div', { class: 'page page-thanks' },
-      el('p', { class: 'hand', text: 'that was' }), el('h3', { text: col.brand }), el('p', { text: col.project }),
-      col.sample ? el('p', { class: 'cv-stamp', text: 'Sample' }) : '');
-    const insidePage = (col) => el('div', { class: 'spread-text' },
-      el('p', { class: 'hand', text: 'story time with' }),
-      el('h3', { class: 'brand-h', text: col.brand }),
-      ...(col.project ? [el('p', { text: `${col.project} · ${col.industry}` })] : (col.industry ? [el('p', { text: col.industry })] : [])),
-      el('p', { text: col.sample ? 'Sample stories, made as placeholders. Not real client work.' : `${col.stories.length + (col.real ? 1 : 0)} stories.` }));
-
-    function buildPages() {
-      const list = [{ k: 'cover' }, ...c.stories.map((_, i) => ({ k: 'story', i }))];
-      if (!single.matches && list.length % 2) list.push({ k: 'thanks' });
-      return list;
-    }
-    const make = (pg) => (pg.k === 'cover' ? coverPage(c) : pg.k === 'story' ? storyPage(c, pg.i) : thanksPage(c));
-
-    function mount(keep = 0) {
-      c = cols[ci];
-      book.replaceChildren();
-      book.style.setProperty('--bk', c.color);
-      book.style.setProperty('--bk-ink', c.ink || '#fff');
-      book.style.setProperty('--bk-ac', c.accent || '#ffc414');
-      pages = buildPages();
-      const left = single.matches ? null : el('div', { class: 'base-left' }, insidePage(c));
-      const right = el('div', { class: 'base-right' },
-        el('p', { class: 'display', text: 'fin.' }), el('p', { text: 'That’s every story in this book. Turn back, or pick another one above.' }));
-      if (left) book.append(left);
-      book.append(right);
-      // spread: a leaf carries two pages (front, back); single: a leaf carries one
-      const per = single.matches ? 1 : 2;
-      const n = Math.ceil(pages.length / per);
-      leaves = [];
-      for (let l = 0; l < n; l++) {
-        const f = pages[l * per], bk = per === 2 ? pages[l * per + 1] : null;
-        const leaf = el('div', { class: 'leaf' },
-          el('div', { class: 'leaf-face leaf-front' }, make(f)),
-          el('div', { class: 'leaf-face leaf-back' }, bk ? make(bk) : ''));
-        book.append(leaf);
-        leaves.push(leaf);
-      }
-      turned = clamp(single.matches ? keep : Math.floor(keep / 2), 0, leaves.length);
-      render();
-    }
-
-    /* ---- what is on show ---- */
-    const shownPages = () => {
-      if (single.matches) return [pages[turned]].filter(Boolean);
-      return [turned > 0 ? pages[2 * turned - 1] : null, pages[2 * turned]].filter(Boolean);
-    };
-    const keepIndex = () => (single.matches ? turned : turned * 2);
-    function render() {
-      leaves.forEach((l, i) => {
-        const done = i < turned;
-        l.classList.toggle('turned', done);
-        l.style.zIndex = done ? i + 1 : leaves.length - i + 1;
-        l.setAttribute('aria-hidden', i !== turned && i !== turned - 1);
-      });
-      prev.disabled = turned === 0;
-      next.disabled = turned === leaves.length;
-      const N = c.stories.length;
-      const nums = shownPages().filter((p) => p.k === 'story').map((p) => p.i + 1);
-      let count;
-      if (turned >= leaves.length) count = 'The end';
-      else if (!nums.length) count = `Cover · ${N} ${N === 1 ? 'story' : 'stories'}`;
-      else if (nums.length === 1) count = `Story ${nums[0]} of ${N}`;
-      else count = `Stories ${nums[0]}–${nums[1]} of ${N}`;
-      // The visible caption row is gone; the live region still tells assistive tech which book and page is showing.
-      note.replaceChildren(
-        el('p', { class: 'sr', text: `${c.brand}: ${c.project}. ${count}.` }),
-        el('p', { class: 'note-spark', text: 'Tap the middle of a story to see it big.' }));
-      $$('.book-tab', tabs).forEach((t, i) => { t.classList.toggle('pill-ink', i === ci); t.setAttribute('aria-pressed', i === ci); });
-    }
-
-    /* ---- the tabs ---- */
-    cols.forEach((col, i) => {
-      const t = el('button', { type: 'button', class: 'pill book-tab', 'aria-pressed': i === 0 }, el('i', { 'aria-hidden': 'true' }), col.brand);
-      t.firstChild.style.background = col.color;
-      t.addEventListener('click', () => {
-        if (i === ci) return;
-        ci = i;
-        blip(520, 0.12, 'sine', 0.5);
-        book.classList.add('swap');
-        setTimeout(() => { mount(0); book.classList.remove('swap'); }, calm.matches ? 0 : 280);
-      });
-      tabs.append(t);
+    const show = $('#storyShow'), now = $('#storyNow');
+    const all = (W.mags.collections || []).flatMap((c) => [c.cover, ...c.stories].filter(Boolean).map((s) => ({ src: s.img, title: s.title, project: c.brand })));
+    const order = W.mags.order || [], place = (s) => { const i = order.indexOf(s.src); return i < 0 ? order.length : i; };
+    const shots = all.sort((x, y) => place(x) - place(y));
+    if (!show || !now || !shots.length) return;
+    const HOLD = 3.1, SLIDE = 0.9, EACH = HOLD + SLIDE, LEAST = 6;   // seconds; the fewest cards a row of five needs to slide without a gap
+    // how a card looks 0, 1, 2 and 3 places from the middle: its size and how dark it is; the overlap on a desktop
+    const SIZE = [1, 0.78, 0.6, 0.46], DARK = [0, 0.42, 0.68, 0.85], OVER = 0.08;
+    // a small collection goes round more than once, always in whole rounds, so the order never breaks at the seam
+    const list = Array.from({ length: Math.ceil(LEAST / shots.length) }, () => shots).flat(), N = list.length;
+    const cards = list.map(({ src }) => {
+      const dark = el('i', { class: 'st-dark' });
+      return { dark, node: el('div', { class: 'st-card' }, el('img', { src, alt: '', width: 1125, height: 2000, decoding: 'async', draggable: false }), dark) };
     });
+    show.append(...cards.map((c) => c.node));
+    const title = el('strong'), project = el('span'), words = el('p', {}, title, project), fill = el('b');
+    now.append(words, el('i', { class: 'st-line' }, fill));
 
-    const go = (d) => { turned = clamp(turned + d, 0, leaves.length); blip(700, 0.12, 'sine', 0.5); render(); };
-    prev.addEventListener('click', () => go(-1));
-    next.addEventListener('click', () => go(1));
-    let swiped = false;
-    draggable(book, {
-      start: () => { swiped = false; },
-      move: () => {},
-      end: (dx, dy, moved, cancelled) => {
-        if (cancelled) return;
-        if (moved && Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
-      }
-    });
-    // A click on the middle of a story opens it big. Anywhere else turns the page, as it always did.
-    book.addEventListener('click', (e) => {
-      if (swiped) { swiped = false; return; }
-      const r = book.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      if (single.matches) {
-        const pg = pages[turned];
-        const mid = x > r.width * 0.2 && x < r.width * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
-        if (pg && pg.k === 'story' && mid) return openStory(pg.i);
-        if (pg && pg.k === 'cover' && c.real && mid) return openCover();
-        if (turned === leaves.length) return go(-leaves.length);
-        return go(x < r.width * 0.2 ? -1 : 1);
-      }
-      const right = x > r.width / 2;
-      const pg = right ? pages[2 * turned] : (turned > 0 ? pages[2 * turned - 1] : null);
-      const px = right ? x - r.width / 2 : x, pw = r.width / 2;
-      const mid = px > pw * 0.2 && px < pw * 0.8 && y > r.height * 0.1 && y < r.height * 0.9;
-      if (pg && pg.k === 'story' && mid) return openStory(pg.i);
-      if (pg && pg.k === 'cover' && c.real && mid) return openCover();
-      go(right ? 1 : -1);
-    });
-    single.addEventListener('change', () => mount(keepIndex()));
+    const at = (steps, far) => { const i = Math.min(Math.floor(far), steps.length - 2); return steps[i] + (steps[i + 1] - steps[i]) * (far - i); };
+    let X = null, reach = 2, time = 0, before = 0, frame = 0, seen = false, drawn = null, told = -1;
 
-    /* ---- the big story ---- */
-    let sv = 0;
-    // a real project opens the same detail view as the Feed Design projects (the notes beside the picture, every story in order)
-    const openCover = () => B.openProject?.(c.id, c.cover.asset);
-    function openStory(i) {
-      if (c.real && B.openProject) return B.openProject(c.id, c.stories[i].asset);
-      const N = c.stories.length;
-      sv = (i + N) % N;
-      const s = c.stories[sv];
-      view.style.setProperty('--world', c.color);
-      const img = $('#svImg'); img.src = s.img; img.alt = s.alt || `${c.brand} story ${sv + 1}`;
-      $('#svBrand').textContent = c.brand;
-      $('#svProject').textContent = c.project;
-      $('#svStamp').hidden = !c.sample;
-      const dots = $('#svDots');
-      if (dots.children.length !== N) {
-        dots.replaceChildren(...c.stories.map((_, k) => el('li', {}, el('button', { type: 'button', 'aria-label': `Story ${k + 1}`, onclick: () => openStory(k) }))));
-      }
-      [...dots.children].forEach((li, k) => li.firstChild.setAttribute('aria-current', String(k === sv)));
-      if (!view.open) view.showModal();
+    // where the places are on this screen. Desktop: one tight, straight row, each card tucked OVER of its own width behind the one before it.
+    // Phones and tablets: three cards side by side, the outer two turned a little, with one even gap, as wide as the window allows
+    function measure() {
+      const w = show.offsetWidth, cw = cards[0].node.offsetWidth;
+      if (!w || !cw) return;
+      reach = BLAN.compact.matches ? 1 : 2;
+      const half = cw * (0.5 + SIZE[1]), gap = clamp(w * 0.47 - half, cw * 0.045, cw * 0.3);
+      X = [0];
+      for (let i = 1; i < 4; i++) X[i] = X[i - 1] + cw * (SIZE[i - 1] + SIZE[i]) / 2 + (reach === 1 ? gap : -cw * SIZE[i] * OVER);
+      drawn = null;
+      draw();
     }
-    $('#svPrev').addEventListener('click', () => openStory(sv - 1));
-    $('#svNext').addEventListener('click', () => openStory(sv + 1));
-    view.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') openStory(sv - 1);
-      if (e.key === 'ArrowRight') openStory(sv + 1);
-    });
-    mount(0);
+    function draw() {
+      if (!X) return;
+      const turn = Math.floor(time / EACH), into = time - turn * EACH, t = clamp((into - HOLD) / SLIDE, 0, 1);
+      const pos = turn + (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+      if (pos !== drawn) {                              // the cards rest while a story is held
+        drawn = pos;
+        cards.forEach((c, i) => {
+          const u = (((i - pos) % N) + N * 1.5) % N - N / 2, far = Math.abs(u), off = far >= reach + 0.999;
+          c.node.style.visibility = off ? 'hidden' : '';
+          if (off) return;
+          const way = Math.sign(u);
+          c.node.style.transform = `translate(${(way * at(X, far)).toFixed(2)}px, 0) ${reach === 1 ? `perspective(1200px) rotateY(${(u * -14).toFixed(3)}deg) rotate(${(u * 1.8).toFixed(3)}deg) ` : ''}scale(${at(SIZE, far).toFixed(4)})`;
+          c.node.style.opacity = clamp(reach + 1 - far, 0, 1).toFixed(3);
+          c.node.style.zIndex = 400 - Math.round(far * 100);   // the nearer card is always in front
+          c.dark.style.opacity = at(DARK, far).toFixed(3);
+        });
+        words.style.opacity = Math.abs(1 - 2 * t).toFixed(3);
+      }
+      const main = (turn + (t >= 0.5 ? 1 : 0)) % N;
+      if (main !== told) { told = main; title.textContent = list[main].title; project.textContent = list[main].project; }
+      fill.style.transform = `scaleX(${(t >= 0.5 ? 0 : Math.min(into / HOLD, 1)).toFixed(4)})`;
+      fill.style.opacity = (1 - Math.min(t * 2, 1)).toFixed(3);
+    }
+    function tick(stamp) {
+      frame = requestAnimationFrame(tick);
+      time = (time + clamp(stamp - before, 0, 100) / 1000) % (EACH * N);
+      before = stamp;
+      draw();
+    }
+    function run() {
+      cancelAnimationFrame(frame); frame = 0;
+      now.classList.toggle('is-still', calm.matches);
+      if (calm.matches) { time = 0; draw(); return; }   // reduced motion: the same row, standing still on the first story
+      if (seen) { before = performance.now(); frame = requestAnimationFrame(tick); }
+    }
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(show);
+    new ResizeObserver(measure).observe(show);
+    BLAN.compact.addEventListener('change', measure);
+    calm.addEventListener('change', run);
+    measure();
+    run();
   })();
 })();
