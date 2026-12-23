@@ -213,19 +213,19 @@ window.BLAN = {
                   ("FEED 03 - 1", "FEED 03 - 2"; see js/feed-files.js)
        sizes      optional: the real width and height of a picture, by file name
        sector     Industry       type   the small stamp: practice, challenge or concept (none when empty)
-       spark, mess, magic, or one `description`; tools; remarks (Notes). A part left empty is not shown at all (no heading, no gap).
+       description (one paragraph, under the title); spark, mess, magic; tools; remarks (Notes). A part left empty is not shown at all (no heading, no gap).
        details    optional: the words of one picture, by file name; whatever is left out there is the project's
        showcase   a feed with a card in "A Few Feed Faves" (four at most)
        tr         the Indonesian version of a text, by its English text (js/i18n.js) */
   const TYPES = { practice: 'Design Practice', challenge: 'Design Challenge', concept: 'Concept Project' };
-  const told = (d) => (d.description ? [] : [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]]);
+  const told = (d) => [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]].filter(([, words]) => words);
   const gallery = (r, kind) => {
     // `urls` is only used by the dashboard's preview, for pictures that are not on the site yet
     const at = (name) => r.urls?.[name] || encodeURI(r.folder + name);
     const size = (name) => (r.sizes?.[name] ? { width: r.sizes[name][0], height: r.sizes[name][1] } : null);
     const posts = BlanFeedFiles.arrange(r.posts, kind.words).map((f) => ({ id: `${kind.id}-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: kind.tw,
       ...(kind.every || {}), ...size(f.name), alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? kind.group : kind.single, file: f.name }));
-    // a picture with words of its own (r.details, by file name): its name, and either one bodycopy (`description`) or spark / mess / magic; `tools` and `remarks` too
+    // a picture with words of its own (r.details, by file name): its name, `description`, spark / mess / magic, `tools` and `remarks`
     Object.entries(r.details || {}).forEach(([name, d]) => {
       const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase());
       if (!f) return;

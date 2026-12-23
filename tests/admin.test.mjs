@@ -115,7 +115,7 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
   for (const category of ['feed', 'story']) {
     const uploads = {}; for (const [i, n] of names.entries()) uploads[n] = await upload(1080, category === 'feed' ? 1350 : 1920, i + (category === 'feed' ? 1 : 5));
     const entry = gallery(category, `uji-${category}`, { posts: names, cover: 'FEED 10.png', sizes: Object.fromEntries(names.map((n) => [n, [uploads[n].w, uploads[n].h]])), type: 'challenge',
-      details: { 'FEED 02.png': category === 'feed' ? { headline: 'Two', spark: 'S', mess: 'M', magic: '' } : { headline: 'Two', description: 'One paragraph', tools: [] } } });
+      details: { 'FEED 02.png': category === 'feed' ? { headline: 'Two', description: 'One paragraph', spark: 'S', mess: 'M', magic: '' } : { headline: 'Two', description: 'One paragraph', tools: [] } } });
     const one = await ok('save', { entry, uploads });
     assert.equal(one.id, `${category}-uji-${category}`);
     const back = await ok(`project&id=${one.id}`);
@@ -129,6 +129,8 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
     assert.equal(p.files.length, 3, 'a cover that is also in the gallery is there once');
     assert.equal(p.files.find((f) => f.id === p.cover).file, 'FEED 10.png');
     assert.deepEqual([p.files[0].file, p.files[0].headline], ['FEED 02.png', 'Two'], 'the order is the one that was chosen by hand');
+    assert.equal(p.files[0].description, 'One paragraph');
+    assert.deepEqual(JSON.parse(JSON.stringify(p.files[0].notes)), category === 'feed' ? [['The spark', 'S'], ['The mess', 'M']] : [], 'every text that is filled in is shown, next to the description');
     assert.ok(p.files.every((f) => f.asset.startsWith('/api/admin?do=image&key=')));
     assert.deepEqual([...new Set(p.files.map((f) => `${f.width}x${f.height}`))], [category === 'feed' ? '1080x1350' : '1080x1920']);
   }
