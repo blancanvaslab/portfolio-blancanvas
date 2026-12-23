@@ -10,12 +10,13 @@ import { deflateSync, crc32 } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 import { TOTP, Secret } from 'otpauth';
 import { fakeGitHub } from './helpers/fake-github.mjs';
-import { DATA_FILE, checkPortfolio, parse, parseArchive, serialize } from '../admin/server/portfolio.mjs';
+import { DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
 
 const root = new URL('..', import.meta.url), read = (p) => readFile(new URL(p, root), 'utf8');
 const dir = await mkdtemp(join(tmpdir(), 'blan-admin-'));
 const secret = () => randomBytes(24).toString('hex'), TOKEN = secret(), PASSWORD = `uji ${secret()}`;
-const gh = await fakeGitHub({ [DATA_FILE]: await read(DATA_FILE), 'content/archive.json': await read('content/archive.json'), 'js/other.js': 'one' });
+// a fixed copy of the projects: the owner's own data changes with every publish and must never decide whether these tests pass
+const gh = await fakeGitHub({ [DATA_FILE]: await read('tests/helpers/projects-data.js'), 'content/archive.json': serializeArchive({ version: 1, projects: [] }), 'js/other.js': 'one' });
 Object.assign(process.env, { ADMIN_DATA_DIR: dir, ADMIN_DATA_KEY: secret(), ADMIN_SESSION_SECRET: secret(), ADMIN_SETUP_TOKEN: TOKEN, GITHUB_TEST_TOKEN: 'test-token', GITHUB_API_URL: gh.url, GITHUB_RAW_URL: `${gh.url}/raw`, LIVE_URL: gh.url });
 for (const k of ['VERCEL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'ADMIN_REQUIRED_CHECKS']) delete process.env[k];
 const { default: handler } = await import('../api/admin.mjs');
