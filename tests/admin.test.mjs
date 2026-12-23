@@ -152,6 +152,13 @@ test('bad input is refused', async () => {
   await no({ category: 'web', slug: 'x', title: 'X', live: 'javascript:alert(1)', files: [] });
   assert.equal((await call('upload', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), { raw: true })).status, 415);
   assert.equal((await call('upload', Buffer.alloc(4 * 1024 * 1024 + 1), { raw: true })).status, 413);
+  const heavy = (head, size) => Buffer.concat([head, Buffer.alloc(size - head.length)]), pic = png(1080, 1350, 3), gif = Buffer.from('47494638396164006400800000', 'hex');
+  const sent = async (act, body) => { const u = await call(act, body, { raw: true }); if (u.status === 200) await store.dropUpload(u.body.key); return u.status; };
+  assert.equal(await sent('upload', heavy(pic, 1e6)), 200, 'a picture of 1 MB');
+  assert.equal(await sent('upload', heavy(pic, 1e6 + 1)), 413, 'a picture above 1 MB');
+  assert.equal(await sent('upload&page=1', heavy(pic, 2e6)), 200, 'a full page of 2 MB');
+  assert.equal(await sent('upload&page=1', heavy(pic, 2e6 + 1)), 413, 'a full page above 2 MB');
+  assert.equal(await sent('upload', heavy(gif, 3e6)), 200, 'an animation keeps its size');
   for (const live of ['javascript:alert(1)', 'http://instagram.com/p/x', 'https://x.com/"><script>']) await no(gallery('feed', 'x', { live }));
   const same = await ok('project&id=feed-circle-phones');
   assert.equal((await ok('save', { id: same.entry.id, rev: 0, entry: same.entry, uploads: {} })).rev, 0, 'saving without a change makes no draft');

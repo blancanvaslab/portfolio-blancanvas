@@ -33,6 +33,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 
 - Read the relevant files first. Preserve the script load order, navigation anchors, keyboard interactions, responsive layouts, and reduced-motion behavior when changing related code.
 - Update projects in `js/projects-data.js` (or through the dashboard) and other content in `js/content.js`. The dashboard commits to the same file on `develop`, so run `git fetch` before editing it. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
+- Portfolio pictures are at most 1 MB each (2 MB for a full page website screenshot), at their original pixel size. The dashboard compresses uploads to this by itself; compress pictures added by hand the same way, from the original file.
 - Run the local server and smoke-test the affected interaction on desktop and mobile when changing UI behavior. Check browser console errors and asset requests.
 - The public site requires no custom environment variables; the dashboard's are listed in `admin/README.md` and belong to Production only. Drafts and secrets never go into this public repo. `PORT` is optional for the local server. Keep credentials out of the repo and browser code. If a future server-side integration requires credentials, document their names and configure values in Vercel by environment.
 

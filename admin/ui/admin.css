@@ -44,6 +44,8 @@ label:has(> .sr:focus-visible) { outline: 3px solid var(--cobalt); outline-offse
 .brand b { padding-left: .6rem; border-left: 1px solid var(--line); font: 500 .95rem/1.4 var(--text); }
 .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .6rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--line); background: var(--paper); }
 .top .home { text-decoration: none; }
+.links { display: contents; }
+.menu-btn { display: none; }
 .top nav { display: flex; gap: .2rem; margin-left: auto; }
 .top nav a { display: inline-flex; align-items: center; gap: .45rem; min-height: 42px; padding: 0 .9rem; border-radius: 8px; text-decoration: none; }
 .top nav a[aria-current] { background: var(--ink); color: var(--paper); }
@@ -263,11 +265,19 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .toast.bad { background: #8c1605; }
 
 @media (max-width: 760px) {
-  .brand b { display: none; }
-  .top { gap: .3rem; }
-  .top nav a { padding: 0 .7rem; }
-  .top .btn { padding: 0 .4rem; }
-  .project { grid-template-columns: 60px 1fr; gap: .8rem; align-items: start; }
+  .menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-width: 44px; height: 44px; margin-left: auto; padding: 0 .7rem; border: 0; border-radius: 8px; background: var(--wash); cursor: pointer; }
+  .bars { width: 18px; height: 12px; background: linear-gradient(var(--ink) 0 0) top / 100% 2px no-repeat, linear-gradient(var(--ink) 0 0) center / 100% 2px no-repeat, linear-gradient(var(--ink) 0 0) bottom / 100% 2px no-repeat; }
+  .links { position: absolute; right: 1rem; top: calc(100% + .4rem); display: none; width: 13rem; padding: .35rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: 0 12px 30px rgb(21 19 26 / .14); }
+  .menu-btn[aria-expanded="true"] + .links { display: block; }
+  .top nav { display: grid; margin: 0; }
+  .top nav a { min-height: 46px; padding: 0 .8rem; }
+  .links .btn { justify-content: flex-start; width: 100%; min-height: 46px; margin-top: .35rem; padding: 0 .8rem; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .filters .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the dropdown names itself: Semua status, Semua kategori */
+  .filters .choice-field { padding-right: 2rem; }
+  .filters .choice-field::after { right: .9rem; }
+  .filters .choice-now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .project { grid-template-columns: 60px 1fr; gap: .8rem; align-items: start; padding-block: 1.6rem; }
   .thumb { width: 60px; height: 60px; }
   .acts { grid-column: 1 / -1; }
   .acts > * { flex: 1; }
@@ -302,3 +312,4 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 }
 @media (min-width: 1000px) and (max-width: 1379px) { main:has(.back) { max-width: none; padding-inline: 10.25rem; } .bar { padding-inline: 10.25rem; } }   /* room for the link beside the title */
 @media (prefers-reduced-motion: no-preference) { .btn, .seg button { transition: background-color .15s; } .back { transition: color .15s; } .own-art small::before { animation: light 1.2s ease-in-out infinite alternate; } }
+@media (max-width: 380px) { .acts { gap: .25rem; } .acts > .btn { gap: .3rem; padding-inline: .3rem; } }   /* the narrowest phones: four buttons in one row */
