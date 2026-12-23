@@ -134,7 +134,7 @@
     // the detail views
     'The spark': 'Percikan', 'The mess': 'Kekacauan', 'The magic': 'Keajaiban', 'Tools': 'Alat', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
     'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs',
-    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'Automotive & Rubber': 'Otomotif & Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
+    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'AUTOMOTIVE & RUBBER': 'OTOMOTIF & KARET', 'ONLINE GAMES': 'GAME ONLINE', 'COFFEE AND BEVERAGE': 'KOPI DAN MINUMAN', 'Automotive & Rubber': 'Otomotif & Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
     'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
     // the portfolio pages
     'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',

@@ -47,7 +47,7 @@ const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.o
 
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
   for (const act of ['list', 'project&id=feed-circle-phones', 'job', 'image&key=x', 'preview&id=feed-circle-phones']) assert.equal((await call(act)).status, 401, act);
-  for (const act of ['save', 'archive', 'restore', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  for (const act of ['save', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
   assert.equal((await call('session')).body.setup, true);
   assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
   assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
@@ -245,6 +245,39 @@ test('a draft that was never published can be put aside without reaching the rep
   await ok('restore', { id: d.id }); assert.equal((await item(d.id)).status, 'draft');
   assert.match((await call('publish', { ids: [d.id] })).body.error, /galeri masih kosong/);
   await ok('discard', { id: d.id }); assert.equal(await item(d.id), undefined); assert.equal(gh.refs.develop, tip);
+});
+
+test('delete: a draft goes at once, a published project only after Publish, and it can be taken back until then', async () => {
+  const tip = gh.refs.develop, pic = await upload(1080, 1350, 77);
+  const d = await ok('save', { entry: gallery('feed', 'uji-hapus', { posts: ['FEED 01.png'], cover: 'FEED 01.png', sizes: { 'FEED 01.png': [1080, 1350] } }), uploads: { 'FEED 01.png': pic } });
+  await ok('delete', { id: d.id });
+  assert.equal(await item(d.id), undefined); assert.equal((await call(`image&key=${pic.key}`)).status, 404, 'its upload is gone too'); assert.equal(gh.refs.develop, tip);
+  assert.equal((await call('delete', { id: 'feed-tidak-ada' })).status, 404);
+  // marked, refused for editing, taken back with the waiting change still there
+  const id = 'story-uji-story', p = await ok(`project&id=${id}`), extra = await upload(1080, 1920, 78);
+  const name = p.entry.posts[0], e = await ok('save', { id, rev: p.rev, entry: { ...p.entry, title: 'Judul menunggu' }, uploads: { [name]: extra } });
+  await ok('delete', { id }); await ok('delete', { id });
+  assert.equal((await item(id)).change, 'delete');
+  for (const act of ['archive', 'restore']) assert.equal((await call(act, { id })).status, 409);
+  assert.equal((await call('save', { id, rev: (await item(id)).rev, entry: p.entry, uploads: {} })).status, 409);
+  assert.ok(!(await pages(load(await ok(`preview&id=${id}&view=catalog`)))).catalog.projects.some((x) => x.id === id));
+  assert.equal(gh.refs.develop, tip, 'nothing is sent before Publish');
+  await ok('undelete', { id });
+  const back = await ok(`project&id=${id}`); assert.equal(back.entry.title, 'Judul menunggu'); assert.ok(back.rev > e.rev); assert.equal(back.uploads[name].key, extra.key);
+  await ok('discard', { id }); await ok('delete', { id }); await ok('undelete', { id }); assert.equal((await item(id)).change, '');
+  // published: gone from both lists; the picture files stay
+  const n = parse(gh.text(DATA_FILE)).projects.length; await ok('delete', { id });
+  await ok('publish', { ids: [id] }); await turn(is('checks'), 6);
+  assert.match(gh.log('develop')[0], /^Portfolio: Hapus /); assert.equal(await item(id), undefined); assert.deepEqual((await ok('list')).removed.map((x) => x.id), [id]);
+  assert.equal(parse(gh.text(DATA_FILE)).projects.length, n, 'the site keeps it until the merge');
+  gh.pass(); const j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  assert.equal(parse(gh.text(DATA_FILE)).projects.length, n - 1); assert.ok(!gh.text('content/archive.json').includes(id)); assert.ok(gh.bytes(`${p.entry.folder}${name}`));
+  assert.deepEqual((await ok('list')).removed, []);
+  // the last ones a section needs cannot be deleted
+  const stories = parse(gh.text(DATA_FILE)).projects.filter((x) => x.category === 'story').map((x) => x.id), at = gh.refs.develop;
+  for (const x of stories) await ok('delete', { id: x });
+  assert.match((await call('publish', { ids: stories })).body.error, /Minimal satu proyek Instastory/); assert.equal(gh.refs.develop, at);
+  for (const x of stories) await ok('undelete', { id: x });
 });
 
 const edit = async (id, title) => { const p = await ok(`project&id=${id}`); return ok('save', { id, rev: p.rev, entry: { ...p.entry, title }, uploads: p.uploads }); };

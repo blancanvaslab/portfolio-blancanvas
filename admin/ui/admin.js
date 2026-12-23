@@ -31,13 +31,45 @@
     try { await fn(...a); } catch (e) { toast(e.message, true); } finally { if (button) { button.disabled = false; button.removeAttribute('aria-busy'); } }
   };
   const btn = (text, fn, cls = '', props = {}) => { const b = el('button', { type: 'button', class: `btn ${cls}`, ...props }, text); b.addEventListener('click', safely((e) => fn(e, b), b)); return b; };
-  function ask(title, body, yes, danger = false) {
+  const about = (before, name) => [`${before} `, el('span', { class: 'which', text: name }), '?'];   // a question about one project: its name stands out
+  function ask(title, body, yes, danger = false, no = 'Batal') {
     return new Promise((done) => {
-      const d = el('dialog', { class: 'ask' }, el('h2', { text: title }), ...[body].flat().map((b) => (typeof b === 'string' ? el('p', { text: b }) : b)),
-        el('div', { class: 'row end' }, el('button', { type: 'button', class: 'btn', text: 'Batal', onclick: () => d.close('') }), el('button', { type: 'button', class: `btn ${danger ? 'danger' : 'main'}`, text: yes, onclick: () => d.close('yes') })));
+      const d = el('dialog', { class: 'ask' }, el('h2', {}, title), ...[body].flat().map((b) => (typeof b === 'string' ? el('p', { text: b }) : b)),
+        el('div', { class: 'row end' }, el('button', { type: 'button', class: 'btn', text: no, onclick: () => d.close('') }), el('button', { type: 'button', class: `btn ${danger ? 'danger' : 'main'}`, text: yes, onclick: () => d.close('yes') })));
       d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'yes'); });
       document.body.append(d); d.showModal();
     });
+  }
+  /* A dropdown that opens under its field, in the look of "Proyek baru" (the system's own menu covers the field on a Mac).
+     Works like a select: arrows, Home, End, Enter, Escape, or typing the first letters. */
+  let choices = 0;
+  function choice(label, options, value, pick) {
+    const id = `choice-${++choices}`;
+    let now = Math.max(0, options.findIndex(([v]) => v === value)), at = now, typed = '', last = 0;
+    const shown = el('span', { class: 'choice-now', id: `${id}-now`, text: options[now][1] });
+    const items = options.map(([v, t], i) => el('li', { id: `${id}-${i}`, role: 'option', 'aria-selected': String(i === now), 'data-value': v, text: t, onpointermove: () => aim(i), onclick: () => take(i) }));
+    const list = el('ul', { class: 'choice-list', role: 'listbox', id: `${id}-list`, 'aria-labelledby': `${id}-label`, hidden: true, onmousedown: (e) => e.preventDefault() }, items);   // the field keeps the focus
+    const aim = (i, show) => { at = i; items.forEach((x, n) => x.classList.toggle('at', n === i)); b.setAttribute('aria-activedescendant', items[i].id); if (show) items[i].scrollIntoView({ block: 'nearest' }); };
+    const open = (on) => { list.hidden = !on; b.setAttribute('aria-expanded', String(on)); if (on) { list.scrollIntoView({ block: 'nearest' }); aim(now, true); } else b.removeAttribute('aria-activedescendant'); };
+    const take = (i) => { open(false); if (i === now) return; items[now].setAttribute('aria-selected', 'false'); now = i; items[i].setAttribute('aria-selected', 'true'); shown.textContent = options[i][1]; pick(options[i][0]); };
+    const keys = (e) => {
+      const shut = list.hidden, end = items.length - 1, k = e.key;
+      if (e.metaKey || e.ctrlKey) return;
+      if (k === 'ArrowDown' || k === 'ArrowUp') { if (shut) open(true); else aim(Math.min(end, Math.max(0, at + (k === 'ArrowDown' ? 1 : -1))), true); }
+      else if (k === 'Enter' || (k === ' ' && !typed)) { if (shut) open(true); else take(at); }
+      else if (!shut && (k === 'Home' || k === 'End')) aim(k === 'Home' ? 0 : end, true);
+      else if (!shut && k === 'Escape') open(false);
+      else if (k.length === 1) {
+        typed = (Date.now() - last > 700 ? '' : typed) + k.toLowerCase(); last = Date.now();
+        const hit = options.findIndex(([, t]) => t.toLowerCase().startsWith(typed));
+        if (hit >= 0) { if (shut) open(true); aim(hit, true); }
+        setTimeout(() => { if (Date.now() - last >= 700) typed = ''; }, 720);
+      } else return;
+      e.preventDefault();
+    };
+    const b = el('button', { type: 'button', class: 'choice-field', id, role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': `${id}-list`, 'aria-labelledby': `${id}-label ${id}-now`,
+      onclick: () => { b.focus(); open(list.hidden); }, onblur: () => open(false), onkeydown: keys }, shown);
+    return el('div', { class: 'field' }, el('label', { for: id, id: `${id}-label` }, el('span', { text: label })), el('div', { class: 'choice' }, b, list));
   }
   const mark = () => el('span', { class: 'brand' }, el('span', { class: 'wm', role: 'img', 'aria-label': 'blancanvas' }), el('b', { text: 'Dashboard' }));
 
@@ -65,7 +97,8 @@
     });
     return again;
   }
-  const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids)));
+  const sign = () => el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', el('span', { text: 'Nothing’s free' }), ', dude! - Blancanvas');
+  const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids), sign()));
   function setupView() {
     const t = line('Kode setup', { type: 'password', autocomplete: 'off' }, /^(localhost|127\.)/.test(location.hostname) ? 'Nilai ADMIN_SETUP_TOKEN di file .env.local.' : 'Nilai ADMIN_SETUP_TOKEN yang kamu simpan di Vercel.');
     const a = line('Password baru', { type: 'password', autocomplete: 'new-password', minlength: '12', maxlength: '200' }, 'Minimal 12 karakter. Pakai password yang belum pernah dipakai di tempat lain.'), b = line('Ulangi password', { type: 'password', autocomplete: 'new-password' });
@@ -96,7 +129,7 @@
 
   /* ---------- the frame of the dashboard ---------- */
   const STATUS = { draft: 'Draft', published: 'Published', archived: 'Archived' };
-  const CHANGE = { new: 'Proyek baru', save: 'Ada perubahan', archive: 'Akan diarsipkan', restore: 'Akan dipulihkan' };
+  const CHANGE = { new: 'Proyek baru', save: 'Ada perubahan', archive: 'Akan diarsipkan', restore: 'Akan dipulihkan', delete: 'Akan dihapus' };
   const RUNNING = ['commit', 'pr', 'confirm', 'checks', 'merge', 'merged'];
   const running = () => data?.job && RUNNING.includes(data.job.state);
   const JOB = { commit: 'Mengirim ke develop', pr: 'Menyiapkan pull request', confirm: 'Butuh konfirmasimu', checks: 'Menunggu checks', merge: 'Siap di-merge', merged: 'Merged, menunggu live', live: 'Live', failed: 'Publish gagal', stopped: 'Dihentikan' };
@@ -106,7 +139,7 @@
     app.replaceChildren(el('header', { class: 'top' }, el('a', { href: '#/', class: 'home' }, mark()),
       el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
         el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '')),
-      btn('Keluar', async () => { if (dirty && !await ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan.', 'Keluar', true)) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids));
+      btn('Keluar', async () => { if (dirty && !await ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan.', 'Keluar', true)) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids), sign());
   }
   const refresh = async () => { data = await api('list'); return data; };
 
@@ -116,30 +149,55 @@
     if (!data) frame(el('p', { class: 'boot', text: 'Memuat proyek…' }));
     await refresh();
     const rows = el('ul', { class: 'rows' }), count = el('p', { class: 'soft', role: 'status' });
+    const made = new Map(), rowOf = (p) => made.get(p.id) || made.set(p.id, row(p)).get(p.id);   // a filter shows the same rows again, their pictures already loaded
     const draw = () => {
+      const room = scrollY > 0 ? innerHeight - rows.getBoundingClientRect().top : 0;   // a shorter list must not pull a scrolled page up
       const q = look.q.trim().toLowerCase();
       const list = data.projects.filter((p) => (!look.cat || p.category === look.cat) && (!look.status || p.status === look.status) && (!q || `${p.title} ${p.sector} ${p.slug} ${me.categories[p.category]}`.toLowerCase().includes(q)))
         .sort((a, b) => (b.change ? 1 : 0) - (a.change ? 1 : 0) || (a.change && b.change ? b.at.localeCompare(a.at) : 0));
       count.textContent = `${list.length} proyek`;
-      rows.replaceChildren(...(list.length ? list.map(row) : [el('li', { class: 'empty' }, el('p', { text: data.projects.length ? 'Tidak ada proyek yang cocok dengan filter ini.' : 'Belum ada proyek.' }), (look.q || look.cat || look.status) && btn('Hapus filter', () => { Object.assign(look, { q: '', cat: '', status: '' }); listView(); }))]));
+      rows.replaceChildren(...(list.length ? list.map(rowOf) : [el('li', { class: 'empty' }, el('p', { text: data.projects.length ? 'Tidak ada proyek yang cocok dengan filter ini.' : 'Belum ada proyek.' }), (look.q || look.cat || look.status) && btn('Hapus filter', () => { Object.assign(look, { q: '', cat: '', status: '' }); listView(); }))]));
+      rows.style.minHeight = room > 0 ? `${room}px` : '';
     };
-    const tabs = (name, all, options) => el('div', { class: 'seg', role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
+    const tabs = (name, all, options) => el('div', { class: `seg by-${name}`, role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
     const menu = el('details', { class: 'pick' }, el('summary', { class: 'btn main', text: 'Proyek baru' }), el('div', {}, Object.entries(me.categories).map(([k, t]) => el('a', { href: `#/new/${k}`, text: t }))));
     frame(el('div', { class: 'head' }, el('h1', { text: 'Projects' })),
       !data.git && el('p', { class: 'note', text: 'GitHub App belum terhubung. Draft dan preview bisa dipakai, Publish belum aktif.' }),
       el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), menu), el('div', { class: 'tools' }, tabs('status', 'Status', Object.entries(STATUS)), tabs('cat', 'Kategori', Object.entries(me.categories))), count, rows);
     draw();
   }
+  const BIN = 'M134 60 144 30Q154 0 186 0H264Q296 0 306 30L316 60H405Q450 60 450 105V135Q450 150 435 150H20Q0 150 0 130V105Q0 60 45 60ZM166 60H284L278 41Q275 30 263 30H187Q175 30 172 41Z'
+    + 'M34 182H416L392 470Q387 512 348 512H102Q63 512 58 470ZM120 227V437a15 15 0 0 0 30 0V227a15 15 0 0 0-30 0ZM210 227V437a15 15 0 0 0 30 0V227a15 15 0 0 0-30 0ZM300 227V437a15 15 0 0 0 30 0V227a15 15 0 0 0-30 0Z';
+  function bin() {
+    const make = (tag, props) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); return n; };
+    const svg = make('svg', { viewBox: '0 0 450 512', 'aria-hidden': 'true' });
+    svg.append(make('path', { d: BIN, 'fill-rule': 'evenodd' }));
+    return svg;
+  }
   const chip = (p) => el('span', { class: `chip ${p.status}`, text: STATUS[p.status] });
   function row(p) {
     const act = p.status === 'archived' ? (p.change === 'restore' ? btn('Batal restore', () => change(p, 'archive')) : btn('Restore', () => change(p, 'restore'))) : p.change === 'archive' ? btn('Batal arsip', () => change(p, 'restore')) : btn('Archive', () => change(p, 'archive'), 'quiet');
     return el('li', { class: 'project' }, el('a', { class: 'thumb', href: `#/p/${p.id}`, tabindex: '-1', 'aria-hidden': 'true' }, p.thumb && el('img', { src: p.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
       el('div', { class: 'info' }, el('a', { class: 'name', href: `#/p/${p.id}`, text: p.title }), el('p', { class: 'soft', text: [me.categories[p.category], p.sector, `${p.count} gambar`].filter(Boolean).join(' · ') }),
-        el('p', { class: 'marks' }, chip(p), p.change && el('span', { class: 'chip change', text: CHANGE[p.change] }), p.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), p.waiting && !p.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), p.change && el('small', { class: 'soft', text: when(p.at) }))),
-      el('div', { class: 'row acts' }, btn('Preview', () => previewBox(p.id, p.category)), act, el('a', { class: 'btn', href: `#/p/${p.id}`, text: 'Edit' })));
+        el('p', { class: 'marks' }, chip(p), p.change && el('span', { class: `chip ${p.change === 'delete' ? 'clash' : 'change'}`, text: CHANGE[p.change] }), p.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), p.waiting && !p.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), p.change && el('small', { class: 'soft', text: when(p.at) }))),
+      el('div', { class: 'row acts' }, btn('Preview', () => previewBox(p.id, p.category)), ...(p.change === 'delete' ? [btn('Batal hapus', () => keepProject(p))] : [act, el('a', { class: 'btn', href: `#/p/${p.id}`, text: 'Edit' }), btn(bin(), () => remove(p), 'quiet danger-text icon', { 'aria-label': `Hapus ${p.title}`, title: 'Hapus' })])));
+  }
+  /* never at once: the owner is asked first, and a published project also waits for Publish */
+  async function remove(p) {
+    const draft = p.status === 'draft' && p.change === 'new' || p.shelved;
+    if (!await ask(about('Yakin hapus', p.title), draft ? 'Draft ini belum pernah terbit. Teks dan gambarnya langsung dihapus permanen.'
+      : ['Situs belum berubah sampai kamu menekan Publish. Sebelum itu, penghapusan masih bisa dibatalkan.', `Setelah dipublish, proyek hilang dari situs dan dashboard.${p.status === 'archived' ? '' : ' Kalau hanya mau menyembunyikannya, pakai Archive.'}`], 'Hapus', true, 'Tidak')) return;
+    await api('delete', { id: p.id });
+    toast(draft ? 'Draft dihapus' : 'Ditandai untuk dihapus. Tekan Publish supaya berlaku di situs.');
+    await listView();
+  }
+  async function keepProject(p) {
+    await api('undelete', { id: p.id });
+    toast(`${p.title} batal dihapus`);
+    await listView();
   }
   async function change(p, action) {
-    if (action === 'archive' && !p.shelved && p.status === 'published' && !await ask(`Arsipkan ${p.title}?`, 'Proyek hilang dari situs setelah perubahan ini dipublish. Data dan gambarnya tetap tersimpan dan bisa dipulihkan.', 'Arsipkan')) return;
+    if (action === 'archive' && !p.shelved && p.status === 'published' && !await ask(about('Arsipkan', p.title), 'Proyek hilang dari situs setelah perubahan ini dipublish. Data dan gambarnya tetap tersimpan dan bisa dipulihkan.', 'Arsipkan')) return;
     await api(action, { id: p.id });
     toast(p.status === 'draft' || p.shelved ? (action === 'archive' ? 'Draft disimpan di arsip dashboard' : 'Draft dipulihkan') : 'Tersimpan. Tekan Publish supaya berlaku di situs.');
     await listView();
@@ -172,8 +230,13 @@
     if (!data) await refresh();
     const got = id ? await api(`project&id=${encodeURIComponent(id)}`) : { entry: fresh(category), uploads: {}, pictures: {}, rev: 0, isNew: true };
     const { entry, uploads, pictures } = got, info = data.projects.find((p) => p.id === id);
+    if (info?.change === 'delete') {
+      dirty = false;
+      return frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: info.title }))),
+        el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini akan dihapus dari situs setelah dipublish. Batalkan dulu kalau mau mengeditnya.' }), el('div', { class: 'row' }, btn('Batal hapus', async () => { await api('undelete', { id }); toast(`${info.title} batal dihapus`); await refresh(); await editView(id); }))));
+    }
     const web = entry.category === 'web', story = entry.category === 'story';
-    let rev = got.rev, slugTouched = !!entry.slug, showId = false;
+    let rev = got.rev, slugTouched = !!entry.slug;
     dirty = false;
     const touch = () => { dirty = true; state.textContent = 'Belum disimpan'; };
     const state = el('span', { class: 'soft', role: 'status', text: info?.change ? `Draft tersimpan ${when(info.at)}` : id ? 'Sama dengan versi terbit' : '' });
@@ -193,17 +256,52 @@
     const grow = (t) => { if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } };
     const simple = (label, value, set, props = {}, hint) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'text', ...props, value: value || '', oninput: (e) => { set(e.target.value); touch(); } }), hint && el('small', { text: hint }));
     const toolsField = (holder, label = 'Tools') => simple(label, (holder.tools || []).join(', '), (v) => { holder.tools = v.split(',').map((t) => t.trim()).filter(Boolean); }, { maxlength: '400' }, 'Pisahkan dengan koma. Kosong: bagian ini tidak tampil.');
+    /* the language switch sits on every box with texts to translate; they all move together */
+    const langs = [];
+    function langSwitch() {
+      const seg = el('div', { class: 'seg by-lang', role: 'group', 'aria-label': 'Bahasa teks' }, [[false, 'English'], [true, '+ Indonesia']].map(([on, t]) => el('button', { type: 'button', 'aria-pressed': String(!on), text: t, onclick: (e) => {
+        const was = e.target.getBoundingClientRect().top;
+        form.classList.toggle('with-id', on);
+        for (const s of langs) [...s.children].forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on)));
+        form.querySelectorAll('textarea').forEach(grow);
+        scrollBy(0, e.target.getBoundingClientRect().top - was);   // fields opened above it: the switch stays under the finger
+      } })));
+      langs.push(seg);
+      return seg;
+    }
+    const textBox = (title, hint, ...kids) => el('section', { class: 'box' }, el('div', { class: 'box-head' }, el('h2', { text: title }), langSwitch()), hint && el('p', { class: 'soft', text: hint }), ...kids);
+    /* a small "i" that explains a field: on hover, on focus, and on click for touch screens */
+    function tip(about, ...lines) {
+      const id = `tip-${about.replace(/\W+/g, '-')}`, open = (v) => { root.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); };
+      const b = el('button', { type: 'button', class: 'tip-dot', 'aria-label': `Apa itu ${about}?`, 'aria-expanded': 'false', 'aria-describedby': id, onclick: () => open(!root.classList.contains('open')), onblur: () => open(false), onkeydown: (e) => { if (e.key === 'Escape') { open(false); b.blur(); } } });
+      const root = el('div', { class: 'tip' }, b, el('div', { class: 'tip-text', role: 'tooltip', id }, lines.map((t) => el('p', { text: t }))));
+      return root;
+    }
     const box = (title, hint, ...kids) => el('section', { class: 'box' }, el('h2', { text: title }), hint && el('p', { class: 'soft', text: hint }), ...kids);
 
     /* ---- the basics ---- */
-    const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', disabled: !got.isNew, oninput: (e) => { entry.slug = e.target.value; slugTouched = true; touch(); } });
+    const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', disabled: !got.isNew, oninput: (e) => { entry.slug = e.target.value; slugTouched = true; showLink(); touch(); } });
     const paths = { feed: '/feed-works/', story: '/story-works/', web: '/web-works/' };
+    const slugLink = el('small', {}), showLink = () => { slugLink.textContent = `Link proyek: blancanvas.id${paths[entry.category]}${entry.slug || '…'}`; };
+    slugInput.id = 'slug'; showLink();
+    /* Industry: the ones already in use, or another one typed by hand. Always in capitals; a project that is only opened keeps what it has. */
+    function industryField() {
+      const now = (entry.sector || '').trim().toUpperCase(), known = [...new Set([...data.projects.map((p) => p.sector.trim().toUpperCase()), now].filter(Boolean))].sort();
+      const own = el('input', { type: 'text', class: 'caps', maxlength: '80', autocapitalize: 'characters', placeholder: 'Contoh: FASHION', oninput: (e) => {
+        const t = e.target, at = t.selectionStart, big = t.value.toUpperCase();
+        if (!e.isComposing && big !== t.value) { t.value = big; t.setSelectionRange(at, at); }   // the caret stays where the owner is typing
+        entry.sector = big.trim(); touch();
+      } });
+      const other = el('label', { class: 'field', hidden: true }, el('span', { text: 'Tulis industry' }), own);
+      const pick = (v) => { const more = v === '+'; other.hidden = !more; entry.sector = more ? own.value.trim().toUpperCase() : v; touch(); if (more) own.focus(); };
+      return [choice('Industry', [['', 'Pilih industry'], ...known.map((s) => [s, s]), ['+', 'Other (isi sendiri)']], now, pick), other];
+    }
     const basics = box('Informasi proyek', '',
-      words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; } } }),
-      !web && simple('Industry', entry.sector, (v) => { entry.sector = v; }, { maxlength: '80', list: 'sectors' }), !web && el('datalist', { id: 'sectors' }, [...new Set(data.projects.map((p) => p.sector).filter(Boolean))].map((s) => el('option', { value: s }))),
+      words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; showLink(); } } }),
+      !web && industryField(),
       web && simple('Alamat website', entry.live, (v) => { if (v.trim()) entry.live = v.trim(); else delete entry.live; }, { type: 'url', placeholder: 'https://', maxlength: '400' }, 'Dibuka langsung di View Detail.'),
-      el('label', { class: 'field' }, el('span', { text: 'Project Type' }), el('select', { onchange: (e) => { if (e.target.value) entry.type = e.target.value; else delete entry.type; touch(); } }, [['', 'Tanpa label'], ...Object.entries(me.types)].map(([k, t]) => el('option', { value: k, text: t, selected: (entry.type || '') === k })))),
-      el('label', { class: 'field' }, el('span', { text: 'Alamat (slug)' }), slugInput, el('small', { text: got.isNew ? `blancanvas.id${paths[entry.category]}… Tidak bisa diubah setelah terbit.` : 'Tetap, supaya link View Detail yang sudah tersebar tidak rusak.' })),
+      choice('Project Type', [['', 'Tanpa label'], ...Object.entries(me.types)], entry.type || '', (v) => { if (v) entry.type = v; else delete entry.type; touch(); }),
+      el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', got.isNew ? 'Setelah proyek terbit, alamat ini dikunci supaya link yang sudah dibagikan tetap bisa dibuka.' : 'Proyek ini sudah terbit, jadi alamatnya dikunci supaya link yang sudah dibagikan tetap bisa dibuka.')), slugInput, slugLink),
       entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (maksimal empat proyek)'));
 
     /* ---- pictures ---- */
@@ -295,7 +393,7 @@
       if (web) return drawWeb();
       const labels = BlanFeedFiles.arrange(entry.posts, noun), apart = entry.cover && !entry.posts.some((n) => n.toLowerCase() === entry.cover.toLowerCase());
       const drop = el('div', { class: 'drop', ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } },
-        el('p', { text: busy ? 'Memproses dan mengupload…' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, 'Pilih banyak file'), el('small', { text: `Urutan awal dibaca dari angka di nama file, misalnya ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'} JPG, PNG, WebP, atau GIF. Gambar di atas 4 MB diperkecil otomatis dengan kualitas tinggi.` }));
+        el('p', { text: busy ? 'Memproses dan mengupload…' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, 'Pilih banyak file'), el('small', { text: `Beri nomor supaya urut: ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'}` }));
       const card = (name, i) => {
         const cover = name.toLowerCase() === (entry.cover || '').toLowerCase();
         return el('li', { class: `pic${cover ? ' is-cover' : ''}`, draggable: true, ondragstart: (e) => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', name); }, ondragover: (e) => { if (dragged >= 0) e.preventDefault(); }, ondrop: (e) => { if (dragged >= 0) { e.preventDefault(); e.stopPropagation(); move(dragged, i); dragged = -1; } }, ondragend: () => { dragged = -1; } },
@@ -344,29 +442,29 @@
           inside.querySelectorAll('.field').forEach((f) => f.forget?.());
           inside.replaceChildren(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: told(), onchange: async (e) => {
             if (e.target.checked) entry.details[name] = { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }), ...(story ? { tools: [...(entry.tools || [])] } : {}) };
-            else if (Object.values(d).some((v) => v.length) && !await ask('Pakai teks proyek?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) { e.target.checked = true; return; } else delete entry.details[name];
-            touch(); fill(); label.textContent = told() ? 'Teks khusus' : 'Teks proyek';
+            else if (Object.values(d).some((v) => v.length) && !await ask('Pakai teks umum?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) { e.target.checked = true; return; } else delete entry.details[name];
+            touch(); fill(); label.textContent = told() ? 'Teks khusus' : 'Teks umum';
           } }), 'Pakai judul dan teks khusus untuk gambar ini'),
           ...(d ? [words(d, 'headline', 'Judul', { max: 160, on: (v) => { head.textContent = v; } }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), words(d, 'spark', 'The Spark', { area: true }), words(d, 'mess', 'The Mess', { area: true }), words(d, 'magic', 'The Magic', { area: true }),
-            simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; }, { maxlength: '400' }, 'Kosong: memakai Tools proyek.'), words(d, 'remarks', 'Notes khusus', { area: true, hint: 'Kosong: memakai Notes proyek.' })] : []));
+            simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; }, { maxlength: '400' }, 'Kosong: memakai Tools dari teks umum.'), words(d, 'remarks', 'Notes khusus', { area: true, hint: 'Kosong: memakai Notes dari teks umum.' })] : []));
           inside.querySelectorAll('textarea').forEach(grow);
         };
-        const head = el('span', { class: 'soft', text: entry.details[name]?.headline || '' }), label = el('em', { class: 'soft', text: told() ? 'Teks khusus' : 'Teks proyek' });
+        const head = el('span', { class: 'soft', text: entry.details[name]?.headline || '' }), label = el('em', { class: 'soft', text: told() ? 'Teks khusus' : 'Teks umum' });
         const d = el('details', { open: openOnes.has(name), ontoggle: () => { if (d.open) { openOnes.add(name); if (!inside.childNodes.length) fill(); inside.querySelectorAll('textarea').forEach(grow); } else openOnes.delete(name); } }, el('summary', {}, el('img', { src: view(name), alt: '', loading: 'lazy' }), el('strong', { text: labels[i].label }), head, label), inside);
         return d;
       }), entry.posts.length ? '' : el('p', { class: 'soft', text: 'Upload gambar dulu.' }));
     }
 
     /* ---- words of the project ---- */
-    const text = web ? box('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }))
-      : box('Teks proyek', 'Tampil di View Detail untuk setiap gambar yang tidak punya teks khusus. Bagian yang kosong tidak tampil.', words(entry, 'spark', 'The Spark', { area: true }), words(entry, 'mess', 'The Mess', { area: true }), words(entry, 'magic', 'The Magic (opsional)', { area: true }),
+    const text = web ? textBox('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }))
+      : textBox('Teks umum untuk semua gambar', 'Cukup isi sekali. Teks ini tampil di semua gambar dalam proyek ini, dan proyek lain tidak ikut berubah. Kalau ada gambar yang ceritanya beda, isi di Teks khusus per gambar di bawah. Bagian yang kosong tidak tampil.', words(entry, 'spark', 'The Spark', { area: true }), words(entry, 'mess', 'The Mess', { area: true }), words(entry, 'magic', 'The Magic (opsional)', { area: true }),
         words(entry, 'description', 'Deskripsi satu paragraf (opsional)', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), toolsField(entry), words(entry, 'remarks', 'Notes (opsional)', { area: true }));
     const chapter = web && el('div');
     const drawChapter = () => {
       const c = entry.chapter, color = (k, label) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'color', value: c[k], oninput: (e) => { c[k] = e.target.value; touch(); } }));
       chapter.replaceChildren(box('Web Chapters', 'Section di beranda yang menampilkan website satu per satu. Memakai deskripsi dan gambar Full page di atas.', el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!c, onchange: (e) => { if (e.target.checked) entry.chapter = { kind: 'Website', deco: '', bg: '#f5ecdc', accent: '#2845f0', ink: '#17161a', desc: '', url: entry.live || 'https://', mode: 'live', thumb: 'assets/chapters/x.webp', shot: 'assets/chapters/x.webp' }; else delete entry.chapter; touch(); drawChapter(); } }), 'Tampilkan di Web Chapters'),
         ...(c ? [simple('Jenis website', c.kind, (v) => { c.kind = v; }, { maxlength: '80' }), el('div', { class: 'colors' }, color('bg', 'Latar'), color('accent', 'Aksen'), color('ink', 'Teks')),
-          el('label', { class: 'field' }, el('span', { text: 'Preview website' }), el('select', { onchange: (e) => { c.mode = e.target.value; touch(); } }, [['live', 'Website langsung'], ['shot', 'Gambar Full page (kalau website menolak ditampilkan)']].map(([k, t]) => el('option', { value: k, text: t, selected: c.mode === k }))))] : [])));
+          choice('Preview website', [['live', 'Website langsung'], ['shot', 'Gambar Full page (kalau website menolak ditampilkan)']], c.mode, (v) => { c.mode = v; touch(); })] : [])));
     };
 
     /* ---- saving ---- */
@@ -387,12 +485,11 @@
       return id;
     }
     const discard = info?.change && btn(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', async () => {
-      if (!await ask(info.change === 'new' ? `Hapus draft ${entry.title}?` : `Buang perubahan ${entry.title}?`, info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
+      if (!await ask(about(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', entry.title), info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
-    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, web ? '' : 'Seret kartu atau pakai panah untuk mengubah urutan.', gallery), text, web ? chapter : box('Teks per gambar', 'Judul dan cerita khusus untuk satu post atau story.', perPost));
-    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), el('p', { class: 'marks' }, info && chip(info), el('span', { class: 'soft', text: me.categories[entry.category] }))),
-      el('label', { class: 'check' }, el('input', { type: 'checkbox', onchange: (e) => { showId = e.target.checked; form.classList.toggle('with-id', showId); } }), 'Isi terjemahan Indonesia')),
+    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, web ? '' : 'Seret kartu atau pakai panah untuk mengubah urutan.', gallery), text, web ? chapter : textBox('Teks khusus per gambar', 'Opsional. Untuk gambar yang butuh judul atau cerita sendiri, menggantikan teks umum di atas.', perPost));
+    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), el('p', { class: 'marks' }, info && chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
       form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
     drawGallery(); if (web) drawChapter(); else drawPosts();
@@ -403,12 +500,12 @@
   let chosen = null, timer = 0;
   async function publishView() {
     await refresh();
-    const list = data.projects.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = data.projects.filter((p) => p.waiting && !p.change);
+    const list = data.projects.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = [...data.projects.filter((p) => p.waiting && !p.change), ...data.removed.map((p) => ({ title: `${p.title} (dihapus)` }))];
     const picked = new Set(ready.filter((p) => !chosen || chosen.has(p.id)).map((p) => p.id));
     const send = btn('Publish', async () => { data.job = (await api('publish', { ids: [...picked] })).job; chosen = null; await publishView(); }, 'main');
     const sync = () => { send.textContent = picked.size ? `Publish ${picked.size} perubahan` : 'Publish'; send.disabled = !picked.size || !data.publish || running(); };
     frame(el('div', { class: 'head' }, el('h1', { text: 'Publish' })), !data.publish && el('p', { class: 'note', text: 'Publish belum aktif. Hubungkan GitHub App dulu; langkahnya ada di admin/README.md.' }), data.job && jobCard(data.job),
-      el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: 'soft', text: `${me.categories[p.category]} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek lalu tekan Save Draft.' }),
+      el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: p.change === 'delete' ? 'danger-text' : 'soft', text: `${me.categories[p.category]} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek lalu tekan Save Draft.' }),
         list.length ? el('div', { class: 'row end' }, send) : ''),
       wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah di develop, belum live' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
     sync();

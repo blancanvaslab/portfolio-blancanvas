@@ -71,7 +71,8 @@ Setelah itu setup tertutup. Login berikutnya: username `alfianrhmnsyah`, passwor
 - **Save Draft** hanya menyimpan di dashboard. **Preview** memakai halaman situs yang asli. Situs berubah hanya setelah **Publish**.
 - Urutan awal galeri dibaca dari angka di nama file: `FEED 01`, `IGS 02`, carousel `FEED 03 - 1`. Setelah itu bisa diurutkan manual.
 - Gambar di atas 4 MB (batas Vercel) disimpan ulang otomatis di browser sebagai WebP kualitas tinggi (di Safari: JPG), dengan ukuran piksel yang sama. Hanya kalau tetap tidak muat, ukuran pikselnya ikut dikecilkan. Animasi (GIF) di atas 4 MB tidak bisa. Rasio asli selalu dipertahankan.
-- Teks proyek berlaku untuk semua gambar, kecuali gambar yang diberi teks khusus. Bagian kosong tidak tampil.
+- Teks umum berlaku untuk semua gambar, kecuali gambar yang diberi teks khusus. Bagian kosong tidak tampil. **+ Indonesia** di kanan judul bagian teks membuka kolom terjemahan. Industry dipilih dari daftar atau ditulis lewat Other, selalu huruf kapital.
+- **Hapus** selalu bertanya dulu. Draft yang belum pernah terbit langsung hilang permanen. Proyek yang sudah terbit ditandai "Akan dihapus" dan baru hilang setelah dipublish; sebelum itu ada **Batal hapus**. File gambarnya tetap ada di repo karena bagian lain situs bisa memakainya.
 - **Archive** proyek yang sudah terbit berlaku setelah dipublish. **Restore** mengembalikannya dengan data dan gambar yang sama.
 - Beranda butuh minimal satu proyek Feed di "A Few Feed Faves" (paling banyak empat), satu Instastory, dan satu Web di Web Chapters. Publish ditolak kalau aturan ini dilanggar.
 

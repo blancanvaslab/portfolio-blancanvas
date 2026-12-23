@@ -20,7 +20,7 @@ const REQUIRED = () => (process.env.ADMIN_REQUIRED_CHECKS || 'checks,Vercel').sp
 const TRAILER = 'Blancanvas-Publish';
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const stop = (reason, message, more = {}) => { throw Object.assign(new Error(message), { stop: { reason, message, ...more } }); };
-const VERB = { new: 'Tambah', save: 'Perbarui', archive: 'Arsipkan', restore: 'Pulihkan' };
+const VERB = { new: 'Tambah', save: 'Perbarui', archive: 'Arsipkan', restore: 'Pulihkan', delete: 'Hapus' };
 
 export const status = () => store.load('job');
 
@@ -39,7 +39,7 @@ export async function start(ids, { release = false } = {}) {
     if (!d || d.shelved) fail('Ada proyek pilihan yang tidak punya perubahan. Muat ulang daftar.', 409);
     const before = drafts.current(now.work, id);
     if (d.base !== fingerprint(before)) fail(`"${d.entry.title}" sudah berubah di develop sejak draft ini dibuat. Buka proyeknya untuk memilih versi yang dipakai.`, 409);
-    checkEntry(d.entry);
+    if (d.action !== 'delete') checkEntry(d.entry);
     lists = applyChange(lists, d);
     return { id, title: d.entry.title, category: d.entry.category, action: before ? d.action : 'new', entry: d.entry, uploads: d.uploads, base: d.base, rev: d.rev };
   });
@@ -214,15 +214,17 @@ async function conflict() {
 
 /* the commit is on develop: its drafts are done. A draft that was edited after Publish was pressed stays, on top of what is now on develop. */
 async function settle(job) {
+  const uploads = job.items.map((i) => i.uploads);
   await store.update('drafts', (all) => {
     if (!all) return undefined;
     for (const item of job.items) {
       const d = all[item.id];
-      if (d && d.rev === item.rev) delete all[item.id]; else if (d) d.base = fingerprint(item.entry);
+      if (d && item.action === 'delete') { uploads.push(d.uploads, d.was?.uploads); delete all[item.id]; }   // nothing is left to edit
+      else if (d && d.rev === item.rev) delete all[item.id]; else if (d) d.base = fingerprint(item.entry);
     }
     return all;
   });
-  for (const item of job.items) await drafts.dropUnused(item.uploads);
+  for (const u of uploads) await drafts.dropUnused(u);
 }
 
 /* ---------- what the dashboard calls ---------- */

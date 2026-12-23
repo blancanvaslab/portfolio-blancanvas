@@ -104,9 +104,10 @@ export function picturesOf(entry) {
   return [...new Set([...entry.posts, entry.cover].filter(Boolean).map((n) => entry.folder + n))];
 }
 
-/* Puts one change into the lists and returns new lists. `action`: save (new or edited), archive or restore. */
+/* Puts one change into the lists and returns new lists. `action`: save (new or edited), archive, restore or delete. */
 export function applyChange({ projects, archived }, { action, entry }) {
   const without = (all) => all.filter((p) => p.id !== entry.id);
+  if (action === 'delete') return { projects: without(projects), archived: without(archived) };
   if (action === 'archive') return { projects: without(projects), archived: [...without(archived), entry] };
   const at = projects.findIndex((p) => p.id === entry.id);
   const next = projects.slice();
