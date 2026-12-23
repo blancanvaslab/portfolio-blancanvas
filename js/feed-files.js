@@ -26,7 +26,24 @@
       return { name: f.name, post: Number.isFinite(f.post) ? f.post : null, slide, slides, label, index: i };
     });
   }
-  const api = { order };
+  /* The labels of a gallery whose order is already decided (js/projects-data.js, `posts`): neighbours with the same number are one carousel or sequence. The
+     number in the file name is shown while the gallery still runs in number order; after a manual reorder the posts are numbered by their place. */
+  function arrange(names, words = {}) {
+    const noun = words.post || 'Post', part = words.slide || 'slide', pad = (n) => String(n).padStart(2, '0');
+    const groups = [];
+    names.map(read).forEach((f) => {
+      const last = groups[groups.length - 1];
+      if (last && Number.isFinite(f.post) && last[0].post === f.post) last.push(f); else groups.push([f]);
+    });
+    const inOrder = groups.every((g, i) => !i || g[0].post > groups[i - 1][0].post || g[0].post === Infinity);
+    let index = 0;
+    return groups.flatMap((g, k) => g.map((f, n) => {
+      const post = !inOrder ? pad(k + 1) : Number.isFinite(f.post) ? pad(f.post) : null;
+      const label = post ? (g.length > 1 ? `${noun} ${post} · ${part} ${n + 1} of ${g.length}` : `${noun} ${post}`) : f.base;
+      return { name: f.name, slide: n + 1, slides: g.length, label, index: index++ };
+    }));
+  }
+  const api = { order, arrange };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.BlanFeedFiles = api;
 })();

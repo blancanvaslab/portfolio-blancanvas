@@ -1,0 +1,1004 @@
+/* THE PROJECTS OF THE PORTFOLIO: the one list every page reads (js/content.js builds the pages from it).
+   Written by the dashboard (admin.blancanvas.id). It is strict JSON between the = and the last ;, so it can also be edited by hand;
+   node build.mjs checks it. Field guide: admin/README.md. */
+window.BLAN_PORTFOLIO = {
+  "version": 1,
+  "projects": [
+    {
+      "id": "feed-fresli-juice",
+      "category": "feed",
+      "slug": "fresli-juice",
+      "title": "Fresli Juice",
+      "sector": "FOOD AND BEVERAGE",
+      "showcase": true,
+      "folder": "assets/projects/fresli-juice/",
+      "cover": "FEED 01 - Connected With People.jpg",
+      "spark": "Placeholder: write the brief or goal of this project here.",
+      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "",
+      "posts": [
+        "FEED 01 - Connected With People.jpg",
+        "FEED 02 - Perfect Fruit Pair.jpg",
+        "FEED 03 - Your Strawberry Personality.jpg",
+        "FEED 04 - Meet The Fruit Pineapple.jpg",
+        "FEED 05 - One Fresh Pause.jpg",
+        "FEED 06 - Everyone Wants Paradise.jpg",
+        "FEED 07 - Summer Duo.jpg",
+        "FEED 08 - Mini Fresh Reset.jpg",
+        "FEED 09 - Find Your Code.jpg",
+        "FEED 10 - PROMO GRABFOOD.jpg",
+        "FEED 11 - PROMO GO FOOD.jpg",
+        "FEED 12 - PROMO SHOPEE FOOD.jpg"
+      ],
+      "details": {
+        "FEED 01 - Connected With People.jpg": {
+          "headline": "Connected With People",
+          "spark": "I wanted Fresli to feel like more than a refreshing drink. Something that brings people together and makes everyday moments a little more enjoyable.",
+          "mess": "The challenge was balancing genuine human interaction with product visibility, keeping the moment spontaneous without letting the headline or surrounding details steal attention.",
+          "magic": "I centered the composition around a shared toast, using bold typography, warm red tones, and vibrant juice colors to capture the energy of togetherness."
+        },
+        "FEED 02 - Perfect Fruit Pair.jpg": {
+          "headline": "Perfect Fruit Pair",
+          "spark": "I wanted to celebrate the combination of strawberry and apple, making their freshness and complementary flavors feel irresistible through a playful, product-focused visual.",
+          "mess": "Working with predominantly red elements, the challenge was creating enough contrast and depth to keep the product distinct without making the composition feel repetitive.",
+          "magic": "I used a bold central composition, natural fruit textures, and motion-blurred elements to create depth, while cream-colored typography kept the message clear and visually balanced."
+        },
+        "FEED 03 - Your Strawberry Personality.jpg": {
+          "headline": "Your Strawberry Personality",
+          "spark": "I wanted to turn four strawberry blends into a playful personality test, letting people discover which flavor matches their mood.",
+          "mess": "The challenge was giving each flavor its own personality while keeping all four products equally prominent within a cohesive layout.",
+          "magic": "I paired expressive emojis with a mood slider graphic and an evenly spaced product lineup, making flavor discovery feel playful and personal."
+        },
+        "FEED 04 - Meet The Fruit Pineapple.jpg": {
+          "headline": "Meet the Fruit: Pineapple",
+          "spark": "I wanted to shift the spotlight from the drink to its ingredients, making fruit education as appealing as the product itself.",
+          "mess": "The challenge was presenting nutritional information without making the design feel too clinical, crowded, or disconnected from Fresli’s playful identity.",
+          "magic": "I made the pineapple the hero, using tropical colors, balanced text placement, and bold typography to keep the information approachable."
+        },
+        "FEED 05 - One Fresh Pause.jpg": {
+          "headline": "One Fresh Pause",
+          "spark": "I wanted to position Fresli as a little escape from busy routines, celebrating simple moments of refreshment during the workday.",
+          "mess": "The challenge was making an ordinary office scene feel refreshing while keeping the product naturally integrated rather than deliberately advertised.",
+          "magic": "I combined candid lifestyle imagery, warm yellow tones, and bold typography to turn an everyday office moment into a relatable brand story."
+        },
+        "FEED 06 - Everyone Wants Paradise.jpg": {
+          "headline": "Everyone Wants Paradise",
+          "spark": "I wanted to capture the playful feeling of discovering a drink so good that everyone around you wants a sip.",
+          "mess": "The challenge was expressing desire and excitement without human photography or letting decorative elements overpower the product.",
+          "magic": "I surrounded the product with illustrated reaching hands, naturally guiding attention toward the drink while adding humor and movement to the composition."
+        },
+        "FEED 07 - Summer Duo.jpg": {
+          "headline": "Summer Duo",
+          "spark": "I wanted to capture the tropical character of mango and soursop, bringing their contrasting flavors together in one refreshing visual.",
+          "mess": "The challenge was creating a distinct visual identity for this flavor combination while maintaining consistency with the existing Mix Duo campaign.",
+          "magic": "I contrasted golden mango tones against a lush green background, using layered fruit imagery to create depth and tropical energy."
+        },
+        "FEED 08 - Mini Fresh Reset.jpg": {
+          "headline": "Mini Fresh Reset",
+          "spark": "I wanted to create something beyond product promotion, encouraging people to embrace small, refreshing breaks through simple everyday habits.",
+          "mess": "The challenge was balancing practical lifestyle tips with product promotion without making the design feel crowded or overly promotional.",
+          "magic": "I arranged bite-sized tips around the central product, using clear typography and tropical colors to make the information easy to digest."
+        },
+        "FEED 09 - Find Your Code.jpg": {
+          "headline": "Find Your Code",
+          "spark": "I wanted to turn product exposure into a playful challenge, giving people a reason to stop scrolling and participate.",
+          "mess": "The challenge was making the puzzle instantly understandable without sacrificing product recognition or Fresli’s playful visual identity.",
+          "magic": "I replaced numbers with product visuals, using consistent spacing, bold mathematical symbols, and contrasting colors to create an approachable visual puzzle."
+        },
+        "FEED 10 - PROMO GRABFOOD.jpg": {
+          "headline": "Fresh Deals",
+          "spark": "I wanted to make the GrabFood offer feel as tempting as the drinks themselves, combining product appeal with a clear promotional message.",
+          "mess": "The challenge was highlighting the savings without overshadowing the products or making the design feel like a generic discount advertisement.",
+          "magic": "I combined oversized promotional typography, layered product visuals, and vibrant red tones to create urgency while preserving Fresli’s playful character."
+        },
+        "FEED 11 - PROMO GO FOOD.jpg": {
+          "headline": "Save on Your Sip",
+          "spark": "I wanted to make the GoFood promotion feel inviting by connecting an attractive discount with the simple joy of sharing a drink.",
+          "mess": "The challenge was balancing a prominent discount message with authentic human interaction, without losing the product as the main attraction.",
+          "magic": "I used a close-up product handover, dimensional discount typography, and a warm red gradient to blend lifestyle storytelling with promotional impact."
+        },
+        "FEED 12 - PROMO SHOPEE FOOD.jpg": {
+          "headline": "More Sip, Less Spend",
+          "spark": "I wanted to make the ShopeeFood offer feel straightforward and irresistible, highlighting the excitement of enjoying more while spending less.",
+          "mess": "The challenge was giving the discount strong visibility while maintaining balance between the oversized product, promotional copy, and surrounding fruit elements.",
+          "magic": "I used an asymmetrical layout, dimensional discount numbers, and dynamic fruit accents to create a bold promotion with a fresh personality."
+        }
+      },
+      "tr": {
+        "Connected With People": "Terhubung dengan Sesama",
+        "I wanted Fresli to feel like more than a refreshing drink. Something that brings people together and makes everyday moments a little more enjoyable.": "Aku ingin Fresli terasa lebih dari sekadar minuman yang menyegarkan. Sesuatu yang mempertemukan orang dan membuat momen sehari-hari sedikit lebih menyenangkan.",
+        "The challenge was balancing genuine human interaction with product visibility, keeping the moment spontaneous without letting the headline or surrounding details steal attention.": "Tantangannya adalah menyeimbangkan interaksi manusia yang tulus dengan visibilitas produk, menjaga momen tetap spontan tanpa membiarkan headline atau detail di sekitarnya mencuri perhatian.",
+        "I centered the composition around a shared toast, using bold typography, warm red tones, and vibrant juice colors to capture the energy of togetherness.": "Aku memusatkan komposisi pada sulang bersama, memakai tipografi tebal, nuansa merah hangat, dan warna jus yang cerah untuk menangkap energi kebersamaan.",
+        "Perfect Fruit Pair": "Pasangan Buah yang Sempurna",
+        "I wanted to celebrate the combination of strawberry and apple, making their freshness and complementary flavors feel irresistible through a playful, product-focused visual.": "Aku ingin merayakan perpaduan stroberi dan apel, membuat kesegaran dan rasa yang saling melengkapi terasa menggoda lewat visual yang playful dan berfokus pada produk.",
+        "Working with predominantly red elements, the challenge was creating enough contrast and depth to keep the product distinct without making the composition feel repetitive.": "Dengan elemen yang didominasi warna merah, tantangannya adalah menciptakan kontras dan kedalaman yang cukup agar produk tetap menonjol tanpa membuat komposisi terasa monoton.",
+        "I used a bold central composition, natural fruit textures, and motion-blurred elements to create depth, while cream-colored typography kept the message clear and visually balanced.": "Aku memakai komposisi tengah yang tegas, tekstur buah yang natural, dan elemen blur gerak untuk menciptakan kedalaman, sementara tipografi berwarna krem menjaga pesan tetap jelas dan seimbang secara visual.",
+        "Your Strawberry Personality": "Kepribadian Stroberimu",
+        "I wanted to turn four strawberry blends into a playful personality test, letting people discover which flavor matches their mood.": "Aku ingin mengubah empat racikan stroberi menjadi tes kepribadian yang seru, supaya orang bisa menemukan rasa yang cocok dengan suasana hatinya.",
+        "The challenge was giving each flavor its own personality while keeping all four products equally prominent within a cohesive layout.": "Tantangannya adalah memberi setiap rasa kepribadiannya sendiri sambil menjaga keempat produk tetap sama menonjol dalam satu layout yang kohesif.",
+        "I paired expressive emojis with a mood slider graphic and an evenly spaced product lineup, making flavor discovery feel playful and personal.": "Aku memadukan emoji ekspresif dengan grafik slider suasana hati dan deretan produk dengan jarak yang rata, sehingga menemukan rasa terasa seru dan personal.",
+        "Meet the Fruit: Pineapple": "Kenalan dengan Buahnya: Nanas",
+        "I wanted to shift the spotlight from the drink to its ingredients, making fruit education as appealing as the product itself.": "Aku ingin menggeser sorotan dari minuman ke bahan-bahannya, membuat edukasi buah semenarik produknya sendiri.",
+        "The challenge was presenting nutritional information without making the design feel too clinical, crowded, or disconnected from Fresli’s playful identity.": "Tantangannya adalah menyajikan informasi gizi tanpa membuat desain terasa terlalu klinis, padat, atau jauh dari identitas Fresli yang playful.",
+        "I made the pineapple the hero, using tropical colors, balanced text placement, and bold typography to keep the information approachable.": "Aku menjadikan nanas sebagai pahlawan visual, dengan warna tropis, penempatan teks yang seimbang, dan tipografi tebal agar informasinya terasa mudah didekati.",
+        "One Fresh Pause": "Satu Jeda Segar",
+        "I wanted to position Fresli as a little escape from busy routines, celebrating simple moments of refreshment during the workday.": "Aku ingin memposisikan Fresli sebagai pelarian kecil dari rutinitas yang sibuk, merayakan momen sederhana yang menyegarkan di tengah jam kerja.",
+        "The challenge was making an ordinary office scene feel refreshing while keeping the product naturally integrated rather than deliberately advertised.": "Tantangannya adalah membuat suasana kantor yang biasa terasa menyegarkan sambil menjaga produk menyatu secara alami, bukan sengaja diiklankan.",
+        "I combined candid lifestyle imagery, warm yellow tones, and bold typography to turn an everyday office moment into a relatable brand story.": "Aku memadukan citra gaya hidup yang candid, nuansa kuning hangat, dan tipografi tebal untuk mengubah momen kantor sehari-hari menjadi cerita merek yang relatable.",
+        "Everyone Wants Paradise": "Semua Orang Mau Surga",
+        "I wanted to capture the playful feeling of discovering a drink so good that everyone around you wants a sip.": "Aku ingin menangkap rasa seru saat menemukan minuman yang begitu enak sampai semua orang di sekitarmu ingin mencicipinya.",
+        "The challenge was expressing desire and excitement without human photography or letting decorative elements overpower the product.": "Tantangannya adalah mengekspresikan keinginan dan antusiasme tanpa foto manusia dan tanpa membiarkan elemen dekoratif mengalahkan produk.",
+        "I surrounded the product with illustrated reaching hands, naturally guiding attention toward the drink while adding humor and movement to the composition.": "Aku mengelilingi produk dengan ilustrasi tangan-tangan yang menggapai, yang secara alami mengarahkan perhatian ke minuman sambil menambah humor dan gerak pada komposisi.",
+        "Summer Duo": "Duo Musim Panas",
+        "I wanted to capture the tropical character of mango and soursop, bringing their contrasting flavors together in one refreshing visual.": "Aku ingin menangkap karakter tropis mangga dan sirsak, menyatukan rasa mereka yang kontras dalam satu visual yang menyegarkan.",
+        "The challenge was creating a distinct visual identity for this flavor combination while maintaining consistency with the existing Mix Duo campaign.": "Tantangannya adalah menciptakan identitas visual yang berbeda untuk kombinasi rasa ini sambil menjaga konsistensi dengan kampanye Mix Duo yang sudah ada.",
+        "I contrasted golden mango tones against a lush green background, using layered fruit imagery to create depth and tropical energy.": "Aku mengontraskan nuansa mangga keemasan dengan latar hijau yang rimbun, memakai citra buah berlapis untuk menciptakan kedalaman dan energi tropis.",
+        "Mini Fresh Reset": "Mini Reset Segar",
+        "I wanted to create something beyond product promotion, encouraging people to embrace small, refreshing breaks through simple everyday habits.": "Aku ingin membuat sesuatu yang lebih dari sekadar promosi produk, mengajak orang menikmati jeda kecil yang menyegarkan lewat kebiasaan sehari-hari yang sederhana.",
+        "The challenge was balancing practical lifestyle tips with product promotion without making the design feel crowded or overly promotional.": "Tantangannya adalah menyeimbangkan tips gaya hidup yang praktis dengan promosi produk tanpa membuat desain terasa penuh sesak atau terlalu promosi.",
+        "I arranged bite-sized tips around the central product, using clear typography and tropical colors to make the information easy to digest.": "Aku menata tips ringkas di sekeliling produk utama, memakai tipografi yang jelas dan warna tropis agar informasinya mudah dicerna.",
+        "Find Your Code": "Temukan Kodenya",
+        "I wanted to turn product exposure into a playful challenge, giving people a reason to stop scrolling and participate.": "Aku ingin mengubah paparan produk menjadi tantangan yang seru, memberi orang alasan untuk berhenti scroll dan ikut berpartisipasi.",
+        "The challenge was making the puzzle instantly understandable without sacrificing product recognition or Fresli’s playful visual identity.": "Tantangannya adalah membuat teka-teki ini langsung dimengerti tanpa mengorbankan pengenalan produk atau identitas visual Fresli yang playful.",
+        "I replaced numbers with product visuals, using consistent spacing, bold mathematical symbols, and contrasting colors to create an approachable visual puzzle.": "Aku mengganti angka dengan visual produk, memakai jarak yang konsisten, simbol matematika yang tebal, dan warna kontras untuk menciptakan teka-teki visual yang mudah didekati.",
+        "Fresh Deals": "Promo Segar",
+        "I wanted to make the GrabFood offer feel as tempting as the drinks themselves, combining product appeal with a clear promotional message.": "Aku ingin membuat penawaran GrabFood terasa semenggoda minumannya sendiri, memadukan daya tarik produk dengan pesan promosi yang jelas.",
+        "The challenge was highlighting the savings without overshadowing the products or making the design feel like a generic discount advertisement.": "Tantangannya adalah menonjolkan penghematan tanpa menutupi produk atau membuat desain terasa seperti iklan diskon yang generik.",
+        "I combined oversized promotional typography, layered product visuals, and vibrant red tones to create urgency while preserving Fresli’s playful character.": "Aku memadukan tipografi promosi berukuran besar, visual produk berlapis, dan nuansa merah yang cerah untuk menciptakan rasa mendesak sambil menjaga karakter Fresli yang playful.",
+        "Save on Your Sip": "Hemat di Setiap Tegukan",
+        "I wanted to make the GoFood promotion feel inviting by connecting an attractive discount with the simple joy of sharing a drink.": "Aku ingin membuat promo GoFood terasa mengundang dengan menghubungkan diskon yang menarik dengan serunya berbagi minuman.",
+        "The challenge was balancing a prominent discount message with authentic human interaction, without losing the product as the main attraction.": "Tantangannya adalah menyeimbangkan pesan diskon yang menonjol dengan interaksi manusia yang autentik, tanpa kehilangan produk sebagai daya tarik utama.",
+        "I used a close-up product handover, dimensional discount typography, and a warm red gradient to blend lifestyle storytelling with promotional impact.": "Aku memakai momen serah-terima produk dalam close-up, tipografi diskon yang berdimensi, dan gradasi merah hangat untuk memadukan cerita gaya hidup dengan dampak promosi.",
+        "More Sip, Less Spend": "Lebih Banyak Seruput, Lebih Sedikit Biaya",
+        "I wanted to make the ShopeeFood offer feel straightforward and irresistible, highlighting the excitement of enjoying more while spending less.": "Aku ingin membuat penawaran ShopeeFood terasa lugas dan sulit ditolak, menonjolkan serunya menikmati lebih banyak sambil mengeluarkan lebih sedikit.",
+        "The challenge was giving the discount strong visibility while maintaining balance between the oversized product, promotional copy, and surrounding fruit elements.": "Tantangannya adalah memberi diskon visibilitas yang kuat sambil menjaga keseimbangan antara produk yang besar, teks promosi, dan elemen buah di sekelilingnya.",
+        "I used an asymmetrical layout, dimensional discount numbers, and dynamic fruit accents to create a bold promotion with a fresh personality.": "Aku memakai layout asimetris, angka diskon yang berdimensi, dan aksen buah yang dinamis untuk menciptakan promo yang tegas dengan kepribadian yang segar."
+      }
+    },
+    {
+      "id": "feed-pt-indra-mulya",
+      "category": "feed",
+      "slug": "pt-indra-mulya",
+      "title": "PT Indra Mulya",
+      "sector": "Automotive & Rubber",
+      "showcase": true,
+      "folder": "assets/projects/pt-indra-mulya/",
+      "cover": "FEED 01.webp",
+      "spark": "Placeholder: write the brief or goal of this project here.",
+      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "",
+      "posts": [
+        "FEED 01.webp",
+        "FEED 02.webp",
+        "FEED 03.webp",
+        "FEED 04.webp",
+        "FEED 05.webp",
+        "FEED 06.webp",
+        "FEED 07.webp",
+        "FEED 08.webp",
+        "FEED 09.webp"
+      ],
+      "details": {
+        "FEED 01.webp": {
+          "headline": "Built for Heavy Loads",
+          "spark": "I wanted to communicate the importance of choosing the right retreading materials by connecting the product with real heavy-duty transportation needs.",
+          "mess": "The challenge was making a technical industrial message visually engaging while maintaining a professional, credible, and straightforward appearance.",
+          "magic": "I combined heavy-duty truck imagery, foreground tire visuals, contrasting brand colors, and a structured layout to communicate strength and industrial relevance."
+        },
+        "FEED 02.webp": {
+          "headline": "Engineered for Extreme Terrain",
+          "spark": "I wanted to highlight the importance of material specifications by connecting tire products with the demanding conditions of mining operations.",
+          "mess": "The challenge was communicating industrial toughness while keeping the technical message clear and avoiding an overly complex composition.",
+          "magic": "I emphasized tire tread details against a split-color mining backdrop, creating depth and reinforcing the industrial context."
+        },
+        "FEED 03.webp": {
+          "headline": "Strength in Every Layer",
+          "spark": "I wanted to spotlight retreading rubber itself, presenting the material as a practical solution for demanding industrial operations.",
+          "mess": "The challenge was making a visually simple industrial material compelling without relying on excessive graphics or supporting imagery.",
+          "magic": "I highlighted the rubber’s natural texture and layered form through a centered composition, bold color contrast, and minimal typography."
+        },
+        "FEED 04.webp": {
+          "headline": "The Cost of Wear",
+          "spark": "I wanted to connect premature tire wear with rising operational costs, highlighting a familiar problem faced by industrial fleet owners.",
+          "mess": "The challenge was communicating the consequences of tire degradation without relying on lengthy technical explanations or overwhelming visual details.",
+          "magic": "I placed fresh and worn tire treads side by side, using clear labels to make the difference immediately visible."
+        },
+        "FEED 05.webp": {
+          "headline": "Quality Makes the Difference",
+          "spark": "I wanted to encourage buyers to look beyond price and consider material quality when choosing retreading rubber.",
+          "mess": "The challenge was presenting a product comparison clearly without making the design feel aggressive or overly sales-driven.",
+          "magic": "I used side-by-side tread imagery, distinct product labels, and a contrasting lime frame to emphasize visible differences in construction."
+        },
+        "FEED 06.webp": {
+          "headline": "Different Fleets, Different Needs",
+          "spark": "I wanted to show that different industrial fleets require different material solutions, depending on their specific operational demands.",
+          "mess": "The challenge was simplifying different industrial applications into one unified visual without overwhelming the audience with technical specifications.",
+          "magic": "I layered two distinct industrial vehicles against a technical grid, using clear visual hierarchy to communicate operational diversity."
+        },
+        "FEED 07.webp": {
+          "headline": "Behind Every Heavy-Duty Mile",
+          "spark": "I wanted to introduce the material behind industrial tire retreading through a more authentic, photography-driven approach.",
+          "mess": "The challenge was preserving the raw industrial atmosphere while maintaining readable typography and consistent brand identity.",
+          "magic": "I used close-up product photography, selective focus, and a subtle teal gradient to create an authentic industrial impression."
+        },
+        "FEED 08.webp": {
+          "headline": "Rolling into Prosperity",
+          "spark": "I wanted to celebrate Chinese New Year through a festive visual that connects Indra Mulya with prosperity and new beginnings.",
+          "mess": "The challenge was integrating industrial tire products into traditional festive aesthetics without weakening the cultural significance of the celebration.",
+          "magic": "I combined red and gold tones, traditional ornaments, and a layered tire arrangement to balance cultural warmth with industrial identity."
+        },
+        "FEED 09.webp": {
+          "headline": "Quality from the Start",
+          "spark": "I wanted to highlight the human attention behind product quality, shifting the focus from finished materials to the inspection process.",
+          "mess": "The challenge was communicating quality control visually without relying on technical diagrams, excessive explanations, or generic industrial imagery.",
+          "magic": "I emphasized hands-on product handling, tight framing, and contrasting typography to create a more personal, credible visual narrative."
+        }
+      },
+      "tr": {
+        "Built for Heavy Loads": "Dibuat untuk Beban Berat",
+        "I wanted to communicate the importance of choosing the right retreading materials by connecting the product with real heavy-duty transportation needs.": "Aku ingin mengomunikasikan pentingnya memilih bahan vulkanisir yang tepat dengan menghubungkan produk dengan kebutuhan transportasi tugas berat yang nyata.",
+        "The challenge was making a technical industrial message visually engaging while maintaining a professional, credible, and straightforward appearance.": "Tantangannya adalah membuat pesan industri yang teknis tetap menarik secara visual sambil menjaga tampilan yang profesional, kredibel, dan lugas.",
+        "I combined heavy-duty truck imagery, foreground tire visuals, contrasting brand colors, and a structured layout to communicate strength and industrial relevance.": "Aku memadukan citra truk tugas berat, visual ban di latar depan, warna merek yang kontras, dan layout yang terstruktur untuk mengomunikasikan kekuatan dan relevansi industri.",
+        "Engineered for Extreme Terrain": "Dirancang untuk Medan Ekstrem",
+        "I wanted to highlight the importance of material specifications by connecting tire products with the demanding conditions of mining operations.": "Aku ingin menonjolkan pentingnya spesifikasi material dengan menghubungkan produk ban dengan kondisi berat operasi pertambangan.",
+        "The challenge was communicating industrial toughness while keeping the technical message clear and avoiding an overly complex composition.": "Tantangannya adalah mengomunikasikan ketangguhan industri sambil menjaga pesan teknis tetap jelas dan menghindari komposisi yang terlalu rumit.",
+        "I emphasized tire tread details against a split-color mining backdrop, creating depth and reinforcing the industrial context.": "Aku menonjolkan detail tapak ban di atas latar tambang dua warna, menciptakan kedalaman dan memperkuat konteks industrinya.",
+        "Strength in Every Layer": "Kekuatan di Setiap Lapisan",
+        "I wanted to spotlight retreading rubber itself, presenting the material as a practical solution for demanding industrial operations.": "Aku ingin menyorot karet vulkanisir itu sendiri, menyajikan material tersebut sebagai solusi praktis untuk operasi industri yang berat.",
+        "The challenge was making a visually simple industrial material compelling without relying on excessive graphics or supporting imagery.": "Tantangannya adalah membuat material industri yang secara visual sederhana tetap memikat tanpa mengandalkan grafis berlebihan atau citra pendukung.",
+        "I highlighted the rubber’s natural texture and layered form through a centered composition, bold color contrast, and minimal typography.": "Aku menonjolkan tekstur alami karet dan bentuk berlapisnya lewat komposisi yang terpusat, kontras warna yang tegas, dan tipografi yang minimal.",
+        "The Cost of Wear": "Harga Sebuah Keausan",
+        "I wanted to connect premature tire wear with rising operational costs, highlighting a familiar problem faced by industrial fleet owners.": "Aku ingin menghubungkan keausan ban yang terlalu dini dengan biaya operasional yang meningkat, menyorot masalah yang akrab bagi para pemilik armada industri.",
+        "The challenge was communicating the consequences of tire degradation without relying on lengthy technical explanations or overwhelming visual details.": "Tantangannya adalah mengomunikasikan akibat dari kerusakan ban tanpa mengandalkan penjelasan teknis yang panjang atau detail visual yang membanjiri.",
+        "I placed fresh and worn tire treads side by side, using clear labels to make the difference immediately visible.": "Aku menempatkan tapak ban yang baru dan yang aus berdampingan, memakai label yang jelas agar perbedaannya langsung terlihat.",
+        "Quality Makes the Difference": "Kualitas Membuat Perbedaan",
+        "I wanted to encourage buyers to look beyond price and consider material quality when choosing retreading rubber.": "Aku ingin mendorong pembeli melihat lebih dari sekadar harga dan mempertimbangkan kualitas material saat memilih karet vulkanisir.",
+        "The challenge was presenting a product comparison clearly without making the design feel aggressive or overly sales-driven.": "Tantangannya adalah menyajikan perbandingan produk dengan jelas tanpa membuat desain terasa agresif atau terlalu berorientasi jualan.",
+        "I used side-by-side tread imagery, distinct product labels, and a contrasting lime frame to emphasize visible differences in construction.": "Aku memakai citra tapak yang berdampingan, label produk yang jelas, dan bingkai hijau limau yang kontras untuk menegaskan perbedaan konstruksi yang terlihat.",
+        "Different Fleets, Different Needs": "Armada Berbeda, Kebutuhan Berbeda",
+        "I wanted to show that different industrial fleets require different material solutions, depending on their specific operational demands.": "Aku ingin menunjukkan bahwa armada industri yang berbeda membutuhkan solusi material yang berbeda, tergantung tuntutan operasionalnya masing-masing.",
+        "The challenge was simplifying different industrial applications into one unified visual without overwhelming the audience with technical specifications.": "Tantangannya adalah menyederhanakan berbagai aplikasi industri menjadi satu visual yang menyatu tanpa membanjiri audiens dengan spesifikasi teknis.",
+        "I layered two distinct industrial vehicles against a technical grid, using clear visual hierarchy to communicate operational diversity.": "Aku melapiskan dua kendaraan industri yang berbeda di atas grid teknis, memakai hierarki visual yang jelas untuk mengomunikasikan keragaman operasional.",
+        "Behind Every Heavy-Duty Mile": "Di Balik Setiap Kilometer Tugas Berat",
+        "I wanted to introduce the material behind industrial tire retreading through a more authentic, photography-driven approach.": "Aku ingin memperkenalkan material di balik vulkanisir ban industri lewat pendekatan yang lebih autentik dan berbasis fotografi.",
+        "The challenge was preserving the raw industrial atmosphere while maintaining readable typography and consistent brand identity.": "Tantangannya adalah menjaga suasana industri yang mentah sambil mempertahankan tipografi yang mudah dibaca dan identitas merek yang konsisten.",
+        "I used close-up product photography, selective focus, and a subtle teal gradient to create an authentic industrial impression.": "Aku memakai fotografi produk close-up, fokus selektif, dan gradasi teal yang halus untuk menciptakan kesan industri yang autentik.",
+        "Rolling into Prosperity": "Menggelinding Menuju Kemakmuran",
+        "I wanted to celebrate Chinese New Year through a festive visual that connects Indra Mulya with prosperity and new beginnings.": "Aku ingin merayakan Tahun Baru Imlek lewat visual perayaan yang menghubungkan Indra Mulya dengan kemakmuran dan awal yang baru.",
+        "The challenge was integrating industrial tire products into traditional festive aesthetics without weakening the cultural significance of the celebration.": "Tantangannya adalah memadukan produk ban industri ke dalam estetika perayaan tradisional tanpa melemahkan makna budaya dari perayaan itu.",
+        "I combined red and gold tones, traditional ornaments, and a layered tire arrangement to balance cultural warmth with industrial identity.": "Aku memadukan nuansa merah dan emas, ornamen tradisional, dan susunan ban berlapis untuk menyeimbangkan kehangatan budaya dengan identitas industri.",
+        "Quality from the Start": "Kualitas Sejak Awal",
+        "I wanted to highlight the human attention behind product quality, shifting the focus from finished materials to the inspection process.": "Aku ingin menyorot perhatian manusia di balik kualitas produk, menggeser fokus dari material jadi ke proses pemeriksaannya.",
+        "The challenge was communicating quality control visually without relying on technical diagrams, excessive explanations, or generic industrial imagery.": "Tantangannya adalah mengomunikasikan pengendalian kualitas secara visual tanpa mengandalkan diagram teknis, penjelasan berlebihan, atau citra industri yang generik.",
+        "I emphasized hands-on product handling, tight framing, and contrasting typography to create a more personal, credible visual narrative.": "Aku menekankan penanganan produk langsung dengan tangan, framing yang rapat, dan tipografi yang kontras untuk menciptakan narasi visual yang lebih personal dan kredibel."
+      }
+    },
+    {
+      "id": "feed-circle-phones",
+      "category": "feed",
+      "slug": "circle-phones",
+      "title": "Circle Phones",
+      "sector": "Re-commerce",
+      "showcase": true,
+      "folder": "assets/projects/circle-phones/",
+      "cover": "FEED 01.jpg",
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "",
+      "posts": [
+        "FEED 01.jpg",
+        "FEED 02.jpg",
+        "FEED 03.jpg",
+        "FEED 04.jpg",
+        "FEED 05.jpg",
+        "FEED 06.jpg"
+      ],
+      "details": {
+        "FEED 01.jpg": {
+          "headline": "From Phone to Cash",
+          "spark": "I wanted to introduce phone selling as a practical option through a familiar situation people can easily relate to.",
+          "mess": "The challenge was communicating the selling service through an engaging visual without making it feel like a conventional advertisement.",
+          "magic": "I combined notification-inspired graphics with a phone-to-cash exchange, using contrasting brand colors to deliver the message instantly."
+        },
+        "FEED 02.jpg": {
+          "headline": "October Appreciation",
+          "spark": "I wanted to celebrate customer support through a simple thank-you message, putting people at the center of the brand.",
+          "mess": "The challenge was making a customer portrait feel personal while maintaining consistency with Circlephones’ established visual identity.",
+          "magic": "I paired customer photography with layered typography, signature brand colors, and minimal framing to create a warm, personal appreciation post."
+        },
+        "FEED 03.jpg": {
+          "headline": "Time for an Upgrade",
+          "spark": "I wanted to present phone upgrades as an accessible option, encouraging customers to rediscover value in their existing devices.",
+          "mess": "The challenge was communicating the trade-in concept instantly while maintaining visual consistency with the previous phone-selling campaign.",
+          "magic": "I paired opposing phone gestures, cash imagery, and notification-inspired graphics to turn the trade-in process into simple visual storytelling."
+        },
+        "FEED 04.jpg": {
+          "headline": "When Choices Get Tough",
+          "spark": "I wanted to introduce phone selling through a relatable financial dilemma, making the campaign feel closer to everyday life.",
+          "mess": "The challenge was portraying financial anxiety without making the message feel intimidating or losing the brand’s approachable character.",
+          "magic": "I combined expressive portrait photography, notification graphics, and contrasting brand colors to communicate the dilemma through a relatable visual narrative."
+        },
+        "FEED 05.jpg": {
+          "headline": "The 10.10 Excitement",
+          "spark": "I wanted to capture the excitement surrounding the 10.10 promotion through a playful expression and conversational brand personality.",
+          "mess": "The challenge was balancing repetitive dimensional typography with an expressive portrait without making the promotional message difficult to read.",
+          "magic": "I layered metallic gold lettering around the subject, using expressive gestures and deep green tones to amplify the promotional excitement."
+        },
+        "FEED 06.jpg": {
+          "headline": "A Smarter Switch",
+          "spark": "I wanted to encourage customers to upgrade their phones by presenting trade-ins as a practical and approachable alternative.",
+          "mess": "The challenge was refreshing an existing campaign concept while maintaining its recognizable message and adapting to the green-gold palette.",
+          "magic": "I reworked the notification graphics and phone exchange composition with richer green tones, creating stronger consistency across the campaign."
+        }
+      },
+      "tr": {
+        "From Phone to Cash": "Dari HP Jadi Uang Tunai",
+        "I wanted to introduce phone selling as a practical option through a familiar situation people can easily relate to.": "Aku ingin memperkenalkan jual HP sebagai pilihan praktis lewat situasi akrab yang mudah dirasakan banyak orang.",
+        "The challenge was communicating the selling service through an engaging visual without making it feel like a conventional advertisement.": "Tantangannya adalah menyampaikan layanan jual HP lewat visual yang menarik tanpa membuatnya terasa seperti iklan biasa.",
+        "I combined notification-inspired graphics with a phone-to-cash exchange, using contrasting brand colors to deliver the message instantly.": "Aku memadukan grafis bergaya notifikasi dengan adegan tukar HP jadi uang tunai, memakai warna merek yang kontras agar pesannya langsung tersampaikan.",
+        "October Appreciation": "Apresiasi Oktober",
+        "I wanted to celebrate customer support through a simple thank-you message, putting people at the center of the brand.": "Aku ingin merayakan dukungan pelanggan lewat ucapan terima kasih yang sederhana, menempatkan orang di pusat merek.",
+        "The challenge was making a customer portrait feel personal while maintaining consistency with Circlephones’ established visual identity.": "Tantangannya adalah membuat potret pelanggan terasa personal sambil tetap konsisten dengan identitas visual Circlephones yang sudah ada.",
+        "I paired customer photography with layered typography, signature brand colors, and minimal framing to create a warm, personal appreciation post.": "Aku memadukan foto pelanggan dengan tipografi berlapis, warna khas merek, dan bingkai minimal untuk menciptakan post apresiasi yang hangat dan personal.",
+        "Time for an Upgrade": "Saatnya Ganti HP",
+        "I wanted to present phone upgrades as an accessible option, encouraging customers to rediscover value in their existing devices.": "Aku ingin menampilkan ganti HP sebagai pilihan yang terjangkau, mengajak pelanggan menemukan kembali nilai dari perangkat yang sudah mereka punya.",
+        "The challenge was communicating the trade-in concept instantly while maintaining visual consistency with the previous phone-selling campaign.": "Tantangannya adalah menyampaikan konsep tukar tambah secara langsung sambil menjaga konsistensi visual dengan kampanye jual HP sebelumnya.",
+        "I paired opposing phone gestures, cash imagery, and notification-inspired graphics to turn the trade-in process into simple visual storytelling.": "Aku memadukan gestur dua tangan memegang HP yang saling berhadapan, visual uang tunai, dan grafis bergaya notifikasi untuk mengubah proses tukar tambah menjadi cerita visual yang sederhana.",
+        "When Choices Get Tough": "Saat Pilihan Terasa Sulit",
+        "I wanted to introduce phone selling through a relatable financial dilemma, making the campaign feel closer to everyday life.": "Aku ingin memperkenalkan jual HP lewat dilema keuangan yang akrab, membuat kampanyenya terasa lebih dekat dengan kehidupan sehari-hari.",
+        "The challenge was portraying financial anxiety without making the message feel intimidating or losing the brand’s approachable character.": "Tantangannya adalah menggambarkan kecemasan soal keuangan tanpa membuat pesannya terasa menakutkan atau menghilangkan karakter merek yang ramah.",
+        "I combined expressive portrait photography, notification graphics, and contrasting brand colors to communicate the dilemma through a relatable visual narrative.": "Aku memadukan foto potret yang ekspresif, grafis notifikasi, dan warna merek yang kontras untuk menyampaikan dilema itu lewat narasi visual yang terasa dekat.",
+        "The 10.10 Excitement": "Keseruan 10.10",
+        "I wanted to capture the excitement surrounding the 10.10 promotion through a playful expression and conversational brand personality.": "Aku ingin menangkap keseruan promo 10.10 lewat ekspresi yang jenaka dan kepribadian merek yang santai seperti mengobrol.",
+        "The challenge was balancing repetitive dimensional typography with an expressive portrait without making the promotional message difficult to read.": "Tantangannya adalah menyeimbangkan tipografi berdimensi yang berulang dengan potret yang ekspresif tanpa membuat pesan promonya sulit dibaca.",
+        "I layered metallic gold lettering around the subject, using expressive gestures and deep green tones to amplify the promotional excitement.": "Aku melapisi huruf emas metalik di sekitar subjek, memakai gestur ekspresif dan nuansa hijau tua untuk memperkuat keseruan promonya.",
+        "A Smarter Switch": "Ganti HP Lebih Cerdas",
+        "I wanted to encourage customers to upgrade their phones by presenting trade-ins as a practical and approachable alternative.": "Aku ingin mendorong pelanggan untuk ganti HP dengan menampilkan tukar tambah sebagai alternatif yang praktis dan mudah didekati.",
+        "The challenge was refreshing an existing campaign concept while maintaining its recognizable message and adapting to the green-gold palette.": "Tantangannya adalah menyegarkan konsep kampanye yang sudah ada sambil menjaga pesannya tetap dikenali dan menyesuaikannya dengan palet hijau-emas.",
+        "I reworked the notification graphics and phone exchange composition with richer green tones, creating stronger consistency across the campaign.": "Aku menggarap ulang grafis notifikasi dan komposisi tukar HP dengan nuansa hijau yang lebih kaya, menciptakan konsistensi yang lebih kuat di seluruh kampanye."
+      }
+    },
+    {
+      "id": "feed-microboy-store",
+      "category": "feed",
+      "slug": "microboy-store",
+      "title": "Microboy Store",
+      "sector": "Online Games",
+      "showcase": true,
+      "folder": "assets/projects/microboy-store/",
+      "cover": "FEED 01 - Arctic Conqueror.jpg",
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "Still can't believe I actually got to design for Microboy. Used to just watch him play PUBGM, now he's literally a client. Definitely one of my favorite projects (and biggest wins) so far.",
+      "posts": [
+        "FEED 01 - Arctic Conqueror.jpg",
+        "FEED 02 - SNOWBOUND SKY.jpg",
+        "FEED 03 - THE REAPERS BLESSING.jpg"
+      ],
+      "details": {
+        "FEED 01 - Arctic Conqueror.jpg": {
+          "headline": "Arctic Conqueror",
+          "spark": "I wanted to create an action-packed gaming promotion that captures the excitement of exclusive in-game items and rewards.",
+          "mess": "The challenge was combining fantasy characters, a sports car, and an icy landscape without making the composition feel chaotic.",
+          "magic": "I used icy typography, electric effects, and striking blue-yellow contrasts to create a cinematic composition with strong visual energy."
+        },
+        "FEED 02 - SNOWBOUND SKY.jpg": {
+          "headline": "Snowbound Sky",
+          "spark": "I wanted to transform in-game rewards into an immersive winter adventure, capturing the excitement of exploring a frozen fantasy world.",
+          "mess": "The challenge was blending different game assets into one believable environment while maintaining consistent lighting, scale, and perspective.",
+          "magic": "I combined layered snowy landscapes, frost-textured typography, and dynamic character placement to create depth and an adventurous atmosphere."
+        },
+        "FEED 03 - THE REAPERS BLESSING.jpg": {
+          "headline": "The Reaper’s Blessing",
+          "spark": "I wanted to capture the mysterious elegance of a dark fantasy character through an otherworldly, visually dramatic composition.",
+          "mess": "The challenge was combining multiple character poses, cosmic elements, and intricate game assets without losing a clear focal point.",
+          "magic": "I layered character imagery with celestial textures, purple lighting, and dimensional script typography to create a mystical cinematic atmosphere."
+        }
+      },
+      "tr": {
+        "Still can't believe I actually got to design for Microboy. Used to just watch him play PUBGM, now he's literally a client. Definitely one of my favorite projects (and biggest wins) so far.": "Masih nggak percaya aku benar-benar dapat kesempatan mendesain untuk Microboy. Dulu cuma nonton dia main PUBGM, sekarang dia jadi klienku. Jelas salah satu proyek favoritku (dan pencapaian terbesarku) sejauh ini.",
+        "I wanted to create an action-packed gaming promotion that captures the excitement of exclusive in-game items and rewards.": "Aku ingin membuat promosi game penuh aksi yang menangkap serunya item dan hadiah eksklusif di dalam game.",
+        "The challenge was combining fantasy characters, a sports car, and an icy landscape without making the composition feel chaotic.": "Tantangannya adalah menggabungkan karakter fantasi, mobil sport, dan lanskap es tanpa membuat komposisinya terasa kacau.",
+        "I used icy typography, electric effects, and striking blue-yellow contrasts to create a cinematic composition with strong visual energy.": "Aku memakai tipografi bernuansa es, efek listrik, dan kontras biru-kuning yang mencolok untuk menciptakan komposisi sinematik dengan energi visual yang kuat.",
+        "I wanted to transform in-game rewards into an immersive winter adventure, capturing the excitement of exploring a frozen fantasy world.": "Aku ingin mengubah hadiah dalam game menjadi petualangan musim dingin yang imersif, menangkap serunya menjelajahi dunia fantasi yang membeku.",
+        "The challenge was blending different game assets into one believable environment while maintaining consistent lighting, scale, and perspective.": "Tantangannya adalah memadukan berbagai aset game ke dalam satu lingkungan yang meyakinkan sambil menjaga pencahayaan, skala, dan perspektif tetap konsisten.",
+        "I combined layered snowy landscapes, frost-textured typography, and dynamic character placement to create depth and an adventurous atmosphere.": "Aku memadukan lanskap salju berlapis, tipografi bertekstur es, dan penempatan karakter yang dinamis untuk menciptakan kedalaman dan suasana petualangan.",
+        "I wanted to capture the mysterious elegance of a dark fantasy character through an otherworldly, visually dramatic composition.": "Aku ingin menangkap keanggunan misterius karakter dark fantasy lewat komposisi yang terasa dari dunia lain dan dramatis secara visual.",
+        "The challenge was combining multiple character poses, cosmic elements, and intricate game assets without losing a clear focal point.": "Tantangannya adalah menggabungkan beberapa pose karakter, elemen kosmik, dan aset game yang rumit tanpa kehilangan titik fokus yang jelas.",
+        "I layered character imagery with celestial textures, purple lighting, and dimensional script typography to create a mystical cinematic atmosphere.": "Aku melapisi visual karakter dengan tekstur langit, pencahayaan ungu, dan tipografi script berdimensi untuk menciptakan suasana sinematik yang mistis."
+      }
+    },
+    {
+      "id": "feed-kedai-rakyat-sumber-berkat",
+      "category": "feed",
+      "slug": "kedai-rakyat-sumber-berkat",
+      "title": "Kedai Rakyat Sumber Berkat",
+      "sector": "Food and Beverage",
+      "showcase": false,
+      "folder": "assets/projects/kedai-rakyat-sumber-berkat/",
+      "cover": "FEED 01.webp",
+      "spark": "Placeholder: write the brief or goal of this project here.",
+      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "",
+      "posts": [
+        "FEED 01.webp",
+        "FEED 02.webp",
+        "FEED 03.webp",
+        "FEED 04.webp",
+        "FEED 05.webp",
+        "FEED 06.webp",
+        "FEED 07.webp"
+      ],
+      "details": {
+        "FEED 01.webp": {
+          "headline": "A Taste of Home",
+          "spark": "I wanted to bring the familiar warmth of traditional local food closer to customers through everyday delivery convenience.",
+          "mess": "The challenge was balancing nostalgic food-stall aesthetics with modern promotional communication while keeping the dish as the main attraction.",
+          "magic": "I combined overhead food photography, vintage checkerboard accents, and textured paper backgrounds to create a familiar, welcoming atmosphere."
+        },
+        "FEED 02.webp": {
+          "headline": "Everyday Coffee, Everyday Comfort",
+          "spark": "I wanted to celebrate affordable everyday coffee, making its simplicity feel like an honest strength rather than a limitation.",
+          "mess": "The challenge was communicating affordability without making the product look cheap or losing the brand’s down-to-earth personality.",
+          "magic": "I combined casual product arrangements, warm paper textures, and humorous copywriting to create an honest, approachable coffee campaign."
+        },
+        "FEED 03.webp": {
+          "headline": "A Cooler Kind of Coffee",
+          "spark": "I wanted to introduce a refreshing side of coffee, highlighting two fruity cold brew variants with an approachable personality.",
+          "mess": "The challenge was distinguishing two visually similar drinks while keeping their names, prices, and refreshing character equally noticeable.",
+          "magic": "I used a diagonal composition, hands holding the glasses, curved typography, and retro price tags to create playful visual movement."
+        },
+        "FEED 04.webp": {
+          "headline": "Pasmaran — A Perfect Coffee Pair",
+          "spark": "I wanted to turn a simple coffee bundle into a playful Valentine’s offer through local wordplay and everyday affordability.",
+          "mess": "The challenge was introducing romantic elements without relying on conventional Valentine’s colors or losing the brand’s nostalgic personality.",
+          "magic": "I paired contrasting coffee visuals with hand-drawn hearts, notebook-style grids, and warm brand colors to create a charming seasonal promotion."
+        },
+        "FEED 05.webp": {
+          "headline": "Naresteh — Ramadan Special",
+          "spark": "I wanted to introduce an affordable iftar meal that reflects the warmth, simplicity, and accessibility of traditional local dining.",
+          "mess": "The challenge was incorporating Ramadan elements while keeping the meal, promotional price, and brand identity clear and recognizable.",
+          "magic": "I combined subtle Islamic geometric patterns, hanging lanterns, and prominent food photography to create a warm, inviting seasonal composition."
+        },
+        "FEED 06.webp": {
+          "headline": "One Table, Many Traditions",
+          "spark": "I wanted to celebrate Chinese New Year through a heartfelt message of togetherness, reflecting the brand’s welcoming community spirit.",
+          "mess": "The challenge was balancing traditional festive symbolism with a sincere brand message without making the greeting feel overly commercial.",
+          "magic": "I combined traditional lanterns, red and gold accents, and a subtle horse illustration to frame a message of harmony."
+        },
+        "FEED 07.webp": {
+          "headline": "A Moment of Forgiveness",
+          "spark": "I wanted to celebrate Eid al-Fitr with a heartfelt greeting that reflects the values of forgiveness, warmth, and togetherness.",
+          "mess": "The challenge was creating a respectful festive design while retaining the brand’s distinctive visual personality without unnecessary decorative elements.",
+          "magic": "I combined mosque architecture, oversized typography, and signature green-orange colors to create a contemporary greeting rooted in tradition."
+        }
+      },
+      "tr": {
+        "A Taste of Home": "Cita Rasa Rumah",
+        "I wanted to bring the familiar warmth of traditional local food closer to customers through everyday delivery convenience.": "Aku ingin membawa kehangatan akrab dari masakan lokal tradisional lebih dekat ke pelanggan lewat kemudahan pengantaran sehari-hari.",
+        "The challenge was balancing nostalgic food-stall aesthetics with modern promotional communication while keeping the dish as the main attraction.": "Tantangannya adalah menyeimbangkan estetika warung yang nostalgik dengan komunikasi promosi yang modern sambil menjaga hidangan sebagai daya tarik utama.",
+        "I combined overhead food photography, vintage checkerboard accents, and textured paper backgrounds to create a familiar, welcoming atmosphere.": "Aku memadukan fotografi makanan dari atas, aksen kotak-kotak vintage, dan latar kertas bertekstur untuk menciptakan suasana yang akrab dan menyambut.",
+        "Everyday Coffee, Everyday Comfort": "Kopi Sehari-hari, Nyaman Sehari-hari",
+        "I wanted to celebrate affordable everyday coffee, making its simplicity feel like an honest strength rather than a limitation.": "Aku ingin merayakan kopi sehari-hari yang terjangkau, membuat kesederhanaannya terasa sebagai kekuatan yang jujur, bukan keterbatasan.",
+        "The challenge was communicating affordability without making the product look cheap or losing the brand’s down-to-earth personality.": "Tantangannya adalah mengomunikasikan keterjangkauan tanpa membuat produk terlihat murahan atau kehilangan kepribadian merek yang membumi.",
+        "I combined casual product arrangements, warm paper textures, and humorous copywriting to create an honest, approachable coffee campaign.": "Aku memadukan susunan produk yang santai, tekstur kertas yang hangat, dan copywriting yang jenaka untuk menciptakan kampanye kopi yang jujur dan mudah didekati.",
+        "A Cooler Kind of Coffee": "Kopi yang Lebih Dingin",
+        "I wanted to introduce a refreshing side of coffee, highlighting two fruity cold brew variants with an approachable personality.": "Aku ingin memperkenalkan sisi kopi yang menyegarkan, menyorot dua varian cold brew buah dengan kepribadian yang mudah didekati.",
+        "The challenge was distinguishing two visually similar drinks while keeping their names, prices, and refreshing character equally noticeable.": "Tantangannya adalah membedakan dua minuman yang tampak mirip sambil menjaga nama, harga, dan karakter segarnya sama-sama terlihat.",
+        "I used a diagonal composition, hands holding the glasses, curved typography, and retro price tags to create playful visual movement.": "Aku memakai komposisi diagonal, tangan yang memegang gelas, tipografi melengkung, dan label harga retro untuk menciptakan gerak visual yang playful.",
+        "Pasmaran — A Perfect Coffee Pair": "Pasmaran — Pasangan Kopi yang Sempurna",
+        "I wanted to turn a simple coffee bundle into a playful Valentine’s offer through local wordplay and everyday affordability.": "Aku ingin mengubah paket kopi sederhana menjadi penawaran Valentine yang playful lewat permainan kata lokal dan harga yang bersahabat.",
+        "The challenge was introducing romantic elements without relying on conventional Valentine’s colors or losing the brand’s nostalgic personality.": "Tantangannya adalah menghadirkan elemen romantis tanpa mengandalkan warna Valentine yang konvensional atau kehilangan kepribadian merek yang nostalgik.",
+        "I paired contrasting coffee visuals with hand-drawn hearts, notebook-style grids, and warm brand colors to create a charming seasonal promotion.": "Aku memadukan visual kopi yang kontras dengan hati gambar tangan, grid ala buku catatan, dan warna merek yang hangat untuk menciptakan promo musiman yang menawan.",
+        "Naresteh — Ramadan Special": "Naresteh — Spesial Ramadan",
+        "I wanted to introduce an affordable iftar meal that reflects the warmth, simplicity, and accessibility of traditional local dining.": "Aku ingin memperkenalkan menu berbuka yang terjangkau dan mencerminkan kehangatan, kesederhanaan, dan keterjangkauan makan lokal yang tradisional.",
+        "The challenge was incorporating Ramadan elements while keeping the meal, promotional price, and brand identity clear and recognizable.": "Tantangannya adalah memasukkan elemen Ramadan sambil menjaga hidangan, harga promo, dan identitas merek tetap jelas dan mudah dikenali.",
+        "I combined subtle Islamic geometric patterns, hanging lanterns, and prominent food photography to create a warm, inviting seasonal composition.": "Aku memadukan pola geometris Islami yang halus, lampion gantung, dan fotografi makanan yang menonjol untuk menciptakan komposisi musiman yang hangat dan mengundang.",
+        "One Table, Many Traditions": "Satu Meja, Banyak Tradisi",
+        "I wanted to celebrate Chinese New Year through a heartfelt message of togetherness, reflecting the brand’s welcoming community spirit.": "Aku ingin merayakan Tahun Baru Imlek lewat pesan kebersamaan yang tulus, mencerminkan semangat komunitas merek yang ramah.",
+        "The challenge was balancing traditional festive symbolism with a sincere brand message without making the greeting feel overly commercial.": "Tantangannya adalah menyeimbangkan simbolisme perayaan tradisional dengan pesan merek yang tulus tanpa membuat ucapan terasa terlalu komersial.",
+        "I combined traditional lanterns, red and gold accents, and a subtle horse illustration to frame a message of harmony.": "Aku memadukan lampion tradisional, aksen merah dan emas, dan ilustrasi kuda yang halus untuk membingkai pesan keharmonisan.",
+        "A Moment of Forgiveness": "Sebuah Momen Saling Memaafkan",
+        "I wanted to celebrate Eid al-Fitr with a heartfelt greeting that reflects the values of forgiveness, warmth, and togetherness.": "Aku ingin merayakan Idul Fitri lewat ucapan yang tulus yang mencerminkan nilai maaf, kehangatan, dan kebersamaan.",
+        "The challenge was creating a respectful festive design while retaining the brand’s distinctive visual personality without unnecessary decorative elements.": "Tantangannya adalah menciptakan desain perayaan yang santun sambil mempertahankan kepribadian visual merek yang khas tanpa elemen dekoratif yang tidak perlu.",
+        "I combined mosque architecture, oversized typography, and signature green-orange colors to create a contemporary greeting rooted in tradition.": "Aku memadukan arsitektur masjid, tipografi berukuran besar, dan warna khas hijau-oranye untuk menciptakan ucapan kontemporer yang berakar pada tradisi."
+      }
+    },
+    {
+      "id": "feed-mandailing-estate-coffee",
+      "category": "feed",
+      "slug": "mandailing-estate-coffee",
+      "title": "Mandailing Estate Coffee",
+      "sector": "Coffee and Beverage",
+      "showcase": false,
+      "folder": "assets/projects/mandailing-estate-coffee/",
+      "cover": "FEED 01.webp",
+      "spark": "Placeholder: write the brief or goal of this project here.",
+      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "magic": "",
+      "tools": [
+        "Adobe Photoshop"
+      ],
+      "remarks": "",
+      "posts": [
+        "FEED 01.webp",
+        "FEED 02.webp",
+        "FEED 03.webp",
+        "FEED 04.webp",
+        "FEED 05.webp",
+        "FEED 06.webp",
+        "FEED 07.webp",
+        "FEED 08.webp"
+      ],
+      "details": {
+        "FEED 01.webp": {
+          "headline": "Rooted in Nature, Refined by Tradition",
+          "spark": "I wanted to express the heritage of Mandailing coffee, connecting its natural origins and traditional roots with a premium identity.",
+          "mess": "The challenge was balancing a luxurious product presentation with authentic natural surroundings without making either element feel disconnected.",
+          "magic": "I combined warm cinematic lighting, wooden textures, elegant serif typography, and gold accents to create a refined, heritage-driven atmosphere."
+        },
+        "FEED 02.webp": {
+          "headline": "Taste the Archipelago",
+          "spark": "I wanted to showcase Indonesia’s diverse coffee heritage through a curated collection representing distinct regional origins and brewing experiences.",
+          "mess": "The challenge was unifying different packaging styles, colors, and product sizes without sacrificing their individual identities or premium character.",
+          "magic": "I arranged products on layered wooden platforms, using warm lighting and restrained gold accents to establish a cohesive premium presentation."
+        },
+        "FEED 03.webp": {
+          "headline": "Stories in Every Sip",
+          "spark": "I wanted to shift the narrative toward customer experiences, letting personal coffee stories become the heart of the campaign.",
+          "mess": "The challenge was organizing multiple testimonials and product visuals without compromising readability or the brand’s refined visual identity.",
+          "magic": "I used alternating product placements, cream-colored testimonial cards, and subtle gold accents to establish rhythm and an elegant reading experience."
+        },
+        "FEED 04.webp": {
+          "headline": "One Spirit, Many Flavors",
+          "spark": "I wanted to celebrate Indonesia’s independence through its diverse coffee heritage, connecting national pride with the brand’s local roots.",
+          "mess": "The challenge was incorporating patriotic symbolism without disrupting the earthy palette and sophisticated character of the existing brand identity.",
+          "magic": "I used plantation scenery, balanced product placement, and a subtle red-and-white ribbon to express national pride through understated elegance."
+        },
+        "FEED 05.webp": {
+          "headline": "Brew the Peace",
+          "spark": "I wanted to portray coffee brewing as a quiet ritual, offering a moment of calm away from everyday distractions.",
+          "mess": "The challenge was maintaining the product’s premium presence within a casual outdoor setting without disrupting its peaceful atmosphere.",
+          "magic": "I integrated coffee packaging with manual brewing equipment, muted earth tones, and camping scenery to evoke an unhurried coffee experience."
+        },
+        "FEED 06.webp": {
+          "headline": "Beyond the Brew",
+          "spark": "I wanted to spotlight the complete coffee experience, using customer appreciation to highlight the atmosphere, hospitality, and distinctive coffee character.",
+          "mess": "The challenge was integrating a detailed customer review into a premium product composition without making the layout feel crowded.",
+          "magic": "I paired a contrasting review card with rustic brewing accessories, plantation imagery, and layered products to create an inviting composition."
+        },
+        "FEED 07.webp": {
+          "headline": "The Quiet Luxury",
+          "spark": "I wanted to express luxury through quiet everyday moments, positioning coffee as a refined companion during work and reflection.",
+          "mess": "The challenge was conveying sophistication without excessive luxury cues, while making the product feel naturally connected to the workspace.",
+          "magic": "I used warm ambient lighting, layered foreground elements, and understated serif typography to create an intimate atmosphere of quiet luxury."
+        },
+        "FEED 08.webp": {
+          "headline": "Tasting the Origin",
+          "spark": "I wanted to celebrate the craftsmanship behind every cup, highlighting the human touch that makes the coffee experience more meaningful.",
+          "mess": "The challenge was capturing the intimacy of coffee preparation while ensuring the brand message complemented rather than interrupted the moment.",
+          "magic": "I emphasized the milk-pouring gesture through tight framing, dramatic lighting, and minimal typography, letting the craftsmanship become the visual centerpiece."
+        }
+      },
+      "tr": {
+        "Rooted in Nature, Refined by Tradition": "Berakar pada Alam, Disempurnakan oleh Tradisi",
+        "I wanted to express the heritage of Mandailing coffee, connecting its natural origins and traditional roots with a premium identity.": "Aku ingin mengekspresikan warisan kopi Mandailing, menghubungkan asal-usul alami dan akar tradisionalnya dengan identitas premium.",
+        "The challenge was balancing a luxurious product presentation with authentic natural surroundings without making either element feel disconnected.": "Tantangannya adalah menyeimbangkan tampilan produk yang mewah dengan lingkungan alam yang autentik tanpa membuat salah satunya terasa terputus.",
+        "I combined warm cinematic lighting, wooden textures, elegant serif typography, and gold accents to create a refined, heritage-driven atmosphere.": "Aku memadukan pencahayaan sinematik yang hangat, tekstur kayu, tipografi serif yang elegan, dan aksen emas untuk menciptakan suasana yang halus dan sarat warisan.",
+        "Taste the Archipelago": "Rasakan Nusantara",
+        "I wanted to showcase Indonesia’s diverse coffee heritage through a curated collection representing distinct regional origins and brewing experiences.": "Aku ingin memamerkan keragaman warisan kopi Indonesia lewat koleksi pilihan yang mewakili asal daerah dan pengalaman menyeduh yang berbeda.",
+        "The challenge was unifying different packaging styles, colors, and product sizes without sacrificing their individual identities or premium character.": "Tantangannya adalah menyatukan gaya kemasan, warna, dan ukuran produk yang berbeda tanpa mengorbankan identitas masing-masing atau karakter premiumnya.",
+        "I arranged products on layered wooden platforms, using warm lighting and restrained gold accents to establish a cohesive premium presentation.": "Aku menata produk di atas panggung kayu berlapis, memakai pencahayaan hangat dan aksen emas yang terukur untuk membangun tampilan premium yang kohesif.",
+        "Stories in Every Sip": "Cerita di Setiap Seruput",
+        "I wanted to shift the narrative toward customer experiences, letting personal coffee stories become the heart of the campaign.": "Aku ingin menggeser narasi ke pengalaman pelanggan, membiarkan cerita kopi yang personal menjadi inti kampanye.",
+        "The challenge was organizing multiple testimonials and product visuals without compromising readability or the brand’s refined visual identity.": "Tantangannya adalah menata banyak testimoni dan visual produk tanpa mengorbankan keterbacaan atau identitas visual merek yang elegan.",
+        "I used alternating product placements, cream-colored testimonial cards, and subtle gold accents to establish rhythm and an elegant reading experience.": "Aku memakai penempatan produk yang bergantian, kartu testimoni berwarna krem, dan aksen emas yang halus untuk membangun ritme dan pengalaman membaca yang elegan.",
+        "One Spirit, Many Flavors": "Satu Semangat, Beragam Rasa",
+        "I wanted to celebrate Indonesia’s independence through its diverse coffee heritage, connecting national pride with the brand’s local roots.": "Aku ingin merayakan kemerdekaan Indonesia lewat keragaman warisan kopinya, menghubungkan kebanggaan nasional dengan akar lokal merek.",
+        "The challenge was incorporating patriotic symbolism without disrupting the earthy palette and sophisticated character of the existing brand identity.": "Tantangannya adalah memasukkan simbolisme patriotik tanpa mengganggu palet earthy dan karakter canggih dari identitas merek yang sudah ada.",
+        "I used plantation scenery, balanced product placement, and a subtle red-and-white ribbon to express national pride through understated elegance.": "Aku memakai pemandangan perkebunan, penempatan produk yang seimbang, dan pita merah-putih yang halus untuk mengekspresikan kebanggaan nasional lewat keanggunan yang bersahaja.",
+        "Brew the Peace": "Seduh Ketenangan",
+        "I wanted to portray coffee brewing as a quiet ritual, offering a moment of calm away from everyday distractions.": "Aku ingin menggambarkan menyeduh kopi sebagai ritual yang tenang, menawarkan momen teduh jauh dari gangguan sehari-hari.",
+        "The challenge was maintaining the product’s premium presence within a casual outdoor setting without disrupting its peaceful atmosphere.": "Tantangannya adalah mempertahankan kehadiran premium produk dalam suasana outdoor yang santai tanpa mengganggu atmosfernya yang damai.",
+        "I integrated coffee packaging with manual brewing equipment, muted earth tones, and camping scenery to evoke an unhurried coffee experience.": "Aku memadukan kemasan kopi dengan peralatan seduh manual, warna bumi yang kalem, dan pemandangan berkemah untuk menghadirkan pengalaman kopi yang tidak terburu-buru.",
+        "Beyond the Brew": "Lebih dari Sekadar Seduhan",
+        "I wanted to spotlight the complete coffee experience, using customer appreciation to highlight the atmosphere, hospitality, and distinctive coffee character.": "Aku ingin menyorot pengalaman kopi secara utuh, memakai apresiasi pelanggan untuk menonjolkan suasana, keramahan, dan karakter kopi yang khas.",
+        "The challenge was integrating a detailed customer review into a premium product composition without making the layout feel crowded.": "Tantangannya adalah memasukkan ulasan pelanggan yang detail ke dalam komposisi produk yang premium tanpa membuat layout terasa penuh sesak.",
+        "I paired a contrasting review card with rustic brewing accessories, plantation imagery, and layered products to create an inviting composition.": "Aku memadukan kartu ulasan yang kontras dengan aksesori seduh yang rustik, citra perkebunan, dan produk berlapis untuk menciptakan komposisi yang mengundang.",
+        "The Quiet Luxury": "Kemewahan yang Tenang",
+        "I wanted to express luxury through quiet everyday moments, positioning coffee as a refined companion during work and reflection.": "Aku ingin mengekspresikan kemewahan lewat momen sehari-hari yang tenang, memposisikan kopi sebagai teman yang halus saat bekerja dan merenung.",
+        "The challenge was conveying sophistication without excessive luxury cues, while making the product feel naturally connected to the workspace.": "Tantangannya adalah menyampaikan kecanggihan tanpa tanda kemewahan yang berlebihan, sambil membuat produk terasa menyatu secara alami dengan ruang kerja.",
+        "I used warm ambient lighting, layered foreground elements, and understated serif typography to create an intimate atmosphere of quiet luxury.": "Aku memakai pencahayaan ambient yang hangat, elemen latar depan berlapis, dan tipografi serif yang bersahaja untuk menciptakan suasana intim dari kemewahan yang tenang.",
+        "Tasting the Origin": "Mencicipi Asal-usulnya",
+        "I wanted to celebrate the craftsmanship behind every cup, highlighting the human touch that makes the coffee experience more meaningful.": "Aku ingin merayakan keahlian di balik setiap cangkir, menyorot sentuhan manusia yang membuat pengalaman kopi lebih bermakna.",
+        "The challenge was capturing the intimacy of coffee preparation while ensuring the brand message complemented rather than interrupted the moment.": "Tantangannya adalah menangkap keintiman proses menyiapkan kopi sambil memastikan pesan merek melengkapi, bukan mengganggu, momen itu.",
+        "I emphasized the milk-pouring gesture through tight framing, dramatic lighting, and minimal typography, letting the craftsmanship become the visual centerpiece.": "Aku menekankan gerakan menuang susu lewat framing yang rapat, pencahayaan dramatis, dan tipografi minimal, membiarkan keahlian itu menjadi pusat visual."
+      }
+    },
+    {
+      "id": "web-cuthief",
+      "category": "web",
+      "slug": "cuthief",
+      "title": "Cuthief",
+      "live": "https://cuthief.xyz/",
+      "description": "Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage",
+          "asset": "assets/catalog/web-cuthief-home.webp",
+          "thumb": "assets/catalog/web-cuthief-home-t.webp",
+          "tw": 760,
+          "alt": "The top of the Cuthief homepage in a desktop browser",
+          "width": 1280,
+          "height": 800,
+          "format": "Website · desktop · 16:10"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/chapters/cuthief.webp",
+          "thumb": "assets/catalog/web-cuthief-full-t.webp",
+          "tw": 640,
+          "alt": "The whole Cuthief website from top to bottom",
+          "width": 1280,
+          "height": 4800,
+          "format": "Website · full page"
+        }
+      ],
+      "chapter": {
+        "kind": "Character website",
+        "deco": "thief",
+        "bg": "#f5ecdc",
+        "accent": "#d92d20",
+        "ink": "#1d1b2e",
+        "desc": "Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.",
+        "url": "https://cuthief.xyz/",
+        "mode": "live",
+        "thumb": "assets/chapters/cuthief.webp",
+        "shot": "assets/chapters/cuthief.webp"
+      },
+      "tr": {}
+    },
+    {
+      "id": "web-pigogo",
+      "category": "web",
+      "slug": "pigogo",
+      "title": "Pigogo",
+      "live": "https://pigogo.xyz/",
+      "description": "Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage",
+          "asset": "assets/catalog/web-pigogo-home.webp",
+          "thumb": "assets/catalog/web-pigogo-home-t.webp",
+          "tw": 760,
+          "alt": "The top of the Pigogo homepage in a desktop browser",
+          "width": 1280,
+          "height": 800,
+          "format": "Website · desktop · 16:10"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/chapters/pigogo.webp",
+          "thumb": "assets/catalog/web-pigogo-full-t.webp",
+          "tw": 640,
+          "alt": "The whole Pigogo website from top to bottom",
+          "width": 1280,
+          "height": 4800,
+          "format": "Website · full page"
+        }
+      ],
+      "chapter": {
+        "kind": "Character website",
+        "deco": "pig",
+        "bg": "#ffc7d6",
+        "accent": "#ff5c8a",
+        "ink": "#3a1d2a",
+        "desc": "Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.",
+        "url": "https://pigogo.xyz/",
+        "mode": "live",
+        "thumb": "assets/chapters/pigogo.webp",
+        "shot": "assets/chapters/pigogo.webp"
+      },
+      "tr": {}
+    },
+    {
+      "id": "web-slownobi",
+      "category": "web",
+      "slug": "slownobi",
+      "title": "Slownobi",
+      "live": "https://slownobi.xyz/",
+      "description": "The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage",
+          "asset": "assets/catalog/web-slownobi-home.webp",
+          "thumb": "assets/catalog/web-slownobi-home-t.webp",
+          "tw": 760,
+          "alt": "The top of the Slownobi homepage in a desktop browser",
+          "width": 1280,
+          "height": 800,
+          "format": "Website · desktop · 16:10"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/chapters/slownobi.webp",
+          "thumb": "assets/catalog/web-slownobi-full-t.webp",
+          "tw": 640,
+          "alt": "The whole Slownobi website from top to bottom",
+          "width": 1280,
+          "height": 4800,
+          "format": "Website · full page"
+        }
+      ],
+      "chapter": {
+        "kind": "Character website",
+        "deco": "ninja",
+        "bg": "#f1e7d1",
+        "accent": "#b53a2b",
+        "ink": "#201c18",
+        "desc": "The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.",
+        "url": "https://slownobi.xyz/",
+        "mode": "live",
+        "thumb": "assets/chapters/slownobi.webp",
+        "shot": "assets/chapters/slownobi.webp"
+      },
+      "tr": {}
+    },
+    {
+      "id": "web-chickenrekt",
+      "category": "web",
+      "slug": "chicken-rekt",
+      "title": "Chicken Rekt",
+      "live": "https://chickenrekt.xyz/",
+      "description": "Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage",
+          "asset": "assets/catalog/web-chickenrekt-home.webp",
+          "thumb": "assets/catalog/web-chickenrekt-home-t.webp",
+          "tw": 760,
+          "alt": "The top of the Chicken Rekt homepage in a desktop browser",
+          "width": 1280,
+          "height": 800,
+          "format": "Website · desktop · 16:10"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/chapters/chickenrekt.webp",
+          "thumb": "assets/chapters/chickenrekt.webp",
+          "tw": 640,
+          "alt": "The whole Chicken Rekt website from top to bottom",
+          "width": 1280,
+          "height": 4800,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {}
+    },
+    {
+      "id": "web-doomspy",
+      "category": "web",
+      "slug": "doomspy",
+      "title": "Doomspy",
+      "bg": "#0c221b",
+      "live": "https://doomspy.xyz/",
+      "description": "A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage",
+          "asset": "assets/catalog/web-doomspy-home.webp",
+          "thumb": "assets/catalog/web-doomspy-home-t.webp",
+          "tw": 760,
+          "alt": "The top of the Doomspy homepage in a desktop browser",
+          "width": 1280,
+          "height": 800,
+          "format": "Website · desktop · 16:10"
+        }
+      ],
+      "tr": {}
+    },
+    {
+      "id": "story-kedai-rakyat-stories",
+      "category": "story",
+      "slug": "kedai-rakyat-stories",
+      "title": "Kedai Rakyat Sumber Berkat",
+      "sector": "Food and Beverage",
+      "folder": "assets/projects/kedai-rakyat-stories/",
+      "cover": "IGS 01.webp",
+      "color": "#0b5d33",
+      "ink": "#ffffff",
+      "accent": "#f58220",
+      "spark": "Placeholder: write the brief or goal of this project here.",
+      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "magic": "",
+      "tools": [],
+      "remarks": "",
+      "posts": [
+        "IGS 01.webp",
+        "IGS 02.webp",
+        "IGS 03.webp",
+        "IGS 04.webp",
+        "IGS 05.webp"
+      ],
+      "details": {
+        "IGS 01.webp": {
+          "headline": "Pasmaran – Coffee for Two",
+          "description": "I wanted to make sharing coffee feel special without making it expensive. Playful heart doodles, a retro grid background, and warm earth tones create a nostalgic mood, while prominent product photography and bold pricing keep the promotional message clear and easy to understand.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 02.webp": {
+          "headline": "Lunar New Year – Together in Harmony",
+          "description": "I wanted to celebrate Lunar New Year through a message of unity and togetherness. Traditional red and gold tones, decorative lanterns, and a subtle Fire Horse silhouette create a festive atmosphere, while the balanced composition gives the heartfelt greeting room to stand out.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 03.webp": {
+          "headline": "Ramadan Special – Naresteh",
+          "description": "I designed this story to present an affordable Ramadan meal in a warm and inviting way. Subtle geometric patterns and hanging lanterns set the seasonal mood, while generous product imagery and a highlighted price make the offer easy to grasp at a glance.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 04.webp": {
+          "headline": "Eid al-Fitr – A Time for Togetherness",
+          "description": "I wanted to express the warmth of Eid while staying true to the brand’s identity. Bold typography, mosque architecture, and the signature green and orange palette bring a contemporary touch to a traditional celebration, creating a greeting that feels personal and familiar.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 05.webp": {
+          "headline": "",
+          "description": "",
+          "tools": []
+        }
+      },
+      "tr": {
+        "Pasmaran – Coffee for Two": "Pasmaran – Kopi untuk Berdua",
+        "I wanted to make sharing coffee feel special without making it expensive. Playful heart doodles, a retro grid background, and warm earth tones create a nostalgic mood, while prominent product photography and bold pricing keep the promotional message clear and easy to understand.": "Aku ingin membuat berbagi kopi terasa istimewa tanpa membuatnya mahal. Doodle hati yang playful, latar grid retro, dan warna bumi yang hangat menciptakan suasana nostalgik, sementara fotografi produk yang menonjol dan harga yang tebal menjaga pesan promosi tetap jelas dan mudah dipahami.",
+        "Lunar New Year – Together in Harmony": "Tahun Baru Imlek – Bersama dalam Harmoni",
+        "I wanted to celebrate Lunar New Year through a message of unity and togetherness. Traditional red and gold tones, decorative lanterns, and a subtle Fire Horse silhouette create a festive atmosphere, while the balanced composition gives the heartfelt greeting room to stand out.": "Aku ingin merayakan Tahun Baru Imlek lewat pesan persatuan dan kebersamaan. Nuansa merah dan emas tradisional, lampion dekoratif, dan siluet Kuda Api yang halus menciptakan suasana perayaan, sementara komposisi yang seimbang memberi ruang bagi ucapan yang tulus itu untuk menonjol.",
+        "Ramadan Special – Naresteh": "Spesial Ramadan – Naresteh",
+        "I designed this story to present an affordable Ramadan meal in a warm and inviting way. Subtle geometric patterns and hanging lanterns set the seasonal mood, while generous product imagery and a highlighted price make the offer easy to grasp at a glance.": "Aku mendesain story ini untuk menyajikan menu Ramadan yang terjangkau dengan cara yang hangat dan mengundang. Pola geometris yang halus dan lampion gantung membangun suasana musiman, sementara citra produk yang besar dan harga yang disorot membuat penawarannya mudah dipahami sekilas.",
+        "Eid al-Fitr – A Time for Togetherness": "Idul Fitri – Saatnya Berkumpul",
+        "I wanted to express the warmth of Eid while staying true to the brand’s identity. Bold typography, mosque architecture, and the signature green and orange palette bring a contemporary touch to a traditional celebration, creating a greeting that feels personal and familiar.": "Aku ingin mengekspresikan kehangatan Idul Fitri sambil tetap setia pada identitas merek. Tipografi tebal, arsitektur masjid, dan palet khas hijau dan oranye menghadirkan sentuhan kontemporer pada perayaan tradisional, menciptakan ucapan yang terasa personal dan akrab."
+      }
+    },
+    {
+      "id": "story-microboy-stories",
+      "category": "story",
+      "slug": "microboy-stories",
+      "title": "Microboy Store",
+      "sector": "Online Games",
+      "folder": "assets/projects/microboy-stories/",
+      "cover": "IGS 01.webp",
+      "color": "#141a33",
+      "ink": "#ffffff",
+      "accent": "#1fa9e6",
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "tools": [],
+      "remarks": "",
+      "posts": [
+        "IGS 01.webp",
+        "IGS 02.webp",
+        "IGS 03.webp"
+      ],
+      "details": {
+        "IGS 01.webp": {
+          "headline": "Unlock the Latest Skins",
+          "description": "I wanted to capture the excitement of unlocking new in-game skins. By combining a futuristic cityscape, neon lighting, layered game assets, and bold typography, I created an energetic visual that showcases the collection while making the top-up promotion instantly recognizable.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 02.webp": {
+          "headline": "Fiore X-Suit – Into the Wild",
+          "description": "I built a lush jungle atmosphere around the Fiore X-Suit to complement its botanical-inspired details. Layered foliage, atmospheric lighting, and textured metallic typography bring the character and environment together, creating an immersive visual that highlights the skin’s distinctive identity.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 03.webp": {
+          "headline": "AKM – Decisive Day",
+          "description": "I approached this design as a futuristic in-game item reveal. Glowing red accents, dimensional typography, and an industrial setting create a sense of intensity, while the floating skin and illuminated display platform draw attention to the collection’s details and premium appearance.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        }
+      },
+      "tr": {
+        "Unlock the Latest Skins": "Buka Skin Terbaru",
+        "I wanted to capture the excitement of unlocking new in-game skins. By combining a futuristic cityscape, neon lighting, layered game assets, and bold typography, I created an energetic visual that showcases the collection while making the top-up promotion instantly recognizable.": "Aku ingin menangkap serunya membuka skin baru di dalam game. Dengan memadukan lanskap kota futuristik, pencahayaan neon, aset game berlapis, dan tipografi tebal, aku menciptakan visual penuh energi yang menampilkan koleksinya sekaligus membuat promo top-up langsung dikenali.",
+        "Fiore X-Suit – Into the Wild": "Fiore X-Suit – Menuju Alam Liar",
+        "I built a lush jungle atmosphere around the Fiore X-Suit to complement its botanical-inspired details. Layered foliage, atmospheric lighting, and textured metallic typography bring the character and environment together, creating an immersive visual that highlights the skin’s distinctive identity.": "Aku membangun suasana hutan yang rimbun di sekitar Fiore X-Suit untuk melengkapi detailnya yang terinspirasi dari tumbuhan. Dedaunan berlapis, pencahayaan atmosferik, dan tipografi metalik bertekstur menyatukan karakter dengan lingkungannya, menciptakan visual imersif yang menonjolkan identitas khas skin ini.",
+        "I approached this design as a futuristic in-game item reveal. Glowing red accents, dimensional typography, and an industrial setting create a sense of intensity, while the floating skin and illuminated display platform draw attention to the collection’s details and premium appearance.": "Aku menggarap desain ini seperti momen pengungkapan item futuristik di dalam game. Aksen merah menyala, tipografi berdimensi, dan latar industrial menciptakan kesan intens, sementara skin yang melayang dan platform display yang bercahaya mengarahkan perhatian ke detail dan tampilan premium koleksinya."
+      }
+    },
+    {
+      "id": "story-circle-phones-stories",
+      "category": "story",
+      "slug": "circle-phones-stories",
+      "title": "Circle Phones",
+      "sector": "Re-commerce",
+      "folder": "assets/projects/circle-phones-stories/",
+      "cover": "IGS 01.jpg",
+      "color": "#1b3a2a",
+      "ink": "#ffffff",
+      "accent": "#d4a857",
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "tools": [],
+      "remarks": "",
+      "posts": [
+        "IGS 01.jpg",
+        "IGS 02.jpg",
+        "IGS 03.jpg"
+      ],
+      "details": {
+        "IGS 01.jpg": {
+          "headline": "10.10 Campaign",
+          "description": "I wanted the 10.10 promotion to feel exciting without losing the brand’s premium character. Repeated metallic gold lettering, a deep green backdrop, and expressive talent photography create a lively composition that captures the excitement of shopping while reinforcing the campaign’s identity.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 02.jpg": {
+          "headline": "2 Days Left",
+          "description": "I designed this countdown to build anticipation ahead of the 10.10 promotion. An expressive portrait, oversized gold typography, and blurred background lettering create depth and urgency, making the countdown the main focus while maintaining a consistent visual identity throughout the campaign.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS 03.jpg": {
+          "headline": "September Discount Voucher",
+          "description": "I took inspiration from traditional paper vouchers to give the September promotion a nostalgic character. Scalloped edges, varsity-style typography, and a green and gold palette make the discount the centerpiece, while a structured layout keeps the promotional details easy to read.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        }
+      },
+      "tr": {
+        "10.10 Campaign": "Kampanye 10.10",
+        "I wanted the 10.10 promotion to feel exciting without losing the brand’s premium character. Repeated metallic gold lettering, a deep green backdrop, and expressive talent photography create a lively composition that captures the excitement of shopping while reinforcing the campaign’s identity.": "Aku ingin promo 10.10 terasa seru tanpa kehilangan karakter premium mereknya. Huruf emas metalik yang berulang, latar hijau tua, dan foto talent yang ekspresif menciptakan komposisi yang hidup, menangkap serunya berbelanja sekaligus memperkuat identitas kampanyenya.",
+        "2 Days Left": "2 Hari Lagi",
+        "I designed this countdown to build anticipation ahead of the 10.10 promotion. An expressive portrait, oversized gold typography, and blurred background lettering create depth and urgency, making the countdown the main focus while maintaining a consistent visual identity throughout the campaign.": "Aku mendesain hitung mundur ini untuk membangun rasa penasaran menjelang promo 10.10. Potret yang ekspresif, tipografi emas berukuran besar, dan huruf latar yang diburamkan menciptakan kedalaman dan kesan mendesak, menjadikan hitung mundur sebagai fokus utama sambil menjaga identitas visual tetap konsisten di seluruh kampanye.",
+        "September Discount Voucher": "Voucher Diskon September",
+        "I took inspiration from traditional paper vouchers to give the September promotion a nostalgic character. Scalloped edges, varsity-style typography, and a green and gold palette make the discount the centerpiece, while a structured layout keeps the promotional details easy to read.": "Aku mengambil inspirasi dari voucher kertas tradisional untuk memberi promo September karakter yang nostalgik. Tepi bergerigi lengkung, tipografi bergaya varsity, dan palet hijau-emas menjadikan diskon sebagai pusat perhatian, sementara layout yang terstruktur membuat detail promonya tetap mudah dibaca."
+      }
+    }
+  ]
+};

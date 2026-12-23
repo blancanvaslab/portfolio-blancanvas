@@ -102,7 +102,7 @@
       stage,
       el('div', { class: 'peek-about' },
         el('div', { class: 'peek-words' }, el('h2', { text: project.title }), el('p', { text: project.description }),
-          project.sample ? el('small', { class: 'peek-sample', text: 'Concept sample' }) : ''),
+          project.stamp ? el('small', { class: 'peek-sample', text: project.stamp }) : ''),
         web && project.live ? el('a', { class: 'peek-live', href: project.live, target: '_blank', rel: 'noopener noreferrer' }, 'Visit live site ', el('i', { 'aria-hidden': 'true', text: '↗' })) : ''));
     close.addEventListener('click', () => box.close());
     box.addEventListener('click', (e) => { if (e.target === box) box.close(); });   // a press on the dimmed page around it
@@ -158,7 +158,7 @@
       art.src = f.asset; art.alt = f.alt || project.title; big.src = f.asset; big.alt = art.alt;
       // a design may have its own words; whatever it leaves out is the project's
       notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
-        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || project.description, sample: project.sample,
+        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || project.description, stamp: project.stamp,
         entries: f.notes || project.notes, tools: f.tools || project.tools, remark: f.remarks || project.remarks }));
       count.textContent = `${pad(pos + 1)} / ${pad(items.length)}`;
       prev.lastChild.textContent = items[(pos - 1 + items.length) % items.length].title;

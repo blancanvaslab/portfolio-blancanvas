@@ -1,14 +1,93 @@
-# Penyimpanan project (sisa dari dashboard lama)
+# Dashboard Blancanvas (admin.blancanvas.id)
 
-Dashboard admin lama (`/Adminnya-Blancanvas`, login, halaman dashboard, `api/admin.mjs`, pembuat kredensial `tools/admin-setup.mjs`) sudah dihapus dari codebase. Yang tersisa di sini adalah lapisan data yang dipakai portofolio publik dan yang bisa dipakai lagi oleh dashboard baru.
+Tempat owner mengelola semua proyek portfolio. Tombol Publish mengubahnya menjadi commit di `develop`, pull request ke `main`, lalu merge setelah checks lulus.
 
-| File | Fungsi |
+## Cara kerjanya
+
+| Bagian | Tempat |
 | --- | --- |
-| `admin/server/store.mjs` | Tempat daftar project dan gambar upload disimpan: Vercel Blob (publik) di Vercel, folder `.admin-data/` di lokal. Daftar project dienkripsi dengan `ADMIN_DATA_KEY`. |
-| `admin/server/schema.mjs` | Bentuk dan aturan data project (validasi, daftar gambar). |
-| `api/content.mjs` | API baca publik: mengirim project yang tampil ke `js/projects-apply.js`. Tanpa data tersimpan, situs memakai `js/content.js`. |
-| `api/search.mjs` | Halaman pencarian dan sitemap; membaca daftar yang sama lewat `store.mjs`. |
+| Proyek yang tampil di situs (satu-satunya sumber) | `js/projects-data.js` |
+| Proyek yang diarsipkan (tidak ikut terkirim ke pengunjung) | `content/archive.json` |
+| Gambar proyek | `assets/projects/<slug>/` |
+| Akun owner, draft, upload yang belum terbit, status publish | Vercel Blob **private** (lokal: `.admin-data/`), file statusnya dienkripsi dengan `ADMIN_DATA_KEY` |
+| API | `api/admin.mjs` dan `admin/server/` |
+| Tampilan | `admin/ui/` |
 
-Variabel lingkungan yang masih dipakai: `BLOB_READ_WRITE_TOKEN` (atau `BLOB_STORE_ID`) dan `ADMIN_DATA_KEY`. Jangan ganti `ADMIN_DATA_KEY`: data tersimpan dikunci dengan kunci itu.
-`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `ADMIN_PASSCODE_HASH`, dan `ADMIN_SESSION_SECRET` tidak dipakai lagi oleh kode; hapus di Vercel kapan pun (Sensitive, Production dan Preview) kalau mau.
-`.env.local` dan `.admin-data/` tidak masuk git.
+Repo ini publik. Draft dan secret tidak pernah masuk Git; yang masuk hanya proyek yang dipublish. Data `archive.json` dan gambar proyek yang diarsipkan juga tetap terlihat di repo.
+
+## Setup (sekali, oleh owner)
+
+### 1. Vercel, project `portfolio-blancanvas`
+
+1. **Storage → Create Database → Blob**, akses **Private**, hubungkan ke project ini untuk environment **Production** saja. Vercel mengisi `BLOB_READ_WRITE_TOKEN` atau `BLOB_STORE_ID` sendiri. Jangan pakai store lama yang Public.
+2. Di komputer, jalankan `node tools/admin-env.mjs production`. File `.env.admin-production` berisi tiga nilai acak. Masukkan ketiganya di **Settings → Environment Variables**, environment **Production** saja, tandai **Sensitive**:
+
+| Variabel | Isi |
+| --- | --- |
+| `ADMIN_DATA_KEY` | Kunci data. Simpan cadangannya: kalau diganti, akun dan draft tidak bisa dibuka lagi |
+| `ADMIN_SESSION_SECRET` | Kunci cookie login |
+| `ADMIN_SETUP_TOKEN` | Kode untuk membuka setup akun |
+| `GITHUB_APP_ID` | Dari langkah 2 |
+| `GITHUB_APP_INSTALLATION_ID` | Dari langkah 2 |
+| `GITHUB_APP_PRIVATE_KEY` | Seluruh isi file `.pem` dari langkah 2 |
+
+3. Pastikan **Settings → Environment Variables → Automatically expose System Environment Variables** aktif. Status Live memakainya untuk mengenali versi yang tayang.
+4. **Settings → Domains → Add** `admin.blancanvas.id`, environment Production.
+
+### 2. GitHub App
+
+Buat dari akun atau organisasi `blancanvaslab`: **Settings → Developer settings → GitHub Apps → New GitHub App**.
+
+- Homepage: `https://admin.blancanvas.id`. Matikan **Webhook → Active**.
+- **Repository permissions**: Contents *Read and write*, Pull requests *Read and write*, Actions *Read and write* (menjalankan ulang check), Checks *Read-only*, Commit statuses *Read-only*, Metadata *Read-only*. Selain itu *No access*.
+- **Where can this app be installed**: Only on this account.
+- Setelah jadi: catat **App ID**, buka **Credentials → Key pairs** dan buat private key (file `.pem` terunduh), lalu **Install App → Only select repositories → `portfolio-blancanvas`**. Angka di akhir alamat halaman instalasi adalah **Installation ID**.
+- Di komputer: `node tools/admin-github.mjs <App ID> <Installation ID>`. Perintah ini mencoba kuncinya ke GitHub, menambahkannya ke `.env.admin-production`, dan menyalin semua variabel. Tempel sekaligus di kolom **Key** pada **Add Environment Variable** di Vercel (Secret, Production saja).
+
+Perubahan file `.github/workflows/` tidak bisa di-merge lewat dashboard karena App sengaja tidak diberi izin Workflows. Rilis perubahan seperti itu manual.
+
+### 3. DNS di Hostinger
+
+**Domains → blancanvas.id → DNS / Nameservers**: tambah record **CNAME**, name `admin`, target persis seperti yang ditampilkan Vercel setelah domain ditambahkan. HTTPS dibuat otomatis oleh Vercel. Record lain jangan diubah.
+
+### 4. Branch protection di GitHub (disarankan)
+
+**Settings → Rules → Rulesets → New branch ruleset** untuk `main`: Require a pull request before merging, dan Require status checks to pass dengan `checks` dan `Vercel`. Tanpa ini pun dashboard tetap menunggu kedua check tersebut. Kalau review diwajibkan, dashboard menampilkan "Menunggu review" sampai ada yang menyetujui di GitHub.
+
+Setelah variabel terisi, lakukan **Redeploy** production supaya terbaca.
+
+## Akun owner
+
+1. Buka `https://admin.blancanvas.id`. Isi kode setup (`ADMIN_SETUP_TOKEN`) dan password baru, minimal 12 karakter.
+2. Scan QR dengan aplikasi authenticator, lalu isi kode enam angka yang muncul.
+3. Simpan sepuluh recovery codes. Tampil sekali saja, masing-masing berlaku satu kali.
+
+Setelah itu setup tertutup. Login berikutnya: username `alfianrhmnsyah`, password, dan kode authenticator. Sesi berlaku 8 jam. Lima percobaan gagal mengunci alamat itu 15 menit.
+
+**Ponsel dan recovery codes hilang, atau lupa password:** ganti `ADMIN_SETUP_TOKEN` di Vercel dengan nilai acak baru (minimal 24 karakter), redeploy, lalu ulangi setup. Draft tetap ada. Setelah setup selesai, `.env.admin-production` pindahkan ke password manager.
+
+## Mengelola proyek
+
+- **Save Draft** hanya menyimpan di dashboard. **Preview** memakai halaman situs yang asli. Situs berubah hanya setelah **Publish**.
+- Urutan awal galeri dibaca dari angka di nama file: `FEED 01`, `IGS 02`, carousel `FEED 03 - 1`. Setelah itu bisa diurutkan manual.
+- Gambar di atas 4 MB (batas Vercel) disimpan ulang otomatis di browser sebagai WebP kualitas tinggi (di Safari: JPG), dengan ukuran piksel yang sama. Hanya kalau tetap tidak muat, ukuran pikselnya ikut dikecilkan. Animasi (GIF) di atas 4 MB tidak bisa. Rasio asli selalu dipertahankan.
+- Teks proyek berlaku untuk semua gambar, kecuali gambar yang diberi teks khusus. Bagian kosong tidak tampil.
+- **Archive** proyek yang sudah terbit berlaku setelah dipublish. **Restore** mengembalikannya dengan data dan gambar yang sama.
+- Beranda butuh minimal satu proyek Feed di "A Few Feed Faves" (paling banyak empat), satu Instastory, dan satu Web di Web Chapters. Publish ditolak kalau aturan ini dilanggar.
+
+## Status Publish
+
+| Status | Artinya |
+| --- | --- |
+| Butuh konfirmasimu | `develop` berisi commit lain yang akan ikut tayang. Periksa daftarnya dulu |
+| Menunggu checks | `checks` dan `Vercel` sedang berjalan untuk commit itu |
+| Menunggu review | Aturan repo meminta persetujuan di GitHub |
+| Publish gagal | Alasannya ditampilkan. **Coba lagi** melanjutkan commit dan PR yang sama |
+| Merged, menunggu live | Sudah di `main`, deployment berjalan |
+| Live | `blancanvas.id` sudah memakai versi yang memuat perubahan |
+
+Proses maju selama dashboard terbuka. Kalau ditutup, proses berhenti sementara dan lanjut saat dibuka lagi.
+
+## Mencoba di komputer
+
+`node tools/admin-env.mjs` sekali, `npm install`, lalu `node tools/serve.mjs` dan buka <http://localhost:4173/admin>. Tanpa GitHub App, draft dan preview jalan, Publish nonaktif. Tes: `node --test tests/*.test.mjs` (GitHub-nya tiruan di memori).

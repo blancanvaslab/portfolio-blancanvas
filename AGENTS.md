@@ -7,7 +7,9 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | File or directory | Purpose |
 | --- | --- |
 | `index.html` | Page sections, metadata, and browser script order |
-| `js/content.js` | Portfolio worlds, story, pricing, and contact data |
+| `js/projects-data.js` | Every portfolio project (Feed, Instastory, Web): the only public source, strict JSON written by the dashboard. Archived projects are in `content/archive.json` |
+| `js/content.js` | Builds the catalog and home sections from `js/projects-data.js`; story, pricing, and contact data |
+| `api/admin.mjs`, `admin/` | The owner's dashboard on `admin.blancanvas.id`: sign-in, drafts, preview, publishing through Git. Setup and field guide: `admin/README.md` |
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
 | `js/catalog.js`, `css/catalog.css` | Portfolio router and the portfolio pages `/feed-works`, `/story-works`, `/web-works`, `/all-works`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
 | `js/archive.js`, `css/archive.css` | Floating navbar of the portfolio pages, and the card-slab archive for a page with `look: 'slab'` (no page uses it today; all four are picture grids with popups, drawn by `js/catalog.js`) |
@@ -30,9 +32,9 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 ## Editing conventions
 
 - Read the relevant files first. Preserve the script load order, navigation anchors, keyboard interactions, responsive layouts, and reduced-motion behavior when changing related code.
-- Update existing content in `js/content.js`. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
+- Update projects in `js/projects-data.js` (or through the dashboard) and other content in `js/content.js`. The dashboard commits to the same file on `develop`, so run `git fetch` before editing it. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
 - Run the local server and smoke-test the affected interaction on desktop and mobile when changing UI behavior. Check browser console errors and asset requests.
-- The deployed site requires no custom environment variables. `PORT` is optional for the local server. Keep credentials out of the repo and browser code. If a future server-side integration requires credentials, document their names and configure values in Vercel by environment.
+- The public site requires no custom environment variables; the dashboard's are listed in `admin/README.md` and belong to Production only. Drafts and secrets never go into this public repo. `PORT` is optional for the local server. Keep credentials out of the repo and browser code. If a future server-side integration requires credentials, document their names and configure values in Vercel by environment.
 
 ## Using this context with an agent
 

@@ -10,3 +10,5 @@ node_modules/
 client_secret*.json
 BLNC_Daily_Monitoring_*
 __pycache__/
+*recovery-codes*.txt
+*.pem

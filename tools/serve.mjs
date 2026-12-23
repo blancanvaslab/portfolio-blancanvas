@@ -13,25 +13,21 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
   '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml',
   '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.otf': 'font/otf' };
 
-// the local stand-in for the functions in api/ (storage settings from .env.local, saved projects in .admin-data/)
+// the local stand-in for the functions in api/ (the dashboard's settings come from .env.local, its data goes to .admin-data/)
 process.chdir(root);
 try {
   for (const line of readFileSync(join(root, '.env.local'), 'utf8').split('\n')) {
-    const m = line.match(/^((?:ADMIN|BLOB)_\w+)=(.*)$/);
+    const m = line.match(/^((?:ADMIN|BLOB|GITHUB|LIVE)_\w+)=(.*)$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
-} catch { /* not set up: the site works as usual from js/content.js */ }
+} catch { /* not set up: the site works as usual, only the dashboard asks for its settings (node tools/admin-env.mjs) */ }
 const api = async (name, req, res) => (await import(`../api/${name}.mjs`)).default(req, res);
 
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (path === '/api/content') return await api('content', req, res);
-    const upload = path.match(/^\/admin-uploads\/([\w-]+\.(webp|png|jpg))$/);
-    if (upload) {
-      const body = await readFile(join(process.env.ADMIN_DATA_DIR || join(root, '.admin-data'), 'uploads', upload[1]));
-      res.writeHead(200, { 'content-type': types[`.${upload[2]}`], 'x-content-type-options': 'nosniff' }); res.end(body); return;
-    }
+    if (path === '/api/admin') return await api('admin', req, res);
+    if (path === '/admin' || path === '/admin/') { req.url = '/api/admin'; return await api('admin', req, res); }
     // the old addresses of the portfolio pages move to the new ones (the same redirects as vercel.json)
     for (const [from, to] of [[/^\/feed-design(\/.*)?$/, '/feed-works'], [/^\/work\/feed(\/.*)?$/, '/feed-works'], [/^\/work\/instastory(\/.*)?$/, '/story-works'],
       [/^\/work\/web(\/.*)?$/, '/web-works'], [/^\/work\/all(\/.*)?$/, '/all-works']]) {
@@ -50,7 +46,7 @@ createServer(async (req, res) => {
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     // Stay inside the project and never serve dot folders.
-    if (!file.startsWith(root + sep) || path.split('/').some((p) => p.startsWith('.'))) throw new Error('blocked');
+    if (!file.startsWith(root + sep) || /^\/(admin|api|node_modules|content)\/|recovery-codes|\.pem$/.test(path) || path.split('/').some((p) => p.startsWith('.'))) throw new Error('blocked');
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);

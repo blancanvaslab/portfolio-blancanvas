@@ -1,7 +1,7 @@
 # Blancanvas
 
 **Blank canvas. Endless possibilities.** A playable graphic design portfolio guided by Blan, the mascot.
-Plain HTML, CSS and JavaScript. Local development needs no dependencies.
+Plain HTML, CSS and JavaScript. The public site needs no dependencies; the owner's dashboard (`admin/README.md`) needs `npm install`.
 
 ## Run it
 
@@ -30,7 +30,7 @@ Run `node build.mjs` locally before pushing. Vercel runs the same command on eac
 It validates browser JavaScript and local references in `index.html`, then copies the public site to `dist/`.
 Vercel serves that directory. Production is at <https://www.blancanvas.id/>.
 
-The site requires no custom environment variables in Vercel. To choose a different local server port,
+The public site requires no custom environment variables in Vercel; the dashboard's are listed in `admin/README.md`. To choose a different local server port,
 run `PORT=4180 node tools/serve.mjs`.
 
 Shared coding-agent instructions live in `AGENTS.md`. Claude Code uses `CLAUDE.md`, and Gemini CLI
@@ -81,7 +81,7 @@ Extras: type `blan` anywhere, or tap the corner guide five times.
 
 ## Adding projects
 
-Add an entry to a world in `js/content.js`. Posters accept any number, and the story spotlight takes any number of stories.
+Use the dashboard (`admin/README.md`) or edit `js/projects-data.js` by hand (`FEED-PROJECTS.md`).
 The card hand is tuned for four characters.
 
 ## The mascot

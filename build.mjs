@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import { searchPages, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
+import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
@@ -68,6 +69,19 @@ for (const reference of references) {
   if (mediaExtension.test(reference) && !isLocal(reference)) throw new Error(`Unexpected local media reference in index.html: ${reference}`);
 }
 
+// The projects: valid, complete, and every picture they name is really there (js/projects-data.js, written by the dashboard)
+const portfolio = parse(await readFile(join(root, DATA_FILE), 'utf8'));
+const archive = parseArchive(await readFile(join(root, ARCHIVE_FILE), 'utf8').catch(() => ''));
+checkPortfolio(portfolio, archive);
+for (const project of [...portfolio.projects, ...archive.projects]) {
+  const names = await readdir(join(root, project.folder || 'assets')).catch(() => []);
+  for (const picture of picturesOf(project)) {
+    // the exact name, capitals included: the web server is case-sensitive, this computer may not be
+    const there = project.folder ? names.includes(picture.slice(project.folder.length)) : statSync(join(root, picture), { throwIfNoEntry: false })?.isFile();
+    if (!there) throw new Error(`${project.title}: missing picture ${picture}`);
+  }
+}
+
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
 for (const entry of publicEntries) {
@@ -76,7 +90,9 @@ for (const entry of publicEntries) {
     filter: (source) => !mediaExtension.test(source) || isLocal(relative(root, source)),
   });
 }
-// Validate the seed catalog. Published dashboard changes are resolved at request time.
+// Which commit this site was built from: the dashboard reads it to know when a published change is really live.
+await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null })}\n`);
+// Every search page can be drawn.
 const pages = await searchPages();
 for (const record of pages.values()) renderSearchPage(html, record);
 searchSitemap(pages);

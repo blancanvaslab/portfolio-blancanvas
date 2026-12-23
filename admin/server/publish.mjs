@@ -1,0 +1,271 @@
+/* PUBLISH: takes the chosen drafts through Git to the live site, one safe step at a time.
+     commit   one commit on develop with only the chosen projects (js/projects-data.js, content/archive.json and their pictures)
+     pr       the open pull request develop -> main is used again, or one is opened
+     confirm  when develop carries other changes too, the owner sees them and agrees first (for exactly that commit)
+     checks   every required check must have passed on exactly that commit
+     review   waits when the repository asks for a review or blocks the merge
+     merge    GitHub merges that exact commit, or refuses; branch protection always applies
+     merged   the site is being deployed;  live: the site answers with a commit that contains the merge
+   The state is kept in the private storage, so closing the browser loses nothing: the dashboard asks for the next step whenever it is open.
+   A step that runs twice does no harm: the commit carries the publish's id and is looked for before another one is made. */
+import { randomBytes } from 'node:crypto';
+import * as drafts from './drafts.mjs';
+import * as github from './github.mjs';
+import * as store from './store.mjs';
+import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, applyChange, checkEntry, checkPortfolio, fingerprint, picturesOf, serialize, serializeArchive } from './portfolio.mjs';
+
+const SITE = (!process.env.VERCEL && process.env.LIVE_URL) || 'https://www.blancanvas.id';
+const DONE = ['live', 'stopped', 'failed'];
+const REQUIRED = () => (process.env.ADMIN_REQUIRED_CHECKS || 'checks,Vercel').split(',').map((s) => s.trim()).filter(Boolean);
+const TRAILER = 'Blancanvas-Publish';
+const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
+const stop = (reason, message, more = {}) => { throw Object.assign(new Error(message), { stop: { reason, message, ...more } }); };
+const VERB = { new: 'Tambah', save: 'Perbarui', archive: 'Arsipkan', restore: 'Pulihkan' };
+
+export const status = () => store.load('job');
+
+/* publishing is off outside the real dashboard, unless it is switched on by hand (tests) */
+export const allowed = () => github.configured() && (!process.env.VERCEL || process.env.VERCEL_ENV === 'production');
+
+/* ---------- start ---------- */
+export async function start(ids, { release = false } = {}) {
+  if (!allowed()) fail('Publish belum aktif: hubungkan GitHub App dulu (lihat admin/README.md)', 503);
+  if (!Array.isArray(ids) || ids.length > 30 || (!ids.length && !release)) fail('Pilih proyek yang mau dipublish');
+  const [mine, now] = await Promise.all([drafts.all(), drafts.published()]);
+  if (!now.work.ready) fail('Branch develop belum memuat file data dashboard. Rilis dulu versi dashboard ini ke develop dan main.', 409);
+  let lists = { projects: now.work.projects, archived: now.work.archived };
+  const items = [...new Set(ids)].map((id) => {
+    const d = mine[id];
+    if (!d || d.shelved) fail('Ada proyek pilihan yang tidak punya perubahan. Muat ulang daftar.', 409);
+    const before = drafts.current(now.work, id);
+    if (d.base !== fingerprint(before)) fail(`"${d.entry.title}" sudah berubah di develop sejak draft ini dibuat. Buka proyeknya untuk memilih versi yang dipakai.`, 409);
+    checkEntry(d.entry);
+    lists = applyChange(lists, d);
+    return { id, title: d.entry.title, category: d.entry.category, action: before ? d.action : 'new', entry: d.entry, uploads: d.uploads, base: d.base, rev: d.rev };
+  });
+  checkPortfolio(lists, { projects: lists.archived });
+  const job = { id: `${Date.now().toString(36)}${randomBytes(4).toString('hex')}`, at: new Date().toISOString(), state: items.length ? 'commit' : 'pr', items, blobs: {} };
+  await store.update('job', (old) => { if (old && !DONE.includes(old.state)) fail('Masih ada publish yang berjalan. Tunggu sampai selesai atau hentikan dulu.', 409); return job; });
+  return job;
+}
+
+/* ---------- one worker at a time ---------- */
+async function hold(work, { wait = false } = {}) {
+  const me = randomBytes(6).toString('hex');
+  let job;
+  for (const until = Date.now() + 8000; ;) {
+    let mine = false;
+    job = await store.update('job', (j) => { mine = !!j && !(j.lease && j.lease.until > Date.now()); return mine ? { ...j, lease: { me, until: Date.now() + 70000 } } : undefined; });
+    if (mine) break;
+    if (!job || !wait) return job;   // somebody else is on it: just say how things stand
+    if (Date.now() > until) fail('Publish sedang memproses satu langkah. Coba lagi sebentar.', 409);
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  // saved after every step that changed something outside, still holding the lease
+  const keep = (lease) => store.update('job', (j) => (j?.lease?.me === me && j.id === job.id ? { ...job, ...(lease ? { lease: j.lease } : { lease: null }) } : undefined));
+  try { await work(job, () => keep(true)); } finally { await keep(false); }
+  return store.load('job');
+}
+
+/* ---------- the steps: each answers true to go on, false to wait ---------- */
+const steps = {
+  async commit(job, saved) {
+    const mark = `${TRAILER}: ${job.id}`;
+    for (let round = 0; ; round++) {
+      const parent = await github.head(github.WORK);
+      const [recent, base, before] = await Promise.all([github.compare(github.LIVE, parent), github.commit(parent), drafts.listsAt(parent)]);
+      const made = recent.commits.find((c) => c.commit.message.includes(mark)) || (base.message?.includes(mark) ? { sha: parent } : null);
+      if (made) { job.commit = made.sha; break; }
+      let lists = { projects: before.projects, archived: before.archived };
+      for (const item of job.items) {
+        const now = drafts.current(before, item.id);
+        if (fingerprint(now) !== item.base) stop('changed', `"${item.title}" berubah di develop saat publish dimulai. Buka proyeknya, pilih versi yang dipakai, lalu publish lagi.`);
+        lists = applyChange(lists, item);
+      }
+      checkPortfolio(lists, { projects: lists.archived });
+      const tree = [{ path: DATA_FILE, mode: '100644', type: 'blob', content: serialize({ version: 1, projects: lists.projects }) }];
+      if (fingerprint(lists.archived) !== fingerprint(before.archived)) tree.push({ path: ARCHIVE_FILE, mode: '100644', type: 'blob', content: serializeArchive({ version: 1, projects: lists.archived }) });
+      const started = Date.now();
+      for (const item of job.items) for (const path of picturesOf(item.entry)) {
+        const up = item.uploads[path.split('/').pop()];
+        if (!up) continue;
+        if (!job.blobs[up.key]) {
+          if (Date.now() - started > 25000) { await saved(); return false; }   // the rest at the next turn
+          const bytes = await store.loadUpload(up.key);
+          if (!bytes) stop('upload', `Gambar "${path.split('/').pop()}" tidak ada lagi di penyimpanan. Upload ulang lalu publish lagi.`);
+          job.blobs[up.key] = await github.makeBlob(bytes);
+        }
+        tree.push({ path, mode: '100644', type: 'blob', sha: job.blobs[up.key] });
+      }
+      await saved();
+      const made2 = await github.makeTree(base.tree.sha, tree);
+      if (made2 === base.tree.sha) { job.commit = null; break; }   // develop already looks exactly like this
+      const title = job.items.length === 1 ? `Portfolio: ${VERB[job.items[0].action]} ${job.items[0].title} (${CATEGORIES[job.items[0].category]})` : `Portfolio: perbarui ${job.items.length} proyek`;
+      const lines = job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${CATEGORIES[i.category]})`).join('\n');
+      const sha = await github.makeCommit(`${title}\n\n${lines}\n\n${mark}\n`, made2, parent);
+      try { await github.moveBranch(github.WORK, sha); } catch (e) {
+        if (e.code === 422 && round < 4) continue;   // someone pushed to develop just now: start again from there
+        throw e;
+      }
+      job.commit = sha;
+      break;
+    }
+    job.state = 'pr';
+    await saved();
+    await settle(job);
+    return true;
+  },
+
+  async pr(job, saved) {
+    const ahead = await github.compare(github.LIVE, github.WORK);
+    if (!ahead.ahead_by) { job.merge = job.commit || await github.head(github.LIVE); job.state = 'merged'; return true; }
+    const body = `${job.items.length ? `Dikirim dari dashboard Blancanvas:\n\n${job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${CATEGORIES[i.category]})`).join('\n')}` : 'Rilis perubahan yang sudah ada di develop, dari dashboard Blancanvas.'}\n\nDi-merge otomatis setelah semua check wajib lulus.`;
+    let pr = await github.openPull();
+    if (!pr) pr = await github.makePull(job.items.length === 1 ? `Portfolio: ${job.items[0].title}` : 'Portfolio: rilis dari develop', body)
+      .catch(async (e) => (e.code === 422 && await github.openPull()) || Promise.reject(e));
+    job.pr = { number: pr.number, url: pr.html_url };
+    job.state = 'confirm';
+    await saved();
+    return true;
+  },
+
+  async confirm(job) {
+    const tip = await github.head(github.WORK), all = await github.compare(github.LIVE, tip);
+    const own = new Set(job.items.flatMap((i) => [DATA_FILE, ARCHIVE_FILE, ...picturesOf(i.entry)]));
+    const others = all.commits.filter((c) => c.sha !== job.commit);
+    job.head = tip;
+    if (others.length && job.confirmed !== tip) {
+      job.others = { total: all.total_commits - (job.commit ? 1 : 0), commits: others.map((c) => ({ sha: c.sha.slice(0, 7), title: c.commit.message.split('\n')[0].slice(0, 160), author: c.commit.author?.name || '', at: c.commit.author?.date || '', url: c.html_url })).reverse(),
+        files: (all.files || []).map((f) => ({ name: f.filename, how: f.status, shared: own.has(f.filename) })) };
+      return false;   // until `confirm` is called for this very commit
+    }
+    job.others = null;
+    job.state = 'checks';
+    return true;
+  },
+
+  async checks(job) {
+    const pr = await github.pull(job.pr.number);
+    if (pr.merged) { job.merge = pr.mergeCommit?.oid; job.state = 'merged'; return true; }
+    if (pr.state !== 'OPEN') stop('closed', 'Pull request ditutup di GitHub sebelum di-merge. Coba lagi untuk membuka yang baru.');
+    if (pr.headRefOid !== job.head) { job.state = 'confirm'; return true; }   // develop moved on: look at it again
+    if (pr.mergeable === 'CONFLICTING') await conflict();
+    const [required, found] = await Promise.all([github.requiredChecks(), github.reports(job.head)]);
+    const names = [...new Set([...REQUIRED(), ...required])];
+    job.checks = [...names.map((name) => {
+      const mine = found.filter((r) => r.name === name);
+      const state = !mine.length ? 'pending' : mine.some((r) => r.state === 'failure') ? 'failure' : mine.some((r) => r.state === 'pending') ? 'pending' : 'success';
+      const told = mine.find((r) => r.state === state) || {};
+      return { name, required: true, state, says: mine.length ? told.says : 'menunggu check ini muncul', url: told.url || '', rerun: told.rerun || null };
+    }), ...found.filter((r) => !names.includes(r.name)).map((r) => ({ ...r, required: false }))];
+    const wrong = job.checks.filter((c) => c.required && c.state === 'failure');
+    if (wrong.length && !(job.again > Date.now())) stop('checks', `Check gagal: ${wrong.map((c) => c.name).join(', ')}. Situs tidak berubah.`);
+    if (job.checks.some((c) => c.required && c.state !== 'success')) return false;
+    job.state = 'merge';
+    return true;
+  },
+
+  async merge(job, saved) {
+    const pr = await github.pull(job.pr.number);
+    if (pr.merged) { job.merge = pr.mergeCommit?.oid; job.state = 'merged'; return true; }
+    if (pr.state !== 'OPEN') stop('closed', 'Pull request ditutup di GitHub sebelum di-merge. Coba lagi untuk membuka yang baru.');
+    if (pr.headRefOid !== job.head) { job.state = 'confirm'; return true; }
+    job.waits = '';
+    if (pr.mergeable === 'CONFLICTING') await conflict();
+    if (pr.reviewDecision === 'CHANGES_REQUESTED') { job.waits = 'changes'; return false; }
+    if (pr.reviewDecision === 'REVIEW_REQUIRED') { job.waits = 'review'; return false; }
+    if (pr.mergeable !== 'MERGEABLE') { job.waits = 'github'; return false; }   // GitHub is still working it out
+    if (pr.mergeStateStatus === 'BEHIND') stop('behind', 'Aturan repo meminta develop memuat isi main terbaru dulu. Tekan Coba lagi untuk memperbaruinya.');
+    if (pr.mergeStateStatus === 'BLOCKED') { job.waits = 'blocked'; return false; }
+    try {
+      job.merge = (await github.mergePull(job.pr.number, job.head, `Merge develop into main (#${job.pr.number})`)).sha;
+    } catch (e) {
+      if (e.code === 409) { job.state = 'confirm'; return true; }   // the branch moved in this very moment
+      if (e.code === 405) { job.waits = 'blocked'; job.said = e.said; return false; }
+      throw e;
+    }
+    job.state = 'merged'; job.mergedAt = new Date().toISOString();
+    await saved();
+    return true;
+  },
+
+  async merged(job) {
+    const site = await fetch(`${SITE}/version.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const on = /^[0-9a-f]{40}$/.test(site?.commit || '') ? site.commit : null;
+    if (on && (on === job.merge || ['ahead', 'identical'].includes((await github.compare(job.merge, on).catch(() => null))?.status))) {
+      job.state = 'live'; job.liveAt = new Date().toISOString(); return false;
+    }
+    const vercel = (await github.reports(job.merge)).filter((r) => r.name === 'Vercel');
+    if (!on && vercel.some((r) => r.state === 'success')) {   // the site does not say which commit it is: Vercel is done, and the project list it serves is the merged one
+      const [served, merged] = await Promise.all([fetch(`${SITE}/${DATA_FILE}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null), github.fileAt(DATA_FILE, job.merge)]);
+      if (served !== null && served === merged) { job.state = 'live'; job.liveAt = new Date().toISOString(); return false; }
+    }
+    const wrong = vercel.find((r) => r.state === 'failure');
+    if (wrong && !(job.again > Date.now())) stop('deploy', 'Sudah di-merge, tetapi deployment Vercel gagal. Situs masih memakai versi sebelumnya.', { url: wrong.url });
+    return false;
+  },
+};
+async function conflict() {
+  const base = (await github.compare(github.LIVE, github.WORK)).merge_base_commit.sha;
+  const [ours, theirs] = await Promise.all([github.compare(base, github.WORK), github.compare(base, github.LIVE)]);
+  const names = new Set((ours.files || []).map((f) => f.filename));
+  stop('conflict', 'develop dan main mengubah bagian yang sama, jadi GitHub tidak bisa menggabungkannya sendiri.', { files: (theirs.files || []).map((f) => f.filename).filter((f) => names.has(f)) });
+}
+
+/* the commit is on develop: its drafts are done. A draft that was edited after Publish was pressed stays, on top of what is now on develop. */
+async function settle(job) {
+  await store.update('drafts', (all) => {
+    if (!all) return undefined;
+    for (const item of job.items) {
+      const d = all[item.id];
+      if (d && d.rev === item.rev) delete all[item.id]; else if (d) d.base = fingerprint(item.entry);
+    }
+    return all;
+  });
+  for (const item of job.items) await drafts.dropUnused(item.uploads);
+}
+
+/* ---------- what the dashboard calls ---------- */
+export async function advance() {
+  const now = await status();
+  if (!now || DONE.includes(now.state)) return now;
+  return hold(run);
+}
+async function run(job, saved) {
+  const until = Date.now() + 20000;
+  try {
+    while (steps[job.state] && Date.now() < until) if (!await steps[job.state](job, saved)) break;
+    job.trouble = '';
+  } catch (e) {
+    if (e.stop || e.status === 400) { job.failedAt = job.state; job.state = 'failed'; job.error = e.stop || { reason: 'data', message: e.message }; return; }
+    console.error('publish:', job.state, e.message);
+    if (e.code && e.code < 500 && ![403, 408, 429].includes(e.code)) { job.failedAt = job.state; job.state = 'failed'; job.error = { reason: 'github', message: `GitHub menolak langkah ini: ${e.said || e.message}` }; return; }
+    job.trouble = e.code === 403 ? `GitHub menolak akses: ${e.said}. Periksa izin GitHub App.` : 'GitHub sedang tidak bisa dihubungi. Dashboard mencoba lagi otomatis.';
+  }
+}
+export const confirm = (head) => hold(async (job, saved) => {
+  if (job.state !== 'confirm' || !job.others) return;
+  if (job.head !== head) fail('Isi develop berubah lagi. Periksa daftar yang terbaru dulu.', 409);
+  job.confirmed = head;
+  await saved();
+  await run(job, saved);
+}, { wait: true });
+export const retry = () => hold(async (job, saved) => {
+  if (job.state !== 'failed') return;
+  const { reason } = job.error, from = job.failedAt;
+  job.error = null; job.trouble = '';
+  if (reason === 'checks') {
+    // GitHub's own checks can be run again; nothing is committed. Others (Vercel) are read again.
+    for (const c of job.checks.filter((x) => x.state === 'failure' && x.rerun)) await github.rerun(c.rerun).catch((e) => console.error('rerun:', e.message));
+    job.again = Date.now() + 20000;
+  }
+  if (reason === 'behind') await github.updatePull(job.pr.number);
+  if (reason === 'deploy') job.again = Date.now() + 20000;
+  job.state = reason === 'deploy' ? 'merged' : from === 'commit' && !job.commit ? 'commit' : 'pr';
+  await saved();
+  await run(job, saved);
+}, { wait: true });
+export const cancel = () => hold(async (job) => { if (['merged', 'live'].includes(job.state)) fail('Sudah di-merge, tidak bisa dihentikan'); job.state = 'stopped'; }, { wait: true });
+
+/* what the browser gets: never the uploads or the project data */
+export const view = (job) => job && { ...job, items: job.items.map(({ id, title, category, action }) => ({ id, title, category, action })), blobs: undefined, lease: undefined, busy: !!(job.lease && job.lease.until > Date.now()) };
