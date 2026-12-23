@@ -125,9 +125,9 @@
     };
     const tabs = (name, all, options) => el('div', { class: 'seg', role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
     const menu = el('details', { class: 'pick' }, el('summary', { class: 'btn main', text: 'Proyek baru' }), el('div', {}, Object.entries(me.categories).map(([k, t]) => el('a', { href: `#/new/${k}`, text: t }))));
-    frame(el('div', { class: 'head' }, el('h1', { text: 'Projects' }), menu),
+    frame(el('div', { class: 'head' }, el('h1', { text: 'Projects' })),
       !data.git && el('p', { class: 'note', text: 'GitHub App belum terhubung. Draft dan preview bisa dipakai, Publish belum aktif.' }),
-      el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), tabs('cat', 'Kategori', Object.entries(me.categories)), tabs('status', 'Status', Object.entries(STATUS))), count, rows);
+      el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), menu), el('div', { class: 'tools' }, tabs('status', 'Status', Object.entries(STATUS)), tabs('cat', 'Kategori', Object.entries(me.categories))), count, rows);
     draw();
   }
   const chip = (p) => el('span', { class: `chip ${p.status}`, text: STATUS[p.status] });

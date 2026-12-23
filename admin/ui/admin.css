@@ -55,7 +55,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 1.6rem clamp(1rem, 4vw, 2.5re
 .pick a { padding: .65rem .8rem; border-radius: 6px; text-decoration: none; }
 .pick a:hover { background: var(--wash); }
 .tools { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: .8rem; }
-.tools input { flex: 1 1 15rem; }
+.tools input { flex: 1 1 10rem; min-width: 0; }
+.tools .pick summary { min-height: 44px; }
 .seg { display: flex; padding: 3px; border-radius: 9px; background: var(--wash); overflow-x: auto; }
 .seg button { min-height: 38px; padding: 0 .8rem; border: 0; border-radius: 7px; background: none; white-space: nowrap; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 3px rgb(21 19 26 / .2); font-weight: 600; }
