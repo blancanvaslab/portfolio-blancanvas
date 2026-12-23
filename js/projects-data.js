@@ -287,7 +287,7 @@ window.BLAN_PORTFOLIO = {
       "slug": "circle-phones",
       "title": "Circle Phones",
       "sector": "Re-commerce",
-      "showcase": true,
+      "showcase": false,
       "folder": "assets/projects/circle-phones/",
       "cover": "FEED 01.jpg",
       "spark": "",
@@ -634,6 +634,123 @@ window.BLAN_PORTFOLIO = {
         "The challenge was capturing the intimacy of coffee preparation while ensuring the brand message complemented rather than interrupted the moment.": "Tantangannya adalah menangkap keintiman proses menyiapkan kopi sambil memastikan pesan merek melengkapi, bukan mengganggu, momen itu.",
         "I emphasized the milk-pouring gesture through tight framing, dramatic lighting, and minimal typography, letting the craftsmanship become the visual centerpiece.": "Aku menekankan gerakan menuang susu lewat framing yang rapat, pencahayaan dramatis, dan tipografi minimal, membiarkan keahlian itu menjadi pusat visual."
       }
+    },
+    {
+      "category": "feed",
+      "slug": "brewpoint",
+      "title": "Brewpoint",
+      "sector": "Food and Beverage",
+      "showcase": true,
+      "folder": "assets/projects/brewpoint/",
+      "cover": "FEED 06 Makanan.webp",
+      "posts": [
+        "FEED 01 Product.webp",
+        "FEED 03 Snack Ads.webp",
+        "FEED 04 Promo pada hari tertentu.webp",
+        "FEED 05 3 Coffee.webp",
+        "FEED 06 Makanan.webp",
+        "FEED 07 Highlight produk minuman.webp"
+      ],
+      "sizes": {
+        "FEED 01 Product.webp": [
+          4500,
+          5625
+        ],
+        "FEED 03 Snack Ads.webp": [
+          4500,
+          5625
+        ],
+        "FEED 04 Promo pada hari tertentu.webp": [
+          4500,
+          5625
+        ],
+        "FEED 05 3 Coffee.webp": [
+          4500,
+          5625
+        ],
+        "FEED 06 Makanan.webp": [
+          4500,
+          5625
+        ],
+        "FEED 07 Highlight produk minuman.webp": [
+          4500,
+          5625
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "FEED 01 Product.webp": {
+          "headline": "Daym",
+          "spark": "Ts",
+          "mess": "td",
+          "magic": "rwrr",
+          "description": "okedeh",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "FEED 03 Snack Ads.webp": {
+          "headline": "okoakwoakwdwdjawfoia",
+          "spark": "okoakwoakwdwdjawfoia",
+          "mess": "okoakwoakwdwdjawfoia",
+          "magic": "okoakwoakwdwdjawfoia",
+          "tools": [
+            "Adobe Photoshop"
+          ],
+          "description": "okoakwoakwdwdjawfoia"
+        },
+        "FEED 04 Promo pada hari tertentu.webp": {
+          "headline": "ikiikikkikik",
+          "spark": "ikikikikikik",
+          "mess": "kikikik",
+          "magic": "kikikikik",
+          "tools": [
+            "Adobe Photoshop"
+          ],
+          "description": "ikikikkikik"
+        },
+        "FEED 05 3 Coffee.webp": {
+          "headline": "jujujujujuj",
+          "spark": "ujujujuju",
+          "mess": "ujujjujuj",
+          "magic": "jujujuju",
+          "tools": [
+            "Adobe Photoshop"
+          ],
+          "remarks": "jjujujuj",
+          "description": "jujujujujuj"
+        },
+        "FEED 06 Makanan.webp": {
+          "headline": "gtgtgtgtg",
+          "spark": "gtgttgt",
+          "mess": "gttgtgt",
+          "magic": "gtgtgtgtg",
+          "tools": [
+            "Adobe Photoshop"
+          ],
+          "remarks": "tgtgtgtg",
+          "description": "gtgttg"
+        },
+        "FEED 07 Highlight produk minuman.webp": {
+          "headline": "adasdadadadasdad",
+          "spark": "asdasdasdadas",
+          "mess": "asdasdasd",
+          "magic": "asdasdasdas",
+          "tools": [
+            "Adobe Photoshop"
+          ],
+          "description": "asdasdsaddsddad",
+          "remarks": "adsad"
+        }
+      },
+      "tr": {},
+      "type": "practice",
+      "id": "feed-brewpoint"
     },
     {
       "id": "web-cuthief",
