@@ -157,7 +157,8 @@ window.BLAN_PORTFOLIO = {
         "I wanted to make the ShopeeFood offer feel straightforward and irresistible, highlighting the excitement of enjoying more while spending less.": "Aku ingin membuat penawaran ShopeeFood terasa lugas dan sulit ditolak, menonjolkan serunya menikmati lebih banyak sambil mengeluarkan lebih sedikit.",
         "The challenge was giving the discount strong visibility while maintaining balance between the oversized product, promotional copy, and surrounding fruit elements.": "Tantangannya adalah memberi diskon visibilitas yang kuat sambil menjaga keseimbangan antara produk yang besar, teks promosi, dan elemen buah di sekelilingnya.",
         "I used an asymmetrical layout, dimensional discount numbers, and dynamic fruit accents to create a bold promotion with a fresh personality.": "Aku memakai layout asimetris, angka diskon yang berdimensi, dan aksen buah yang dinamis untuk menciptakan promo yang tegas dengan kepribadian yang segar."
-      }
+      },
+      "live": "https://www.instagram.com/fresli.id"
     },
     {
       "id": "feed-pt-indra-mulya",
