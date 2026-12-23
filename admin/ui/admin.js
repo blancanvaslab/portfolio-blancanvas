@@ -139,7 +139,7 @@
     app.replaceChildren(el('header', { class: 'top' }, el('a', { href: '#/', class: 'home' }, mark()),
       el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
         el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '')),
-      btn('Keluar', async () => { if (dirty && !await ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan.', 'Keluar', true)) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids), sign());
+      btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids), sign());
   }
   const refresh = async () => { data = await api('list'); return data; };
 
@@ -299,7 +299,8 @@
     const basics = box('Informasi proyek', '',
       words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; showLink(); } } }),
       !web && industryField(),
-      web && simple('Alamat website', entry.live, (v) => { if (v.trim()) entry.live = v.trim(); else delete entry.live; }, { type: 'url', placeholder: 'https://', maxlength: '400' }, 'Dibuka langsung di View Detail.'),
+      simple(web ? 'Alamat website' : 'Link hasil upload klien (opsional)', entry.live, (v) => { const link = v.trim(); if (link) entry.live = /^[a-z]+:/i.test(link) ? link : `https://${link}`; else delete entry.live; },
+        { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/p/…', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : `Link ${story ? 'story, highlight,' : 'postingan'} atau akun klien. Jadi tombol "See it live" di View Detail. Kosong: tombolnya tidak tampil.`),
       choice('Project Type', [['', 'Tanpa label'], ...Object.entries(me.types)], entry.type || '', (v) => { if (v) entry.type = v; else delete entry.type; touch(); }),
       el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', got.isNew ? 'Setelah proyek terbit, alamat ini dikunci supaya link yang sudah dibagikan tetap bisa dibuka.' : 'Proyek ini sudah terbit, jadi alamatnya dikunci supaya link yang sudah dibagikan tetap bisa dibuka.')), slugInput, slugLink),
       entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (maksimal empat proyek)'));
@@ -489,7 +490,7 @@
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
     const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, web ? '' : 'Seret kartu atau pakai panah untuk mengubah urutan.', gallery), text, web ? chapter : textBox('Teks khusus per gambar', 'Opsional. Untuk gambar yang butuh judul atau cerita sendiri, menggantikan teks umum di atas.', perPost));
-    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), el('p', { class: 'marks' }, info && chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
+    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), info && el('p', { class: 'marks' }, chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
       form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
     drawGallery(); if (web) drawChapter(); else drawPosts();

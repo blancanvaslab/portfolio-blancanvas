@@ -213,6 +213,7 @@ window.BLAN = {
                   ("FEED 03 - 1", "FEED 03 - 2"; see js/feed-files.js)
        sizes      optional: the real width and height of a picture, by file name
        sector     Industry       type   the small stamp: practice, challenge or concept (none when empty)
+       live       optional: the client's own upload of the work (https); the detail view then has a "See it live" button
        description (one paragraph, under the title); spark, mess, magic; tools; remarks (Notes). A part left empty is not shown at all (no heading, no gap).
        details    optional: the words of one picture, by file name; whatever is left out there is the project's
        showcase   a feed with a card in "A Few Feed Faves" (four at most)
@@ -241,7 +242,7 @@ window.BLAN = {
     if (same) Object.assign(same, kind.cover, size(same.file));
     else { front = { id: 'cover', title: 'Cover', asset: at(r.cover), thumb: at(r.cover), tw: kind.tw, ...kind.cover, ...size(r.cover), alt: `${r.title}, the cover`, format: kind.front, file: r.cover }; files.unshift(front); }
     const project = { id: r.id, slug: r.slug, category: r.category, real: true, sector: r.sector, title: r.title, year: null, tools: r.tools || [], remarks: r.remarks, stamp: TYPES[r.type],
-      description: r.description || '', cover: front.id, notes: told(r), files };
+      description: r.description || '', live: r.live || '', cover: front.id, notes: told(r), files };
     return { project, front, at };
   };
   const FEED = { id: 'post', tw: 1080, cover: { width: 1080, height: 1350 }, single: 'Feed post', group: 'Feed post · carousel', front: 'Cover · 4:5' };

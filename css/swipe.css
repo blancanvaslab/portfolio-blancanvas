@@ -126,6 +126,11 @@ html.ss-lock { overflow: hidden; }
 /* the words of every detail view are set in Bricolage Grotesque, regular, .8rem on 1.45 */
 .fs-entries p { margin: 0; font: 400 .8rem/1.45 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
 .fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 400 .8rem/1.45 var(--sans); }
+/* to the client's own upload of the work: the same button as "Visit live site" */
+.fs-live { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin: .2rem 0 .9rem; padding: 0 1.3rem; border-radius: 99px; background: #17161a; color: #fff; font: 700 .9rem/1 var(--sans); text-decoration: none; }
+.fs-live:hover { background: var(--cobalt); }
+.fs-live:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.fs-live i { font-style: normal; }
 .fs-entries li.fs-plain { grid-template-columns: minmax(0, 1fr); }
 .fs-entries li.fs-plain h3, .fs-entries li.fs-plain p, .fs-entries li.fs-plain ul { grid-column: 1; }
 .fs-tools { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 0; padding: 0; }

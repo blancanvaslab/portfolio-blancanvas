@@ -114,7 +114,7 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
   const start = gh.refs.develop, names = ['FEED 02.png', 'FEED 10.png', 'FEED 01.png'];
   for (const category of ['feed', 'story']) {
     const uploads = {}; for (const [i, n] of names.entries()) uploads[n] = await upload(1080, category === 'feed' ? 1350 : 1920, i + (category === 'feed' ? 1 : 5));
-    const entry = gallery(category, `uji-${category}`, { posts: names, cover: 'FEED 10.png', sizes: Object.fromEntries(names.map((n) => [n, [uploads[n].w, uploads[n].h]])), type: 'challenge',
+    const entry = gallery(category, `uji-${category}`, { posts: names, cover: 'FEED 10.png', sizes: Object.fromEntries(names.map((n) => [n, [uploads[n].w, uploads[n].h]])), type: 'challenge', ...(category === 'feed' ? { live: 'https://www.instagram.com/p/uji/' } : {}),
       details: { 'FEED 02.png': category === 'feed' ? { headline: 'Two', description: 'One paragraph', spark: 'S', mess: 'M', magic: '' } : { headline: 'Two', description: 'One paragraph', tools: [] } } });
     const one = await ok('save', { entry, uploads });
     assert.equal(one.id, `${category}-uji-${category}`);
@@ -125,7 +125,7 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
     await ok('save', { id: one.id, rev: one.rev, entry: { ...back.entry, title: 'Judul baru' }, uploads });
     const b = await pages(load(await ok(`preview&id=${one.id}&view=detail`)));
     const p = b.catalog.projects.find((x) => x.id === one.id);
-    assert.equal(p.title, 'Judul baru'); assert.equal(p.stamp, 'Design Challenge');
+    assert.equal(p.live, category === 'feed' ? 'https://www.instagram.com/p/uji/' : '', 'the link is optional'); assert.equal(p.title, 'Judul baru'); assert.equal(p.stamp, 'Design Challenge');
     assert.equal(p.files.length, 3, 'a cover that is also in the gallery is there once');
     assert.equal(p.files.find((f) => f.id === p.cover).file, 'FEED 10.png');
     assert.deepEqual([p.files[0].file, p.files[0].headline], ['FEED 02.png', 'Two'], 'the order is the one that was chosen by hand');
@@ -152,6 +152,7 @@ test('bad input is refused', async () => {
   await no({ category: 'web', slug: 'x', title: 'X', live: 'javascript:alert(1)', files: [] });
   assert.equal((await call('upload', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), { raw: true })).status, 415);
   assert.equal((await call('upload', Buffer.alloc(4 * 1024 * 1024 + 1), { raw: true })).status, 413);
+  for (const live of ['javascript:alert(1)', 'http://instagram.com/p/x', 'https://x.com/"><script>']) await no(gallery('feed', 'x', { live }));
   const same = await ok('project&id=feed-circle-phones');
   assert.equal((await ok('save', { id: same.entry.id, rev: 0, entry: same.entry, uploads: {} })).rev, 0, 'saving without a change makes no draft');
   assert.equal((await call('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, slug: 'lain' }, uploads: {} })).status, 400, 'a published address stays');
