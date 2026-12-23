@@ -97,7 +97,16 @@
     });
     return again;
   }
-  const sign = () => el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', el('span', { text: 'Nothing’s free' }), ', dude! - Blancanvas');
+  /* the line at the bottom, with the hand-drawn loop of the website's footer; it is drawn again every time the line comes into view */
+  const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('drawn', e.isIntersecting)), { threshold: .6 });
+  function sign() {
+    const make = (tag, props) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); return n; };
+    const ring = make('svg', { viewBox: '0 0 200 60', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+    ring.append(make('path', { pathLength: '1', d: 'M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31' }));
+    const words = el('span', {}, 'Nothing’s free', ring);
+    seen.disconnect(); seen.observe(words);
+    return el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', words, ', dude! - ', el('i', { text: 'Blancanvas' }));
+  }
   const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids), sign()));
   function setupView() {
     const t = line('Kode setup', { type: 'password', autocomplete: 'off' }, /^(localhost|127\.)/.test(location.hostname) ? 'Nilai ADMIN_SETUP_TOKEN di file .env.local.' : 'Nilai ADMIN_SETUP_TOKEN yang kamu simpan di Vercel.');
@@ -174,13 +183,27 @@
     svg.append(make('path', { d: BIN, 'fill-rule': 'evenodd' }));
     return svg;
   }
+  /* line icons for the buttons of a project; each stands next to its word */
+  const ICONS = { edit: ['M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19 4 20z', 'M14 6.5l3.5 3.5'], eye: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+    archive: ['M3 4h18v5H3z', 'M5 9v11h14V9', 'M10 13h4'], pictures: ['M8 3h13v13H8z', 'M16 20H4V8'], back: ['M4 9h10a6 6 0 0 1 0 12H8', 'M8.5 4.5 4 9l4.5 4.5'] };
+  function icon(name) {
+    const make = (tag, props) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); return n; };
+    const svg = make('svg', { viewBox: '0 0 24 24', class: 'line', 'aria-hidden': 'true' });
+    svg.append(...ICONS[name].map((d) => make('path', { d })));
+    return svg;
+  }
   const chip = (p) => el('span', { class: `chip ${p.status}`, text: STATUS[p.status] });
+  /* an industry is stored in any capitals; the list always reads "Food and Beverage" */
+  const calm = (t) => t.trim().split(/\s+/).map((w, i) => (/.&./.test(w) ? w.toUpperCase() : i && /^(and|dan|of|for|the)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');
   function row(p) {
-    const act = p.status === 'archived' ? (p.change === 'restore' ? btn('Batal restore', () => change(p, 'archive')) : btn('Restore', () => change(p, 'restore'))) : p.change === 'archive' ? btn('Batal arsip', () => change(p, 'restore')) : btn('Archive', () => change(p, 'archive'), 'quiet');
-    return el('li', { class: 'project' }, el('a', { class: 'thumb', href: `#/p/${p.id}`, tabindex: '-1', 'aria-hidden': 'true' }, p.thumb && el('img', { src: p.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
-      el('div', { class: 'info' }, el('a', { class: 'name', href: `#/p/${p.id}`, text: p.title }), el('p', { class: 'soft', text: [me.categories[p.category], p.sector, `${p.count} gambar`].filter(Boolean).join(' · ') }),
-        el('p', { class: 'marks' }, chip(p), p.change && el('span', { class: `chip ${p.change === 'delete' ? 'clash' : 'change'}`, text: CHANGE[p.change] }), p.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), p.waiting && !p.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), p.change && el('small', { class: 'soft', text: when(p.at) }))),
-      el('div', { class: 'row acts' }, btn('Preview', () => previewBox(p.id, p.category)), ...(p.change === 'delete' ? [btn('Batal hapus', () => keepProject(p))] : [act, el('a', { class: 'btn', href: `#/p/${p.id}`, text: 'Edit' }), btn(bin(), () => remove(p), 'quiet danger-text icon', { 'aria-label': `Hapus ${p.title}`, title: 'Hapus' })])));
+    const does = (sign, text, title, fn) => btn([icon(sign), text], fn, 'soft-btn', { title });
+    const act = p.status === 'archived' ? (p.change === 'restore' ? does('back', 'Batal restore', 'Biarkan proyek ini di arsip', () => change(p, 'archive')) : does('back', 'Restore', 'Tampilkan lagi di website', () => change(p, 'restore')))
+      : p.change === 'archive' ? does('back', 'Batal arsip', 'Biarkan proyek ini tampil di website', () => change(p, 'restore')) : does('archive', 'Archive', 'Sembunyikan dari website tanpa menghapusnya', () => change(p, 'archive'));
+    const look = does('eye', 'Preview', 'Lihat tampilannya di website', () => previewBox(p.id, p.category));
+    return el('li', { class: 'project' }, el('a', { class: 'thumb', href: `#/p/${p.id}`, tabindex: '-1', 'aria-hidden': 'true' }, p.thumb && el('img', { src: p.thumb, alt: '', loading: 'lazy', decoding: 'async' }), p.count > 0 && el('b', { class: 'many', title: `${p.count} gambar` }, icon('pictures'), String(p.count))),
+      el('div', { class: 'info' }, el('a', { class: 'name', href: `#/p/${p.id}`, text: p.title }), p.sector && el('p', { class: 'soft', text: calm(p.sector) }),
+        el('p', { class: 'marks' }, el('span', { class: 'chip kind', text: me.categories[p.category] }), chip(p), p.change && el('span', { class: `chip ${p.change === 'delete' ? 'clash' : 'change'}`, text: CHANGE[p.change] }), p.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), p.waiting && !p.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), p.change && el('small', { class: 'soft', text: when(p.at) }))),
+      el('div', { class: 'row acts' }, ...(p.change === 'delete' ? [look, does('back', 'Batal hapus', 'Jangan hapus proyek ini', () => keepProject(p))] : [el('a', { class: 'btn soft-btn', href: `#/p/${p.id}`, title: 'Ubah isi proyek' }, icon('edit'), 'Edit'), look, act, btn(bin(), () => remove(p), 'soft-btn danger-text icon', { 'aria-label': `Hapus ${p.title}`, title: 'Hapus' })])));
   }
   /* never at once: the owner is asked first, and a published project also waits for Publish */
   async function remove(p) {
@@ -255,12 +278,13 @@
     }
     const grow = (t) => { if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } };
     const simple = (label, value, set, props = {}, hint) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'text', ...props, value: value || '', oninput: (e) => { set(e.target.value); touch(); } }), hint && el('small', { text: hint }));
-    const toolsField = (holder, label = 'Tools') => simple(label, (holder.tools || []).join(', '), (v) => { holder.tools = v.split(',').map((t) => t.trim()).filter(Boolean); }, { maxlength: '400' }, 'Pisahkan dengan koma. Kosong: bagian ini tidak tampil.');
     /* the language switch sits on every box with texts to translate; they all move together */
     const langs = [];
+    let withId = false;
     function langSwitch() {
-      const seg = el('div', { class: 'seg by-lang', role: 'group', 'aria-label': 'Bahasa teks' }, [[false, 'English'], [true, '+ Indonesia']].map(([on, t]) => el('button', { type: 'button', 'aria-pressed': String(!on), text: t, onclick: (e) => {
+      const seg = el('div', { class: 'seg by-lang', role: 'group', 'aria-label': 'Bahasa teks' }, [[false, 'English'], [true, '+ Indonesia']].map(([on, t]) => el('button', { type: 'button', 'aria-pressed': String(on === withId), text: t, onclick: (e) => {
         const was = e.target.getBoundingClientRect().top;
+        withId = on;
         form.classList.toggle('with-id', on);
         for (const s of langs) [...s.children].forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on)));
         form.querySelectorAll('textarea').forEach(grow);
@@ -284,17 +308,17 @@
     const paths = { feed: '/feed-works/', story: '/story-works/', web: '/web-works/' };
     const slugLink = el('small', {}), showLink = () => { slugLink.textContent = `Link proyek: blancanvas.id${paths[entry.category]}${entry.slug || '…'}`; };
     slugInput.id = 'slug'; showLink();
-    /* Industry: the ones already in use, or another one typed by hand. Always in capitals; a project that is only opened keeps what it has. */
+    /* Industry: one of the four main ones, or Other: typed by hand and never added to the list. Always in capitals; a project that is only opened keeps what it has. */
     function industryField() {
-      const now = (entry.sector || '').trim().toUpperCase(), known = [...new Set([...data.projects.map((p) => p.sector.trim().toUpperCase()), now].filter(Boolean))].sort();
-      const own = el('input', { type: 'text', class: 'caps', maxlength: '80', autocapitalize: 'characters', placeholder: 'Contoh: FASHION', oninput: (e) => {
+      const now = (entry.sector || '').trim().toUpperCase(), known = ['COFFEE AND BEVERAGE', 'FOOD AND BEVERAGE', 'ONLINE GAMES', 'RE-COMMERCE'], byHand = !!now && !known.includes(now);
+      const own = el('input', { type: 'text', class: 'caps', maxlength: '80', autocapitalize: 'characters', placeholder: 'Contoh: FASHION', value: byHand ? now : '', oninput: (e) => {
         const t = e.target, at = t.selectionStart, big = t.value.toUpperCase();
         if (!e.isComposing && big !== t.value) { t.value = big; t.setSelectionRange(at, at); }   // the caret stays where the owner is typing
         entry.sector = big.trim(); touch();
       } });
-      const other = el('label', { class: 'field', hidden: true }, el('span', { text: 'Tulis industry' }), own);
+      const other = el('label', { class: 'field', hidden: !byHand }, el('span', { text: 'Tulis industry' }), own);
       const pick = (v) => { const more = v === '+'; other.hidden = !more; entry.sector = more ? own.value.trim().toUpperCase() : v; touch(); if (more) own.focus(); };
-      return [choice('Industry', [['', 'Pilih industry'], ...known.map((s) => [s, s]), ['+', 'Other (isi sendiri)']], now, pick), other];
+      return [choice('Industry', [['', 'Pilih industry'], ...known.map((s) => [s, s]), ['+', 'Other (isi sendiri)']], byHand ? '+' : now, pick), other];
     }
     const basics = box('Informasi proyek', '',
       words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; showLink(); } } }),
@@ -373,6 +397,7 @@
             const old = entry.posts[before];
             entry.posts[before] = name;
             if (entry.details[old]) { entry.details[name] = entry.details[old]; delete entry.details[old]; }
+            if (panels.has(old)) { const kept = panels.get(old); kept.name = name; panels.set(name, kept); panels.delete(old); }
             if (entry.cover === old) entry.cover = name;
             delete entry.sizes?.[old];
           }
@@ -393,24 +418,30 @@
     function drawGallery() {
       if (web) return drawWeb();
       const labels = BlanFeedFiles.arrange(entry.posts, noun), apart = entry.cover && !entry.posts.some((n) => n.toLowerCase() === entry.cover.toLowerCase());
-      const drop = el('div', { class: 'drop', ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } },
-        el('p', { text: busy ? 'Memproses dan mengupload…' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, 'Pilih banyak file'), el('small', { text: `Beri nomor supaya urut: ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'}` }));
+      // an empty gallery has one wide box; with pictures it is a card of their size after the last one, and a file may be dropped anywhere on the gallery
+      const some = entry.posts.length > 0;
+      const drop = el(some ? 'li' : 'div', { class: some ? `drop tile art ${entry.category}` : 'drop' },
+        el('p', { text: busy ? 'Mengupload…' : some ? 'Seret ke sini, atau' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, some ? 'Tambah file' : 'Pilih banyak file'),
+        el('small', { text: some ? (story ? 'Nama: IGS 08\nSequence: IGS 03 - 1' : 'Nama: FEED 08\nCarousel: FEED 03 - 1') : `Beri nomor supaya urut: ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'}` }));
+      const zone = el('div', { ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } });
       const card = (name, i) => {
         const cover = name.toLowerCase() === (entry.cover || '').toLowerCase();
         return el('li', { class: `pic${cover ? ' is-cover' : ''}`, draggable: true, ondragstart: (e) => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', name); }, ondragover: (e) => { if (dragged >= 0) e.preventDefault(); }, ondrop: (e) => { if (dragged >= 0) { e.preventDefault(); e.stopPropagation(); move(dragged, i); dragged = -1; } }, ondragend: () => { dragged = -1; } },
           el('div', { class: `art ${entry.category}` }, el('img', { src: view(name), alt: '', loading: 'lazy', draggable: 'false' }), cover && el('b', { text: 'Cover' })), el('strong', { text: labels[i].label }), el('small', { title: name, text: name }),
-          el('div', { class: 'mini' }, el('button', { type: 'button', class: 'grip', 'aria-label': `Geser ${name} ke depan`, text: '←', disabled: !i, onclick: () => move(i, i - 1) }), el('button', { type: 'button', 'aria-label': `Geser ${name} ke belakang`, text: '→', disabled: i === entry.posts.length - 1, onclick: () => move(i, i + 1) }),
-            !cover && el('button', { type: 'button', text: 'Jadikan cover', onclick: () => { entry.cover = name; touch(); drawGallery(); } }), el('button', { type: 'button', class: 'del', 'aria-label': `Hapus ${name} dari galeri`, text: 'Hapus', onclick: async () => { if (entry.details[name] && !await ask('Hapus gambar ini?', `Teks khusus untuk ${name} ikut terhapus dari draft.`, 'Hapus', true)) return; entry.posts.splice(i, 1); delete entry.details[name]; delete entry.sizes?.[name]; if (cover) entry.cover = entry.posts[0] || ''; touch(); drawGallery(); drawPosts(); } })));
+          el('div', { class: 'mini' }, el('button', { type: 'button', class: 'as-cover', text: cover ? 'Cover saat ini' : 'Jadikan cover', disabled: cover, onclick: () => { entry.cover = name; touch(); drawGallery(); drawPosts(); } }),
+            el('button', { type: 'button', class: 'grip', 'aria-label': `Geser ${name} ke depan`, text: '←', disabled: !i, onclick: () => move(i, i - 1) }), el('button', { type: 'button', 'aria-label': `Geser ${name} ke belakang`, text: '→', disabled: i === entry.posts.length - 1, onclick: () => move(i, i + 1) }),
+            el('button', { type: 'button', class: 'del', title: 'Hapus', 'aria-label': `Hapus ${name} dari galeri`, onclick: async () => { if (entry.details[name] && !await ask('Hapus gambar ini?', `Teks khusus untuk ${name} ikut terhapus dari draft.`, 'Hapus', true)) return; entry.posts.splice(i, 1); delete entry.details[name]; delete entry.sizes?.[name]; if (cover) entry.cover = entry.posts[0] || ''; touch(); drawGallery(); drawPosts(); } }, bin())));
       };
-      gallery.replaceChildren(drop, entry.posts.length > 1 && !numbered() ? btn('Urutkan lagi menurut angka file', () => { entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name); touch(); drawGallery(); drawPosts(); }) : '',
-        el('ol', { class: `pics ${entry.category}` }, entry.posts.map(card)),
+      zone.append(some ? el('ol', { class: `pics ${entry.category}` }, entry.posts.map(card), drop) : drop);
+      gallery.replaceChildren(el('div', { class: 'order' }, el('p', { class: 'soft', text: 'Seret kartu atau pakai panah untuk mengubah urutan.' }), entry.posts.length > 1 && !numbered() && btn('Urutkan ulang', () => { entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name); touch(); drawGallery(); drawPosts(); })),
+        zone,
         el('div', { class: 'cover-row' }, apart && el('div', { class: `art ${entry.category}` }, el('img', { src: view(entry.cover), alt: 'Cover' })), el('div', {}, el('p', { text: apart ? `Cover terpisah: ${entry.cover}. Tampil sebagai pembuka View Detail.` : 'Cover memakai salah satu gambar galeri, jadi tampil sekali saja.' }), picker(false, async ([file]) => {
           if (!file) return;
           try {
             const f = await send(file), known = prints.get(f.print); let name = `${f.stem}.${f.ext}`;
             const post = entry.posts.find((p) => p === known || p.toLowerCase() === name.toLowerCase());
             if (post) { entry.cover = post; touch(); toast('Gambar itu sudah ada di galeri, jadi dipakai sebagai cover tanpa ditampilkan dua kali.'); } else { entry.cover = name; keep(name, f); (entry.sizes ||= {})[name] = [f.up.w, f.up.h]; }
-            drawGallery();
+            drawGallery(); drawPosts();
           } catch (e) { toast(e.message, true); }
         }, 'Upload cover terpisah'))));
     }
@@ -432,34 +463,78 @@
       gallery.replaceChildren(el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
     }
 
-    /* ---- words of one picture ---- */
-    const openOnes = new Set();
+    /* ---- the texts: a list (all pictures together, then every picture), and a popup with the picture beside its fields ---- */
+    const panels = new Map(), rows = new Map();   // the fields of a picture stay as they were typed while the editor is open
+    const told = (name) => !!entry.details[name];
+    const forget = (panel) => panel.node.querySelectorAll('.field').forEach((f) => f.forget?.());
+    const ALL = '';   // the key of the texts for all pictures
+    function panelOf(name) {
+      if (name === ALL && !panels.has(ALL)) {
+        const on = () => rows.get(ALL)?.mark();
+        panels.set(ALL, { name, node: el('div', { class: 'stack' }, words(entry, 'spark', 'The Spark', { area: true, on }), words(entry, 'mess', 'The Mess', { area: true, on }), words(entry, 'magic', 'The Magic', { area: true, on }),
+          words(entry, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }), simple('Tools', (entry.tools || []).join(', '), (v) => { entry.tools = v.split(',').map((t) => t.trim()).filter(Boolean); on(); }, { maxlength: '400' }, 'Pisahkan dengan koma.'), words(entry, 'remarks', 'Notes', { area: true, on })) });
+      }
+      if (panels.has(name)) return panels.get(name);
+      const d = entry.details[name] || { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }) }, panel = { name };
+      // texts of its own exist as soon as one field is filled in, and are gone when all are empty
+      const on = () => { if (Object.values(d).some((v) => (typeof v === 'string' ? v.trim() : v?.length))) entry.details[panel.name] = d; else delete entry.details[panel.name]; panel.changed?.(); rows.get(panel.name)?.mark(); };
+      panel.node = el('div', { class: 'stack' }, words(d, 'headline', 'Judul', { max: 160, on }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }), words(d, 'spark', 'The Spark', { area: true, on }), words(d, 'mess', 'The Mess', { area: true, on }), words(d, 'magic', 'The Magic', { area: true, on }),
+        simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; on(); }, { maxlength: '400' }, 'Kosong: memakai Tools dari teks bersama.'), words(d, 'remarks', 'Notes khusus', { area: true, on, hint: 'Kosong: memakai Notes dari teks bersama.' }));
+      panels.set(name, panel);
+      return panel;
+    }
+    function ownWords(name) {
+      const labels = BlanFeedFiles.arrange(entry.posts, noun), n = entry.posts.length;
+      let at = name === ALL ? -1 : entry.posts.indexOf(name), panel;   // -1: all pictures
+      const title = el('h2', { id: 'own-title' }), count = el('span', { class: 'soft' }), img = el('img', { alt: '' }), file = el('small'), status = el('p', { role: 'status' }), side = el('div', { class: 'own-fields' });
+      const back = btn('Pakai teks bersama', async () => {
+        if (!await ask('Pakai teks bersama?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) return;
+        const now = entry.posts[at]; forget(panel); panels.delete(now); delete entry.details[now]; touch(); rows.get(now)?.mark(); show(at); side.querySelector('input')?.focus();
+      }, 'quiet danger-text');
+      const far = (t) => el('span', { class: 'far', text: t });   // left out on a phone
+      const prev = btn(['←', far(' Sebelumnya')], () => show(at - 1), '', { 'aria-label': 'Gambar sebelumnya' }), next = btn([far('Berikutnya '), '→'], () => show(at + 1), '', { 'aria-label': 'Gambar berikutnya' }), lang = langSwitch();
+      const none = el('p', { class: 'soft', text: 'Belum ada gambar' });
+      const mark = () => { if (at < 0) { status.textContent = 'Dipakai semua gambar di proyek ini yang tidak punya teks khusus. Kolom kosong tidak tampil.'; back.hidden = true; return; } const own = told(entry.posts[at]); status.textContent = own ? 'Gambar ini memakai teks khusus.' : 'Gambar ini memakai teks bersama. Isi salah satu kolom untuk memberinya teks sendiri.'; back.hidden = !own; };
+      function show(i) {
+        if (i < -1 || i >= n) return;
+        if (panel) panel.changed = null;
+        at = i; const post = at < 0 ? entry.cover || entry.posts[0] || '' : entry.posts[at]; panel = panelOf(at < 0 ? ALL : post); panel.changed = mark;
+        title.replaceChildren(...(at < 0 ? ['Teks bersama'] : [far('Teks khusus: '), labels[at].label])); count.textContent = at >= 0 && n > 1 ? `${at + 1} / ${n}` : '';
+        if (post) img.src = view(post); img.hidden = !post; none.hidden = !!post; file.textContent = at < 0 ? `${n} gambar` : post; file.hidden = !post;
+        prev.disabled = at < 0; next.disabled = at === n - 1;
+        side.replaceChildren(panel.node); side.scrollTop = 0; panel.node.querySelectorAll('textarea').forEach(grow); mark();
+      }
+      const d = el('dialog', { class: 'own', 'aria-labelledby': 'own-title' }, el('header', {}, title, count, lang),
+        el('div', { class: 'own-body' }, el('div', { class: 'own-art' }, img, none, file), el('div', { class: 'own-side' }, el('div', { class: 'own-state' }, status, back), side)),
+        el('footer', {}, el('div', { class: 'row' }, n > 0 && [prev, next]), btn('Selesai', () => d.close(), 'main')));
+      d.addEventListener('close', () => { panel.changed = null; langs.splice(langs.indexOf(lang), 1); d.remove(); rows.get(at < 0 ? ALL : entry.posts[at])?.line.focus(); });
+      form.append(d); d.showModal(); show(at); side.querySelector('input, textarea')?.focus();
+    }
     function drawPosts() {
       const labels = BlanFeedFiles.arrange(entry.posts, noun);
-      perPost.replaceChildren(...entry.posts.map((name, i) => {
-        const inside = el('div', { class: 'stack' }), told = () => !!entry.details[name];
-        const fill = () => {
-          const d = entry.details[name];
-          inside.querySelectorAll('.field').forEach((f) => f.forget?.());
-          inside.replaceChildren(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: told(), onchange: async (e) => {
-            if (e.target.checked) entry.details[name] = { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }), ...(story ? { tools: [...(entry.tools || [])] } : {}) };
-            else if (Object.values(d).some((v) => v.length) && !await ask('Pakai teks umum?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) { e.target.checked = true; return; } else delete entry.details[name];
-            touch(); fill(); label.textContent = told() ? 'Teks khusus' : 'Teks umum';
-          } }), 'Pakai judul dan teks khusus untuk gambar ini'),
-          ...(d ? [words(d, 'headline', 'Judul', { max: 160, on: (v) => { head.textContent = v; } }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), words(d, 'spark', 'The Spark', { area: true }), words(d, 'mess', 'The Mess', { area: true }), words(d, 'magic', 'The Magic', { area: true }),
-            simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; }, { maxlength: '400' }, 'Kosong: memakai Tools dari teks umum.'), words(d, 'remarks', 'Notes khusus', { area: true, hint: 'Kosong: memakai Notes dari teks umum.' })] : []));
-          inside.querySelectorAll('textarea').forEach(grow);
-        };
-        const head = el('span', { class: 'soft', text: entry.details[name]?.headline || '' }), label = el('em', { class: 'soft', text: told() ? 'Teks khusus' : 'Teks umum' });
-        const d = el('details', { open: openOnes.has(name), ontoggle: () => { if (d.open) { openOnes.add(name); if (!inside.childNodes.length) fill(); inside.querySelectorAll('textarea').forEach(grow); } else openOnes.delete(name); } }, el('summary', {}, el('img', { src: view(name), alt: '', loading: 'lazy' }), el('strong', { text: labels[i].label }), head, label), inside);
-        return d;
-      }), entry.posts.length ? '' : el('p', { class: 'soft', text: 'Upload gambar dulu.' }));
+      for (const [name, panel] of panels) if (name !== ALL && !entry.posts.includes(name)) { forget(panel); panels.delete(name); }
+      rows.clear();
+      const add = (key, node, mark) => { rows.set(key, { line: node, mark }); mark(); return node; };
+      const n = entry.posts.length, button = (key, cls, ...kids) => el('button', { type: 'button', class: cls, 'aria-haspopup': 'dialog', onclick: () => ownWords(key) }, ...kids);
+      // the shared texts: a card of its own with a pile of pictures, so it is not taken for one of them
+      const pile = [...new Set([entry.cover, ...entry.posts].filter(Boolean))].slice(0, 3).reverse();
+      const has = el('small'), open = el('b');
+      const all = add(ALL, button(ALL, 'own-all', el('span', { class: 'pile' }, pile.map((x) => el('img', { src: view(x), alt: '' }))), el('span', { class: 'own-what' }, el('strong', { text: 'Teks bersama' }), el('span', { text: n ? `Satu teks untuk semua gambar di proyek ini (${n} gambar)` : 'Satu teks untuk semua gambar di proyek ini' }), has), open), () => {
+        const full = [['spark', 'Spark'], ['mess', 'Mess'], ['magic', 'Magic'], ['description', 'Deskripsi'], ['tools', 'Tools'], ['remarks', 'Notes']].filter(([k]) => (Array.isArray(entry[k]) ? entry[k].length : (entry[k] || '').trim())).map(([, t]) => t);
+        has.textContent = full.length ? `Terisi: ${full.join(', ')}` : 'Belum diisi'; open.textContent = full.length ? 'Edit' : 'Isi';
+      });
+      const tally = el('span', { class: 'soft' }), count = () => { tally.textContent = `${entry.posts.filter(told).length} dari ${n} punya teks khusus`; };
+      const list = entry.posts.map((name, i) => {
+        const head = el('span', { class: 'soft' }), kind = el('em'), act = el('b');
+        return add(name, button(name, 'own-row', el('img', { src: view(name), alt: '', loading: 'lazy' }), el('strong', { text: labels[i].label }), head, kind, act), () => {
+          head.textContent = entry.details[name]?.headline || ''; kind.textContent = told(name) ? 'Teks khusus' : 'Teks bersama'; kind.classList.toggle('on', told(name)); act.textContent = told(name) ? 'Edit' : 'Isi'; count();
+        });
+      });
+      perPost.replaceChildren(all, ...(n ? [el('div', { class: 'own-head' }, el('h3', { text: 'Teks khusus per gambar' }), tally), ...list] : []));
     }
 
     /* ---- words of the project ---- */
-    const text = web ? textBox('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }))
-      : textBox('Teks umum untuk semua gambar', 'Cukup isi sekali. Teks ini tampil di semua gambar dalam proyek ini, dan proyek lain tidak ikut berubah. Kalau ada gambar yang ceritanya beda, isi di Teks khusus per gambar di bawah. Bagian yang kosong tidak tampil.', words(entry, 'spark', 'The Spark', { area: true }), words(entry, 'mess', 'The Mess', { area: true }), words(entry, 'magic', 'The Magic (opsional)', { area: true }),
-        words(entry, 'description', 'Deskripsi satu paragraf (opsional)', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), toolsField(entry), words(entry, 'remarks', 'Notes (opsional)', { area: true }));
+    const text = web && textBox('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }));
     const chapter = web && el('div');
     const drawChapter = () => {
       const c = entry.chapter, color = (k, label) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'color', value: c[k], oninput: (e) => { c[k] = e.target.value; touch(); } }));
@@ -489,7 +564,7 @@
       if (!await ask(about(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', entry.title), info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
-    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, web ? '' : 'Seret kartu atau pakai panah untuk mengubah urutan.', gallery), text, web ? chapter : textBox('Teks khusus per gambar', 'Opsional. Untuk gambar yang butuh judul atau cerita sendiri, menggantikan teks umum di atas.', perPost));
+    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, '', gallery), text, web ? chapter : box('Teks di View Detail', 'Tulisan di samping gambar saat proyek dibuka di website.', perPost));
     frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), info && el('p', { class: 'marks' }, chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
       form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));

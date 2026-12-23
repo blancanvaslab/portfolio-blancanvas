@@ -164,7 +164,7 @@ window.BLAN_PORTFOLIO = {
       "category": "feed",
       "slug": "pt-indra-mulya",
       "title": "PT Indra Mulya",
-      "sector": "Automotive & Rubber",
+      "sector": "Automotive and Rubber",
       "showcase": true,
       "folder": "assets/projects/pt-indra-mulya/",
       "cover": "FEED 01.webp",
