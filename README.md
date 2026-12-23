@@ -71,7 +71,7 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | A Few Feed Faves (id `posters`) | Four feed designs as two columns of 4:5 cards on the paper white of the hero: the left column rises, the right one falls, each on a seamless loop. The headline uses the letters of "Hello, Creativity!". Click a card to open its story panel (`#fsStory`). Built by `js/swipe.js`; the four projects are `ring` in `js/content.js`, their frameless cards `assets/feed/fave-*.webp` |
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
 | Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
-| Story Time! | A book of Instagram Stories: one book per brand, one 9:16 page per story, with a page counter and a big preview. The five books are samples: edit `BLAN.worlds.mags.collections` in `js/content.js` |
+| Designed to Disappear. | The real Instagram Stories (9:16): one in the middle, two at each side on a desktop and one at each side on phones and tablets. The row slides by itself about every 4 seconds, with the title and project under it and a button to `/story-works`. The pictures come from `REAL_STORIES` in `js/content.js` |
 | Web Chapters | Pinned scroll, one website per chapter, with the colour sweeping across between chapters and a browser preview that locks the page. The three chapters are the real sites cuthief.xyz, pigogo.xyz and slownobi.xyz: edit `BLAN.chapters.projects` in `js/content.js` (`mode: 'live'` embeds the site, `'shot'` scrolls a tall screenshot; `bg`, `accent`, `ink`, `deco` set each chapter's look). `node tools/shot-sites.mjs` retakes the pictures in `assets/chapters/` |
 | Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
 | Contact us | A travel-style widget: you to the studio with both local times; pick or swap a channel, then slide the plane (or tap it) to send |
@@ -81,7 +81,7 @@ Extras: type `blan` anywhere, or tap the corner guide five times.
 
 ## Adding projects
 
-Add an entry to a world in `js/content.js`. Posters accept any number, and Story Time! takes any number of collections and stories.
+Add an entry to a world in `js/content.js`. Posters accept any number, and the story spotlight takes any number of stories.
 The card hand is tuned for four characters.
 
 ## The mascot

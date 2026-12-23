@@ -123,7 +123,7 @@ html.ss-lock { overflow: hidden; }
 .fs-entries li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .1rem .5rem; padding: .85rem 0; border-bottom: 1px solid rgb(21 19 26 / .25); }
 .fs-entries b { grid-row: 1 / span 2; font: 800 .8rem/1.5 var(--sans); font-variant-numeric: tabular-nums; color: var(--cobalt); }
 .fs-entries h3 { margin: 0; font: normal 600 1.15rem/1.25 "Inter", "Segoe UI", system-ui, sans-serif; }   /* the the same family and weight as "Let’s bring it to life" in the contact section (its --ui stack is scoped to .contact, so it is repeated here) */
-/* the words of every detail view are set like the text of the Story Time book pages: Bricolage Grotesque, regular, .8rem on 1.45 */
+/* the words of every detail view are set in Bricolage Grotesque, regular, .8rem on 1.45 */
 .fs-entries p { margin: 0; font: 400 .8rem/1.45 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
 .fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 400 .8rem/1.45 var(--sans); }
 .fs-entries li.fs-plain { grid-template-columns: minmax(0, 1fr); }

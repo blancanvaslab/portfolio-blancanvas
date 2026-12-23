@@ -14,7 +14,7 @@ Entry `fresli-juice` memakai 12 gambar uji dan teks placeholder; ganti dengan ya
 
 # Memasukkan proyek Instagram Story asli
 
-Sama dengan Feed Design, tetapi untuk gambar 9:16 dan blok `REAL_STORIES` di `js/content.js` (tepat di bawah `REAL_FEEDS`). Hasilnya muncul di buku "Story Time!" di beranda (satu tab per proyek, sampulnya gambar cover 9:16 sampai ke tepi halaman) dan di halaman Instastory Design. Klik sampul atau halaman story membuka View Detail yang sama dengan Feed Design.
+Sama dengan Feed Design, tetapi untuk gambar 9:16 dan blok `REAL_STORIES` di `js/content.js` (tepat di bawah `REAL_FEEDS`). Hasilnya muncul di showcase Story yang bergeser otomatis di beranda (section "Designed to Disappear.", gambar saja, tidak bisa diklik) dan di halaman Instastory Design. Klik kartu di halaman itu membuka View Detail yang sama dengan Feed Design.
 
 1. Taruh gambar di `assets/projects/<nama-proyek>/`: satu gambar per story, dengan angka di nama file (`IGS 01.webp`, `Igs 02.webp`, `igs 03.webp`, … `IGS 10.webp`).
 2. Story Sequence (satu kampanye berurutan): beberapa file dengan nomor story yang sama dan nomor frame sesudahnya, misalnya `IGS 03 - 1.webp`, `IGS 03 - 2.webp`; label di View Detail menjadi "Story 03 · frame 1 of 2".

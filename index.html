@@ -258,20 +258,16 @@
     </div>
   </section>
 
-  <!-- 8 · STORY TIME!: a page-turning book of Instagram Stories (pages are 9:16) -->
+  <!-- 8 · DESIGNED TO DISAPPEAR.: one Instagram Story (9:16) in the spotlight and the others beside it, drawn by js/worlds.js -->
   <section class="world mags" id="mags" data-name="Story Time!" data-swatch="#17161a">
     <header class="world-head">
       <h2 class="display">Designed to Disappear.</h2>
       <p>Instagram Stories get 24 hours. Here, you can take your time with every frame.</p>
     </header>
-    <div class="book-tabs" id="bookTabs" role="group" aria-label="Story collections"></div>
-    <div class="book-stage">
-      <div class="book-wrap">
-        <button class="round" id="pagePrev" type="button" aria-label="Turn back">←</button>
-        <div class="book" id="book"></div>
-        <button class="round" id="pageNext" type="button" aria-label="Turn the page">→</button>
-      </div>
-      <article class="book-note" id="bookNote" aria-live="polite"></article>
+    <div class="story-stage">
+      <div class="story-show" id="storyShow" role="img" aria-label="Instagram Story designs from my portfolio"></div>
+      <div class="story-now" id="storyNow"></div>
+      <a class="story-more" href="/story-works">View Instastory Design <span aria-hidden="true">↗</span></a>
     </div>
   </section>
 
@@ -528,34 +524,6 @@
   <p class="bubble bubble-buddy" id="buddyBubble" aria-live="polite"></p>
   <button type="button" id="buddyBtn" aria-label="Ask Blan for a thought"><span class="porthole"><img id="buddyImg" src="data:," alt=""></span></button>
 </div>
-
-<dialog class="fs sv" id="storyView" aria-label="Story preview">
-  <div class="fs-shell">
-    <header class="fs-head">
-      <span class="fs-label">Story Time!</span>
-      <button class="fs-close" type="button" data-close>Close <i aria-hidden="true">✕</i></button>
-    </header>
-    <div class="fs-body">
-      <div class="fs-story">
-        <figure class="fs-art">
-          <div class="fs-proof"><i class="fs-reg r1" aria-hidden="true"></i><i class="fs-reg r2" aria-hidden="true"></i><i class="fs-reg r3" aria-hidden="true"></i><i class="fs-reg r4" aria-hidden="true"></i>
-            <img id="svImg" src="data:," alt="" draggable="false"></div>
-        </figure>
-        <div class="fs-notes" data-lenis-prevent>
-          <p class="fs-kind">Instagram Story</p>
-          <h2 class="fs-title" id="svBrand"></h2>
-          <p class="fs-mood" id="svProject"></p>
-          <p class="fs-stamp" id="svStamp">Sample design</p>
-        </div>
-      </div>
-    </div>
-    <nav class="fs-foot" aria-label="Stories">
-      <button type="button" class="fs-nav fs-prev" id="svPrev"><span class="fs-dir">← Previous</span></button>
-      <ol class="fs-dots" id="svDots"></ol>
-      <button type="button" class="fs-nav fs-next" id="svNext"><span class="fs-dir">Next →</span></button>
-    </nav>
-  </div>
-</dialog>
 
 <dialog class="file" id="file" aria-labelledby="fileTitle">
   <button class="pill pill-ink file-close" type="button" data-close>Close</button>

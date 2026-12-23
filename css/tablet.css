@@ -9,7 +9,6 @@
 
   /* design deck, feeds, story, dialogs */
   .tk-slot { flex-basis: 420px; }
-  .book { width: clamp(220px, (100svh - 450px) * .5625, 400px); }
   .fs { width: min(94vw, 680px); }
 
   /* web chapters */

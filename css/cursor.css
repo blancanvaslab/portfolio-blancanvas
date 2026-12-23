@@ -9,13 +9,13 @@
   }
 
   /* anything that can be pressed: the arrow becomes a yellow pointing hand, with sparks */
-  html body :is(a[href], button:not(:disabled), summary, label, select, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"], .book),
-  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book) * {
+  html body :is(a[href], button:not(:disabled), summary, label, select, [role="button"], [role="link"], input[type="checkbox"], input[type="radio"]),
+  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"]) * {
     cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 6 5, pointer !important;
     cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-snap-2x.png.webp") 2x) 6 5, pointer !important;
   }
-  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book):active,
-  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"], .book):active * {
+  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"]):active,
+  html body :is(a[href], button:not(:disabled), summary, label, [role="button"], [role="link"]):active * {
     cursor: url("https://img.adhityaalba.com/blancanvas/assets-cursor-press.png.webp") 7 7, pointer !important;
     cursor: -webkit-image-set(url("https://img.adhityaalba.com/blancanvas/assets-cursor-press.png.webp") 1x, url("https://img.adhityaalba.com/blancanvas/assets-cursor-press-2x.png.webp") 2x) 7 7, pointer !important;
   }

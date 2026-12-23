@@ -64,7 +64,7 @@ window.BLAN = {
     universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
     posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Pick a design, meet the story'],
     work: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
-    mags: ['assets/projects/kedai-rakyat-stories/IGS%2001.webp', 'Instagram Stories in a book'],
+    mags: ['assets/projects/kedai-rakyat-stories/IGS%2001.webp', 'Instagram Stories in the spotlight'],
     chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
     services: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
     contact: ['https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp', 'Let’s make something'],
@@ -112,6 +112,8 @@ window.BLAN = {
     },
     mags: {
       label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/projects/kedai-rakyat-stories/IGS%2001.webp',
+      // the story spotlight on the home page starts with these pictures, in this order (neighbours differ in colour); every other story follows by itself
+      order: ['02', '03', '04', '01'].map((n) => `assets/projects/kedai-rakyat-stories/IGS%20${n}.webp`),
       collections: []   // the real story projects are added here by REAL_STORIES (below)
     }
   },
@@ -141,7 +143,7 @@ window.BLAN = {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
     posters: { img: 'jeans', lines: ['Pick a card. It unfolds into a whole story.', 'Six feeds, six moods. Tap one.'] },
     work: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
-    mags: { img: 'sit', lines: ['Turn the page. Tap a story to see it big.', 'Five brands, twenty stories, zero cropping.'] },
+    mags: { img: 'sit', lines: ['Round and round they go. Enjoy the view.', 'No 24-hour limit in here.'] },
     chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'],
       phone: ['Tap the arrows for the next website.', 'Hit Explore Website to step inside one.'] },
     'behind-canvas': { img: 'paint', lines: ['This is the human behind the pixels.', 'Like what you see? Let’s collaborate.'] },
@@ -497,12 +499,12 @@ window.BLAN = {
     if (r.showcase) world.ring = [world.projects.length - 1, ...(world.ring || [])].filter((v, i, all) => all.indexOf(v) === i).slice(0, 4);
   });
   /* ================= REAL INSTAGRAM STORY PROJECTS: add yours here =================
-     The same idea as the feeds above, for the "Story Time!" book on the home page and the Instastory Design page. One entry per project; put its pictures
+     The same idea as the feeds above, for the story spotlight on the home page and the Instastory Design page. One entry per project; put its pictures
      (9:16) in assets/projects/<folder>/ and list the file names: they are put in order by the number in each name (IGS 01, Igs 02, igs 03 ... IGS 10).
      A story sequence (one campaign told over several frames) is several files with the same story number and a frame number: "IGS 03 - 1", "IGS 03 - 2".
-       cover      one story that fronts the project (the cover of the book and of the folder): name one of the posts and it stays in its place in the gallery
+       cover      one story that fronts the project (the cover of the folder): name one of the posts and it stays in its place in the gallery
                   (shown once), or name another file and it opens the detail view in front of the posts
-       details    optional, by file name: { headline, spark, mess, magic } for one story; color, ink, accent: the colours of the book
+       details    optional, by file name: { headline, spark, mess, magic } for one story; color, ink, accent: the colours of the project
        sector, title, tools, spark, mess, magic, remarks: as for the feeds. A part left empty is not shown at all.
      To add another project, copy the whole { ... } entry, put a comma after it and change every field. */
   const REAL_STORIES = [
@@ -558,8 +560,8 @@ window.BLAN = {
     // the real projects come first among the stories
     const at0 = BLAN.catalog.projects.findIndex((p) => p.category === 'story');
     BLAN.catalog.projects.splice(at0 < 0 ? BLAN.catalog.projects.length : at0, 0, project);
-    // the "Story Time!" book: its cover is the cover picture itself; the other stories follow (the cover is not shown twice)
-    const picture = (f) => ({ img: f.asset, asset: f.asset, alt: f.alt });
+    // the story spotlight on the home page: the cover picture first; the other stories follow (the cover is not shown twice)
+    const picture = (f) => ({ img: f.asset, asset: f.asset, alt: f.alt, title: f.headline || f.title });
     BLAN.worlds.mags.collections.unshift({ id: project.id, real: true, brand: r.title, project: '', industry: r.sector, color: r.color, ink: r.ink, accent: r.accent,
       cover: picture(front), stories: files.filter((f) => f !== front).map(picture) });
   });
@@ -574,7 +576,7 @@ window.BLAN = {
     // and the other way round: the home page's detail view reads the industry, tools and notes from the catalog
     t.sector = p.sector; t.tools = p.tools; t.remarks = p.remarks; t.bg = p.files[0].bg;
   });
-  // the industry of a story brand is written once, in the Story Time book
+  // the industry of a story brand is written once, in BLAN.worlds.mags
   BLAN.catalog.projects.filter((p) => p.category === 'story').forEach((p) => {
     if (p.real) return;
     const book = BLAN.worlds.mags.collections.find((b) => b.brand === p.title);
