@@ -7,12 +7,13 @@ import handler from '../api/search.mjs';
 test('canonical routes are unique and sitemap excludes aliases', async () => {
   const pages = await searchPages();
   const xml = searchSitemap(pages);
-  assert.ok(pages.has('/web-works/cuthief'));
-  assert.equal(pages.get('/all-works/cuthief').canonical, '/web-works/cuthief');
-  assert.ok(xml.includes(site + '/web-works/cuthief</loc>'));
-  assert.ok(!xml.includes(site + '/all-works/cuthief</loc>'));
-  assert.equal(pages.get('/web-works/cuthief/homepage').canonical, '/web-works/cuthief');
-  assert.ok(!xml.includes(site + '/web-works/cuthief/homepage</loc>'));
+  const slug = [...pages.keys()].map((k) => k.match(/^\/web-works\/([^/]+)$/)?.[1]).find(Boolean);   // any web project: the owner may remove each of them
+  assert.ok(pages.has(`/web-works/${slug}`));
+  assert.equal(pages.get(`/all-works/${slug}`).canonical, `/web-works/${slug}`);
+  assert.ok(xml.includes(site + `/web-works/${slug}</loc>`));
+  assert.ok(!xml.includes(site + `/all-works/${slug}</loc>`));
+  assert.equal(pages.get(`/web-works/${slug}/homepage`).canonical, `/web-works/${slug}`);
+  assert.ok(!xml.includes(site + `/web-works/${slug}/homepage</loc>`));
   assert.ok(searchRobots.includes(site + '/sitemap.xml'));
   const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   assert.equal(new Set(urls).size, urls.length);
