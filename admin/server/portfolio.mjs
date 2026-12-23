@@ -55,7 +55,7 @@ const picture = (v, at) => (typeof v === 'string' && v.length < 300 && /^assets\
 
 const words = { headline: text(160), description: text(), spark: text(), mess: text(), magic: text(), tools: list(text(60), 20), remarks: text() };
 const shared = { id: slug, category: one('feed', 'story', 'web'), slug, title: need(), type: one('', ...Object.keys(TYPES)), description: text(), tools: list(text(60), 20), remarks: text(), tr: map((k) => k, text(), 300) };
-const gallery = { ...shared, sector: text(80), showcase: yes, folder, cover: (v, at) => (v === '' ? v : fileName(v, at)), posts: list(fileName, 60), sizes: map(fileName, (v, at) => (Array.isArray(v) && v.length === 2 ? v.map((n) => size(n, at)) : bad(`${at}: ukuran tidak valid`)), 61),
+const gallery = { ...shared, live: https, sector: text(80), showcase: yes, folder, cover: (v, at) => (v === '' ? v : fileName(v, at)), posts: list(fileName, 60), sizes: map(fileName, (v, at) => (Array.isArray(v) && v.length === 2 ? v.map((n) => size(n, at)) : bad(`${at}: ukuran tidak valid`)), 61),
   color: hex, ink: hex, accent: hex, spark: text(), mess: text(), magic: text(), details: map(fileName, shape(words), 61) };
 const site = { ...shared, live: https, bg: hex,
   files: list(shape({ id: one('homepage', 'full-page'), title: need(), asset: picture, thumb: picture, tw: size, alt: text(300), width: size, height: size, format: text(80) }, ['id', 'title', 'asset', 'thumb', 'width', 'height']), 2),
