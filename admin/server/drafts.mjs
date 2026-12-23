@@ -1,5 +1,5 @@
 /* Drafts: changes that are not on the site yet. They live only in the private storage (store.mjs) until the owner publishes them.
-     { id, action: 'save' | 'archive' | 'restore', entry, uploads: { file name: { key, w, h } }, base, rev, at, shelved }
+     { id, action: 'save' | 'archive' | 'restore' | 'delete', entry, uploads: { file name: { key, w, h } }, base, rev, at, shelved, was }
    `base` is the fingerprint of the project on develop when the draft was started (null for a new project): it shows when the project was changed somewhere else meanwhile.
    The published side is read from GitHub (develop, and main for what is live); without GitHub, on this computer, from the files of this folder. */
 import { readFile } from 'node:fs/promises';
@@ -63,7 +63,9 @@ export async function overview() {
       waiting: !!work && (archived ? !!live : !same(work, live)),   // on develop already, not on the site yet
       count: p.category === 'web' ? p.files.length : p.posts.length, thumb: up ? uploadUrl(up.key) : front ? address(pathOf(p, front)) : '' };
   });
-  return { git: now.git, projects: list };
+  // deleted on develop already, not on the site yet
+  const removed = now.live.projects.filter((p) => !ids.has(p.id)).map((p) => ({ id: p.id, title: p.title }));
+  return { git: now.git, projects: list, removed };
 }
 
 export async function open(id) {
@@ -104,6 +106,7 @@ export async function save({ id, rev, entry: given, uploads: sent = {} }) {
     drafts ||= {};
     const before = id ? drafts[id] : null;
     if (id && !work && !before) fail('Proyek tidak ditemukan', 404);
+    if (before?.action === 'delete') fail(LEAVING, 409);
     if ((before?.rev || 0) !== (rev || 0)) fail('Draft ini sudah diubah di tab lain. Muat ulang dulu.', 409);
     let key = id;
     if (!key) for (let n = 1; !key || current(now.work, key) || drafts[key]; n++) key = `${given.category}-${given.slug}${n > 1 ? `-${n}` : ''}`;
@@ -131,12 +134,14 @@ export async function save({ id, rev, entry: given, uploads: sent = {} }) {
   return draft;
 }
 
+const LEAVING = 'Proyek ini ditandai untuk dihapus. Tekan Batal hapus dulu.';
 /* archive, restore: for a published project a change that waits for Publish; a draft that was never published is only put aside, inside the dashboard */
 export async function change(id, action) {
   const now = await published(), work = current(now.work, id), archived = now.work.archived.some((p) => p.id === id);
   await store.update('drafts', (drafts) => {
     drafts ||= {};
     const d = drafts[id];
+    if (d?.action === 'delete') fail(LEAVING, 409);
     if (!work) {
       if (!d) fail('Proyek tidak ditemukan', 404);
       return { ...drafts, [id]: { ...d, shelved: action === 'archive', rev: d.rev + 1, at: new Date().toISOString() } };
@@ -150,10 +155,33 @@ export async function change(id, action) {
     return { ...drafts, [id]: next };
   });
 }
+/* delete: a draft that was never published is gone at once; a published project waits for Publish, and until then `keepProject` puts everything back,
+   the changes that were waiting (`was`) included. The picture files stay in the repository: other pages may show them. */
+export async function remove(id) {
+  const work = current((await published()).work, id);
+  if (!work) { if (!(await all())[id]) fail('Proyek tidak ditemukan', 404); return discard(id); }
+  await store.update('drafts', (drafts) => {
+    drafts ||= {};
+    const d = drafts[id];
+    if (d?.action === 'delete') return undefined;
+    return { ...drafts, [id]: { id, action: 'delete', entry: work, uploads: {}, base: fingerprint(work), rev: (d?.rev || 0) + 1, at: new Date().toISOString(), was: d || null } };
+  });
+}
+export async function keepProject(id) {
+  const job = await store.load('job');
+  if (job?.state === 'commit' && job.items.some((i) => i.id === id)) fail('Penghapusan ini sedang dipublish', 409);
+  await store.update('drafts', (drafts) => {
+    const d = drafts?.[id];
+    if (d?.action !== 'delete') return undefined;
+    if (d.was) return { ...drafts, [id]: { ...d.was, rev: d.rev + 1 } };
+    const { [id]: gone, ...rest } = drafts;
+    return rest;
+  });
+}
 export async function discard(id) {
   let gone;
   await store.update('drafts', (drafts) => { if (!drafts?.[id]) return undefined; const { [id]: d, ...rest } = drafts; gone = d; return rest; });
-  if (gone) await dropUnused(gone.uploads);
+  if (gone) await dropUnused({ ...gone.was?.uploads, ...gone.uploads });
 }
 /* the project was changed on develop after this draft was started: keep the draft anyway */
 export async function keepMine(id) {
@@ -164,7 +192,7 @@ export async function keepMine(id) {
 /* uploads no draft and no running publish needs any more */
 export async function dropUnused(uploads) {
   const [drafts, job] = await Promise.all([all(), store.load('job')]);
-  const used = new Set([...Object.values(drafts), ...(job && !job.commit ? job.items : [])].flatMap((d) => Object.values(d.uploads || {}).map((u) => u.key)));
+  const used = new Set([...Object.values(drafts).flatMap((d) => [d, d.was || {}]), ...(job && !job.commit ? job.items : [])].flatMap((d) => Object.values(d.uploads || {}).map((u) => u.key)));
   await Promise.all(Object.values(uploads || {}).filter((u) => !used.has(u.key)).map((u) => store.dropUpload(u.key).catch((e) => console.error('upload:', e.message))));
 }
 

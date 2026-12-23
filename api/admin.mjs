@@ -58,6 +58,8 @@ const WRITE = {
   save: async (b) => { const d = await drafts.save(b); return { id: d.id, rev: d.rev }; },
   archive: async (b) => { await drafts.change(b.id, 'archive'); return { ok: true }; },
   restore: async (b) => { await drafts.change(b.id, 'restore'); return { ok: true }; },
+  delete: async (b) => { await drafts.remove(b.id); return { ok: true }; },
+  undelete: async (b) => { await drafts.keepProject(b.id); return { ok: true }; },
   discard: async (b) => { await drafts.discard(b.id); return { ok: true }; },
   keep: async (b) => { await drafts.keepMine(b.id); return { ok: true }; },
   publish: async (b) => ({ job: publish.view(await publish.start(b.ids, { release: b.release === true })) }),
