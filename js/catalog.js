@@ -156,9 +156,9 @@
       pos = (i + items.length) % items.length;
       const f = items[pos];
       art.src = f.asset; art.alt = f.alt || project.title; big.src = f.asset; big.alt = art.alt;
-      // a design may have its own words; whatever it leaves out is the project's
+      // a design may have its own words; whatever it leaves out is the project's (its description only when the design tells nothing itself)
       notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
-        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || project.description, stamp: project.stamp,
+        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || (f.notes?.length ? '' : project.description), stamp: project.stamp,
         entries: f.notes || project.notes, tools: f.tools || project.tools, remark: f.remarks || project.remarks }));
       count.textContent = `${pad(pos + 1)} / ${pad(items.length)}`;
       prev.lastChild.textContent = items[(pos - 1 + items.length) % items.length].title;

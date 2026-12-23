@@ -347,7 +347,7 @@
             else if (Object.values(d).some((v) => v.length) && !await ask('Pakai teks proyek?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) { e.target.checked = true; return; } else delete entry.details[name];
             touch(); fill(); label.textContent = told() ? 'Teks khusus' : 'Teks proyek';
           } }), 'Pakai judul dan teks khusus untuk gambar ini'),
-          ...(d ? [words(d, 'headline', 'Judul', { max: 160, on: (v) => { head.textContent = v; } }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, hint: 'Kalau diisi, menggantikan Spark, Mess, dan Magic.' }), words(d, 'spark', 'The Spark', { area: true }), words(d, 'mess', 'The Mess', { area: true }), words(d, 'magic', 'The Magic', { area: true }),
+          ...(d ? [words(d, 'headline', 'Judul', { max: 160, on: (v) => { head.textContent = v; } }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), words(d, 'spark', 'The Spark', { area: true }), words(d, 'mess', 'The Mess', { area: true }), words(d, 'magic', 'The Magic', { area: true }),
             simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; }, { maxlength: '400' }, 'Kosong: memakai Tools proyek.'), words(d, 'remarks', 'Notes khusus', { area: true, hint: 'Kosong: memakai Notes proyek.' })] : []));
           inside.querySelectorAll('textarea').forEach(grow);
         };
@@ -360,7 +360,7 @@
     /* ---- words of the project ---- */
     const text = web ? box('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }))
       : box('Teks proyek', 'Tampil di View Detail untuk setiap gambar yang tidak punya teks khusus. Bagian yang kosong tidak tampil.', words(entry, 'spark', 'The Spark', { area: true }), words(entry, 'mess', 'The Mess', { area: true }), words(entry, 'magic', 'The Magic (opsional)', { area: true }),
-        words(entry, 'description', 'Deskripsi satu paragraf (opsional)', { area: true, hint: 'Kalau diisi, menggantikan Spark, Mess, dan Magic.' }), toolsField(entry), words(entry, 'remarks', 'Notes (opsional)', { area: true }));
+        words(entry, 'description', 'Deskripsi satu paragraf (opsional)', { area: true, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic. Yang kosong tidak tampil.' }), toolsField(entry), words(entry, 'remarks', 'Notes (opsional)', { area: true }));
     const chapter = web && el('div');
     const drawChapter = () => {
       const c = entry.chapter, color = (k, label) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'color', value: c[k], oninput: (e) => { c[k] = e.target.value; touch(); } }));

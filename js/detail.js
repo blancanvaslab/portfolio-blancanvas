@@ -1,6 +1,6 @@
 /* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("A Few Feed Faves" on the home page, and the Feed and Instastory
    pages), so they always read in the same order:
-     Industry, Project name, The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
+     Industry, Project name, Description (only if written), The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
    A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.
    Tools and Notes are plain labels, without numbers.
 
@@ -26,8 +26,7 @@
     return [
       el('p', { class: 'fs-kind', text: clean(d.industry) || d.fallbackKind || '' }),
       el('h2', { class: 'fs-title', id: d.titleId || '', tabindex: '-1', text: d.title || '' }),
-      // a project told in a single paragraph (no spark / mess / magic written yet) shows that paragraph in their place
-      words && !entries.length ? el('p', { class: 'fs-desc', text: words }) : '',
+      words ? el('p', { class: 'fs-desc', text: words }) : '',
       rows.length ? el('ol', { class: 'fs-entries' }, ...rows) : '',
       clean(d.stamp) ? el('p', { class: 'fs-stamp', text: d.stamp }) : '',   // the Project Type
     ].filter(Boolean);
