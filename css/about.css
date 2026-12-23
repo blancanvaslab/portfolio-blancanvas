@@ -15,12 +15,14 @@
 .about-note { max-width: 29ch; font: 400 clamp(1.75rem, min(2.7vw, 4.7svh), 3.6rem)/1.22 var(--hand); letter-spacing: .012em; rotate: -1.6deg; text-wrap: balance; }
 .about-body { max-width: 52ch; font-weight: 400; font-size: clamp(1.08rem, min(1.35vw, 2.35svh), 1.6rem); line-height: 1.6; }
 .about-body mark { padding: .02em .34em; border-radius: .35em; background: #fff; color: var(--bg); font-weight: 500; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.about-id { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); margin: 0; border-block: 2px solid rgb(255 255 255 / .55); }
+/* the name always stays on one line: its column grows with it, and its size follows the width of the row (cqi) */
+.about-id { container-type: inline-size; align-self: stretch; display: grid; grid-template-columns: minmax(max-content, 1.25fr) minmax(0, 1fr); margin: 0; border-block: 2px solid rgb(255 255 255 / .55); }
 .about-id > div { min-width: 0; padding: clamp(.55rem, 1.6svh, 1.1rem) 0; }
+.about-id > div:first-child { padding-right: clamp(1rem, 2vw, 2rem); }
 .about-id > div + div { padding-left: clamp(1rem, 2vw, 2rem); border-left: 2px solid rgb(255 255 255 / .55); }
 .about-id dt { margin-bottom: .3rem; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-.about-id .about-name { font: 700 clamp(1.4rem, min(2vw, 3.5svh), 2.8rem)/1.12 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.015em; text-wrap: balance; }
-.about-id .about-role { font-weight: 500; font-size: clamp(1.2rem, min(1.7vw, 3svh), 2.3rem); line-height: 1.22; }
+.about-id .about-name { font: 700 min(clamp(1.4rem, min(2vw, 3.5svh), 2.8rem), 3.8cqi)/1.12 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.015em; white-space: nowrap; }
+.about-id .about-role { font-weight: 500; font-size: min(clamp(1.2rem, min(1.7vw, 3svh), 2.3rem), 3.5cqi); line-height: 1.22; }
 .cv-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
 .cv-links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .25rem 1.3rem; border: 2px solid rgb(255 255 255 / .75); border-radius: 99px; color: #fff; font-weight: 600; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: translate .2s var(--spring), background-color .2s, color .2s, border-color .2s; }
 .cv-links a i { font-style: normal; }
@@ -66,6 +68,9 @@
 }
 @media (max-width: 560px) {
   .about-id { grid-template-columns: minmax(0, 1fr); }
+  .about-id > div:first-child { padding-right: 0; }
+  .about-id .about-name { font-size: min(1.4rem, 7cqi); }
+  .about-id .about-role { font-size: 1.2rem; }
   .about-id > div + div { padding-left: 0; border-left: 0; border-top: 2px solid rgb(255 255 255 / .55); }
   .cv-links .cv-talk { flex-basis: 100%; justify-content: space-between; }
 }
