@@ -1,0 +1,483 @@
+/* The dashboard in the browser. It only shows and collects; every rule is checked again on the server (admin/server/). Texts are never put in as HTML. */
+(() => {
+  'use strict';
+  const app = document.getElementById('app'), toasts = document.getElementById('toasts');
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (k in n && !['list', 'form'].includes(k) && typeof v !== 'string') n[k] = v; else n.setAttribute(k, v === true ? '' : v);
+    }
+    n.append(...kids.flat(3).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
+    return n;
+  };
+  const toast = (text, bad = false) => { const t = el('p', { class: bad ? 'toast bad' : 'toast', text }); toasts.append(t); setTimeout(() => t.remove(), bad ? 9000 : 4500); };
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+  let me = null, data = null, dirty = false, leaveEditor = null;
+
+  /* ---------- talking to the server ---------- */
+  async function api(act, body, { raw = false, quiet = false } = {}) {
+    const res = await fetch(`/api/admin?do=${act}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'x-admin': '1', 'content-type': raw ? 'application/octet-stream' : 'application/json' }, body: raw ? body : JSON.stringify(body) })
+      .catch(() => { throw new Error('Tidak bisa terhubung ke server. Periksa koneksi internet.'); });
+    const out = await res.json().catch(() => ({}));
+    if (res.status === 401 && me && !quiet) { await signInAgain(); return api(act, body, { raw }); }   // the session ended: what is on screen stays
+    if (!res.ok) throw Object.assign(new Error(out.error || 'Terjadi kesalahan'), { status: res.status });
+    return out;
+  }
+  const safely = (fn, button) => async (...a) => {
+    if (button?.disabled) return;
+    if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+    try { await fn(...a); } catch (e) { toast(e.message, true); } finally { if (button) { button.disabled = false; button.removeAttribute('aria-busy'); } }
+  };
+  const btn = (text, fn, cls = '', props = {}) => { const b = el('button', { type: 'button', class: `btn ${cls}`, ...props }, text); b.addEventListener('click', safely((e) => fn(e, b), b)); return b; };
+  function ask(title, body, yes, danger = false) {
+    return new Promise((done) => {
+      const d = el('dialog', { class: 'ask' }, el('h2', { text: title }), ...[body].flat().map((b) => (typeof b === 'string' ? el('p', { text: b }) : b)),
+        el('div', { class: 'row end' }, el('button', { type: 'button', class: 'btn', text: 'Batal', onclick: () => d.close('') }), el('button', { type: 'button', class: `btn ${danger ? 'danger' : 'main'}`, text: yes, onclick: () => d.close('yes') })));
+      d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'yes'); });
+      document.body.append(d); d.showModal();
+    });
+  }
+  const mark = () => el('span', { class: 'brand' }, el('span', { class: 'wm', role: 'img', 'aria-label': 'blancanvas' }), el('b', { text: 'Dashboard' }));
+
+  /* ---------- sign-in and setup ---------- */
+  const line = (label, props, hint) => { const input = el('input', { required: true, ...props }); return { input, node: el('label', { class: 'field' }, el('span', { text: label }), input, hint && el('small', { text: hint })) }; };
+  function signForm(done) {
+    const u = line('Username', { name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false' }), p = line('Password', { type: 'password', name: 'password', autocomplete: 'current-password' });
+    const c = line('Kode authenticator', { name: 'code', autocomplete: 'one-time-code', autocapitalize: 'characters', spellcheck: 'false', maxlength: '24' }, 'Enam angka dari aplikasi authenticator. Ponsel hilang? Isi satu recovery code.');
+    const note = el('p', { class: 'wrong', role: 'alert' }), go = el('button', { class: 'btn main wide', text: 'Masuk' });
+    return el('form', { class: 'stack', onsubmit: async (e) => {
+      e.preventDefault(); note.textContent = ''; go.disabled = true;
+      try {
+        const out = await api('login', { username: u.input.value, password: p.input.value, code: c.input.value }, { quiet: true });
+        if (out.recoveryLeft !== undefined) toast(`Masuk dengan recovery code. Sisa ${out.recoveryLeft} kode.`);
+        await done();
+      } catch (x) { note.textContent = x.message; c.input.value = ''; c.input.focus(); } finally { go.disabled = false; }
+    } }, u.node, p.node, c.node, note, go);
+  }
+  let again = null;
+  function signInAgain() {
+    again ??= new Promise((done) => {
+      const d = el('dialog', { class: 'ask' }, el('h2', { text: 'Sesi berakhir' }), el('p', { text: 'Masuk lagi untuk melanjutkan. Isian di halaman ini tetap ada.' }), signForm(async () => { again = null; d.close(); d.remove(); done(); }));
+      d.addEventListener('cancel', (e) => e.preventDefault());
+      document.body.append(d); d.showModal();
+    });
+    return again;
+  }
+  const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids)));
+  function setupView() {
+    const t = line('Kode setup', { type: 'password', autocomplete: 'off' }, /^(localhost|127\.)/.test(location.hostname) ? 'Nilai ADMIN_SETUP_TOKEN di file .env.local.' : 'Nilai ADMIN_SETUP_TOKEN yang kamu simpan di Vercel.');
+    const a = line('Password baru', { type: 'password', autocomplete: 'new-password', minlength: '12', maxlength: '200' }, 'Minimal 12 karakter. Pakai password yang belum pernah dipakai di tempat lain.'), b = line('Ulangi password', { type: 'password', autocomplete: 'new-password' });
+    const note = el('p', { class: 'wrong', role: 'alert' }), go = el('button', { class: 'btn main wide', text: 'Lanjut' });
+    gate(el('h1', { text: 'Setup akun owner' }), el('p', { class: 'soft', text: 'Langkah 1 dari 3. Username kamu: alfianrhmnsyah' }), el('form', { class: 'stack', onsubmit: async (e) => {
+      e.preventDefault(); note.textContent = '';
+      if (a.input.value !== b.input.value) { note.textContent = 'Kedua password belum sama.'; return; }
+      go.disabled = true;
+      try { scan(t.input.value, await api('setup-start', { token: t.input.value, password: a.input.value })); } catch (x) { note.textContent = x.message; } finally { go.disabled = false; }
+    } }, el('input', { type: 'text', name: 'username', autocomplete: 'username', value: 'alfianrhmnsyah', class: 'sr', tabindex: '-1', 'aria-hidden': 'true', readonly: '' }), t.node, a.node, b.node, note, go));
+  }
+  function scan(token, { ticket, secret, qr }) {
+    const c = line('Kode dari aplikasi', { inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9 ]{6,7}', maxlength: '7' }), note = el('p', { class: 'wrong', role: 'alert' }), go = el('button', { class: 'btn main wide', text: 'Selesaikan setup' });
+    gate(el('h1', { text: 'Scan QR' }), el('p', { class: 'soft', text: 'Langkah 2 dari 3. Buka Google Authenticator, 1Password, atau aplikasi sejenis, lalu scan kode ini.' }),
+      el('img', { class: 'qr', src: qr, alt: 'Kode QR untuk aplikasi authenticator', width: '220', height: '220' }), el('details', {}, el('summary', { text: 'Tidak bisa scan?' }), el('p', { class: 'soft', text: 'Masukkan kunci ini secara manual:' }), el('code', { class: 'key', text: secret })),
+      el('form', { class: 'stack', onsubmit: async (e) => {
+        e.preventDefault(); note.textContent = ''; go.disabled = true;
+        try { codes((await api('setup-finish', { token, ticket, code: c.input.value })).recovery); } catch (x) { note.textContent = x.message; c.input.select(); } finally { go.disabled = false; }
+      } }, c.node, note, go));
+    c.input.focus();
+  }
+  function codes(list) {
+    const text = `Recovery codes Dashboard Blancanvas\nSetiap kode hanya bisa dipakai satu kali.\n\n${list.join('\n')}\n`, ok = el('button', { type: 'button', class: 'btn main wide', text: 'Masuk ke dashboard', disabled: true, onclick: () => begin() });
+    gate(el('h1', { text: 'Simpan recovery codes' }), el('p', { class: 'soft', text: 'Langkah 3 dari 3. Kode ini hanya tampil sekali. Pakai salah satunya kalau ponselmu hilang.' }), el('ul', { class: 'codes' }, list.map((c) => el('li', {}, el('code', { text: c })))),
+      el('div', { class: 'row' }, btn('Salin', async () => { await navigator.clipboard.writeText(text); toast('Recovery codes disalin'); }), btn('Unduh .txt', () => { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/plain' })), download: 'blancanvas-recovery-codes.txt' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); })),
+      el('label', { class: 'check' }, el('input', { type: 'checkbox', onchange: (e) => { ok.disabled = !e.target.checked; } }), 'Sudah kusimpan di tempat aman'), ok);
+  }
+
+  /* ---------- the frame of the dashboard ---------- */
+  const STATUS = { draft: 'Draft', published: 'Published', archived: 'Archived' };
+  const CHANGE = { new: 'Proyek baru', save: 'Ada perubahan', archive: 'Akan diarsipkan', restore: 'Akan dipulihkan' };
+  const RUNNING = ['commit', 'pr', 'confirm', 'checks', 'merge', 'merged'];
+  const running = () => data?.job && RUNNING.includes(data.job.state);
+  const JOB = { commit: 'Mengirim ke develop', pr: 'Menyiapkan pull request', confirm: 'Butuh konfirmasimu', checks: 'Menunggu checks', merge: 'Siap di-merge', merged: 'Merged, menunggu live', live: 'Live', failed: 'Publish gagal', stopped: 'Dihentikan' };
+  const go = (hash) => { location.hash = hash; };
+  function frame(...kids) {
+    const j = data?.job, waiting = data ? data.projects.filter((p) => p.change).length : 0;
+    app.replaceChildren(el('header', { class: 'top' }, el('a', { href: '#/', class: 'home' }, mark()),
+      el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
+        el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '')),
+      btn('Keluar', async () => { if (dirty && !await ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan.', 'Keluar', true)) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids));
+  }
+  const refresh = async () => { data = await api('list'); return data; };
+
+  /* ---------- the list ---------- */
+  const look = { q: '', cat: '', status: '' };
+  async function listView() {
+    if (!data) frame(el('p', { class: 'boot', text: 'Memuat proyek…' }));
+    await refresh();
+    const rows = el('ul', { class: 'rows' }), count = el('p', { class: 'soft', role: 'status' });
+    const draw = () => {
+      const q = look.q.trim().toLowerCase();
+      const list = data.projects.filter((p) => (!look.cat || p.category === look.cat) && (!look.status || p.status === look.status) && (!q || `${p.title} ${p.sector} ${p.slug} ${me.categories[p.category]}`.toLowerCase().includes(q)))
+        .sort((a, b) => (b.change ? 1 : 0) - (a.change ? 1 : 0) || (a.change && b.change ? b.at.localeCompare(a.at) : 0));
+      count.textContent = `${list.length} proyek`;
+      rows.replaceChildren(...(list.length ? list.map(row) : [el('li', { class: 'empty' }, el('p', { text: data.projects.length ? 'Tidak ada proyek yang cocok dengan filter ini.' : 'Belum ada proyek.' }), (look.q || look.cat || look.status) && btn('Hapus filter', () => { Object.assign(look, { q: '', cat: '', status: '' }); listView(); }))]));
+    };
+    const tabs = (name, all, options) => el('div', { class: 'seg', role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
+    const menu = el('details', { class: 'pick' }, el('summary', { class: 'btn main', text: 'Proyek baru' }), el('div', {}, Object.entries(me.categories).map(([k, t]) => el('a', { href: `#/new/${k}`, text: t }))));
+    frame(el('div', { class: 'head' }, el('h1', { text: 'Projects' }), menu),
+      !data.git && el('p', { class: 'note', text: 'GitHub App belum terhubung. Draft dan preview bisa dipakai, Publish belum aktif.' }),
+      el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), tabs('cat', 'Kategori', Object.entries(me.categories)), tabs('status', 'Status', Object.entries(STATUS))), count, rows);
+    draw();
+  }
+  const chip = (p) => el('span', { class: `chip ${p.status}`, text: STATUS[p.status] });
+  function row(p) {
+    const act = p.status === 'archived' ? (p.change === 'restore' ? btn('Batal restore', () => change(p, 'archive')) : btn('Restore', () => change(p, 'restore'))) : p.change === 'archive' ? btn('Batal arsip', () => change(p, 'restore')) : btn('Archive', () => change(p, 'archive'), 'quiet');
+    return el('li', { class: 'project' }, el('a', { class: 'thumb', href: `#/p/${p.id}`, tabindex: '-1', 'aria-hidden': 'true' }, p.thumb && el('img', { src: p.thumb, alt: '', loading: 'lazy', decoding: 'async' })),
+      el('div', { class: 'info' }, el('a', { class: 'name', href: `#/p/${p.id}`, text: p.title }), el('p', { class: 'soft', text: [me.categories[p.category], p.sector, `${p.count} gambar`].filter(Boolean).join(' · ') }),
+        el('p', { class: 'marks' }, chip(p), p.change && el('span', { class: 'chip change', text: CHANGE[p.change] }), p.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), p.waiting && !p.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), p.change && el('small', { class: 'soft', text: when(p.at) }))),
+      el('div', { class: 'row acts' }, btn('Preview', () => previewBox(p.id, p.category)), act, el('a', { class: 'btn', href: `#/p/${p.id}`, text: 'Edit' })));
+  }
+  async function change(p, action) {
+    if (action === 'archive' && !p.shelved && p.status === 'published' && !await ask(`Arsipkan ${p.title}?`, 'Proyek hilang dari situs setelah perubahan ini dipublish. Data dan gambarnya tetap tersimpan dan bisa dipulihkan.', 'Arsipkan')) return;
+    await api(action, { id: p.id });
+    toast(p.status === 'draft' || p.shelved ? (action === 'archive' ? 'Draft disimpan di arsip dashboard' : 'Draft dipulihkan') : 'Tersimpan. Tekan Publish supaya berlaku di situs.');
+    await listView();
+  }
+
+  /* ---------- the preview ---------- */
+  function previewBox(id, category) {
+    const shot = el('iframe', { title: 'Preview', class: 'shot' }), stage = el('div', { class: 'stage' }, shot);
+    let view = 'detail', phone = innerWidth < 700;
+    const seg = (options, now, pick) => el('div', { class: 'seg', role: 'group' }, options.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(k === now), text: t, onclick: (e) => { e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); pick(k); } })));
+    const fit = () => {   // the page is drawn at a real screen size and scaled down to the space there is
+      const w = phone ? 390 : 1440, h = phone ? 844 : 900, k = Math.min(1, (stage.clientWidth - 24) / w, (stage.clientHeight - 24) / h);
+      Object.assign(shot.style, { width: `${w}px`, height: `${h}px`, transform: `translate(-50%, -50%) scale(${k})` });
+    };
+    const load = () => { fit(); shot.src = `/api/admin?do=preview&id=${encodeURIComponent(id)}&view=${view}&t=${Date.now()}`; };
+    const d = el('dialog', { class: 'preview', 'aria-label': 'Preview' }, el('header', {}, seg([['detail', 'View Detail'], ['catalog', me.categories[category]], ['home', 'Beranda']], view, (k) => { view = k; load(); }), seg([['d', 'Desktop'], ['m', 'HP']], phone ? 'm' : 'd', (k) => { phone = k === 'm'; load(); }), btn('Tutup', () => d.close())), stage);
+    const watch = new ResizeObserver(fit); watch.observe(stage);
+    d.addEventListener('close', () => { watch.disconnect(); d.remove(); });
+    document.body.append(d); d.showModal(); load();
+  }
+
+  /* ---------- the editor ---------- */
+  const slugOf = (t) => t.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+  const fresh = (category) => (category === 'web' ? { category, slug: '', title: '', live: '', description: '', files: [], tr: {} }
+    : { category, slug: '', title: '', sector: '', ...(category === 'feed' ? { showcase: false } : {}), folder: 'assets/projects/new/', cover: '', posts: [], sizes: {}, spark: '', mess: '', magic: '', description: '', tools: [], remarks: '', details: {}, tr: {} });
+  const plain = (t) => t.replace(/\s+/g, ' ').trim();
+  const base = (path) => decodeURI(path).split('/').pop();
+
+  async function editView(id, category) {
+    if (!data) await refresh();
+    const got = id ? await api(`project&id=${encodeURIComponent(id)}`) : { entry: fresh(category), uploads: {}, pictures: {}, rev: 0, isNew: true };
+    const { entry, uploads, pictures } = got, info = data.projects.find((p) => p.id === id);
+    const web = entry.category === 'web', story = entry.category === 'story';
+    let rev = got.rev, slugTouched = !!entry.slug, showId = false;
+    dirty = false;
+    const touch = () => { dirty = true; state.textContent = 'Belum disimpan'; };
+    const state = el('span', { class: 'soft', role: 'status', text: info?.change ? `Draft tersimpan ${when(info.at)}` : id ? 'Sama dengan versi terbit' : '' });
+
+    /* one text with its Indonesian version. The Indonesian text belongs to the field, so it stays when the English is edited. */
+    const pairs = new Map();
+    function words(holder, key, label, { area = false, max = 1500, hint = '', on } = {}) {
+      const pair = { en: () => holder[key] || '', id: entry.tr?.[plain(holder[key] || '')] || '' };
+      pairs.set(`${pairs.size}`, pair);
+      const make = (value, input, props = {}) => el(area ? 'textarea' : 'input', { maxlength: String(max), ...(area ? { rows: '3' } : { type: 'text' }), oninput: (e) => { input(e.target.value); touch(); grow(e.target); }, ...props });
+      const en = make(0, (v) => { holder[key] = v; on?.(v); }), idn = make(0, (v) => { pair.id = v; }, { lang: 'id', placeholder: 'Kosong: teks Inggris yang tampil' });
+      en.value = holder[key] || ''; idn.value = pair.id;
+      const node = el('div', { class: 'field' }, el('label', {}, el('span', { text: label }), en), hint && el('small', { text: hint }), el('label', { class: 'idn' }, el('span', { text: `${label}, bahasa Indonesia` }), idn));
+      node.forget = () => { pair.off = true; };
+      return node;
+    }
+    const grow = (t) => { if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } };
+    const simple = (label, value, set, props = {}, hint) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'text', ...props, value: value || '', oninput: (e) => { set(e.target.value); touch(); } }), hint && el('small', { text: hint }));
+    const toolsField = (holder, label = 'Tools') => simple(label, (holder.tools || []).join(', '), (v) => { holder.tools = v.split(',').map((t) => t.trim()).filter(Boolean); }, { maxlength: '400' }, 'Pisahkan dengan koma. Kosong: bagian ini tidak tampil.');
+    const box = (title, hint, ...kids) => el('section', { class: 'box' }, el('h2', { text: title }), hint && el('p', { class: 'soft', text: hint }), ...kids);
+
+    /* ---- the basics ---- */
+    const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', disabled: !got.isNew, oninput: (e) => { entry.slug = e.target.value; slugTouched = true; touch(); } });
+    const paths = { feed: '/feed-works/', story: '/story-works/', web: '/web-works/' };
+    const basics = box('Informasi proyek', '',
+      words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; } } }),
+      !web && simple('Industry', entry.sector, (v) => { entry.sector = v; }, { maxlength: '80', list: 'sectors' }), !web && el('datalist', { id: 'sectors' }, [...new Set(data.projects.map((p) => p.sector).filter(Boolean))].map((s) => el('option', { value: s }))),
+      web && simple('Alamat website', entry.live, (v) => { if (v.trim()) entry.live = v.trim(); else delete entry.live; }, { type: 'url', placeholder: 'https://', maxlength: '400' }, 'Dibuka langsung di View Detail.'),
+      el('label', { class: 'field' }, el('span', { text: 'Project Type' }), el('select', { onchange: (e) => { if (e.target.value) entry.type = e.target.value; else delete entry.type; touch(); } }, [['', 'Tanpa label'], ...Object.entries(me.types)].map(([k, t]) => el('option', { value: k, text: t, selected: (entry.type || '') === k })))),
+      el('label', { class: 'field' }, el('span', { text: 'Alamat (slug)' }), slugInput, el('small', { text: got.isNew ? `blancanvas.id${paths[entry.category]}… Tidak bisa diubah setelah terbit.` : 'Tetap, supaya link View Detail yang sudah tersebar tidak rusak.' })),
+      entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (maksimal empat proyek)'));
+
+    /* ---- pictures ---- */
+    const view = (name) => pictures[name] || '';
+    const prints = new Map();   // what was uploaded here, so the same picture is recognised under another name
+    const tidy = (name) => { const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/(\s*\(\d+\))+$/, '').normalize('NFKD').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[ .]+$/g, '').slice(0, 100); return [stem || 'gambar', dot > 0 ? name.slice(dot + 1).toLowerCase() : '']; };
+    /* The server takes 4 MB at most. A bigger picture is saved again here, with the same number of pixels, at the highest quality that fits. */
+    const LIMIT = 4 * 1024 * 1024;
+    async function fitted(file, bytes) {
+      if (file.size <= LIMIT) return bytes;
+      const head = new Uint8Array(bytes, 0, 21), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
+      if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) throw new Error(`${file.name}: animasi di atas 4 MB tidak bisa diperkecil otomatis tanpa menghilangkan gerakannya.`);
+      const art = await createImageBitmap(new Blob([bytes])).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); });
+      const c = el('canvas'), pen = c.getContext('2d');
+      try {
+        let size = 0;
+        // 16383 is the longest side WebP allows; far more than 60 million pixels is more than a browser handles well
+        for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))); scale > .05; scale *= Math.min(.9, Math.sqrt(LIMIT / size))) {   // only when even the lowest quality does not fit does the picture get smaller
+          c.width = Math.round(art.width * scale); c.height = Math.round(art.height * scale);
+          pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, c.width, c.height);
+          for (const q of [.95, .92, .88, .84]) {
+            if (q !== .95 && q !== .84 && size > 3 * LIMIT) continue;   // no need to try the ones in between
+            let out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
+            if (out && out.type !== 'image/webp') {   // Safari cannot write WebP
+              pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'source-over';
+              out = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+            }
+            if (!out) break;
+            size = out.size;
+            if (size <= LIMIT) return await out.arrayBuffer();
+          }
+          if (!size) break;
+        }
+      } finally { art.close(); c.width = c.height = 0; }
+      throw new Error(`${file.name}: gambar terlalu besar untuk diproses browser.`);
+    }
+    async function send(file) {
+      const original = await file.arrayBuffer(), print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', original))].join();
+      const bytes = await fitted(file, original);
+      const up = await api('upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
+      const [stem, ext] = tidy(file.name), kind = ext === 'jpeg' && up.ext === 'jpg' ? 'jpeg' : up.ext;
+      return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
+    }
+    const keep = (name, f) => { uploads[name] = { key: f.up.key, w: f.up.w, h: f.up.h }; pictures[name] = `/api/admin?do=image&key=${f.up.key}`; prints.set(f.print, name); touch(); };
+    const picker = (many, take, text) => { const i = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: many, class: 'sr', onchange: async (e) => { const files = [...e.target.files]; e.target.value = ''; await take(files); } }); return el('label', { class: 'btn' }, text, i); };
+
+    const gallery = el('div');
+    const perPost = el('div', { class: 'posts' });
+    let busy = 0;
+    const noun = story ? { post: 'Story', slide: 'frame' } : { post: 'Post', slide: 'slide' };
+    const numbered = () => { const best = BlanFeedFiles.order(entry.posts).map((f) => f.name); return best.every((n, i) => n === entry.posts[i]); };
+    async function addPosts(files) {
+      if (!files.length) return;
+      busy++; drawGallery();
+      const inOrder = numbered(), done = [], replaced = [];
+      try {
+        const queue = files.slice();
+        await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) { const f = queue.shift(); try { done.push([files.indexOf(f), await send(f)]); } catch (e) { toast(e.message, true); } } }));
+        done.sort((a, b) => a[0] - b[0]);
+        const batch = new Set();
+        for (const [, f] of done) {
+          let name = `${f.stem}.${f.ext}`;
+          for (let n = 2; batch.has(name.toLowerCase()); n++) name = `${f.stem} copy${n > 2 ? String.fromCharCode(96 + n) : ''}.${f.ext}`;
+          batch.add(name.toLowerCase());
+          // a picture that got another file type here still takes the place of the one it was before
+          const before = f.saved && f.was !== f.ext && !entry.posts.some((p) => p.toLowerCase() === name.toLowerCase()) ? entry.posts.findIndex((p) => p.toLowerCase() === `${f.stem}.${f.was}`.toLowerCase()) : -1;
+          if (before >= 0) {
+            const old = entry.posts[before];
+            entry.posts[before] = name;
+            if (entry.details[old]) { entry.details[name] = entry.details[old]; delete entry.details[old]; }
+            if (entry.cover === old) entry.cover = name;
+            delete entry.sizes?.[old];
+          }
+          const there = entry.posts.find((p) => p.toLowerCase() === name.toLowerCase());
+          if (there) { name = there; replaced.push(name); } else entry.posts.push(name);
+          // the cover was uploaded on its own before: the same picture in the gallery takes its place, so it is shown once
+          if (prints.get(f.print) === entry.cover && !entry.posts.includes(entry.cover)) entry.cover = name;
+          keep(name, f); (entry.sizes ||= {})[name] = [f.up.w, f.up.h];
+        }
+        if (inOrder) entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name);
+        if (!entry.cover && entry.posts.length) entry.cover = entry.posts[0];
+        const lighter = done.filter(([, f]) => f.saved).length;
+        if (done.length) toast(`${done.length} gambar terupload${lighter ? `, ${lighter} diperkecil otomatis dengan kualitas tinggi` : ''}${replaced.length ? `, ${replaced.length} menggantikan gambar bernama sama (${replaced.join(', ')})` : ''}`);
+      } finally { busy--; drawGallery(); drawPosts(); }
+    }
+    const move = (from, to) => { if (to < 0 || to >= entry.posts.length || from === to) return; entry.posts.splice(to, 0, ...entry.posts.splice(from, 1)); touch(); drawGallery(); drawPosts(); gallery.querySelectorAll('.pic')[to]?.querySelector('.grip')?.focus(); };
+    let dragged = -1;
+    function drawGallery() {
+      if (web) return drawWeb();
+      const labels = BlanFeedFiles.arrange(entry.posts, noun), apart = entry.cover && !entry.posts.some((n) => n.toLowerCase() === entry.cover.toLowerCase());
+      const drop = el('div', { class: 'drop', ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } },
+        el('p', { text: busy ? 'Memproses dan mengupload…' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, 'Pilih banyak file'), el('small', { text: `Urutan awal dibaca dari angka di nama file, misalnya ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'} JPG, PNG, WebP, atau GIF. Gambar di atas 4 MB diperkecil otomatis dengan kualitas tinggi.` }));
+      const card = (name, i) => {
+        const cover = name.toLowerCase() === (entry.cover || '').toLowerCase();
+        return el('li', { class: `pic${cover ? ' is-cover' : ''}`, draggable: true, ondragstart: (e) => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', name); }, ondragover: (e) => { if (dragged >= 0) e.preventDefault(); }, ondrop: (e) => { if (dragged >= 0) { e.preventDefault(); e.stopPropagation(); move(dragged, i); dragged = -1; } }, ondragend: () => { dragged = -1; } },
+          el('div', { class: `art ${entry.category}` }, el('img', { src: view(name), alt: '', loading: 'lazy', draggable: 'false' }), cover && el('b', { text: 'Cover' })), el('strong', { text: labels[i].label }), el('small', { title: name, text: name }),
+          el('div', { class: 'mini' }, el('button', { type: 'button', class: 'grip', 'aria-label': `Geser ${name} ke depan`, text: '←', disabled: !i, onclick: () => move(i, i - 1) }), el('button', { type: 'button', 'aria-label': `Geser ${name} ke belakang`, text: '→', disabled: i === entry.posts.length - 1, onclick: () => move(i, i + 1) }),
+            !cover && el('button', { type: 'button', text: 'Jadikan cover', onclick: () => { entry.cover = name; touch(); drawGallery(); } }), el('button', { type: 'button', class: 'del', 'aria-label': `Hapus ${name} dari galeri`, text: 'Hapus', onclick: async () => { if (entry.details[name] && !await ask('Hapus gambar ini?', `Teks khusus untuk ${name} ikut terhapus dari draft.`, 'Hapus', true)) return; entry.posts.splice(i, 1); delete entry.details[name]; delete entry.sizes?.[name]; if (cover) entry.cover = entry.posts[0] || ''; touch(); drawGallery(); drawPosts(); } })));
+      };
+      gallery.replaceChildren(drop, entry.posts.length > 1 && !numbered() ? btn('Urutkan lagi menurut angka file', () => { entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name); touch(); drawGallery(); drawPosts(); }) : '',
+        el('ol', { class: `pics ${entry.category}` }, entry.posts.map(card)),
+        el('div', { class: 'cover-row' }, apart && el('div', { class: `art ${entry.category}` }, el('img', { src: view(entry.cover), alt: 'Cover' })), el('div', {}, el('p', { text: apart ? `Cover terpisah: ${entry.cover}. Tampil sebagai pembuka View Detail.` : 'Cover memakai salah satu gambar galeri, jadi tampil sekali saja.' }), picker(false, async ([file]) => {
+          if (!file) return;
+          try {
+            const f = await send(file), known = prints.get(f.print); let name = `${f.stem}.${f.ext}`;
+            const post = entry.posts.find((p) => p === known || p.toLowerCase() === name.toLowerCase());
+            if (post) { entry.cover = post; touch(); toast('Gambar itu sudah ada di galeri, jadi dipakai sebagai cover tanpa ditampilkan dua kali.'); } else { entry.cover = name; keep(name, f); (entry.sizes ||= {})[name] = [f.up.w, f.up.h]; }
+            drawGallery();
+          } catch (e) { toast(e.message, true); }
+        }, 'Upload cover terpisah'))));
+    }
+    function drawWeb() {
+      const slot = (id, title, hint) => {
+        const at = entry.files.find((f) => f.id === id), name = at && base(at.asset);
+        return el('div', { class: 'slot' }, el('div', { class: 'art web' }, at ? el('img', { src: view(name) || `/${at.asset}`, alt: '' }) : el('span', { text: 'Belum ada gambar' })), el('strong', { text: title }), el('small', { text: at ? `${at.width} × ${at.height}` : hint }),
+          el('div', { class: 'row' }, picker(false, async ([file]) => {
+            if (!file) return;
+            try {
+              const f = await send(file), n = `${id}.${f.ext}`, asset = `assets/projects/${entry.slug || 'new'}/${n}`;
+              keep(n, f);
+              const next = { id, title, asset, thumb: asset, tw: f.up.w, alt: id === 'homepage' ? `The top of the ${entry.title || 'website'} homepage` : `The whole ${entry.title || 'website'} from top to bottom`, width: f.up.w, height: f.up.h, format: id === 'homepage' ? 'Website · desktop' : 'Website · full page' };
+              entry.files = [...entry.files.filter((x) => x.id !== id), next].sort((a, b) => (a.id === 'homepage' ? -1 : 1) - (b.id === 'homepage' ? -1 : 1));
+              drawWeb();
+            } catch (e) { toast(e.message, true); }
+          }, at ? 'Ganti' : 'Upload'), at && id !== 'homepage' && btn('Hapus', () => { entry.files = entry.files.filter((x) => x.id !== id); touch(); drawWeb(); }, 'quiet')));
+      };
+      gallery.replaceChildren(el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
+    }
+
+    /* ---- words of one picture ---- */
+    const openOnes = new Set();
+    function drawPosts() {
+      const labels = BlanFeedFiles.arrange(entry.posts, noun);
+      perPost.replaceChildren(...entry.posts.map((name, i) => {
+        const inside = el('div', { class: 'stack' }), told = () => !!entry.details[name];
+        const fill = () => {
+          const d = entry.details[name];
+          inside.querySelectorAll('.field').forEach((f) => f.forget?.());
+          inside.replaceChildren(el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: told(), onchange: async (e) => {
+            if (e.target.checked) entry.details[name] = { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }), ...(story ? { tools: [...(entry.tools || [])] } : {}) };
+            else if (Object.values(d).some((v) => v.length) && !await ask('Pakai teks proyek?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) { e.target.checked = true; return; } else delete entry.details[name];
+            touch(); fill(); label.textContent = told() ? 'Teks khusus' : 'Teks proyek';
+          } }), 'Pakai judul dan teks khusus untuk gambar ini'),
+          ...(d ? [words(d, 'headline', 'Judul', { max: 160, on: (v) => { head.textContent = v; } }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, hint: 'Kalau diisi, menggantikan Spark, Mess, dan Magic.' }), words(d, 'spark', 'The Spark', { area: true }), words(d, 'mess', 'The Mess', { area: true }), words(d, 'magic', 'The Magic', { area: true }),
+            simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; }, { maxlength: '400' }, 'Kosong: memakai Tools proyek.'), words(d, 'remarks', 'Notes khusus', { area: true, hint: 'Kosong: memakai Notes proyek.' })] : []));
+          inside.querySelectorAll('textarea').forEach(grow);
+        };
+        const head = el('span', { class: 'soft', text: entry.details[name]?.headline || '' }), label = el('em', { class: 'soft', text: told() ? 'Teks khusus' : 'Teks proyek' });
+        const d = el('details', { open: openOnes.has(name), ontoggle: () => { if (d.open) { openOnes.add(name); if (!inside.childNodes.length) fill(); inside.querySelectorAll('textarea').forEach(grow); } else openOnes.delete(name); } }, el('summary', {}, el('img', { src: view(name), alt: '', loading: 'lazy' }), el('strong', { text: labels[i].label }), head, label), inside);
+        return d;
+      }), entry.posts.length ? '' : el('p', { class: 'soft', text: 'Upload gambar dulu.' }));
+    }
+
+    /* ---- words of the project ---- */
+    const text = web ? box('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }))
+      : box('Teks proyek', 'Tampil di View Detail untuk setiap gambar yang tidak punya teks khusus. Bagian yang kosong tidak tampil.', words(entry, 'spark', 'The Spark', { area: true }), words(entry, 'mess', 'The Mess', { area: true }), words(entry, 'magic', 'The Magic (opsional)', { area: true }),
+        words(entry, 'description', 'Deskripsi satu paragraf (opsional)', { area: true, hint: 'Kalau diisi, menggantikan Spark, Mess, dan Magic.' }), toolsField(entry), words(entry, 'remarks', 'Notes (opsional)', { area: true }));
+    const chapter = web && el('div');
+    const drawChapter = () => {
+      const c = entry.chapter, color = (k, label) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'color', value: c[k], oninput: (e) => { c[k] = e.target.value; touch(); } }));
+      chapter.replaceChildren(box('Web Chapters', 'Section di beranda yang menampilkan website satu per satu. Memakai deskripsi dan gambar Full page di atas.', el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!c, onchange: (e) => { if (e.target.checked) entry.chapter = { kind: 'Website', deco: '', bg: '#f5ecdc', accent: '#2845f0', ink: '#17161a', desc: '', url: entry.live || 'https://', mode: 'live', thumb: 'assets/chapters/x.webp', shot: 'assets/chapters/x.webp' }; else delete entry.chapter; touch(); drawChapter(); } }), 'Tampilkan di Web Chapters'),
+        ...(c ? [simple('Jenis website', c.kind, (v) => { c.kind = v; }, { maxlength: '80' }), el('div', { class: 'colors' }, color('bg', 'Latar'), color('accent', 'Aksen'), color('ink', 'Teks')),
+          el('label', { class: 'field' }, el('span', { text: 'Preview website' }), el('select', { onchange: (e) => { c.mode = e.target.value; touch(); } }, [['live', 'Website langsung'], ['shot', 'Gambar Full page (kalau website menolak ditampilkan)']].map(([k, t]) => el('option', { value: k, text: t, selected: c.mode === k }))))] : [])));
+    };
+
+    /* ---- saving ---- */
+    async function save(quiet) {
+      if (busy) throw new Error('Tunggu sampai upload selesai');
+      if (!entry.title.trim()) throw new Error('Isi Project Name dulu');
+      const tr = {};
+      for (const p of pairs.values()) if (!p.off && plain(p.en()) && p.id.trim()) tr[plain(p.en())] = p.id.trim();
+      // pictures whose words were never opened keep their translations
+      for (const d of [entry, ...Object.values(entry.details || {})]) for (const v of Object.values(d)) if (typeof v === 'string' && entry.tr?.[plain(v)] && !tr[plain(v)] && ![...pairs.values()].some((p) => !p.off && plain(p.en()) === plain(v))) tr[plain(v)] = entry.tr[plain(v)];
+      const out = await api('save', { id, rev, entry: { ...entry, tr }, uploads });
+      const first = !id;
+      id = out.id; rev = out.rev; entry.tr = tr; dirty = false;
+      await refresh();
+      state.textContent = out.rev ? `Draft tersimpan ${when(new Date().toISOString())}` : 'Sama dengan versi terbit';
+      if (!quiet) toast(out.rev ? 'Draft tersimpan. Situs belum berubah.' : 'Tidak ada perubahan dari versi terbit.');
+      if (first) { history.replaceState(null, '', `#/p/${id}`); here = location.hash; await editView(id); }
+      return id;
+    }
+    const discard = info?.change && btn(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', async () => {
+      if (!await ask(info.change === 'new' ? `Hapus draft ${entry.title}?` : `Buang perubahan ${entry.title}?`, info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
+      await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
+    }, 'quiet danger-text');
+    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, web ? '' : 'Seret kartu atau pakai panah untuk mengubah urutan.', gallery), text, web ? chapter : box('Teks per gambar', 'Judul dan cerita khusus untuk satu post atau story.', perPost));
+    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), el('p', { class: 'marks' }, info && chip(info), el('span', { class: 'soft', text: me.categories[entry.category] }))),
+      el('label', { class: 'check' }, el('input', { type: 'checkbox', onchange: (e) => { showId = e.target.checked; form.classList.toggle('with-id', showId); } }), 'Isi terjemahan Indonesia')),
+      got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
+      form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
+    drawGallery(); if (web) drawChapter(); else drawPosts();
+    form.querySelectorAll('textarea').forEach(grow);
+  }
+
+  /* ---------- publish ---------- */
+  let chosen = null, timer = 0;
+  async function publishView() {
+    await refresh();
+    const list = data.projects.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = data.projects.filter((p) => p.waiting && !p.change);
+    const picked = new Set(ready.filter((p) => !chosen || chosen.has(p.id)).map((p) => p.id));
+    const send = btn('Publish', async () => { data.job = (await api('publish', { ids: [...picked] })).job; chosen = null; await publishView(); }, 'main');
+    const sync = () => { send.textContent = picked.size ? `Publish ${picked.size} perubahan` : 'Publish'; send.disabled = !picked.size || !data.publish || running(); };
+    frame(el('div', { class: 'head' }, el('h1', { text: 'Publish' })), !data.publish && el('p', { class: 'note', text: 'Publish belum aktif. Hubungkan GitHub App dulu; langkahnya ada di admin/README.md.' }), data.job && jobCard(data.job),
+      el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: 'soft', text: `${me.categories[p.category]} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek lalu tekan Save Draft.' }),
+        list.length ? el('div', { class: 'row end' }, send) : ''),
+      wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah di develop, belum live' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
+    sync();
+    if (running()) poll(); else clearTimeout(timer);
+  }
+  const ORDER = [['commit', 'Commit ke develop'], ['pr', 'Pull request'], ['checks', 'Checks'], ['merge', 'Merged ke main'], ['live', 'Live di blancanvas.id']];
+  const WAITS = { review: 'Menunggu review: repo mewajibkan persetujuan di GitHub.', changes: 'Reviewer meminta perubahan di GitHub.', blocked: 'Aturan repo menahan merge. Buka pull request untuk melihat syaratnya.', github: 'GitHub sedang memeriksa apakah bisa di-merge.' };
+  function jobCard(j) {
+    const at = { commit: 0, pr: 1, confirm: 1, checks: 2, merge: 3, merged: 4, live: 5 }[j.state === 'failed' ? j.failedAt : j.state] ?? 0;
+    const link = (url, t) => (/^https:\/\//.test(url || '') ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: t }) : t);
+    const swap = (r) => { data.job = r.job; return publishView(); };
+    const what = j.items.length ? j.items.map((i) => i.title).join(', ') : 'Rilis isi develop';
+    return el('section', { class: `box job ${j.state}` }, el('div', { class: 'head' }, el('div', {}, el('h2', { text: what }), el('p', { class: 'soft', text: when(j.at) })), el('strong', { class: `chip job-${j.state}`, role: 'status', text: j.state === 'merge' && ['review', 'changes'].includes(j.waits) ? 'Menunggu review' : JOB[j.state] })),
+      j.state !== 'stopped' && el('ol', { class: 'steps' }, ORDER.map(([k, t], i) => el('li', { class: i < at ? 'done' : i === at && j.state === 'failed' ? 'bad' : i === at ? 'now' : '' }, k === 'pr' && j.pr ? link(j.pr.url, `Pull request #${j.pr.number}`) : t))),
+      j.trouble && el('p', { class: 'note bad', text: j.trouble }), j.state === 'merge' && j.waits && el('p', { class: 'note', text: WAITS[j.waits] + (j.said ? ` (${j.said})` : '') }),
+      j.state === 'merged' && el('p', { class: 'soft', text: 'Sudah masuk main. Status berubah menjadi Live setelah deployment selesai dan situs memuat versi ini.' }),
+      j.state === 'confirm' && j.others && el('div', { class: 'note' }, el('h3', { text: `${j.others.total} commit lain di develop akan ikut tayang` }), el('ul', { class: 'commits' }, j.others.commits.map((c) => el('li', {}, link(c.url, c.title), el('small', { class: 'soft', text: `${c.sha} · ${c.author} · ${when(c.at)}` })))),
+        el('details', {}, el('summary', { text: `${j.others.files.length}${j.others.files.length >= 300 ? '+' : ''} file berubah` }), el('ul', { class: 'files' }, j.others.files.map((f) => el('li', { text: `${f.name}${f.shared ? ' (termasuk perubahanmu)' : ''}` })))),
+        el('div', { class: 'row' }, btn('Hentikan', async () => swap(await api('cancel', {}))), btn('Setuju, lanjut merge', async () => swap(await api('confirm', { head: j.head })), 'main'))),
+      j.checks && ['checks', 'merge', 'failed'].includes(j.state) && el('ul', { class: 'checks' }, j.checks.map((c) => el('li', { class: c.state }, el('i', { 'aria-hidden': 'true' }), el('span', {}, link(c.url, c.name), el('small', { class: 'soft', text: `${{ success: 'Lulus', pending: 'Berjalan', failure: 'Gagal' }[c.state]} · ${c.says}${c.required ? '' : ' · tidak wajib'}` }))))),
+      j.state === 'failed' && el('div', { class: 'note bad' }, el('p', { text: j.error.message }), j.error.files?.length && el('ul', { class: 'files' }, j.error.files.map((f) => el('li', { text: f }))), j.error.url && el('p', {}, link(j.error.url, 'Lihat deployment')),
+        el('div', { class: 'row' }, btn('Coba lagi', async () => swap(await api('retry', {})), 'main'), j.pr && link(j.pr.url, 'Buka di GitHub'))),
+      ['checks', 'merge'].includes(j.state) && el('div', { class: 'row end' }, btn('Hentikan', async () => { if (await ask('Hentikan publish?', 'Commit tetap ada di develop dan pull request tetap terbuka, tetapi tidak di-merge otomatis.', 'Hentikan')) swap(await api('cancel', {})); }, 'quiet')),
+      j.state === 'stopped' && el('p', { class: 'soft', text: j.commit ? 'Commit sudah ada di develop. Tekan Lanjutkan rilis kapan pun kamu siap.' : 'Tidak ada yang dikirim.' }));
+  }
+  function poll() {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      if (!running()) return;
+      if (data.job.state === 'confirm' && data.job.others) { if (location.hash === '#/publish') timer = setTimeout(poll, 15000); return; }   // waiting for the owner
+      const before = JSON.stringify(data.job), state = data.job.state;
+      try { data.job = (await api('advance', {})).job; } catch (e) { if (e.status !== 409) toast(e.message, true); }
+      if (data.job.state === 'live' && state !== 'live') toast('Live! Perubahan sudah tayang.');
+      if (JSON.stringify(data.job) !== before && location.hash === '#/publish') await publishView(); else if (JSON.stringify(data.job) !== before && /^(#\/)?$/.test(location.hash)) await listView();
+      poll();
+    }, data.job.state === 'commit' || data.job.state === 'pr' ? 300 : 4000);
+  }
+
+  /* ---------- where to go ---------- */
+  let here = null;
+  async function route() {
+    const hash = location.hash || '#/';
+    if (dirty && here !== null && hash !== here) {
+      const to = hash;
+      history.replaceState(null, '', here);
+      if (!await ask('Tinggalkan editor?', 'Perubahan yang belum disimpan akan hilang.', 'Tinggalkan', true)) return;
+      dirty = false; location.hash = to; return;
+    }
+    here = hash;
+    scrollTo(0, 0);
+    try {
+      let m;
+      if ((m = hash.match(/^#\/p\/([a-z0-9-]+)$/))) await editView(m[1]);
+      else if ((m = hash.match(/^#\/new\/([a-z]+)$/)) && me.categories[m[1]]) await editView('', m[1]);
+      else if (hash === '#/publish') await publishView();
+      else await listView();
+      if (running()) poll();
+    } catch (e) { frame(el('div', { class: 'empty' }, el('p', { text: e.message }), btn('Coba lagi', () => route()), el('a', { href: '#/', text: 'Kembali ke Projects' }))); }
+  }
+  addEventListener('hashchange', route);
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+  document.addEventListener('click', (e) => document.querySelectorAll('details.pick[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('a')) d.open = false; }));
+
+  async function begin() {
+    const s = await api('session', undefined, { quiet: true });
+    if (s.owner) { me = s; return route(); }
+    if (!s.configured) return gate(el('h1', { text: 'Belum dikonfigurasi' }), el('p', { class: 'soft', text: 'Isi environment variables dashboard di server dulu. Langkahnya ada di admin/README.md.' }));
+    if (s.setup) return setupView();
+    return gate(el('h1', { text: 'Masuk' }), signForm(begin));
+  }
+  begin().catch((e) => gate(el('p', { class: 'wrong', text: e.message }), btn('Coba lagi', () => location.reload())));
+})();

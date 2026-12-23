@@ -8,7 +8,7 @@ Tanggal 19 Desember 2026. Profil yang dipilih adalah Preservation, sesuai karakt
 - P1 — Tidak ada sitemap atau robots dalam repo. `/sitemap.xml` kini memakai URL canonical dari katalog publik, termasuk perubahan dashboard yang terlihat. `/robots.txt` merujuk sitemap tanpa menambahkan larangan crawler. Tidak ada lastmod buatan.
 - P2 — URL proyek melalui All Work memiliki canonical sendiri. `js/catalog.js` kini menunjuk canonical kategori, konsisten dengan HTML awal dan sitemap. Deskripsi file memakai deskripsi file jika tersedia.
 - `vercel.json` mengarahkan katalog dan sitemap ke fungsi pencarian. `tools/serve.mjs` menyediakan jalur pengujian lokal yang sama. `build.mjs` memvalidasi hasil render seed dan menulis robots ke dist. `tests/search-pages.test.mjs` memeriksa canonical, data publik, escaping dan penolakan rute.
-- Halaman proyek tetap memakai data `js/content.js` atau daftar terbit dashboard. Proyek tersembunyi dari dashboard dikecualikan dari sitemap dan endpoint katalog. Aliases All Work tetap dapat dibuka dengan canonical kategori.
+- Halaman proyek memakai data `js/projects-data.js`. Proyek yang diarsipkan dikecualikan dari sitemap dan endpoint katalog. Aliases All Work tetap dapat dibuka dengan canonical kategori.
 
 ## AEO dan GEO
 

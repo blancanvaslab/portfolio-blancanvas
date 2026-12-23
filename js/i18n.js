@@ -134,15 +134,15 @@
     // the detail views
     'The spark': 'Percikan', 'The mess': 'Kekacauan', 'The magic': 'Keajaiban', 'Tools': 'Alat', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
     'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs',
-    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'Automotive & Rubber': 'Otomotif & Karet', 'Coffee and Beverage': 'Kopi dan Minuman',
+    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'Automotive & Rubber': 'Otomotif & Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
     'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
     // the portfolio pages
     'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',
     'Stories Worth a Second Tap.': 'Story yang Layak Diketuk Dua Kali.', 'Explore my Instagram Story designs, from the opening frame to the final call to action.': 'Jelajahi desain Instagram Story-ku, dari frame pembuka sampai ajakan bertindak terakhir.',
     'Not so blank anymore.': 'Sudah tidak sekosong dulu.', 'Every format, one archive. A little of everything I have been making, collected in one place.': 'Semua format, satu arsip. Sedikit dari semua yang kubuat, terkumpul di satu tempat.',
-    'Basic:': 'Dasar:', 'Standard:': 'Standar:', 'Premium:': 'Premium:', 'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Until': 'Hingga'
+    'Basic:': 'Dasar:', 'Standard:': 'Standar:', 'Premium:': 'Premium:', 'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Design Practice': 'Latihan Desain', 'Design Challenge': 'Tantangan Desain', 'Concept Project': 'Proyek Konsep', 'Until': 'Hingga'
   });
-  Object.assign(D, window.BLAN_I18N_ID || {});   // the names and words of the real projects (js/i18n-projects.js)
+  (window.BLAN_PORTFOLIO?.projects || []).forEach((p) => Object.assign(D, p.tr));   // the names and words of the projects (js/projects-data.js)
   const DAYS = { Mon: 'Sen', Tue: 'Sel', Wed: 'Rab', Thu: 'Kam', Fri: 'Jum', Sat: 'Sab', Sun: 'Min' };
   const PLACEHOLDERS = { 'Notes: size, theme, text…': 'Catatan: ukuran, tema, teks…' };
   const MONTHS = { May: 'Mei', Aug: 'Agu', Oct: 'Okt', Dec: 'Des' };

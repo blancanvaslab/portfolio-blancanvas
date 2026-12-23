@@ -1,10 +1,27 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm install --omit=dev --no-audit --no-fund",
+  "installCommand": "npm ci --omit=dev --no-audit --no-fund",
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "admin.blancanvas.id" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/version.json",
+      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    }
+  ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "admin.blancanvas.id" }],
+      "destination": "/admin",
+      "permanent": false
+    },
     {
       "source": "/feed-design",
       "destination": "/feed-works",
@@ -67,6 +84,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/api/admin"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/search?kind=sitemap"
@@ -138,7 +159,11 @@
   ],
   "functions": {
     "api/search.mjs": {
-      "includeFiles": "{index.html,js/content.js,admin/**}"
+      "includeFiles": "{index.html,js/feed-files.js,js/projects-data.js,js/content.js}"
+    },
+    "api/admin.mjs": {
+      "includeFiles": "{index.html,js/projects-data.js,content/archive.json,admin/ui/**}",
+      "maxDuration": 60
     }
   }
 }

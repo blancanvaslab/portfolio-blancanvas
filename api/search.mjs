@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import { loadData, ready } from '../admin/server/store.mjs';
 import { searchPages, renderSearchPage, searchSitemap } from '../search-pages.mjs';
 
 export default async function handler(req, res) {
@@ -8,8 +7,7 @@ export default async function handler(req, res) {
   }
   try {
     const url = new URL(req.url, 'http://localhost');
-    const data = ready() ? await loadData() : null;
-    const pages = await searchPages(data?.projects);
+    const pages = await searchPages();
     const sitemap = url.searchParams.get('kind') === 'sitemap';
     const path = (url.searchParams.get('path') || '').replace(/\/+$/, '');
     const record = pages.get(path);

@@ -9,15 +9,15 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const projectSummary = (project, fallback) => project.description ||
   (Array.isArray(project.notes) ? project.notes.map((note) => note[1]).filter(Boolean).join(' ') : '') || fallback;
 
-export async function searchPages(publishedProjects = null) {
-  const source = await readFile(new URL('./js/content.js', import.meta.url), 'utf8');
+export async function searchPages(given = null) {
   const context = {};
   context.window = context;
-  runInNewContext(source, context, { filename: 'js/content.js' });
+  // the same scripts, in the same order, as the page itself
+  for (const file of ['js/feed-files.js', 'js/projects-data.js', 'js/content.js']) {
+    runInNewContext(await readFile(new URL(`./${file}`, import.meta.url), 'utf8'), context, { filename: file });
+  }
   const { pages, categories } = context.BLAN.catalog;
-  const projects = Array.isArray(publishedProjects)
-    ? publishedProjects.filter((p) => p.visible).map((p) => p.surfaces.catalog)
-    : context.BLAN.catalog.projects;
+  const projects = given || context.BLAN.catalog.projects;
   const records = new Map();
   const add = (path, canonical, title, description, links = [], heading = title, searchDescription = description) => {
     if (records.has(path)) throw new Error(`Duplicate search path: ${path}`);

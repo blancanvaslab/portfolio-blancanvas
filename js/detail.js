@@ -4,7 +4,7 @@
    A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.
    Tools and Notes are plain labels, without numbers.
 
-   Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, entries: [[label, text]], tools: [name], remark, sample })
+   Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, entries: [[label, text]], tools: [name], remark, stamp })
    returns the elements to put into a `.fs-notes` column. Data fields in js/content.js: sector (Industry), notes (the spark / mess / magic),
    tools (a list of names), remarks (the Notes text). */
 (() => {
@@ -29,7 +29,7 @@
       // a project told in a single paragraph (no spark / mess / magic written yet) shows that paragraph in their place
       words && !entries.length ? el('p', { class: 'fs-desc', text: words }) : '',
       rows.length ? el('ol', { class: 'fs-entries' }, ...rows) : '',
-      d.sample ? el('p', { class: 'fs-stamp', text: 'Concept sample' }) : '',
+      clean(d.stamp) ? el('p', { class: 'fs-stamp', text: d.stamp }) : '',   // the Project Type
     ].filter(Boolean);
   }
 

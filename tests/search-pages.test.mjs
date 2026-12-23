@@ -18,13 +18,9 @@ test('canonical routes are unique and sitemap excludes aliases', async () => {
   assert.equal(new Set(urls).size, urls.length);
 });
 
-test('published dashboard data controls discovery', async () => {
-  const pages = await searchPages([
-    { visible: false, surfaces: { catalog: { slug: 'hidden' } } },
-    { visible: true, surfaces: { catalog: { slug: 'test-project', category: 'web', title: 'Test', description: 'Example', files: [{ id: 'home', title: 'Home' }] } } }
-  ]);
+test('the project list alone controls discovery', async () => {
+  const pages = await searchPages([{ slug: 'test-project', category: 'web', title: 'Test', description: 'Example', files: [{ id: 'home', title: 'Home' }] }]);
   assert.ok(pages.has('/web-works/test-project/home'));
-  assert.ok(!searchSitemap(pages).includes('hidden'));
   assert.ok(!searchSitemap(pages).includes('cuthief'));
 });
 
@@ -38,10 +34,10 @@ test('metadata escapes content and preserves home restoration', async () => {
 });
 
 test('placeholder notes are excluded from metadata without changing visible text', async () => {
-  const pages = await searchPages([{ visible: true, surfaces: { catalog: {
+  const pages = await searchPages([{
     slug: 'example', category: 'feed', title: 'Example', description: '',
     notes: [['Brief', 'Placeholder: write the brief here.']], files: []
-  } } }]);
+  }]);
   const record = pages.get('/feed-works/example');
   assert.match(record.description, /Placeholder:/);
   assert.equal(record.searchDescription, 'Example in the Blancanvas Feed Design portfolio.');

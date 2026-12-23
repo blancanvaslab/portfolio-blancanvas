@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------------
    Everything you are likely to change lives in this file.
-   The projects below are CONCEPT SAMPLES. Swap `img` and the text
-   for real work; every scene rebuilds itself from this data.
+   The portfolio projects themselves (names, words, pictures) are in
+   js/projects-data.js, written by the dashboard; every scene is built
+   from that list.
    ------------------------------------------------------------------ */
 window.BLAN = {
   /* CONTACT: shown in the Contact us section, the menu and the footer.
@@ -104,17 +105,17 @@ window.BLAN = {
   },
 
   worlds: {
-    /* "A Few Feed Faves": the cards of the home page. They come from the real projects in REAL_FEEDS (below); `ring` lists which of them get a card. */
+    /* "A Few Feed Faves": the cards of the home page. They come from the real projects in js/projects-data.js; `ring` lists which of them get a card. */
     posters: {
       label: 'A Few Feed Faves', kind: 'Feed design', color: '#ff4b2b', thumb: 'https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp',
       ring: [],
-      projects: []   // the real feed projects are added here by REAL_FEEDS (below)
+      projects: []   // the real feed projects are added here (below)
     },
     mags: {
       label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/projects/kedai-rakyat-stories/IGS%2001.webp',
       // the story spotlight on the home page starts with these pictures, in this order (neighbours differ in colour); every other story follows by itself
-      order: ['02', '03', '04', '01'].map((n) => `assets/projects/kedai-rakyat-stories/IGS%20${n}.webp`),
-      collections: []   // the real story projects are added here by REAL_STORIES (below)
+      order: ['02', '03', '04', '01', '05'].map((n) => `assets/projects/kedai-rakyat-stories/IGS%20${n}.webp`),
+      collections: []   // the real story projects are added here (below)
     }
   },
 
@@ -153,8 +154,8 @@ window.BLAN = {
   },
 
   /* WEB CHAPTERS: one website per chapter. The four chapters are real sites.
-     Add, remove or reorder items freely: the chapters, the progress numbers and the scroll length all follow this list.
-     Each project takes:
+     The chapters come from js/projects-data.js: a Web Design project with a `chapter` has one, and the progress numbers and the scroll length follow.
+     Each chapter takes:
        title, kind, year, desc   the words in the chapter (year is optional)
        url                       the page shown in the preview (a path in this site, or a full https:// address)
        host                      what the address bar shows (optional; otherwise it is taken from url)
@@ -168,19 +169,7 @@ window.BLAN = {
        sample                    true shows a "Sample" tag; delete it for a real project
      The pictures in assets/chapters/ are made by `node tools/shot-sites.mjs`. Run it again when a site changes. */
   chapters: {
-    projects: [
-      { title: 'Cuthief', kind: 'Character website', deco: 'thief', bg: '#f5ecdc', accent: '#d92d20', ink: '#1d1b2e',
-        desc: 'Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.',
-        url: 'https://cuthief.xyz/', mode: 'live',
-        thumb: 'assets/chapters/cuthief.webp', shot: 'assets/chapters/cuthief.webp' },
-      { title: 'Pigogo', kind: 'Character website', deco: 'pig', bg: '#ffc7d6', accent: '#ff5c8a', ink: '#3a1d2a',
-        desc: 'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.',
-        url: 'https://pigogo.xyz/', mode: 'live',
-        thumb: 'assets/chapters/pigogo.webp', shot: 'assets/chapters/pigogo.webp' },
-      { title: 'Slownobi', kind: 'Character website', deco: 'ninja', bg: '#f1e7d1', accent: '#b53a2b', ink: '#201c18',
-        desc: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.',
-        url: 'https://slownobi.xyz/', mode: 'live',
-        thumb: 'assets/chapters/slownobi.webp', shot: 'assets/chapters/slownobi.webp' }
+    projects: [   // the Web Design projects that have a `chapter` are added here (below)
     ]
   }
 };
@@ -198,16 +187,7 @@ window.BLAN = {
 (() => {
   const CDN = 'https://img.adhityaalba.com/blancanvas/';
   const cdn = (name) => `${CDN}assets-${name}.webp`;   // 'work-swipe-1' is the file assets/work/swipe-1.webp on the CDN
-  const feed = (id, title, asset, thumb, width, height, alt, format) => ({ id, title, asset, thumb, tw: 560, alt, width, height, format });
-  const story = (brand, n, title, alt) => ({ id: `story-${n}`, title, asset: cdn(`stories-${brand}-${n}`), thumb: `assets/catalog/story-${brand}-${n}.webp`, tw: 480, alt, width: 720, height: 1280, format: 'Instagram Story · 9:16' });
-  const stories = (brand, titles, alts) => titles.map((t, i) => story(brand, i + 1, t, alts[i]));
-  const web = (slug, title) => ([
-    { id: 'homepage', title: 'Homepage', asset: `assets/catalog/web-${slug}-home.webp`, thumb: `assets/catalog/web-${slug}-home-t.webp`, tw: 760, alt: `The top of the ${title} homepage in a desktop browser`, width: 1280, height: 800, format: 'Website · desktop · 16:10' },
-    { id: 'full-page', title: 'Full page', asset: 'assets/chapters/' + slug + '.webp', thumb: `assets/catalog/web-${slug}-full-t.webp`, tw: 640, alt: `The whole ${title} website from top to bottom`, width: 1280, height: 4800, format: 'Website · full page' }
-  ]);
-
-  // a site shown by its homepage picture only (the popup opens the live website itself)
-  const homeOnly = (slug, title) => web(slug, title).slice(0, 1);
+  const DATA = (window.BLAN_PORTFOLIO || { projects: [] }).projects;   // js/projects-data.js
 
   BLAN.catalog = {
     home: '/work',
@@ -221,365 +201,71 @@ window.BLAN = {
     // the three kinds of project and where each one lives
     categories: { feed: 'feed', story: 'instastory', web: 'web' },
     projects: [
-      /* ---- feed: the real projects are added by REAL_FEEDS (below) ---- */
-
-      /* ---- instastory ---- */
-
-      /* ---- web: the pictures are screenshots of the live sites (made by tools/shot-sites.mjs); the Homepage file is the top of that same capture, cut to 16:10 ---- */
-      { id: 'web-cuthief', slug: 'cuthief', category: 'web', title: 'Cuthief', year: null, tools: [], live: 'https://cuthief.xyz/',
-        description: 'Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.', files: web('cuthief', 'Cuthief') },
-      { id: 'web-pigogo', slug: 'pigogo', category: 'web', title: 'Pigogo', year: null, tools: [], live: 'https://pigogo.xyz/',
-        description: 'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.', files: web('pigogo', 'Pigogo') },
-      { id: 'web-slownobi', slug: 'slownobi', category: 'web', title: 'Slownobi', year: null, tools: [], live: 'https://slownobi.xyz/',
-        description: 'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.', files: web('slownobi', 'Slownobi') },
-      { id: 'web-chickenrekt', slug: 'chicken-rekt', category: 'web', title: 'Chicken Rekt', year: null, tools: [], live: 'https://chickenrekt.xyz/',
-        description: 'Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.', files: web('chickenrekt', 'Chicken Rekt') },
-      { id: 'web-doomspy', slug: 'doomspy', category: 'web', title: 'Doomspy', year: null, tools: [], bg: '#0c221b', live: 'https://doomspy.xyz/',
-        description: 'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.', files: homeOnly('doomspy', 'Doomspy') }
+      /* every project comes from js/projects-data.js: the feeds, then the websites, then the stories (below) */
     ]
   };
-  /* ================= REAL FEED PROJECTS: add yours here =================
-     One entry per project. Put its pictures in assets/projects/<folder>/ and list the file names below; the order of the list does not matter, the posts
-     are put in order by the number in each file name (FEED 01, Feed 02, feed 03 ... FEED 10; see js/feed-files.js).
-       folder     the folder inside assets/projects/ (end it with a slash)
-       cover      the one 1080 x 1350 (4:5) picture of "A Few Feed Faves" and the front of the project's folder. Name one of the posts and that post is the cover
-                  (it stays in its place in the gallery and shows once); name another file and that picture opens the detail view, in front of the posts
-       posts      every post as its own picture. A carousel is several files with the same post number and a slide number: "FEED 03 - 1", "FEED 03 - 2"
-       sector     Industry              title     Project Name            tools     a list of names
-       spark      The Spark (brief)     mess      The Mess (challenge and how it was handled)
-       magic      The Magic, optional   remarks   Notes, optional. A part left empty is not shown at all (no heading, no gap).
-       details    optional: the words of one design, by file name: { headline, spark, mess, magic } (the project's Industry, Tools and Notes stay)
-       showcase   true: the project gets a card in "A Few Feed Faves" (the first four of the showcase are shown)
-     To add another project, copy the whole { ... } entry below, put a comma after it and change every field. */
-  const REAL_FEEDS = [
-    { slug: 'fresli-juice', title: 'Fresli Juice', sector: 'FOOD AND BEVERAGE', showcase: true,
-      folder: 'assets/projects/fresli-juice/', cover: 'FEED 01 - Connected With People.jpg',   // "Better Sipped Together": the cover is also post 01, so it shows once
-      posts: ['FEED 10 - PROMO GRABFOOD.jpg', 'FEED 11 - PROMO GO FOOD.jpg', 'FEED 12 - PROMO SHOPEE FOOD.jpg', 'FEED 01 - Connected With People.jpg', 'FEED 02 - Perfect Fruit Pair.jpg', 'FEED 03 - Your Strawberry Personality.jpg', 'FEED 04 - Meet The Fruit Pineapple.jpg', 'FEED 05 - One Fresh Pause.jpg', 'FEED 06 - Everyone Wants Paradise.jpg', 'FEED 07 - Summer Duo.jpg', 'FEED 08 - Mini Fresh Reset.jpg', 'FEED 09 - Find Your Code.jpg'],
-      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
-      spark: 'Placeholder: write the brief or goal of this project here.',
-      mess: 'Placeholder: write the design challenge and how it was handled here.',
-      magic: '',
-      tools: ['Adobe Photoshop'],
-      remarks: '',
-      // the words of one design: its own name and notes (Industry, Tools and Notes stay the project's). Key: the file name.
-      details: {
-        'FEED 01 - Connected With People.jpg': {
-          headline: 'Connected With People',
-          spark: 'I wanted Fresli to feel like more than a refreshing drink. Something that brings people together and makes everyday moments a little more enjoyable.',
-          mess: 'The challenge was balancing genuine human interaction with product visibility, keeping the moment spontaneous without letting the headline or surrounding details steal attention.',
-          magic: 'I centered the composition around a shared toast, using bold typography, warm red tones, and vibrant juice colors to capture the energy of togetherness.' },
-        'FEED 02 - Perfect Fruit Pair.jpg': {
-          headline: 'Perfect Fruit Pair',
-          spark: 'I wanted to celebrate the combination of strawberry and apple, making their freshness and complementary flavors feel irresistible through a playful, product-focused visual.',
-          mess: 'Working with predominantly red elements, the challenge was creating enough contrast and depth to keep the product distinct without making the composition feel repetitive.',
-          magic: 'I used a bold central composition, natural fruit textures, and motion-blurred elements to create depth, while cream-colored typography kept the message clear and visually balanced.' },
-        'FEED 03 - Your Strawberry Personality.jpg': {
-          headline: 'Your Strawberry Personality',
-          spark: 'I wanted to turn four strawberry blends into a playful personality test, letting people discover which flavor matches their mood.',
-          mess: 'The challenge was giving each flavor its own personality while keeping all four products equally prominent within a cohesive layout.',
-          magic: 'I paired expressive emojis with a mood slider graphic and an evenly spaced product lineup, making flavor discovery feel playful and personal.' },
-        'FEED 04 - Meet The Fruit Pineapple.jpg': {
-          headline: 'Meet the Fruit: Pineapple',
-          spark: 'I wanted to shift the spotlight from the drink to its ingredients, making fruit education as appealing as the product itself.',
-          mess: 'The challenge was presenting nutritional information without making the design feel too clinical, crowded, or disconnected from Fresli’s playful identity.',
-          magic: 'I made the pineapple the hero, using tropical colors, balanced text placement, and bold typography to keep the information approachable.' },
-        'FEED 05 - One Fresh Pause.jpg': {
-          headline: 'One Fresh Pause',
-          spark: 'I wanted to position Fresli as a little escape from busy routines, celebrating simple moments of refreshment during the workday.',
-          mess: 'The challenge was making an ordinary office scene feel refreshing while keeping the product naturally integrated rather than deliberately advertised.',
-          magic: 'I combined candid lifestyle imagery, warm yellow tones, and bold typography to turn an everyday office moment into a relatable brand story.' },
-        'FEED 06 - Everyone Wants Paradise.jpg': {
-          headline: 'Everyone Wants Paradise',
-          spark: 'I wanted to capture the playful feeling of discovering a drink so good that everyone around you wants a sip.',
-          mess: 'The challenge was expressing desire and excitement without human photography or letting decorative elements overpower the product.',
-          magic: 'I surrounded the product with illustrated reaching hands, naturally guiding attention toward the drink while adding humor and movement to the composition.' },
-        'FEED 08 - Mini Fresh Reset.jpg': {
-          headline: 'Mini Fresh Reset',
-          spark: 'I wanted to create something beyond product promotion, encouraging people to embrace small, refreshing breaks through simple everyday habits.',
-          mess: 'The challenge was balancing practical lifestyle tips with product promotion without making the design feel crowded or overly promotional.',
-          magic: 'I arranged bite-sized tips around the central product, using clear typography and tropical colors to make the information easy to digest.' },
-        'FEED 09 - Find Your Code.jpg': {
-          headline: 'Find Your Code',
-          spark: 'I wanted to turn product exposure into a playful challenge, giving people a reason to stop scrolling and participate.',
-          mess: 'The challenge was making the puzzle instantly understandable without sacrificing product recognition or Fresli’s playful visual identity.',
-          magic: 'I replaced numbers with product visuals, using consistent spacing, bold mathematical symbols, and contrasting colors to create an approachable visual puzzle.' },
-        'FEED 10 - PROMO GRABFOOD.jpg': {
-          headline: 'Fresh Deals',
-          spark: 'I wanted to make the GrabFood offer feel as tempting as the drinks themselves, combining product appeal with a clear promotional message.',
-          mess: 'The challenge was highlighting the savings without overshadowing the products or making the design feel like a generic discount advertisement.',
-          magic: 'I combined oversized promotional typography, layered product visuals, and vibrant red tones to create urgency while preserving Fresli’s playful character.' },
-        'FEED 11 - PROMO GO FOOD.jpg': {
-          headline: 'Save on Your Sip',
-          spark: 'I wanted to make the GoFood promotion feel inviting by connecting an attractive discount with the simple joy of sharing a drink.',
-          mess: 'The challenge was balancing a prominent discount message with authentic human interaction, without losing the product as the main attraction.',
-          magic: 'I used a close-up product handover, dimensional discount typography, and a warm red gradient to blend lifestyle storytelling with promotional impact.' },
-        'FEED 12 - PROMO SHOPEE FOOD.jpg': {
-          headline: 'More Sip, Less Spend',
-          spark: 'I wanted to make the ShopeeFood offer feel straightforward and irresistible, highlighting the excitement of enjoying more while spending less.',
-          mess: 'The challenge was giving the discount strong visibility while maintaining balance between the oversized product, promotional copy, and surrounding fruit elements.',
-          magic: 'I used an asymmetrical layout, dimensional discount numbers, and dynamic fruit accents to create a bold promotion with a fresh personality.' },
-        'FEED 07 - Summer Duo.jpg': {
-          headline: 'Summer Duo',
-          spark: 'I wanted to capture the tropical character of mango and soursop, bringing their contrasting flavors together in one refreshing visual.',
-          mess: 'The challenge was creating a distinct visual identity for this flavor combination while maintaining consistency with the existing Mix Duo campaign.',
-          magic: 'I contrasted golden mango tones against a lush green background, using layered fruit imagery to create depth and tropical energy.' } } },
-    { slug: 'pt-indra-mulya', title: 'PT Indra Mulya', sector: 'Automotive & Rubber', showcase: true,
-      folder: 'assets/projects/pt-indra-mulya/', cover: 'FEED 01.webp',
-      posts: ['FEED 09.webp', 'FEED 03.webp', 'FEED 01.webp', 'FEED 07.webp', 'FEED 02.webp', 'FEED 08.webp', 'FEED 05.webp', 'FEED 04.webp', 'FEED 06.webp'],
-      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
-      spark: 'Placeholder: write the brief or goal of this project here.',
-      mess: 'Placeholder: write the design challenge and how it was handled here.',
-      magic: '',
-      tools: ['Adobe Photoshop'],
-      remarks: '',
-      details: {
-        'FEED 01.webp': {
-          headline: 'Built for Heavy Loads',
-          spark: 'I wanted to communicate the importance of choosing the right retreading materials by connecting the product with real heavy-duty transportation needs.',
-          mess: 'The challenge was making a technical industrial message visually engaging while maintaining a professional, credible, and straightforward appearance.',
-          magic: 'I combined heavy-duty truck imagery, foreground tire visuals, contrasting brand colors, and a structured layout to communicate strength and industrial relevance.' },
-        'FEED 02.webp': {
-          headline: 'Engineered for Extreme Terrain',
-          spark: 'I wanted to highlight the importance of material specifications by connecting tire products with the demanding conditions of mining operations.',
-          mess: 'The challenge was communicating industrial toughness while keeping the technical message clear and avoiding an overly complex composition.',
-          magic: 'I emphasized tire tread details against a split-color mining backdrop, creating depth and reinforcing the industrial context.' },
-        'FEED 03.webp': {
-          headline: 'Strength in Every Layer',
-          spark: 'I wanted to spotlight retreading rubber itself, presenting the material as a practical solution for demanding industrial operations.',
-          mess: 'The challenge was making a visually simple industrial material compelling without relying on excessive graphics or supporting imagery.',
-          magic: 'I highlighted the rubber’s natural texture and layered form through a centered composition, bold color contrast, and minimal typography.' },
-        'FEED 04.webp': {
-          headline: 'The Cost of Wear',
-          spark: 'I wanted to connect premature tire wear with rising operational costs, highlighting a familiar problem faced by industrial fleet owners.',
-          mess: 'The challenge was communicating the consequences of tire degradation without relying on lengthy technical explanations or overwhelming visual details.',
-          magic: 'I placed fresh and worn tire treads side by side, using clear labels to make the difference immediately visible.' },
-        'FEED 05.webp': {
-          headline: 'Quality Makes the Difference',
-          spark: 'I wanted to encourage buyers to look beyond price and consider material quality when choosing retreading rubber.',
-          mess: 'The challenge was presenting a product comparison clearly without making the design feel aggressive or overly sales-driven.',
-          magic: 'I used side-by-side tread imagery, distinct product labels, and a contrasting lime frame to emphasize visible differences in construction.' },
-        'FEED 06.webp': {
-          headline: 'Different Fleets, Different Needs',
-          spark: 'I wanted to show that different industrial fleets require different material solutions, depending on their specific operational demands.',
-          mess: 'The challenge was simplifying different industrial applications into one unified visual without overwhelming the audience with technical specifications.',
-          magic: 'I layered two distinct industrial vehicles against a technical grid, using clear visual hierarchy to communicate operational diversity.' },
-        'FEED 07.webp': {
-          headline: 'Behind Every Heavy-Duty Mile',
-          spark: 'I wanted to introduce the material behind industrial tire retreading through a more authentic, photography-driven approach.',
-          mess: 'The challenge was preserving the raw industrial atmosphere while maintaining readable typography and consistent brand identity.',
-          magic: 'I used close-up product photography, selective focus, and a subtle teal gradient to create an authentic industrial impression.' },
-        'FEED 08.webp': {
-          headline: 'Rolling into Prosperity',
-          spark: 'I wanted to celebrate Chinese New Year through a festive visual that connects Indra Mulya with prosperity and new beginnings.',
-          mess: 'The challenge was integrating industrial tire products into traditional festive aesthetics without weakening the cultural significance of the celebration.',
-          magic: 'I combined red and gold tones, traditional ornaments, and a layered tire arrangement to balance cultural warmth with industrial identity.' },
-        'FEED 09.webp': {
-          headline: 'Quality from the Start',
-          spark: 'I wanted to highlight the human attention behind product quality, shifting the focus from finished materials to the inspection process.',
-          mess: 'The challenge was communicating quality control visually without relying on technical diagrams, excessive explanations, or generic industrial imagery.',
-          magic: 'I emphasized hands-on product handling, tight framing, and contrasting typography to create a more personal, credible visual narrative.' } } },
-    { slug: 'kedai-rakyat-sumber-berkat', title: 'Kedai Rakyat Sumber Berkat', sector: 'Food and Beverage', showcase: true,
-      folder: 'assets/projects/kedai-rakyat-sumber-berkat/', cover: 'FEED 01.webp',
-      posts: ['FEED 05.webp', 'FEED 02.webp', 'FEED 07.webp', 'FEED 01.webp', 'FEED 04.webp', 'FEED 03.webp', 'FEED 06.webp'],
-      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
-      spark: 'Placeholder: write the brief or goal of this project here.',
-      mess: 'Placeholder: write the design challenge and how it was handled here.',
-      magic: '',
-      tools: ['Adobe Photoshop'],
-      remarks: '',
-      details: {
-        'FEED 01.webp': {
-          headline: 'A Taste of Home',
-          spark: 'I wanted to bring the familiar warmth of traditional local food closer to customers through everyday delivery convenience.',
-          mess: 'The challenge was balancing nostalgic food-stall aesthetics with modern promotional communication while keeping the dish as the main attraction.',
-          magic: 'I combined overhead food photography, vintage checkerboard accents, and textured paper backgrounds to create a familiar, welcoming atmosphere.' },
-        'FEED 02.webp': {
-          headline: 'Everyday Coffee, Everyday Comfort',
-          spark: 'I wanted to celebrate affordable everyday coffee, making its simplicity feel like an honest strength rather than a limitation.',
-          mess: 'The challenge was communicating affordability without making the product look cheap or losing the brand’s down-to-earth personality.',
-          magic: 'I combined casual product arrangements, warm paper textures, and humorous copywriting to create an honest, approachable coffee campaign.' },
-        'FEED 03.webp': {
-          headline: 'A Cooler Kind of Coffee',
-          spark: 'I wanted to introduce a refreshing side of coffee, highlighting two fruity cold brew variants with an approachable personality.',
-          mess: 'The challenge was distinguishing two visually similar drinks while keeping their names, prices, and refreshing character equally noticeable.',
-          magic: 'I used a diagonal composition, hands holding the glasses, curved typography, and retro price tags to create playful visual movement.' },
-        'FEED 04.webp': {
-          headline: 'Pasmaran — A Perfect Coffee Pair',
-          spark: 'I wanted to turn a simple coffee bundle into a playful Valentine’s offer through local wordplay and everyday affordability.',
-          mess: 'The challenge was introducing romantic elements without relying on conventional Valentine’s colors or losing the brand’s nostalgic personality.',
-          magic: 'I paired contrasting coffee visuals with hand-drawn hearts, notebook-style grids, and warm brand colors to create a charming seasonal promotion.' },
-        'FEED 05.webp': {
-          headline: 'Naresteh — Ramadan Special',
-          spark: 'I wanted to introduce an affordable iftar meal that reflects the warmth, simplicity, and accessibility of traditional local dining.',
-          mess: 'The challenge was incorporating Ramadan elements while keeping the meal, promotional price, and brand identity clear and recognizable.',
-          magic: 'I combined subtle Islamic geometric patterns, hanging lanterns, and prominent food photography to create a warm, inviting seasonal composition.' },
-        'FEED 06.webp': {
-          headline: 'One Table, Many Traditions',
-          spark: 'I wanted to celebrate Chinese New Year through a heartfelt message of togetherness, reflecting the brand’s welcoming community spirit.',
-          mess: 'The challenge was balancing traditional festive symbolism with a sincere brand message without making the greeting feel overly commercial.',
-          magic: 'I combined traditional lanterns, red and gold accents, and a subtle horse illustration to frame a message of harmony.' },
-        'FEED 07.webp': {
-          headline: 'A Moment of Forgiveness',
-          spark: 'I wanted to celebrate Eid al-Fitr with a heartfelt greeting that reflects the values of forgiveness, warmth, and togetherness.',
-          mess: 'The challenge was creating a respectful festive design while retaining the brand’s distinctive visual personality without unnecessary decorative elements.',
-          magic: 'I combined mosque architecture, oversized typography, and signature green-orange colors to create a contemporary greeting rooted in tradition.' } } },
-    { slug: 'mandailing-estate-coffee', title: 'Mandailing Estate Coffee', sector: 'Coffee and Beverage', showcase: true,
-      folder: 'assets/projects/mandailing-estate-coffee/', cover: 'FEED 01.webp',
-      posts: ['FEED 08.webp', 'FEED 03.webp', 'FEED 06.webp', 'FEED 01.webp', 'FEED 05.webp', 'FEED 02.webp', 'FEED 07.webp', 'FEED 04.webp'],
-      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
-      spark: 'Placeholder: write the brief or goal of this project here.',
-      mess: 'Placeholder: write the design challenge and how it was handled here.',
-      magic: '',
-      tools: ['Adobe Photoshop'],
-      remarks: '',
-      details: {
-        'FEED 01.webp': {
-          headline: 'Rooted in Nature, Refined by Tradition',
-          spark: 'I wanted to express the heritage of Mandailing coffee, connecting its natural origins and traditional roots with a premium identity.',
-          mess: 'The challenge was balancing a luxurious product presentation with authentic natural surroundings without making either element feel disconnected.',
-          magic: 'I combined warm cinematic lighting, wooden textures, elegant serif typography, and gold accents to create a refined, heritage-driven atmosphere.' },
-        'FEED 02.webp': {
-          headline: 'Taste the Archipelago',
-          spark: 'I wanted to showcase Indonesia’s diverse coffee heritage through a curated collection representing distinct regional origins and brewing experiences.',
-          mess: 'The challenge was unifying different packaging styles, colors, and product sizes without sacrificing their individual identities or premium character.',
-          magic: 'I arranged products on layered wooden platforms, using warm lighting and restrained gold accents to establish a cohesive premium presentation.' },
-        'FEED 03.webp': {
-          headline: 'Stories in Every Sip',
-          spark: 'I wanted to shift the narrative toward customer experiences, letting personal coffee stories become the heart of the campaign.',
-          mess: 'The challenge was organizing multiple testimonials and product visuals without compromising readability or the brand’s refined visual identity.',
-          magic: 'I used alternating product placements, cream-colored testimonial cards, and subtle gold accents to establish rhythm and an elegant reading experience.' },
-        'FEED 04.webp': {
-          headline: 'One Spirit, Many Flavors',
-          spark: 'I wanted to celebrate Indonesia’s independence through its diverse coffee heritage, connecting national pride with the brand’s local roots.',
-          mess: 'The challenge was incorporating patriotic symbolism without disrupting the earthy palette and sophisticated character of the existing brand identity.',
-          magic: 'I used plantation scenery, balanced product placement, and a subtle red-and-white ribbon to express national pride through understated elegance.' },
-        'FEED 05.webp': {
-          headline: 'Brew the Peace',
-          spark: 'I wanted to portray coffee brewing as a quiet ritual, offering a moment of calm away from everyday distractions.',
-          mess: 'The challenge was maintaining the product’s premium presence within a casual outdoor setting without disrupting its peaceful atmosphere.',
-          magic: 'I integrated coffee packaging with manual brewing equipment, muted earth tones, and camping scenery to evoke an unhurried coffee experience.' },
-        'FEED 06.webp': {
-          headline: 'Beyond the Brew',
-          spark: 'I wanted to spotlight the complete coffee experience, using customer appreciation to highlight the atmosphere, hospitality, and distinctive coffee character.',
-          mess: 'The challenge was integrating a detailed customer review into a premium product composition without making the layout feel crowded.',
-          magic: 'I paired a contrasting review card with rustic brewing accessories, plantation imagery, and layered products to create an inviting composition.' },
-        'FEED 07.webp': {
-          headline: 'The Quiet Luxury',
-          spark: 'I wanted to express luxury through quiet everyday moments, positioning coffee as a refined companion during work and reflection.',
-          mess: 'The challenge was conveying sophistication without excessive luxury cues, while making the product feel naturally connected to the workspace.',
-          magic: 'I used warm ambient lighting, layered foreground elements, and understated serif typography to create an intimate atmosphere of quiet luxury.' },
-        'FEED 08.webp': {
-          headline: 'Tasting the Origin',
-          spark: 'I wanted to celebrate the craftsmanship behind every cup, highlighting the human touch that makes the coffee experience more meaningful.',
-          mess: 'The challenge was capturing the intimacy of coffee preparation while ensuring the brand message complemented rather than interrupted the moment.',
-          magic: 'I emphasized the milk-pouring gesture through tight framing, dramatic lighting, and minimal typography, letting the craftsmanship become the visual centerpiece.' } } }
-  ];
-  const ordered = (names) => (window.BlanFeedFiles ? BlanFeedFiles.order(names) : names.map((name, index) => ({ name, label: name, index })));
-  REAL_FEEDS.slice().reverse().forEach((r) => {
-    const at = (name) => encodeURI(r.folder + name);
-    const posts = ordered(r.posts).map((f) => ({ id: `post-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: 1080,
-      alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? 'Feed post · carousel' : 'Feed post', file: f.name, post: f.post, slide: f.slide, slides: f.slides }));
-    // a design with words of its own (r.details, by file name) shows them instead of the project's
-    Object.entries(r.details || {}).forEach(([name, d]) => {
-      const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase());
-      if (f) Object.assign(f, { headline: d.headline, notes: [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]] });
-    });
-    // the cover may be one of the posts (name it in `cover`, in any capitals): then it stays where it is in the gallery and is not added a second time.
-    // Only a cover that is not a post is added, as the first picture of the detail view.
-    const same = posts.find((f) => f.file.toLowerCase() === r.cover.toLowerCase());
-    let front = same;
-    const files = posts.slice();
-    if (same) Object.assign(same, { width: 1080, height: 1350 });
-    else { front = { id: 'cover', title: 'Cover', asset: at(r.cover), thumb: at(r.cover), tw: 1080, width: 1080, height: 1350, alt: `${r.title}, the cover`, format: 'Cover · 4:5' }; files.unshift(front); }
-    BLAN.catalog.projects.unshift({ id: `feed-${r.slug}`, slug: r.slug, category: 'feed', real: true, sector: r.sector, title: r.title, year: null, tools: r.tools || [], remarks: r.remarks,
-      description: '', cover: front.id, notes: [['The spark', r.spark], ['The mess', r.mess], ['The magic', r.magic]], files });
-    // the home page's "A Few Feed Faves": a card with the cover, in front of the others
-    const world = BLAN.worlds.posters;
-    world.projects.push({ id: `feed-${r.slug}`, title: r.title, sector: r.sector, card: r.folder + r.cover, img: r.folder + r.cover, w: 1080, h: 1350 });
-    if (r.showcase) world.ring = [world.projects.length - 1, ...(world.ring || [])].filter((v, i, all) => all.indexOf(v) === i).slice(0, 4);
-  });
-  /* ================= REAL INSTAGRAM STORY PROJECTS: add yours here =================
-     The same idea as the feeds above, for the story spotlight on the home page and the Instastory Design page. One entry per project; put its pictures
-     (9:16) in assets/projects/<folder>/ and list the file names: they are put in order by the number in each name (IGS 01, Igs 02, igs 03 ... IGS 10).
-     A story sequence (one campaign told over several frames) is several files with the same story number and a frame number: "IGS 03 - 1", "IGS 03 - 2".
-       cover      one story that fronts the project (the cover of the folder): name one of the posts and it stays in its place in the gallery
-                  (shown once), or name another file and it opens the detail view in front of the posts
-       details    optional, by file name: { headline, spark, mess, magic } for one story; color, ink, accent: the colours of the project
-       sector, title, tools, spark, mess, magic, remarks: as for the feeds. A part left empty is not shown at all.
-     To add another project, copy the whole { ... } entry, put a comma after it and change every field. */
-  const REAL_STORIES = [
-    { slug: 'kedai-rakyat-stories', title: 'Kedai Rakyat Sumber Berkat', sector: 'Food and Beverage',
-      folder: 'assets/projects/kedai-rakyat-stories/', cover: 'IGS 01.webp',
-      posts: ['IGS 03.webp', 'IGS 01.webp', 'IGS 04.webp', 'IGS 02.webp'],
-      color: '#0b5d33', ink: '#ffffff', accent: '#f58220',
-      // PLACEHOLDER words, so the view can be tried: replace them with the real brief and challenge
-      spark: 'Placeholder: write the brief or goal of this project here.',
-      mess: 'Placeholder: write the design challenge and how it was handled here.',
-      magic: '',
-      tools: [],
-      remarks: '',
-      details: {
-        'IGS 01.webp': {
-          headline: 'Pasmaran – Coffee for Two',
-          description: 'I wanted to make sharing coffee feel special without making it expensive. Playful heart doodles, a retro grid background, and warm earth tones create a nostalgic mood, while prominent product photography and bold pricing keep the promotional message clear and easy to understand.',
-          tools: ['Adobe Photoshop'] },
-        'IGS 02.webp': {
-          headline: 'Lunar New Year – Together in Harmony',
-          description: 'I wanted to celebrate Lunar New Year through a message of unity and togetherness. Traditional red and gold tones, decorative lanterns, and a subtle Fire Horse silhouette create a festive atmosphere, while the balanced composition gives the heartfelt greeting room to stand out.',
-          tools: ['Adobe Photoshop'] },
-        'IGS 03.webp': {
-          headline: 'Ramadan Special – Naresteh',
-          description: 'I designed this story to present an affordable Ramadan meal in a warm and inviting way. Subtle geometric patterns and hanging lanterns set the seasonal mood, while generous product imagery and a highlighted price make the offer easy to grasp at a glance.',
-          tools: ['Adobe Photoshop'] },
-        'IGS 04.webp': {
-          headline: 'Eid al-Fitr – A Time for Togetherness',
-          description: 'I wanted to express the warmth of Eid while staying true to the brand’s identity. Bold typography, mosque architecture, and the signature green and orange palette bring a contemporary touch to a traditional celebration, creating a greeting that feels personal and familiar.',
-          tools: ['Adobe Photoshop'] } } }
-  ];
-  REAL_STORIES.slice().reverse().forEach((r) => {
-    const at = (name) => encodeURI(r.folder + name);
-    const words = { post: 'Story', slide: 'frame' };
-    const list = window.BlanFeedFiles ? BlanFeedFiles.order(r.posts, words) : r.posts.map((name, index) => ({ name, label: name, index }));
-    const posts = list.map((f) => ({ id: `story-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: 720, width: 1125, height: 2000,
-      alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? 'Instagram Story · sequence' : 'Instagram Story · 9:16', file: f.name }));
-    // a story with words of its own (r.details, by file name): its name, and either one bodycopy (`description`) or spark / mess / magic; `tools` and `remarks` too
+  /* ================= THE PROJECTS =================
+     One entry per project in js/projects-data.js, normally written by the dashboard (admin/README.md explains every field).
+       folder     the folder inside assets/projects/ that holds the pictures
+       cover      the picture that fronts the project. When it is one of the posts it stays in its place in the gallery and is shown once; another file
+                  opens the detail view, in front of the posts
+       posts      every picture of the gallery, in the order it is shown. Neighbours with the same number are one carousel or story sequence
+                  ("FEED 03 - 1", "FEED 03 - 2"; see js/feed-files.js)
+       sizes      optional: the real width and height of a picture, by file name
+       sector     Industry       type   the small stamp: practice, challenge or concept (none when empty)
+       spark, mess, magic, or one `description`; tools; remarks (Notes). A part left empty is not shown at all (no heading, no gap).
+       details    optional: the words of one picture, by file name; whatever is left out there is the project's
+       showcase   a feed with a card in "A Few Feed Faves" (four at most)
+       tr         the Indonesian version of a text, by its English text (js/i18n.js) */
+  const TYPES = { practice: 'Design Practice', challenge: 'Design Challenge', concept: 'Concept Project' };
+  const told = (d) => (d.description ? [] : [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]]);
+  const gallery = (r, kind) => {
+    // `urls` is only used by the dashboard's preview, for pictures that are not on the site yet
+    const at = (name) => r.urls?.[name] || encodeURI(r.folder + name);
+    const size = (name) => (r.sizes?.[name] ? { width: r.sizes[name][0], height: r.sizes[name][1] } : null);
+    const posts = BlanFeedFiles.arrange(r.posts, kind.words).map((f) => ({ id: `${kind.id}-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: kind.tw,
+      ...(kind.every || {}), ...size(f.name), alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? kind.group : kind.single, file: f.name }));
+    // a picture with words of its own (r.details, by file name): its name, and either one bodycopy (`description`) or spark / mess / magic; `tools` and `remarks` too
     Object.entries(r.details || {}).forEach(([name, d]) => {
       const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase());
       if (!f) return;
-      Object.assign(f, { headline: d.headline, notes: d.description ? [] : [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]] });
+      Object.assign(f, { headline: d.headline, notes: told(d) });
       if (d.description) f.description = d.description;
       if (d.tools) f.tools = d.tools;
       if (d.remarks) f.remarks = d.remarks;
     });
+    // the cover may be one of the posts, in any capitals: then it is not added a second time
     const same = posts.find((f) => f.file.toLowerCase() === r.cover.toLowerCase());
-    let front = same;
     const files = posts.slice();
-    if (!same) { front = { id: 'cover', title: 'Cover', asset: at(r.cover), thumb: at(r.cover), tw: 720, width: 1125, height: 2000, alt: `${r.title}, the cover`, format: 'Cover · 9:16', file: r.cover }; files.unshift(front); }
-    const project = { id: `story-${r.slug}`, slug: r.slug, category: 'story', real: true, sector: r.sector, title: r.title, year: null, tools: r.tools || [], remarks: r.remarks,
-      description: '', cover: front.id, notes: [['The spark', r.spark], ['The mess', r.mess], ['The magic', r.magic]], files };
-    // the real projects come first among the stories
-    const at0 = BLAN.catalog.projects.findIndex((p) => p.category === 'story');
-    BLAN.catalog.projects.splice(at0 < 0 ? BLAN.catalog.projects.length : at0, 0, project);
+    let front = same;
+    if (same) Object.assign(same, kind.cover, size(same.file));
+    else { front = { id: 'cover', title: 'Cover', asset: at(r.cover), thumb: at(r.cover), tw: kind.tw, ...kind.cover, ...size(r.cover), alt: `${r.title}, the cover`, format: kind.front, file: r.cover }; files.unshift(front); }
+    const project = { id: r.id, slug: r.slug, category: r.category, real: true, sector: r.sector, title: r.title, year: null, tools: r.tools || [], remarks: r.remarks, stamp: TYPES[r.type],
+      description: r.description || '', cover: front.id, notes: told(r), files };
+    return { project, front, at };
+  };
+  const FEED = { id: 'post', tw: 1080, cover: { width: 1080, height: 1350 }, single: 'Feed post', group: 'Feed post · carousel', front: 'Cover · 4:5' };
+  const STORY = { id: 'story', tw: 720, words: { post: 'Story', slide: 'frame' }, every: { width: 1125, height: 2000 }, cover: { width: 1125, height: 2000 },
+    single: 'Instagram Story · 9:16', group: 'Instagram Story · sequence', front: 'Cover · 9:16' };
+
+  DATA.filter((p) => p.category === 'feed').forEach((r) => {
+    const { project } = gallery(r, FEED);
+    BLAN.catalog.projects.push(project);
+    // the home page's "A Few Feed Faves": a card with the cover
+    const world = BLAN.worlds.posters, picture = r.urls?.[r.cover] || r.folder + r.cover;
+    world.projects.push({ id: r.id, title: r.title, sector: r.sector, card: picture, img: picture, w: 1080, h: 1350 });
+    if (r.showcase) world.ring = [...world.ring, world.projects.length - 1].slice(0, 4);
+  });
+  DATA.filter((p) => p.category === 'web').forEach(({ chapter, tr, type, ...r }) => {
+    BLAN.catalog.projects.push({ year: null, tools: [], ...r, stamp: TYPES[type] });
+    if (chapter) BLAN.chapters.projects.push({ title: r.title, ...chapter });
+  });
+  DATA.filter((p) => p.category === 'story').forEach((r) => {
+    const { project, front } = gallery(r, STORY);
+    BLAN.catalog.projects.push(project);
     // the story spotlight on the home page: the cover picture first; the other stories follow (the cover is not shown twice)
     const picture = (f) => ({ img: f.asset, asset: f.asset, alt: f.alt, title: f.headline || f.title });
-    BLAN.worlds.mags.collections.unshift({ id: project.id, real: true, brand: r.title, project: '', industry: r.sector, color: r.color, ink: r.ink, accent: r.accent,
-      cover: picture(front), stories: files.filter((f) => f !== front).map(picture) });
-  });
-  // The stories behind the feeds are written once, in BLAN.worlds.posters ("A Few Feed Faves"): the file pages read them from there.
-  const told = BLAN.worlds.posters.projects;
-  BLAN.catalog.projects.filter((p) => p.category === 'feed').forEach((p) => {
-    if (p.real) return;   // a real project carries its own words
-    const t = told.find((x) => x.title === p.title);
-    if (!t) return;
-    p.mood = t.mood;
-    p.notes = [['The spark', t.spark], ['The mess', t.mess], ['The magic', t.magic]];
-    // and the other way round: the home page's detail view reads the industry, tools and notes from the catalog
-    t.sector = p.sector; t.tools = p.tools; t.remarks = p.remarks; t.bg = p.files[0].bg;
-  });
-  // the industry of a story brand is written once, in BLAN.worlds.mags
-  BLAN.catalog.projects.filter((p) => p.category === 'story').forEach((p) => {
-    if (p.real) return;
-    const book = BLAN.worlds.mags.collections.find((b) => b.brand === p.title);
-    if (book && book.industry && !p.sector) p.sector = book.industry;
+    BLAN.worlds.mags.collections.push({ id: r.id, real: true, brand: r.title, project: '', industry: r.sector, color: r.color, ink: r.ink, accent: r.accent,
+      cover: picture(front), stories: project.files.filter((f) => f !== front).map(picture) });
   });
 })();

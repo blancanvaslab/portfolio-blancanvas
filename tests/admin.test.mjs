@@ -1,0 +1,308 @@
+/* The dashboard from end to end, over real HTTP, with the storage in a temporary folder and a GitHub that lives in memory. Nothing here reaches the internet. */
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtemp, readFile, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { deflateSync, crc32 } from 'node:zlib';
+import { runInNewContext } from 'node:vm';
+import { TOTP, Secret } from 'otpauth';
+import { fakeGitHub } from './helpers/fake-github.mjs';
+import { DATA_FILE, checkPortfolio, parse, parseArchive, serialize } from '../admin/server/portfolio.mjs';
+
+const root = new URL('..', import.meta.url), read = (p) => readFile(new URL(p, root), 'utf8');
+const dir = await mkdtemp(join(tmpdir(), 'blan-admin-'));
+const secret = () => randomBytes(24).toString('hex'), TOKEN = secret(), PASSWORD = `uji ${secret()}`;
+const gh = await fakeGitHub({ [DATA_FILE]: await read(DATA_FILE), 'content/archive.json': await read('content/archive.json'), 'js/other.js': 'one' });
+Object.assign(process.env, { ADMIN_DATA_DIR: dir, ADMIN_DATA_KEY: secret(), ADMIN_SESSION_SECRET: secret(), ADMIN_SETUP_TOKEN: TOKEN, GITHUB_TEST_TOKEN: 'test-token', GITHUB_API_URL: gh.url, GITHUB_RAW_URL: `${gh.url}/raw`, LIVE_URL: gh.url });
+for (const k of ['VERCEL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'ADMIN_REQUIRED_CHECKS']) delete process.env[k];
+const { default: handler } = await import('../api/admin.mjs');
+const store = await import('../admin/server/store.mjs');
+const server = createServer(handler);
+let site, cookie = '', shared;
+before(async () => { await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); site = `http://127.0.0.1:${server.address().port}`; });
+after(async () => { server.closeAllConnections(); server.close(); await gh.close(); });
+
+async function call(act, body, { headers = {}, raw = false, keep = true } = {}) {
+  const res = await fetch(`${site}/api/admin?do=${act}`, body === undefined ? { headers: { cookie, ...headers } } : { method: 'POST', headers: { cookie, origin: site, 'x-admin': '1', ...headers }, body: raw ? body : JSON.stringify(body) });
+  const set = res.headers.getSetCookie()[0];
+  if (set && keep) cookie = set.split(';')[0];
+  const type = res.headers.get('content-type');
+  return { status: res.status, set, headers: res.headers, body: type.startsWith('application/json') ? await res.json() : type.startsWith('image/') ? Buffer.from(await res.arrayBuffer()) : await res.text() };
+}
+const ok = async (...a) => { const r = await call(...a); assert.equal(r.status, 200, JSON.stringify(r.body)?.slice(0, 300)); return r.body; };
+const code = (step = 0) => new TOTP({ secret: Secret.fromBase32(shared) }).generate({ timestamp: Date.now() + step * 30000 });
+const forget = () => store.update('attempts', () => []);
+function png(w, h, tone) {   // a real, tiny picture of any size
+  const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), n = Buffer.alloc(4), c = Buffer.alloc(4); n.writeUInt32BE(d.length); c.writeUInt32BE(crc32(b)); return Buffer.concat([n, b, c]); };
+  const head = Buffer.alloc(13); head.writeUInt32BE(w); head.writeUInt32BE(h, 4); head[8] = 8;
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', deflateSync(Buffer.alloc((w + 1) * h, tone))), chunk('IEND', Buffer.alloc(0))]);
+}
+const upload = async (w, h, tone) => { const u = await ok('upload', png(w, h, tone), { raw: true }); return { key: u.key, w: u.w, h: u.h }; };
+const item = async (id) => (await ok('list')).projects.find((p) => p.id === id);
+async function turn(until, n = 12) { let j; for (let i = 0; i < n; i++) { j = (await ok('advance', {})).job; if (until(j)) return j; } return j; }
+const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.others);
+
+test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
+  for (const act of ['list', 'project&id=feed-circle-phones', 'job', 'image&key=x', 'preview&id=feed-circle-phones']) assert.equal((await call(act)).status, 401, act);
+  for (const act of ['save', 'archive', 'restore', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  assert.equal((await call('session')).body.setup, true);
+  assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
+  assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
+  assert.equal((await call('login', { username: 'alfianrhmnsyah', password: PASSWORD, code: '000000' })).status, 401);
+  await forget();
+});
+
+let recovery;
+test('setup: password, QR, one valid code, recovery codes once; then it is closed', async () => {
+  const s = await ok('setup-start', { token: TOKEN, password: PASSWORD });
+  assert.match(s.qr, /^data:image\/png;base64,/);
+  shared = s.secret.replace(/ /g, '');
+  assert.ok(!Buffer.from(s.ticket).toString().includes(shared));
+  assert.equal((await call('setup-finish', { token: TOKEN, ticket: s.ticket, code: '12' })).status, 401);
+  const done = await call('setup-finish', { token: TOKEN, ticket: s.ticket, code: code(-1) });
+  assert.equal(done.status, 200);
+  recovery = done.body.recovery;
+  assert.equal(new Set(recovery).size, 10);
+  assert.match(done.set, /HttpOnly/i); assert.match(done.set, /SameSite=Strict/i);
+  assert.equal((await call('session')).body.owner, 'alfianrhmnsyah');
+  assert.equal((await call('setup-start', { token: TOKEN, password: PASSWORD })).status, 403);
+  assert.equal((await call('setup-finish', { token: TOKEN, ticket: s.ticket, code: code() })).status, 403);
+  // what is stored gives nothing away
+  for (const f of await readdir(join(dir, 'state'))) { const raw = (await readFile(join(dir, 'state', f))).toString('latin1'); for (const x of [shared, PASSWORD, recovery[0], 'alfianrhmnsyah']) assert.ok(!raw.includes(x), f); }
+  const owner = await store.load('owner');
+  assert.ok(owner.password.startsWith('scrypt$131072$') && !JSON.stringify(owner).includes(PASSWORD) && !JSON.stringify(owner).includes(recovery[0]));
+});
+
+test('sign-in needs name, password and code; a code works once; tries are limited, also at the same moment', async () => {
+  const good = { username: 'alfianrhmnsyah', password: PASSWORD }, old = cookie;
+  await ok('logout', {});
+  cookie = old; assert.equal((await call('list')).status, 401, 'a signed-out cookie is worthless'); cookie = '';
+  const now = code();
+  assert.equal((await call('login', { ...good, password: 'salah sekali ya', code: now })).status, 401);
+  assert.equal((await call('login', { ...good, username: 'orang', code: now })).status, 401);
+  assert.equal((await call('login', { ...good, code: '' })).status, 401);
+  const used = code();
+  await ok('login', { ...good, code: used });
+  const again = await call('login', { ...good, code: used }, { keep: false });
+  assert.equal(again.status, 401, 'the same code twice');
+  assert.equal((await ok('login', { ...good, code: recovery[0].toLowerCase() })).recoveryLeft, 9);
+  assert.equal((await call('login', { ...good, code: recovery[0] }, { keep: false })).status, 401);
+  await forget();
+  const many = await Promise.all(Array.from({ length: 9 }, () => call('login', { ...good, code: '111111' }, { keep: false })));
+  assert.deepEqual(many.map((r) => r.status).sort(), [401, 401, 401, 401, 401, 429, 429, 429, 429]);
+  assert.equal((await call('login', { ...good, code: code(1) }, { keep: false })).status, 429, 'even the right code waits');
+  await forget();
+});
+
+test('requests from another site or another address are refused', async () => {
+  assert.equal((await call('archive', { id: 'x' }, { headers: { origin: 'https://evil.example' } })).status, 403);
+  assert.equal((await call('archive', { id: 'x' }, { headers: { 'x-admin': '' } })).status, 403);
+  assert.equal((await call('session', undefined, { headers: { 'x-forwarded-host': 'www.blancanvas.id' } })).status, 404);
+  const page = await call('page');
+  assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.equal(page.headers.get('x-frame-options'), 'DENY');
+});
+
+const gallery = (category, slug, extra = {}) => ({ category, slug, title: `Uji ${slug}`, sector: 'Test', folder: 'assets/projects/new/', cover: '', posts: [], sizes: {}, spark: 'Because', mess: '', magic: '', tools: ['Adobe Photoshop'], remarks: '', details: {}, tr: { Because: 'Karena' }, ...extra });
+const load = (html) => { const c = { }; c.window = c; const [, json] = html.match(/<script>window\.BLAN_PORTFOLIO = (.*?);<\/script>/s); c.BLAN_PORTFOLIO = JSON.parse(json); return c; };
+const pages = async (c) => { for (const f of ['js/feed-files.js', 'js/content.js']) runInNewContext(await read(f), c); return c.BLAN; };
+
+test('feed, story and web: save, edit, preview, and nothing public before publishing', async () => {
+  const start = gh.refs.develop, names = ['FEED 02.png', 'FEED 10.png', 'FEED 01.png'];
+  for (const category of ['feed', 'story']) {
+    const uploads = {}; for (const [i, n] of names.entries()) uploads[n] = await upload(1080, category === 'feed' ? 1350 : 1920, i + (category === 'feed' ? 1 : 5));
+    const entry = gallery(category, `uji-${category}`, { posts: names, cover: 'FEED 10.png', sizes: Object.fromEntries(names.map((n) => [n, [uploads[n].w, uploads[n].h]])), type: 'challenge',
+      details: { 'FEED 02.png': category === 'feed' ? { headline: 'Two', spark: 'S', mess: 'M', magic: '' } : { headline: 'Two', description: 'One paragraph', tools: [] } } });
+    const one = await ok('save', { entry, uploads });
+    assert.equal(one.id, `${category}-uji-${category}`);
+    const back = await ok(`project&id=${one.id}`);
+    assert.equal(back.entry.folder, `assets/projects/uji-${category}/`);
+    assert.deepEqual((await call(`image&key=${uploads['FEED 01.png'].key}`)).body.subarray(0, 4), Buffer.from('89504e47', 'hex'));
+    assert.equal((await call('save', { id: one.id, rev: 0, entry: back.entry, uploads })).status, 409, 'an older tab does not overwrite');
+    await ok('save', { id: one.id, rev: one.rev, entry: { ...back.entry, title: 'Judul baru' }, uploads });
+    const b = await pages(load(await ok(`preview&id=${one.id}&view=detail`)));
+    const p = b.catalog.projects.find((x) => x.id === one.id);
+    assert.equal(p.title, 'Judul baru'); assert.equal(p.stamp, 'Design Challenge');
+    assert.equal(p.files.length, 3, 'a cover that is also in the gallery is there once');
+    assert.equal(p.files.find((f) => f.id === p.cover).file, 'FEED 10.png');
+    assert.deepEqual([p.files[0].file, p.files[0].headline], ['FEED 02.png', 'Two'], 'the order is the one that was chosen by hand');
+    assert.ok(p.files.every((f) => f.asset.startsWith('/api/admin?do=image&key=')));
+    assert.deepEqual([...new Set(p.files.map((f) => `${f.width}x${f.height}`))], [category === 'feed' ? '1080x1350' : '1080x1920']);
+  }
+  const uploads = { 'homepage.png': await upload(1280, 800, 9), 'full-page.png': await upload(1280, 3000, 10) }, asset = (n) => `assets/projects/uji-web/${n}`;
+  const web = { category: 'web', slug: 'uji-web', title: 'Uji Web', live: 'https://example.com/', description: 'A site', tr: {}, files: [['homepage', 'homepage.png', 800], ['full-page', 'full-page.png', 3000]].map(([id, n, h]) => ({ id, title: id, asset: asset(n), thumb: asset(n), tw: 1280, alt: 'x', width: 1280, height: h })),
+    chapter: { kind: 'Website', deco: '', bg: '#ffffff', accent: '#000000', ink: '#000000', desc: '', url: 'https://example.com/', mode: 'live', thumb: 'assets/x.webp', shot: 'assets/x.webp' } };
+  const w = await ok('save', { entry: web, uploads });
+  const b = await pages(load(await ok(`preview&id=${w.id}&view=home`)));
+  assert.equal(b.chapters.projects.at(-1).desc, 'A site');
+  assert.match(b.chapters.projects.at(-1).thumb, /^\/api\/admin\?do=image/);
+  assert.equal(gh.refs.develop, start); assert.equal(gh.refs.main, start);
+  for (const p of (await ok('list')).projects.filter((x) => x.slug.startsWith('uji-'))) { assert.equal(p.status, 'draft'); assert.equal(p.change, 'new'); }
+});
+
+test('bad input is refused', async () => {
+  const no = async (entry, uploads = {}) => assert.equal((await call('save', { entry, uploads })).status, 400);
+  await no(gallery('feed', 'Bukan Slug')); await no(gallery('feed', 'circle-phones')); await no(gallery('lain', 'x')); await no({ ...gallery('feed', 'x'), extra: 1 });
+  await no(gallery('feed', 'x', { posts: ['FEED 01.png'] })); await no(gallery('feed', 'x', { posts: ['../../x.png'] })); await no(gallery('feed', 'x', { title: ' ' }));
+  await no({ category: 'web', slug: 'x', title: 'X', live: 'javascript:alert(1)', files: [] });
+  assert.equal((await call('upload', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), { raw: true })).status, 415);
+  assert.equal((await call('upload', Buffer.alloc(4 * 1024 * 1024 + 1), { raw: true })).status, 413);
+  const same = await ok('project&id=feed-circle-phones');
+  assert.equal((await ok('save', { id: same.entry.id, rev: 0, entry: same.entry, uploads: {} })).rev, 0, 'saving without a change makes no draft');
+  assert.equal((await call('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, slug: 'lain' }, uploads: {} })).status, 400, 'a published address stays');
+});
+
+test('publish: only the chosen project, one commit, checks first, Merged is not yet Live', async () => {
+  const head = gh.refs.develop;
+  await ok('publish', { ids: ['feed-uji-feed'] });
+  assert.equal((await call('publish', { ids: ['web-uji-web'] })).status, 409, 'one publish at a time');
+  let j = await turn(is('checks'), 6);
+  assert.equal(j.state, 'checks');
+  assert.equal(gh.commits.get(gh.refs.develop).parents[0], head, 'exactly one commit');
+  assert.equal(gh.refs.main, head, 'main waits for the checks');
+  const data = parse(gh.text(DATA_FILE, 'develop'));
+  assert.ok(data.projects.some((p) => p.id === 'feed-uji-feed') && !data.projects.some((p) => p.slug === 'uji-web' || p.slug === 'uji-story'));
+  assert.deepEqual(gh.bytes('assets/projects/uji-feed/FEED 01.png', 'develop'), png(1080, 1350, 3));
+  gh.checks[gh.refs.develop] = { checks: 'success', Vercel: 'pending' };
+  assert.equal((await turn(is('merged'), 2)).state, 'checks');
+  gh.pass();
+  j = await turn(is('merged'));
+  assert.equal(j.state, 'merged'); assert.equal(gh.refs.main, j.merge);
+  gh.site = head; assert.equal((await turn(is('live'), 2)).state, 'merged', 'the site still answers with the old version');
+  assert.equal((await item('feed-uji-feed')).status, 'published');
+  gh.site = j.merge; assert.equal((await turn(is('live'))).state, 'live');
+  assert.equal(gh.pulls.length, 1); assert.equal((await item('feed-uji-feed')).change, '');
+});
+
+test('checks that fail: nothing is merged, and a retry makes no second commit or pull request', async () => {
+  const main = gh.refs.main;
+  await ok('publish', { ids: ['story-uji-story'] });
+  await turn(is('checks'), 6);
+  const commit = gh.refs.develop, n = gh.log('develop').length;
+  gh.checks[commit] = { checks: 'failure', Vercel: 'success' };
+  let j = await turn(is('failed'));
+  assert.equal(j.state, 'failed'); assert.equal(j.error.reason, 'checks'); assert.equal(gh.refs.main, main);
+  assert.equal(j.checks.find((c) => c.name === 'checks').state, 'failure');
+  await ok('retry', {});
+  assert.deepEqual(gh.reruns, [100]);
+  gh.pass();
+  j = await turn(is('merged'));
+  assert.equal(j.state, 'merged'); assert.equal(gh.refs.develop, commit); assert.equal(gh.log('develop').length, n); assert.equal(gh.pulls.length, 2);
+  gh.site = j.merge; await turn(is('live'));
+});
+
+test('other work on develop is shown and must be agreed to, for exactly that commit', async () => {
+  gh.push('develop', 'Ubah halaman lain', { 'js/other.js': 'two' });
+  await ok('publish', { ids: ['web-uji-web'] });
+  let j = await turn(is('confirm'));
+  assert.equal(j.state, 'confirm'); assert.deepEqual(j.others.commits.map((c) => c.title), ['Ubah halaman lain']);
+  assert.ok(j.others.files.some((f) => f.name === 'js/other.js' && !f.shared));
+  gh.pass(); assert.equal((await turn(is('merged'), 3)).state, 'confirm', 'passing checks do not replace the confirmation');
+  const old = j.head; gh.push('develop', 'Satu lagi', { 'js/other.js': 'three' });
+  await ok('confirm', { head: old });
+  gh.pass(); j = await turn(is('confirm'), 3);
+  assert.equal(j.state, 'confirm'); assert.equal(j.others.commits.length, 2, 'a newer commit asks again');
+  await ok('confirm', { head: j.head });
+  j = await turn(is('merged')); assert.equal(j.state, 'merged'); assert.equal(gh.text('js/other.js'), 'three');
+  gh.site = j.merge; await turn(is('live'));
+});
+
+test('archive and restore keep the data; the rules of the public site hold', async () => {
+  const before = (await ok('project&id=web-uji-web')).entry;
+  await ok('archive', { id: 'web-uji-web' });
+  assert.equal((await item('web-uji-web')).change, 'archive');
+  const b = await pages(load(await ok('preview&id=web-uji-web&view=catalog'))); assert.ok(!b.catalog.projects.some((p) => p.id === 'web-uji-web'));
+  await ok('publish', { ids: ['web-uji-web'] }); await turn(is('checks'), 6); gh.pass(); let j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  assert.ok(!gh.text(DATA_FILE).includes('uji-web')); assert.deepEqual(parseArchive(gh.text('content/archive.json')).projects[0], before);
+  assert.ok(gh.bytes('assets/projects/uji-web/homepage.png'), 'the pictures stay');
+  assert.equal((await item('web-uji-web')).status, 'archived');
+  // editing an archived project does not bring it back; a restore can be taken back
+  await ok('save', { id: 'web-uji-web', rev: 0, entry: { ...before, title: 'Diedit di arsip' }, uploads: {} });
+  assert.deepEqual([(await item('web-uji-web')).status, (await item('web-uji-web')).change], ['archived', 'save']);
+  assert.ok((await pages(load(await ok('preview&id=web-uji-web&view=detail')))).catalog.projects.some((p) => p.id === 'web-uji-web'), 'its preview still opens');
+  await ok('discard', { id: 'web-uji-web' });
+  await ok('restore', { id: 'web-uji-web' }); await ok('archive', { id: 'web-uji-web' }); assert.equal((await item('web-uji-web')).change, '');
+  await ok('restore', { id: 'web-uji-web' });
+  await ok('publish', { ids: ['web-uji-web'] }); await turn(is('checks'), 6); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  assert.deepEqual(parse(gh.text(DATA_FILE)).projects.find((p) => p.id === 'web-uji-web'), before); assert.equal(parseArchive(gh.text('content/archive.json')).projects.length, 0);
+  // archive, then restore before publishing: nothing is left to publish
+  await ok('archive', { id: 'web-uji-web' }); await ok('restore', { id: 'web-uji-web' }); assert.equal((await item('web-uji-web')).change, '');
+  // the fifth card of "A Few Feed Faves" is refused before anything is sent
+  const f = await ok('project&id=feed-uji-feed'), tip = gh.refs.develop; await ok('save', { id: f.entry.id, rev: f.rev, entry: { ...f.entry, showcase: true }, uploads: {} });
+  assert.match((await call('publish', { ids: ['feed-uji-feed'] })).body.error, /paling banyak empat/); assert.equal(gh.refs.develop, tip);
+  await ok('discard', { id: 'feed-uji-feed' });
+});
+
+test('a draft that was never published can be put aside without reaching the repository', async () => {
+  const d = await ok('save', { entry: gallery('feed', 'uji-rahasia'), uploads: {} }), tip = gh.refs.develop;
+  await ok('archive', { id: d.id });
+  assert.equal((await item(d.id)).status, 'archived'); assert.equal((await call('publish', { ids: [d.id] })).status, 409);
+  await ok('restore', { id: d.id }); assert.equal((await item(d.id)).status, 'draft');
+  assert.match((await call('publish', { ids: [d.id] })).body.error, /galeri masih kosong/);
+  await ok('discard', { id: d.id }); assert.equal(await item(d.id), undefined); assert.equal(gh.refs.develop, tip);
+});
+
+const edit = async (id, title) => { const p = await ok(`project&id=${id}`); return ok('save', { id, rev: p.rev, entry: { ...p.entry, title }, uploads: p.uploads }); };
+test('a project changed on develop meanwhile is not overwritten silently', async () => {
+  await edit('feed-uji-feed', 'Dari dashboard');
+  const data = parse(gh.text(DATA_FILE, 'develop')); data.projects.find((p) => p.id === 'feed-uji-feed').title = 'Dari orang lain';
+  gh.push('develop', 'Edit langsung', { [DATA_FILE]: serialize(data) });
+  assert.equal((await item('feed-uji-feed')).clash, true); assert.equal((await call('publish', { ids: ['feed-uji-feed'] })).status, 409);
+  await ok('keep', { id: 'feed-uji-feed' }); assert.equal((await item('feed-uji-feed')).clash, false);
+  await ok('publish', { ids: ['feed-uji-feed'] }); let j = await turn(is('confirm')); await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  assert.equal(parse(gh.text(DATA_FILE)).projects.find((p) => p.id === 'feed-uji-feed').title, 'Dari dashboard');
+});
+
+test('review, branch rules, conflicts and a failed deployment are told apart', async () => {
+  await edit('feed-uji-feed', 'Review'); gh.review = 'REVIEW_REQUIRED';
+  await ok('publish', { ids: ['feed-uji-feed'] }); await turn(is('checks'), 6); gh.pass();
+  let j = await turn((x) => x.waits === 'review'); assert.equal(j.state, 'merge'); assert.equal(j.waits, 'review'); const main = gh.refs.main;
+  gh.review = 'APPROVED'; gh.blocked = true; j = await turn((x) => x.waits === 'blocked'); assert.equal(j.waits, 'blocked'); assert.equal(gh.refs.main, main);
+  gh.blocked = false; gh.review = null;
+  // main changes the same file in another way
+  const data = parse(gh.text(DATA_FILE)); data.projects[0].title = 'Langsung di main'; gh.push('main', 'hotfix', { [DATA_FILE]: serialize(data) });
+  j = await turn(is('failed')); assert.equal(j.error.reason, 'conflict'); assert.deepEqual(j.error.files, [DATA_FILE]);
+  const tip = gh.refs.develop; await ok('retry', {}); assert.equal((await turn(is('failed'))).error.reason, 'conflict'); assert.equal(gh.refs.develop, tip);
+  // someone solves it on develop; the same publish goes on
+  const mine = parse(gh.text(DATA_FILE, 'develop')); mine.projects[0].title = 'Langsung di main';
+  const solved = gh.push('develop', 'Selesaikan konflik', { [DATA_FILE]: serialize(mine) }); gh.commits.get(solved).parents.push(gh.refs.main);
+  await ok('retry', {}); j = await turn(is('confirm')); await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); assert.equal(j.state, 'merged');
+  gh.checks[j.merge] = { Vercel: 'failure' }; j = await turn(is('failed')); assert.equal(j.error.reason, 'deploy');
+  await ok('retry', {}); gh.checks[j.merge] = { Vercel: 'success' }; gh.site = gh.push('main', 'lebih baru', { 'js/other.js': 'four' }); assert.equal((await turn(is('live'))).state, 'live', 'a newer deployment that contains it counts');
+});
+
+test('interruptions: a push at the same moment, GitHub down, a crash after the commit, two tabs', async () => {
+  gh.refs.develop = gh.refs.main;
+  await edit('feed-uji-feed', 'Balapan'); let raced = 0;
+  gh.beforeMove = () => { if (!raced++) gh.push('develop', 'Didorong bersamaan', { 'js/other.js': 'five' }); };
+  await ok('publish', { ids: ['feed-uji-feed'] });
+  gh.down = true; let j = (await ok('advance', {})).job; assert.equal(j.state, 'commit'); assert.ok(j.trouble); gh.down = false;
+  await Promise.all([1, 2, 3].map(() => ok('advance', {})));
+  j = await turn(is('confirm')); gh.beforeMove = null;
+  const mark = `Blancanvas-Publish: ${j.id}`; assert.equal(gh.log('develop').filter((m) => m.includes(mark)).length, 1); assert.equal(gh.text('js/other.js', 'develop'), 'five', 'the other push is kept');
+  // as if the server stopped right after the commit, before it could write that down
+  await store.update('job', (x) => ({ ...x, state: 'commit', commit: undefined, others: null }));
+  j = await turn(is('confirm')); assert.equal(gh.log('develop').filter((m) => m.includes(mark)).length, 1); assert.equal(gh.pulls.filter((p) => p.state === 'open').length, 1);
+  assert.equal((await ok('cancel', {})).job.state, 'stopped');
+  assert.equal((await item('feed-uji-feed')).waiting, true);
+  await ok('publish', { ids: [], release: true }); j = await turn(is('confirm')); await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; assert.equal((await turn(is('live'))).state, 'live');
+});
+
+test('a picture replaced under the same name is a change; Live also works when the site does not name its commit', async () => {
+  const p = await ok('project&id=feed-uji-feed'), up = await upload(1080, 1350, 77);
+  const d = await ok('save', { id: p.entry.id, rev: 0, entry: p.entry, uploads: { 'FEED 01.png': up } });
+  assert.equal(d.rev, 1); assert.equal((await item('feed-uji-feed')).change, 'save');
+  await ok('publish', { ids: ['feed-uji-feed'] }); await turn(is('checks'), 6); gh.pass(); let j = await turn(is('merged'));
+  assert.deepEqual(gh.bytes('assets/projects/uji-feed/FEED 01.png'), png(1080, 1350, 77));
+  gh.site = null; gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'), 2)).state, 'merged', 'the deployment is not done yet');
+  gh.checks[j.merge] = { Vercel: 'success' }; gh.served = 'old'; assert.equal((await turn(is('live'), 2)).state, 'merged', 'an old copy is not Live');
+  gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'))).state, 'live');
+});
+
+test('uploads that nothing needs any more are removed, and the published data is valid', async () => {
+  assert.deepEqual(await readdir(join(dir, 'uploads')), []);
+  checkPortfolio(parse(gh.text(DATA_FILE)), parseArchive(gh.text('content/archive.json')));
+});
