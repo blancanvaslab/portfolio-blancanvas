@@ -105,7 +105,7 @@
     ring.append(make('path', { pathLength: '1', d: 'M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31' }));
     const words = el('span', {}, 'Nothing’s free', ring);
     seen.disconnect(); seen.observe(words);
-    return el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', words, ', dude! - ', el('i', { text: 'Blancanvas' }));
+    return el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', words, ', dude! - ', el('i', { text: 'blancanvas' }));
   }
   const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids), sign()));
   function setupView() {
@@ -145,15 +145,19 @@
   const go = (hash) => { location.hash = hash; };
   function frame(...kids) {
     const j = data?.job, waiting = data ? data.projects.filter((p) => p.change).length : 0;
-    app.replaceChildren(el('header', { class: 'top' }, el('a', { href: '#/', class: 'home' }, mark()),
+    const news = () => j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '';
+    // on phones the links sit in a menu behind one button; on wider screens they stand in the bar
+    const menu = el('button', { type: 'button', class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'links', onclick: () => shut(menu.getAttribute('aria-expanded') === 'true') }, el('span', { class: 'bars', 'aria-hidden': 'true' }), news());
+    const shut = (yes) => { menu.setAttribute('aria-expanded', String(!yes)); };
+    app.replaceChildren(el('header', { class: 'top', onkeydown: (e) => { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { shut(true); menu.focus(); } } }, el('a', { href: '#/', class: 'home' }, mark()), menu, el('div', { class: 'links', id: 'links' },
       el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
-        el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '')),
-      btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet')), el('main', {}, ...kids), sign());
+        el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', news())),
+      btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet'))), el('main', {}, ...kids), sign());
   }
   const refresh = async () => { data = await api('list'); return data; };
 
   /* ---------- the list ---------- */
-  const look = { q: '', cat: '', status: '' };
+  const look = { q: '', cat: '', status: '' }, phone = matchMedia('(max-width: 760px)');
   async function listView() {
     if (!data) frame(el('p', { class: 'boot', text: 'Memuat proyek…' }));
     await refresh();
@@ -168,11 +172,15 @@
       rows.replaceChildren(...(list.length ? list.map(rowOf) : [el('li', { class: 'empty' }, el('p', { text: data.projects.length ? 'Tidak ada proyek yang cocok dengan filter ini.' : 'Belum ada proyek.' }), (look.q || look.cat || look.status) && btn('Hapus filter', () => { Object.assign(look, { q: '', cat: '', status: '' }); listView(); }))]));
       rows.style.minHeight = room > 0 ? `${room}px` : '';
     };
-    const tabs = (name, all, options) => el('div', { class: `seg by-${name}`, role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
+    // on phones a filter is a dropdown, on wider screens a row of buttons
+    const tabs = (name, all, options) => phone.matches ? choice(all, [['', `Semua ${all.toLowerCase()}`], ...options], look[name], (v) => { look[name] = v; draw(); }) : el('div', { class: `seg by-${name}`, role: 'group', 'aria-label': all }, [['', 'Semua'], ...options].map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(look[name] === k), text: t, onclick: (e) => { look[name] = k; e.target.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.target))); draw(); } })));
     const menu = el('details', { class: 'pick' }, el('summary', { class: 'btn main', text: 'Proyek baru' }), el('div', {}, Object.entries(me.categories).map(([k, t]) => el('a', { href: `#/new/${k}`, text: t }))));
+    const filters = el('div', { class: 'tools filters' });
     frame(el('div', { class: 'head' }, el('h1', { text: 'Projects' })),
       !data.git && el('p', { class: 'note', text: 'GitHub App belum terhubung. Draft dan preview bisa dipakai, Publish belum aktif.' }),
-      el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), menu), el('div', { class: 'tools' }, tabs('status', 'Status', Object.entries(STATUS)), tabs('cat', 'Kategori', Object.entries(me.categories))), count, rows);
+      el('div', { class: 'tools' }, el('input', { type: 'search', placeholder: 'Cari nama, industry, atau alamat', 'aria-label': 'Cari proyek', value: look.q, oninput: (e) => { look.q = e.target.value; draw(); } }), menu), filters, count, rows);
+    const fill = () => filters.replaceChildren(tabs('status', 'Status', Object.entries(STATUS)), tabs('cat', 'Kategori', Object.entries(me.categories)));
+    fill(); phone.onchange = fill;
     draw();
   }
   const BIN = 'M134 60 144 30Q154 0 186 0H264Q296 0 306 30L316 60H405Q450 60 450 105V135Q450 150 435 150H20Q0 150 0 130V105Q0 60 45 60ZM166 60H284L278 41Q275 30 263 30H187Q175 30 172 41Z'
@@ -324,49 +332,53 @@
       words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; showLink(); } } }),
       !web && industryField(),
       simple(web ? 'Alamat website' : 'Link hasil upload klien (opsional)', entry.live, (v) => { const link = v.trim(); if (link) entry.live = /^[a-z]+:/i.test(link) ? link : `https://${link}`; else delete entry.live; },
-        { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/p/…', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : `Link ${story ? 'story, highlight,' : 'postingan'} atau akun klien. Jadi tombol "See it live" di View Detail. Kosong: tombolnya tidak tampil.`),
+        { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/p/…', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : `Link ${story ? 'story, highlight,' : 'postingan'} atau akun klien. Jadi tombol "See it live" di View Detail.`),
       choice('Project Type', [['', 'Tanpa label'], ...Object.entries(me.types)], entry.type || '', (v) => { if (v) entry.type = v; else delete entry.type; touch(); }),
       el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', got.isNew ? 'Setelah proyek terbit, alamat ini dikunci supaya link yang sudah dibagikan tetap bisa dibuka.' : 'Proyek ini sudah terbit, jadi alamatnya dikunci supaya link yang sudah dibagikan tetap bisa dibuka.')), slugInput, slugLink),
-      entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (maksimal empat proyek)'));
+      entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (Maks. 4 proyek)'));
 
     /* ---- pictures ---- */
     const view = (name) => pictures[name] || '';
     const prints = new Map();   // what was uploaded here, so the same picture is recognised under another name
     const tidy = (name) => { const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/(\s*\(\d+\))+$/, '').normalize('NFKD').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[ .]+$/g, '').slice(0, 100); return [stem || 'gambar', dot > 0 ? name.slice(dot + 1).toLowerCase() : '']; };
-    /* The server takes 4 MB at most. A bigger picture is saved again here, with the same number of pixels, at the highest quality that fits. */
-    const LIMIT = 4 * 1024 * 1024;
-    async function fitted(file, bytes) {
-      if (file.size <= LIMIT) return bytes;
-      const head = new Uint8Array(bytes, 0, 21), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
-      if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) throw new Error(`${file.name}: animasi di atas 4 MB tidak bisa diperkecil otomatis tanpa menghilangkan gerakannya.`);
+    /* The size limit of the portfolio (1 MB a picture, 2 MB a full page screenshot; set on the server). A bigger picture is saved again here: the same number of pixels, at the best quality that fits. */
+    async function fitted(file, bytes, most) {
+      if (file.size <= most) return bytes;
+      const head = new Uint8Array(bytes, 0, Math.min(4096, bytes.byteLength)), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
+      if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) {   // an animation would lose its movement
+        if (file.size > me.limits.file) throw new Error(`${file.name}: animasi maksimal 4 MB, dan tidak bisa dikompres otomatis tanpa menghilangkan gerakannya.`);
+        return bytes;
+      }
       const art = await createImageBitmap(new Blob([bytes])).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); });
-      const c = el('canvas'), pen = c.getContext('2d');
+      const c = el('canvas'), pen = c.getContext('2d'), steps = [.95, .92, .89, .86, .83, .8, .77];
+      const write = async (q) => {
+        const out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
+        if (!out || out.type === 'image/webp') return out;
+        // Safari cannot write WebP
+        pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'source-over';
+        return new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      };
       try {
-        let size = 0;
         // 16383 is the longest side WebP allows; far more than 60 million pixels is more than a browser handles well
-        for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))); scale > .05; scale *= Math.min(.9, Math.sqrt(LIMIT / size))) {   // only when even the lowest quality does not fit does the picture get smaller
+        for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))), size = 0; scale > .05; scale *= size ? Math.min(.92, Math.sqrt(most / size)) : .7) {   // only when even the lowest quality does not fit does the picture get smaller
           c.width = Math.round(art.width * scale); c.height = Math.round(art.height * scale);
           pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, c.width, c.height);
-          for (const q of [.95, .92, .88, .84]) {
-            if (q !== .95 && q !== .84 && size > 3 * LIMIT) continue;   // no need to try the ones in between
-            let out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
-            if (out && out.type !== 'image/webp') {   // Safari cannot write WebP
-              pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'source-over';
-              out = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
-            }
-            if (!out) break;
+          let best = null; size = 0;
+          for (let lo = 0, hi = steps.length - 1; lo <= hi;) {   // the best step that fits, found in three tries
+            const mid = (lo + hi) >> 1, out = await write(steps[mid]);
+            if (!out) { size = 0; break; }   // too many pixels for this device
             size = out.size;
-            if (size <= LIMIT) return await out.arrayBuffer();
+            if (size <= most) { best = out; hi = mid - 1; } else lo = mid + 1;
           }
-          if (!size) break;
+          if (best) return await best.arrayBuffer();
         }
       } finally { art.close(); c.width = c.height = 0; }
       throw new Error(`${file.name}: gambar terlalu besar untuk diproses browser.`);
     }
-    async function send(file) {
+    async function send(file, page = false) {
       const original = await file.arrayBuffer(), print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', original))].join();
-      const bytes = await fitted(file, original);
-      const up = await api('upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
+      const bytes = await fitted(file, original, page ? me.limits.page : me.limits.picture);
+      const up = await api(page ? 'upload&page=1' : 'upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
       const [stem, ext] = tidy(file.name), kind = ext === 'jpeg' && up.ext === 'jpg' ? 'jpeg' : up.ext;
       return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
     }
@@ -410,7 +422,7 @@
         if (inOrder) entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name);
         if (!entry.cover && entry.posts.length) entry.cover = entry.posts[0];
         const lighter = done.filter(([, f]) => f.saved).length;
-        if (done.length) toast(`${done.length} gambar terupload${lighter ? `, ${lighter} diperkecil otomatis dengan kualitas tinggi` : ''}${replaced.length ? `, ${replaced.length} menggantikan gambar bernama sama (${replaced.join(', ')})` : ''}`);
+        if (done.length) toast(`${done.length} gambar terupload${lighter ? `, ${lighter} dikompres otomatis, tetap HD` : ''}${replaced.length ? `, ${replaced.length} menggantikan gambar bernama sama (${replaced.join(', ')})` : ''}`);
       } finally { busy--; drawGallery(); drawPosts(); }
     }
     const move = (from, to) => { if (to < 0 || to >= entry.posts.length || from === to) return; entry.posts.splice(to, 0, ...entry.posts.splice(from, 1)); touch(); drawGallery(); drawPosts(); gallery.querySelectorAll('.pic')[to]?.querySelector('.grip')?.focus(); };
@@ -422,7 +434,7 @@
       const some = entry.posts.length > 0;
       const drop = el(some ? 'li' : 'div', { class: some ? `drop tile art ${entry.category}` : 'drop' },
         el('p', { text: busy ? 'Mengupload…' : some ? 'Seret ke sini, atau' : 'Seret gambar ke sini, atau' }), picker(true, addPosts, some ? 'Tambah file' : 'Pilih banyak file'),
-        el('small', { text: some ? (story ? 'Nama: IGS 08\nSequence: IGS 03 - 1' : 'Nama: FEED 08\nCarousel: FEED 03 - 1') : `Beri nomor supaya urut: ${story ? 'IGS 01, IGS 02' : 'FEED 01, FEED 02'}. ${story ? 'Sequence: IGS 03 - 1, IGS 03 - 2.' : 'Carousel: FEED 03 - 1, FEED 03 - 2.'}` }));
+        some && el('small', { text: story ? 'Nama: IGS 08\nSequence: IGS 03 - 1' : 'Nama: FEED 08\nCarousel: FEED 03 - 1' }));
       const zone = el('div', { ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } });
       const card = (name, i) => {
         const cover = name.toLowerCase() === (entry.cover || '').toLowerCase();
@@ -452,7 +464,7 @@
           el('div', { class: 'row' }, picker(false, async ([file]) => {
             if (!file) return;
             try {
-              const f = await send(file), n = `${id}.${f.ext}`, asset = `assets/projects/${entry.slug || 'new'}/${n}`;
+              const f = await send(file, id !== 'homepage'), n = `${id}.${f.ext}`, asset = `assets/projects/${entry.slug || 'new'}/${n}`;
               keep(n, f);
               const next = { id, title, asset, thumb: asset, tw: f.up.w, alt: id === 'homepage' ? `The top of the ${entry.title || 'website'} homepage` : `The whole ${entry.title || 'website'} from top to bottom`, width: f.up.w, height: f.up.h, format: id === 'homepage' ? 'Website · desktop' : 'Website · full page' };
               entry.files = [...entry.files.filter((x) => x.id !== id), next].sort((a, b) => (a.id === 'homepage' ? -1 : 1) - (b.id === 'homepage' ? -1 : 1));
@@ -643,6 +655,7 @@
   }
   addEventListener('hashchange', route);
   addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+  document.addEventListener('click', (e) => { const open = document.querySelector('.menu-btn[aria-expanded="true"]'); if (open && !open.contains(e.target)) open.setAttribute('aria-expanded', 'false'); });   // a tap on a link or anywhere else closes the menu
   document.addEventListener('click', (e) => document.querySelectorAll('details.pick[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('a')) d.open = false; }));
 
   async function begin() {

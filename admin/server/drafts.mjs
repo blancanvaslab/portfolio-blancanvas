@@ -198,11 +198,16 @@ export async function dropUnused(uploads) {
 
 /* ---------- a picture from the owner's computer ---------- */
 const KINDS = { jpg: ['jpg', 'image/jpeg'], png: ['png', 'image/png'], webp: ['webp', 'image/webp'], gif: ['gif', 'image/gif'] };
-export async function upload(bytes) {
+/* the size limit of the portfolio, in bytes: a picture, a full page screenshot of a website, and any file at all (Vercel refuses request bodies above 4.5 MB; only an animation may be that big) */
+export const LIMITS = { picture: 1e6, page: 2e6, file: 4 * 1024 * 1024 };
+const moves = (b) => b.toString('latin1', 0, 3) === 'GIF' || (b.toString('latin1', 8, 16) === 'WEBPVP8X' && !!(b[20] & 2));
+export async function upload(bytes, page = false) {
   let size;
   try { size = imageSize(bytes); } catch { fail('File ini bukan gambar yang bisa dibaca. Pakai JPG, PNG, WebP, atau GIF.', 415); }
   const kind = KINDS[size.type];   // read from the file itself; its name is not trusted
   if (!kind) fail('Pakai gambar JPG, PNG, WebP, atau GIF.', 415);
+  const most = page ? LIMITS.page : LIMITS.picture;
+  if (bytes.length > most && !moves(bytes)) fail(`Gambar masih di atas ${most / 1e6} MB. Refresh dashboard, lalu upload lagi supaya dikompres otomatis.`, 413);
   const turned = size.orientation >= 5;
   return { key: await store.saveUpload(bytes, ...kind), ext: kind[0], w: turned ? size.height : size.width, h: turned ? size.width : size.height };
 }

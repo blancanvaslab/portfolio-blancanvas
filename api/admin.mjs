@@ -8,7 +8,6 @@ import * as store from '../admin/server/store.mjs';
 import { preview } from '../admin/server/preview.mjs';
 import { CATEGORIES, TYPES } from '../admin/server/portfolio.mjs';
 
-const MAX_IMAGE = 4 * 1024 * 1024;   // Vercel refuses request bodies above 4.5 MB
 const MAX_JSON = 1024 * 1024;
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https://raw.githubusercontent.com; connect-src 'self'; frame-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 const UI = { 'admin.js': 'text/javascript', 'admin.css': 'text/css' };
@@ -78,7 +77,7 @@ export default async function handler(req, res) {
       if (act === 'page') return send(res, 200, await readFile(new URL('../admin/ui/index.html', import.meta.url)), 'text/html');
       if (act === 'ui' && has(UI, q.get('file') || '')) return send(res, 200, await readFile(new URL(`../admin/ui/${q.get('file')}`, import.meta.url)), UI[q.get('file')]);
       const owner = await auth.signedIn(req, res);
-      if (act === 'session') return send(res, 200, owner ? { owner: auth.USERNAME, categories: CATEGORIES, types: TYPES } : { owner: null, configured: auth.configured(), setup: await auth.setupOpen() });
+      if (act === 'session') return send(res, 200, owner ? { owner: auth.USERNAME, categories: CATEGORIES, types: TYPES, limits: drafts.LIMITS } : { owner: null, configured: auth.configured(), setup: await auth.setupOpen() });
       if (!owner) return send(res, 401, { error: 'Silakan masuk dulu' });
       if (act === 'image') {
         const key = q.get('key'), bytes = await store.loadUpload(key);
@@ -105,7 +104,7 @@ export default async function handler(req, res) {
     if (act === 'setup-finish') return send(res, 200, await auth.setupFinish(await json(req), address, req, res));
     if (!await auth.signedIn(req, res)) return send(res, 401, { error: 'Sesi berakhir. Silakan masuk lagi.' });
     if (act === 'logout') { await auth.signOut(req, res); return send(res, 200, { ok: true }); }
-    if (act === 'upload') return send(res, 200, await drafts.upload(await bytesOf(req, MAX_IMAGE)));
+    if (act === 'upload') return send(res, 200, await drafts.upload(await bytesOf(req, drafts.LIMITS.file), q.get('page') === '1'));
     if (has(WRITE, act)) return send(res, 200, await WRITE[act](await json(req)));
     return send(res, 404, { error: 'Tidak ditemukan' });
   } catch (e) {
