@@ -159,15 +159,18 @@
 
   /* ---------- the list ---------- */
   const look = { q: '', cat: '', status: '' }, phone = matchMedia('(max-width: 760px)');
+  let saved = '';   // the project that was just saved: the list always shows it, whatever the filters were
   async function listView() {
     if (!data) frame(el('p', { class: 'boot', text: 'Memuat proyek…' }));
     await refresh();
+    const q = () => look.q.trim().toLowerCase(), fits = (p) => (!look.cat || p.category === look.cat) && (!look.status || p.status === look.status) && (!q() || `${p.title} ${p.sector} ${p.slug} ${me.categories[p.category]}`.toLowerCase().includes(q()));
+    if (data.projects.some((p) => p.id === saved && !fits(p))) Object.assign(look, { q: '', cat: '', status: '' });
+    saved = '';
     const rows = el('ul', { class: 'rows' }), count = el('p', { class: 'soft', role: 'status' });
     const made = new Map(), rowOf = (p) => made.get(p.id) || made.set(p.id, row(p)).get(p.id);   // a filter shows the same rows again, their pictures already loaded
     const draw = () => {
       const room = scrollY > 0 ? innerHeight - rows.getBoundingClientRect().top : 0;   // a shorter list must not pull a scrolled page up
-      const q = look.q.trim().toLowerCase();
-      const list = data.projects.filter((p) => (!look.cat || p.category === look.cat) && (!look.status || p.status === look.status) && (!q || `${p.title} ${p.sector} ${p.slug} ${me.categories[p.category]}`.toLowerCase().includes(q)))
+      const list = data.projects.filter(fits)
         .sort((a, b) => (b.change ? 1 : 0) - (a.change ? 1 : 0) || (a.change && b.change ? b.at.localeCompare(a.at) : 0));
       count.textContent = `${list.length} proyek`;
       rows.replaceChildren(...(list.length ? list.map(rowOf) : [el('li', { class: 'empty' }, el('p', { text: data.projects.length ? 'Tidak ada proyek yang cocok dengan filter ini.' : 'Belum ada proyek.' }), (look.q || look.cat || look.status) && btn('Hapus filter', () => { Object.assign(look, { q: '', cat: '', status: '' }); listView(); }))]));
@@ -268,9 +271,9 @@
         el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini akan dihapus dari situs setelah dipublish. Batalkan dulu kalau mau mengeditnya.' }), el('div', { class: 'row' }, btn('Batal hapus', async () => { await api('undelete', { id }); toast(`${info.title} batal dihapus`); await refresh(); await editView(id); }))));
     }
     const web = entry.category === 'web', story = entry.category === 'story';
-    let rev = got.rev, slugTouched = !!entry.slug;
+    let rev = got.rev, slugTouched = !!entry.slug, edits = 0;
     dirty = false;
-    const touch = () => { dirty = true; state.textContent = 'Belum disimpan'; };
+    const touch = () => { dirty = true; edits++; state.textContent = 'Belum disimpan'; };
     const state = el('span', { class: 'soft', role: 'status', text: info?.change ? `Draft tersimpan ${when(info.at)}` : id ? 'Sama dengan versi terbit' : '' });
 
     /* one text with its Indonesian version. The Indonesian text belongs to the field, so it stays when the English is edited. */
@@ -514,7 +517,7 @@
           choice('Preview website', [['live', 'Website langsung'], ['shot', 'Gambar Full page (kalau website menolak ditampilkan)']], c.mode, (v) => { c.mode = v; touch(); })] : [])));
     };
 
-    /* ---- saving ---- */
+    /* ---- saving: Save Draft goes back to the list, Preview and Publish save quietly and go on ---- */
     async function save(quiet) {
       if (busy) throw new Error('Tunggu sampai upload selesai');
       if (!entry.title.trim()) throw new Error('Isi Project Name dulu');
@@ -522,12 +525,19 @@
       for (const p of pairs.values()) if (!p.off && plain(p.en()) && p.id.trim()) tr[plain(p.en())] = p.id.trim();
       // pictures whose words were never opened keep their translations
       for (const d of [entry, ...Object.values(entry.details || {})]) for (const v of Object.values(d)) if (typeof v === 'string' && entry.tr?.[plain(v)] && !tr[plain(v)] && ![...pairs.values()].some((p) => !p.off && plain(p.en()) === plain(v))) tr[plain(v)] = entry.tr[plain(v)];
-      const out = await api('save', { id, rev, entry: { ...entry, tr }, uploads });
+      const before = edits, out = await api('save', { id, rev, entry: { ...entry, tr }, uploads });
       const first = !id;
-      id = out.id; rev = out.rev; entry.tr = tr; dirty = false;
+      id = out.id; rev = out.rev; entry.tr = tr;
+      if (!quiet) {
+        toast(out.rev ? 'Draft tersimpan. Situs belum berubah.' : 'Tidak ada perubahan dari versi terbit.');
+        if (first) { history.replaceState(null, '', `#/p/${id}`); here = location.hash; }   // Back opens the draft, not an empty form
+        if (edits !== before) return id;   // typed while it was being saved: stay, so nothing is lost
+        dirty = false; saved = id; go('#/');
+        return id;
+      }
+      dirty = false;
       await refresh();
       state.textContent = out.rev ? `Draft tersimpan ${when(new Date().toISOString())}` : 'Sama dengan versi terbit';
-      if (!quiet) toast(out.rev ? 'Draft tersimpan. Situs belum berubah.' : 'Tidak ada perubahan dari versi terbit.');
       if (first) { history.replaceState(null, '', `#/p/${id}`); here = location.hash; await editView(id); }
       return id;
     }
