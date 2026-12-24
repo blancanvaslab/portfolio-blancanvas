@@ -767,6 +767,124 @@ window.BLAN_PORTFOLIO = {
       "id": "feed-brewpoint"
     },
     {
+      "category": "feed",
+      "slug": "pubg-mobile-design-challenge-pmdc-2025",
+      "title": "PUBG Mobile Design Challenge (PMDC) 2025",
+      "sector": "GAMING AND E-SPORT",
+      "showcase": false,
+      "folder": "assets/projects/pubg-mobile-design-challenge-pmdc-2025/",
+      "cover": "BTR Champion Scene Text Highlight 2.webp",
+      "posts": [
+        "BTR Champion Scene Text Highlight 2.webp",
+        "BTR Grand Final Text Highlight.webp"
+      ],
+      "sizes": {
+        "BTR Champion Scene Text Highlight 2.webp": [
+          1080,
+          1350
+        ],
+        "BTR Grand Final Text Highlight.webp": [
+          1080,
+          1350
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "BTR Champion Scene Text Highlight 2.webp": {
+          "headline": "The Champions’s Legacy",
+          "spark": "I entered PUBG Mobile’s design challenge to explore esports visual storytelling through Bigetron’s championship moment.",
+          "mess": "The challenge was arranging five player portraits and a trophy into one powerful composition without losing each player’s presence.",
+          "magic": "I transformed the scene into a gladiator-inspired victory monument through layered portraits, dramatic red lighting, and glowing championship typography.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "BTR Grand Final Text Highlight.webp": {
+          "headline": "The Road to Glory",
+          "spark": "I wanted to capture Bigetron’s journey toward the grand finals, expressing ambition, determination, and anticipation before the decisive stage.",
+          "mess": "The challenge was balancing five player portraits with an oversized trophy while conveying anticipation rather than celebrating a completed victory.",
+          "magic": "I positioned the trophy behind a layered team formation, using glowing typography and intense red tones to build competitive tension.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        }
+      },
+      "tr": {},
+      "type": "challenge",
+      "id": "feed-pubg-mobile-design-challenge-pmdc-2025"
+    },
+    {
+      "category": "feed",
+      "slug": "executive-roleplay",
+      "title": "Executive Roleplay",
+      "sector": "ONLINE GAMES",
+      "showcase": false,
+      "folder": "assets/projects/feed-executive-roleplay/",
+      "cover": "DESAIN 2 PREVIEW.webp",
+      "posts": [
+        "FIKS FINISHING AUCTION 3.0.webp",
+        "DESAIN 2 PREVIEW.webp",
+        "FINISHING EXETIZEN.webp"
+      ],
+      "sizes": {
+        "DESAIN 2 PREVIEW.webp": [
+          1080,
+          1080
+        ],
+        "FIKS FINISHING AUCTION 3.0.webp": [
+          1080,
+          1080
+        ],
+        "FINISHING EXETIZEN.webp": [
+          4500,
+          4500
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "FIKS FINISHING AUCTION 3.0.webp": {
+          "headline": "Luxury Auction 3.0",
+          "spark": "I wanted to capture the exclusivity of an in-game luxury auction through an extravagant visual inspired by high-end lifestyles.",
+          "mess": "The challenge was combining luxury vehicles, floating money, and a vibrant cityscape without overwhelming the main event announcement.",
+          "magic": "I combined chrome typography, vibrant sunset gradients, and layered vehicle imagery to create a cinematic atmosphere of wealth and exclusivity.",
+          "description": "",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "DESAIN 2 PREVIEW.webp": {
+          "headline": "Love in the Virtual World",
+          "spark": "I wanted to bring Valentine’s warmth into the roleplay community, combining virtual relationships with a playful seasonal promotion.",
+          "mess": "The challenge was balancing romantic aesthetics, character imagery, and discount information without making the composition feel overcrowded.",
+          "magic": "I combined glossy pink typography, floating hearts, soft atmospheric effects, and paired characters to create a playful romantic atmosphere.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "FINISHING EXETIZEN.webp": {
+          "headline": "Exetizen — Community Identity Frame",
+          "spark": "I wanted to give Exetizen members a recognizable visual identity that expresses their belonging to the Executive Roleplay community.",
+          "mess": "The challenge was creating a distinctive frame while leaving enough open space for different character portraits and personal screenshots.",
+          "magic": "I placed bold repetitive typography and vibrant pink graphics along the edges, keeping the center open for personalized content.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        }
+      },
+      "tr": {},
+      "id": "feed-executive-roleplay"
+    },
+    {
       "id": "web-cuthief",
       "category": "web",
       "slug": "cuthief",
@@ -1133,7 +1251,7 @@ window.BLAN_PORTFOLIO = {
     },
     {
       "category": "story",
-      "slug": "instastory-brewpoint",
+      "slug": "brewpoint",
       "title": "Brewpoint",
       "sector": "COFFEE AND BEVERAGE",
       "folder": "assets/projects/instastory-brewpoint/",
@@ -1196,6 +1314,77 @@ window.BLAN_PORTFOLIO = {
       },
       "type": "practice",
       "id": "story-instastory-brewpoint"
+    },
+    {
+      "category": "story",
+      "slug": "pubg-mobile-design-challenge-pmdc-2025",
+      "title": "PUBG Mobile Design Challenge (PMDC) 2025",
+      "sector": "GAMING AND E-SPORT",
+      "folder": "assets/projects/story-pubg-mobile-design-challenge-pmdc-2025/",
+      "cover": "IGS BTR CHAMPION OTHER IDEAS.webp",
+      "posts": [
+        "IGS BTR CHAMPION OTHER IDEAS.webp",
+        "IGS BTR 2ND PLACE.webp",
+        "IGS BTR 3RD PLACE.webp",
+        "IGS BTR RUNNER UP.webp"
+      ],
+      "sizes": {
+        "IGS BTR 2ND PLACE.webp": [
+          1080,
+          1920
+        ],
+        "IGS BTR 3RD PLACE.webp": [
+          1080,
+          1920
+        ],
+        "IGS BTR CHAMPION OTHER IDEAS.webp": [
+          1080,
+          1920
+        ],
+        "IGS BTR RUNNER UP.webp": [
+          1080,
+          1920
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "IGS BTR CHAMPION OTHER IDEAS.webp": {
+          "headline": "BTR – Crowned Champions",
+          "description": "For the PUBG Mobile design challenge, I explored a cinematic approach to celebrating Bigetron’s championship moment. Inspired by grand arena architecture, I combined layered player portraits, dramatic red lighting, and a central trophy composition to capture the team’s confidence, unity, and triumph.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS BTR 2ND PLACE.webp": {
+          "headline": "BTR – Beyond the Finish Line",
+          "description": "For the PUBG Mobile design challenge, I wanted to celebrate the team’s achievement beyond the championship title. Layered player portraits, dramatic architectural elements, and glowing typography create a powerful visual narrative, emphasizing collective effort and competitive spirit through Bigetron’s signature red identity.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS BTR 3RD PLACE.webp": {
+          "headline": "BTR – Strength in Unity",
+          "description": "As part of the PUBG Mobile design challenge, I explored a third-place announcement that still carries a sense of pride. I used a dominant foreground portrait, layered team composition, and dramatic red lighting to emphasize unity, determination, and the team's competitive identity.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "IGS BTR RUNNER UP.webp": {
+          "headline": "BTR – Road to Glory",
+          "description": "For this PUBG Mobile design challenge, I explored a runner-up announcement that highlights the team’s collective presence. A symmetrical player arrangement, textured arena backdrop, and glowing typography create a strong visual hierarchy, keeping the design competitive and consistent with Bigetron’s red identity.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        }
+      },
+      "tr": {},
+      "type": "challenge",
+      "id": "story-pubg-mobile-design-challenge-pmdc-2025"
     }
   ]
 };
