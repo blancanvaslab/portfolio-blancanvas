@@ -232,7 +232,6 @@ html.is-web .arc-id b { color: #fff; }
 
 /* the detail view of feed and story work: the "A Few Feed Faves" dialog in the colours of these pages (white, black) */
 .fsc { --fs-cream: #fff; --cobalt: #17161a; --sun: #ececec; }
-.fsc .fs-stamp { border-color: rgb(21 19 26 / .85); color: #17161a; }
 .fsc .fs-close:hover { background: #ececec; color: #17161a; }
 .fsc .fs-nav:hover { background: #ececec; }
 .fsc .fsc-stage { position: relative; flex: 1 1 auto; min-height: 0; background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; }
