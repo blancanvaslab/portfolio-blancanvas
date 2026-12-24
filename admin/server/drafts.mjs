@@ -123,7 +123,7 @@ export async function open(id) {
   if (!entry) fail('Proyek tidak ditemukan', 404);
   const address = await pictureAddress(now.workSha), uploads = d?.uploads || {};
   const pictures = Object.fromEntries(picturesOf(entry).map((path) => { const n = nameOf(path); return [n, uploads[n] ? uploadUrl(uploads[n].key) : address(path)]; }));
-  return { entry, uploads, pictures, rev: d?.rev || 0, isNew: !work, archived: now.work.archived.some((p) => p.id === id), clash: !!d && !!work && d.base !== fingerprint(work) };
+  return { entry, uploads, pictures, rev: d?.rev || 0, isNew: !work, address: work?.slug || '', archived: now.work.archived.some((p) => p.id === id), clash: !!d && !!work && d.base !== fingerprint(work) };
 }
 
 /* The parts of an entry the server decides itself: where the pictures go, and the copy of the words that Web Chapters shows. */
@@ -131,7 +131,7 @@ function settle(entry, uploads, work) {
   // the folder carries the id, not the slug: projects of two categories may share a slug, never a picture. A published project keeps its folder.
   const kept = work?.category === 'web' && work.files.map((f) => decodeURI(f.asset).match(/^assets\/projects\/[^/]+\//)?.[0]).find(Boolean);
   const own = kept || `assets/projects/${entry.id}/`;
-  if (work) { if (entry.slug !== work.slug || entry.category !== work.category) fail('Alamat dan kategori proyek yang sudah terbit tidak bisa diubah'); }
+  if (work && entry.category !== work.category) fail('Kategori proyek yang sudah terbit tidak bisa diubah');   // the address may change: the editor warns that the old link stops working
   if (entry.category !== 'web') return { ...entry, folder: work ? work.folder : own };
   const place = (v) => (uploads[nameOf(v)] ? encodeURI(own + nameOf(v)) : v);
   const files = (entry.files || []).map((f) => ({ ...f, asset: place(f.asset), thumb: place(f.thumb) }));

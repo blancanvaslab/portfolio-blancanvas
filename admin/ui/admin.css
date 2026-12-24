@@ -70,6 +70,7 @@ main:has(.bar) + .sign { padding-bottom: 7.5rem; }
 @media (max-width: 999px) { .back + h1 { margin-top: 2.9rem; } }
 .note { display: grid; gap: .7rem; margin-bottom: 1.2rem; padding: .9rem 1.1rem; border-radius: 10px; background: #fff3cd; }
 .note.bad { background: #ffe7e2; }
+.slug-note { margin: .6rem 0 0; }
 
 .pick { position: relative; min-width: 10.5rem; }   /* the button is as wide as its menu */
 .pick summary { width: 100%; justify-content: center; text-align: center; list-style: none; }
