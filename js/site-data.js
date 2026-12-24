@@ -349,7 +349,20 @@ window.BLAN_SITE = {
       "Standard": "Standar",
       "12 Feed Designs": "12 Desain Feed",
       "Premium": "Premium",
-      "18 Feed Designs": "18 Desain Feed"
+      "18 Feed Designs": "18 Desain Feed",
+      "Carousel Design": "Desain Carousel",
+      "Social Media Banner": "Banner Media Sosial",
+      "Poster Design": "Desain Poster",
+      "Business Card Design": "Desain Kartu Nama",
+      "Website Design": "Desain Website",
+      "Monthly Packages": "Paket Bulanan",
+      "Custom Design": "Desain Custom",
+      "6 Feed Designs per month": "6 Desain Feed per bulan",
+      "12 Feed Designs per month": "12 Desain Feed per bulan",
+      "18 Feed Designs per month": "18 Desain Feed per bulan",
+      "2 revisions per week": "2 revisi per minggu",
+      "1 bonus Instagram Story per month": "1 bonus Instagram Story per bulan",
+      "2 bonus Instagram Stories per month": "2 bonus Instagram Story per bulan"
     }
   },
   "about": {
