@@ -10,7 +10,7 @@ Tempat owner mengelola semua proyek portfolio dan konten situs. Tombol Publish m
 | Konten situs selain proyek (sekarang: Kontak, Where I’ve Been, Build Your Brief, dan Behind The Canvas) | `js/site-data.js` |
 | Font dan warna dashboard, serta daftar bagian dan kolom yang bisa diedit | `admin/kit.mjs` |
 | Proyek yang diarsipkan (tidak ikut terkirim ke pengunjung) | `content/archive.json` |
-| Gambar proyek | `assets/projects/<slug>/` |
+| Gambar proyek | `assets/projects/<kategori>-<slug>/` (proyek lama tetap di foldernya). Slug boleh sama antar kategori, tidak boleh sama di kategori yang sama |
 | Akun owner, draft, upload yang belum terbit, status publish | Vercel Blob **private** (lokal: `.admin-data/`), file statusnya dienkripsi dengan `ADMIN_DATA_KEY` |
 | API | `api/admin.mjs` dan `admin/server/` |
 | Tampilan | `admin/ui/` |

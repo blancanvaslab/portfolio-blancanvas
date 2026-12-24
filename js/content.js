@@ -212,4 +212,7 @@ window.BLAN = {
     BLAN.worlds.mags.collections.push({ id: r.id, real: true, brand: r.title, project: '', industry: r.sector, color: r.color, ink: r.ink, accent: r.accent,
       cover: picture(front), stories: project.files.filter((f) => f !== front).map(picture) });
   });
+  // projects of two categories may share a slug; on /all-works the first one keeps it and the others go by their id
+  const seen = new Set();
+  BLAN.catalog.projects.forEach((p) => { if (seen.has(p.slug)) p.allSlug = p.id; seen.add(p.slug); });
 })();

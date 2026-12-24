@@ -125,7 +125,7 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
     const one = await ok('save', { entry, uploads });
     assert.equal(one.id, `${category}-uji-${category}`);
     const back = await ok(`project&id=${one.id}`);
-    assert.equal(back.entry.folder, `assets/projects/uji-${category}/`);
+    assert.equal(back.entry.folder, `assets/projects/${category}-uji-${category}/`);
     assert.deepEqual((await call(`image&key=${uploads['FEED 01.png'].key}`)).body.subarray(0, 4), Buffer.from('89504e47', 'hex'));
     assert.equal((await call('save', { id: one.id, rev: 0, entry: back.entry, uploads })).status, 409, 'an older tab does not overwrite');
     await ok('save', { id: one.id, rev: one.rev, entry: { ...back.entry, title: 'Judul baru' }, uploads });
@@ -149,6 +149,27 @@ test('feed, story and web: save, edit, preview, and nothing public before publis
   assert.match(b.chapters.projects.at(-1).thumb, /^\/api\/admin\?do=image/);
   assert.equal(gh.refs.develop, start); assert.equal(gh.refs.main, start);
   for (const p of (await ok('list')).projects.filter((x) => x.slug.startsWith('uji-'))) { assert.equal(p.status, 'draft'); assert.equal(p.change, 'new'); }
+});
+
+test('one project in three categories: the same slug, separate folders and addresses', async () => {
+  const made = [];
+  for (const category of ['feed', 'story']) {
+    const uploads = { '01.png': await upload(1080, 1350, category === 'feed' ? 21 : 22) };
+    const { id } = await ok('save', { entry: gallery(category, 'uji-kembar', { posts: ['01.png'], cover: '01.png', sizes: { '01.png': [1080, 1350] } }), uploads });
+    assert.equal(id, `${category}-uji-kembar`); made.push((await ok(`project&id=${id}`)).entry);
+  }
+  const web = { category: 'web', slug: 'uji-kembar', title: 'Uji', live: 'https://example.com/', description: '', tr: {}, files: [{ id: 'homepage', title: 'Homepage', asset: 'assets/projects/uji-kembar/homepage.png', thumb: 'assets/projects/uji-kembar/homepage.png', tw: 1280, alt: 'x', width: 1280, height: 800 }] };
+  const { id } = await ok('save', { entry: web, uploads: { 'homepage.png': await upload(1280, 800, 23) } }); made.push((await ok(`project&id=${id}`)).entry);
+  assert.deepEqual(made.map((p) => p.folder || p.files[0].asset), ['assets/projects/feed-uji-kembar/', 'assets/projects/story-uji-kembar/', 'assets/projects/web-uji-kembar/homepage.png']);
+  assert.equal((await call('save', { entry: gallery('story', 'uji-kembar'), uploads: {} })).status, 400, 'twice in one category is still refused');
+  const now = parse(gh.text(DATA_FILE, 'develop')).projects;
+  checkPortfolio({ projects: [...now, ...made] });
+  assert.throws(() => checkPortfolio({ projects: [...now, ...made, { ...made[1], id: 'story-uji-kembar-2' }] }), /sudah dipakai/);
+  const c = {}; c.window = c; c.BLAN_PORTFOLIO = { projects: [...now, ...made] };
+  const all = (await pages(c)).catalog.projects, there = all.map((p) => p.allSlug || p.slug);
+  assert.equal(new Set(there).size, all.length, 'every project has its own address on /all-works');
+  for (const p of made) await ok('discard', { id: p.id });
+  const long = await ok('save', { entry: gallery('story', 'a'.repeat(60)), uploads: {} }); await ok('discard', { id: long.id });
 });
 
 test('bad input is refused', async () => {
@@ -181,7 +202,7 @@ test('publish: only the chosen project, one commit, checks first, Merged is not 
   assert.equal(gh.refs.main, head, 'main waits for the checks');
   const data = parse(gh.text(DATA_FILE, 'develop'));
   assert.ok(data.projects.some((p) => p.id === 'feed-uji-feed') && !data.projects.some((p) => p.slug === 'uji-web' || p.slug === 'uji-story'));
-  assert.deepEqual(gh.bytes('assets/projects/uji-feed/FEED 01.png', 'develop'), png(1080, 1350, 3));
+  assert.deepEqual(gh.bytes('assets/projects/feed-uji-feed/FEED 01.png', 'develop'), png(1080, 1350, 3));
   gh.checks[gh.refs.develop] = { checks: 'success', Vercel: 'pending' };
   assert.equal((await turn(is('merged'), 2)).state, 'checks');
   gh.pass();
@@ -233,7 +254,7 @@ test('archive and restore keep the data; the rules of the public site hold', asy
   const b = await pages(load(await ok('preview&id=web-uji-web&view=catalog'))); assert.ok(!b.catalog.projects.some((p) => p.id === 'web-uji-web'));
   await ok('publish', { ids: ['web-uji-web'] }); await turn(is('checks'), 6); gh.pass(); let j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
   assert.ok(!gh.text(DATA_FILE).includes('uji-web')); assert.deepEqual(parseArchive(gh.text('content/archive.json')).projects[0], before);
-  assert.ok(gh.bytes('assets/projects/uji-web/homepage.png'), 'the pictures stay');
+  assert.ok(gh.bytes('assets/projects/web-uji-web/homepage.png'), 'the pictures stay');
   assert.equal((await item('web-uji-web')).status, 'archived');
   // editing an archived project does not bring it back; a restore can be taken back
   await ok('save', { id: 'web-uji-web', rev: 0, entry: { ...before, title: 'Diedit di arsip' }, uploads: {} });
@@ -345,7 +366,7 @@ test('a picture replaced under the same name is a change; Live also works when t
   const d = await ok('save', { id: p.entry.id, rev: 0, entry: p.entry, uploads: { 'FEED 01.png': up } });
   assert.equal(d.rev, 1); assert.equal((await item('feed-uji-feed')).change, 'save');
   await ok('publish', { ids: ['feed-uji-feed'] }); await turn(is('checks'), 6); gh.pass(); let j = await turn(is('merged'));
-  assert.deepEqual(gh.bytes('assets/projects/uji-feed/FEED 01.png'), png(1080, 1350, 77));
+  assert.deepEqual(gh.bytes('assets/projects/feed-uji-feed/FEED 01.png'), png(1080, 1350, 77));
   gh.site = null; gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'), 2)).state, 'merged', 'the deployment is not done yet');
   gh.checks[j.merge] = { Vercel: 'success' }; gh.served = 'old'; assert.equal((await turn(is('live'), 2)).state, 'merged', 'an old copy is not Live');
   gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'))).state, 'live');

@@ -47,6 +47,7 @@ const map = (keyCheck, check, max) => (v, at) => {
 };
 
 export const slugOk = (v) => typeof v === 'string' && v.length <= 60 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+const idOk = (v, at) => (typeof v === 'string' && slugOk(v.slice(v.indexOf('-') + 1)) && /^[a-z0-9-]{1,80}$/.test(v) ? v : bad(`${at}: tidak valid`));   // <category>-<slug>, so it may be longer than a slug
 const slug = (v, at) => (slugOk(v) ? v : bad(`${at}: hanya huruf kecil, angka, dan tanda hubung`));
 export const fileNameOk = (v) => typeof v === 'string' && v.length <= 120 && /^[A-Za-z0-9][A-Za-z0-9 _.-]*\.(?:jpe?g|png|webp|gif)$/i.test(v) && !v.includes('..');
 const fileName = (v, at) => (fileNameOk(v) ? v : bad(`${at}: nama file tidak valid`));
@@ -54,7 +55,7 @@ const folder = (v, at) => (typeof v === 'string' && /^assets\/projects\/[a-z0-9]
 const picture = (v, at) => (typeof v === 'string' && v.length < 300 && /^assets\/[A-Za-z0-9][A-Za-z0-9 %_./-]*$/.test(v) && !v.includes('..') ? v : bad(`${at}: alamat gambar tidak valid`));
 
 const words = { headline: text(160), description: text(), spark: text(), mess: text(), magic: text(), tools: list(text(60), 20), remarks: text() };
-const shared = { id: slug, category: one('feed', 'story', 'web'), slug, title: need(), type: one('', ...Object.keys(TYPES)), description: text(), tools: list(text(60), 20), remarks: text(), tr: map((k) => k, text(), 300) };
+const shared = { id: idOk, category: one('feed', 'story', 'web'), slug, title: need(), type: one('', ...Object.keys(TYPES)), description: text(), tools: list(text(60), 20), remarks: text(), tr: map((k) => k, text(), 300) };
 const gallery = { ...shared, live: https, sector: text(80), showcase: yes, folder, cover: (v, at) => (v === '' ? v : fileName(v, at)), posts: list(fileName, 60), sizes: map(fileName, (v, at) => (Array.isArray(v) && v.length === 2 ? v.map((n) => size(n, at)) : bad(`${at}: ukuran tidak valid`)), 61),
   color: hex, ink: hex, accent: hex, spark: text(), mess: text(), magic: text(), details: map(fileName, shape(words), 61) };
 const site = { ...shared, live: https, bg: hex,
@@ -79,6 +80,10 @@ export function checkEntry(v, { draft = false } = {}) {
   return entry;
 }
 
+/* An address belongs to one category: a client's Feed, Instastory and Web projects may share the same slug (/feed-works/x, /story-works/x, /web-works/x). */
+export const addressOf = (p) => `${p.category}/${p.slug}`;
+export const taken = (p) => `Alamat "${p.slug}" sudah dipakai proyek ${CATEGORIES[p.category]} lain`;
+
 /* The whole public list: every project, and the rules that keep each section of the site working. */
 export function checkPortfolio(data, archive = { projects: [] }) {
   if (!data || !Array.isArray(data.projects) || data.projects.length > 300) bad('Daftar proyek tidak valid');
@@ -86,8 +91,8 @@ export function checkPortfolio(data, archive = { projects: [] }) {
   const ids = new Set(), slugs = new Set();
   for (const p of [...projects, ...put]) {
     if (ids.has(p.id)) bad(`${p.title}: id ganda`);
-    if (slugs.has(p.slug)) bad(`${p.title}: alamat "${p.slug}" sudah dipakai proyek lain`);
-    ids.add(p.id); slugs.add(p.slug);
+    if (slugs.has(addressOf(p))) bad(taken(p));
+    ids.add(p.id); slugs.add(addressOf(p));
   }
   const of = (c) => projects.filter((p) => p.category === c);
   if (!of('feed').some((p) => p.showcase)) bad('Minimal satu proyek Feed harus tampil di "A Few Feed Faves"');

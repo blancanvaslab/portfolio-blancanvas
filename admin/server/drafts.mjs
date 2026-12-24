@@ -9,7 +9,7 @@ import * as github from './github.mjs';
 import * as store from './store.mjs';
 import { SECTIONS } from '../kit.mjs';
 import { SITE_FILE, allPictures, checkSection, parseSite, sectionOf, siteId, sitePictures } from './site.mjs';
-import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, checkEntry, fileNameOk, fingerprint, parse, parseArchive, picturesOf, slugOk } from './portfolio.mjs';
+import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, addressOf, checkEntry, fileNameOk, fingerprint, parse, parseArchive, picturesOf, slugOk, taken } from './portfolio.mjs';
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const here = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -128,7 +128,9 @@ export async function open(id) {
 
 /* The parts of an entry the server decides itself: where the pictures go, and the copy of the words that Web Chapters shows. */
 function settle(entry, uploads, work) {
-  const own = `assets/projects/${entry.slug}/`;
+  // the folder carries the id, not the slug: projects of two categories may share a slug, never a picture. A published project keeps its folder.
+  const kept = work?.category === 'web' && work.files.map((f) => decodeURI(f.asset).match(/^assets\/projects\/[^/]+\//)?.[0]).find(Boolean);
+  const own = kept || `assets/projects/${entry.id}/`;
   if (work) { if (entry.slug !== work.slug || entry.category !== work.category) fail('Alamat dan kategori proyek yang sudah terbit tidak bisa diubah'); }
   if (entry.category !== 'web') return { ...entry, folder: work ? work.folder : own };
   const place = (v) => (uploads[nameOf(v)] ? encodeURI(own + nameOf(v)) : v);
@@ -156,7 +158,7 @@ export async function save({ id, rev, entry: given, uploads: sent = {} }) {
     if ((before?.rev || 0) !== (rev || 0)) fail('Draft ini sudah diubah di tab lain. Muat ulang dulu.', 409);
     let key = id;
     if (!key) for (let n = 1; !key || current(now.work, key) || drafts[key]; n++) key = `${given.category}-${given.slug}${n > 1 ? `-${n}` : ''}`;
-    if ([...everyone, ...Object.values(drafts).map((d) => d.entry)].some((p) => p.id !== key && p.slug === given.slug)) fail(`Alamat "${given.slug}" sudah dipakai proyek lain`);
+    if ([...everyone, ...Object.values(drafts).map((d) => d.entry)].some((p) => p.id !== key && p.slug && addressOf(p) === addressOf(given))) fail(taken(given));
     const entry = checkEntry(settle({ ...given, id: key }, uploads, work), { draft: true });
     // every picture must be on the site already or uploaded with this draft
     const known = new Set(work ? picturesOf(work) : []), used = {};

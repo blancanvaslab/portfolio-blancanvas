@@ -28,11 +28,12 @@ export async function searchPages(given = null) {
     valid(page.slug);
     const base = pagePath(page);
     const members = page.slug === 'all' ? projects : projects.filter((p) => pages[categories[p.category]] === page);
-    const links = members.map((p) => [`${base}/${p.slug}`, p.title]);
+    const slugIn = (p) => (page.slug === 'all' && p.allSlug) || p.slug;   // two categories may share a slug (js/content.js)
+    const links = members.map((p) => [`${base}/${slugIn(p)}`, p.title]);
     add(base, base, `${page.label} · Blancanvas`, page.body, links, page.headline);
     for (const project of members) {
       valid(project.slug);
-      const path = `${base}/${project.slug}`;
+      const path = `${base}/${slugIn(project)}`;
       if (records.has(path)) continue; // The all-work router selects the first matching slug.
       const canonical = `${pagePath(pages[categories[project.category]])}/${project.slug}`;
       const category = pages[categories[project.category]];
