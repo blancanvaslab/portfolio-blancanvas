@@ -740,7 +740,29 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "I wanted to celebrate the simple pleasure of a buttery croissant through an appetizing visual that speaks for itself.": "Aku ingin merayakan kenikmatan sederhana dari croissant yang buttery lewat visual menggugah selera yang berbicara dengan sendirinya.",
+        "The challenge was making a simple pastry visually striking without overcrowding the composition or distracting from its natural texture.": "Tantangannya adalah membuat pastry sederhana tampil memikat tanpa memadati komposisi atau mengalihkan perhatian dari tekstur alaminya.",
+        "I used oversized product imagery, contrasting green tones, and generous negative space to highlight the croissant’s golden, flaky layers.": "Aku memakai gambar produk berukuran besar, nuansa hijau yang kontras, dan ruang kosong yang lega untuk menonjolkan lapisan croissant yang keemasan dan renyah.",
+        "I wanted to make waffles an irresistible everyday treat, combining appetizing food visuals with an inviting promotional offer.": "Aku ingin membuat waffle jadi camilan sehari-hari yang sulit ditolak, dengan memadukan visual makanan yang menggugah selera dan promo yang menarik.",
+        "The challenge was highlighting the discount without interrupting the clean composition or reducing the visual appeal of the waffles.": "Tantangannya adalah menonjolkan diskon tanpa mengganggu komposisi yang bersih atau mengurangi daya tarik visual waffle.",
+        "I used overhead food photography, cropped supporting plates, and a contrasting red discount badge to create balance and movement.": "Aku memakai foto makanan dari atas, piring pendukung yang terpotong bingkai, dan badge diskon merah yang kontras untuk menciptakan keseimbangan dan gerak.",
+        "Beat the Monday Blues": "Usir Lesunya Hari Senin",
+        "I wanted to turn Monday’s familiar fatigue into an opportunity to enjoy a small, indulgent coffee break.": "Aku ingin mengubah rasa lelah khas hari Senin menjadi kesempatan untuk menikmati jeda kopi kecil yang memanjakan.",
+        "The challenge was giving two similar beverages equal attention while keeping their individual details and promotional information distinct.": "Tantangannya adalah memberi perhatian yang sama pada dua minuman yang mirip sambil menjaga detail dan informasi promo masing-masing tetap terbedakan.",
+        "I paired symmetrical product placement with tilted typography, soft window shadows, and muted green tones to create an uplifting composition.": "Aku memadukan penempatan produk yang simetris dengan tipografi miring, bayangan jendela yang lembut, dan nuansa hijau kalem untuk menciptakan komposisi yang membangkitkan semangat.",
+        "Sweet Escape Trio": "Trio Pelarian Manis",
+        "I wanted to present three creamy coffee variants as little everyday indulgences, inviting customers to find their favorite escape.": "Aku ingin menghadirkan tiga varian kopi creamy sebagai kemewahan kecil sehari-hari, dan mengajak pelanggan menemukan pelarian favoritnya.",
+        "The challenge was balancing different glass sizes and similar coffee colors while giving each variant its own visual presence.": "Tantangannya adalah menyeimbangkan ukuran gelas yang berbeda dan warna kopi yang mirip sambil memberi setiap varian kehadiran visualnya sendiri.",
+        "I arranged the drinks at staggered heights, highlighting swirling milk textures against a muted green backdrop with playful curved typography.": "Aku menata minuman pada ketinggian yang berbeda-beda, menonjolkan tekstur susu yang berpusar di atas latar hijau kalem dengan tipografi melengkung yang playful.",
+        "Dessert Delights": "Kelezatan Dessert",
+        "I wanted to bring the dessert experience closer to customers by recreating the inviting atmosphere of a cozy café.": "Aku ingin mendekatkan pengalaman menikmati dessert kepada pelanggan dengan menghadirkan kembali suasana kafe yang nyaman dan mengundang.",
+        "The challenge was integrating two distinct desserts into a realistic café setting while keeping their details and pricing clearly visible.": "Tantangannya adalah menyatukan dua dessert yang berbeda dalam suasana kafe yang realistis sambil menjaga detail dan harganya tetap terlihat jelas.",
+        "I combined warm wooden textures, deep green tones, and balanced product placement to make the desserts feel naturally inviting.": "Aku memadukan tekstur kayu yang hangat, nuansa hijau tua, dan penempatan produk yang seimbang supaya dessert terasa mengundang secara alami.",
+        "I wanted to capture matcha’s creamy texture and earthy character through an immersive visual that almost lets you taste it.": "Aku ingin menangkap tekstur creamy dan karakter earthy matcha lewat visual imersif yang seolah membuatmu bisa mencicipinya.",
+        "The challenge was creating depth within a predominantly green palette while keeping the product details and typography visually distinct.": "Tantangannya adalah menciptakan kedalaman dalam palet yang didominasi hijau sambil menjaga detail produk dan tipografi tetap terbedakan secara visual.",
+        "I used extreme close-up imagery, contrasting green shades, layered typography, and hand-drawn accents to emphasize texture and product character.": "Aku memakai gambar close-up ekstrem, gradasi hijau yang kontras, tipografi berlapis, dan aksen gambar tangan untuk menegaskan tekstur dan karakter produk."
+      },
       "type": "practice",
       "id": "feed-brewpoint"
     },
@@ -1164,7 +1186,14 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "Double the Délice – Buy One, Get One Free": "Délice Dobel – Beli Satu, Gratis Satu",
+        "I wanted to make the croissant promotion feel both appetizing and straightforward. Bold color blocks emphasize the offer, while close-up product imagery highlights the golden, flaky texture. The spacious layout keeps the message clear without losing Brewpoint’s distinctive visual character.": "Aku ingin membuat promo croissant terasa menggugah selera sekaligus lugas. Blok warna yang tegas menekankan penawarannya, sementara gambar produk close-up menonjolkan tekstur yang keemasan dan renyah. Layout yang lapang menjaga pesan tetap jelas tanpa kehilangan karakter visual khas Brewpoint.",
+        "Monday’s Perfect Pair": "Pasangan Sempurna di Hari Senin",
+        "I wanted to turn an ordinary Monday into something worth looking forward to. Pairing both drinks against a muted green backdrop allows their rich colors and creamy textures to stand out, creating a refreshing visual that feels inviting and approachable.": "Aku ingin mengubah hari Senin yang biasa menjadi sesuatu yang layak dinanti. Memasangkan kedua minuman di atas latar hijau kalem membuat warna pekat dan tekstur creamy-nya menonjol, menciptakan visual segar yang terasa mengundang dan akrab.",
+        "Dessert Delights – A Sweet Escape": "Kelezatan Dessert – Pelarian yang Manis",
+        "Rather than simply showcasing the desserts, I wanted to recreate the experience of enjoying them at a café. Warm wooden textures, natural greenery, and a deep green backdrop create a cozy setting, while the clean composition lets both desserts shine.": "Alih-alih sekadar memajang dessert, aku ingin menghadirkan kembali pengalaman menikmatinya di kafe. Tekstur kayu yang hangat, tanaman hijau alami, dan latar hijau tua menciptakan suasana yang nyaman, sementara komposisi yang bersih membiarkan kedua dessert bersinar."
+      },
       "type": "practice",
       "id": "story-instastory-brewpoint"
     }
