@@ -825,7 +825,7 @@ window.BLAN_PORTFOLIO = {
       "sector": "ONLINE GAMES",
       "showcase": false,
       "folder": "assets/projects/feed-executive-roleplay/",
-      "cover": "DESAIN 2 PREVIEW.webp",
+      "cover": "FIKS FINISHING AUCTION 3.0.webp",
       "posts": [
         "FIKS FINISHING AUCTION 3.0.webp",
         "DESAIN 2 PREVIEW.webp",
