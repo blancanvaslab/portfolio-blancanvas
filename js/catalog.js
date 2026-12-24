@@ -22,7 +22,8 @@
 
   /* ---------- addresses ---------- */
   const pagePath = (page) => page.path || `/work/${page.slug}`;
-  const projectPath = (page, p) => `${pagePath(page)}/${p.slug}`;
+  const slugIn = (page, p) => (page.slug === 'all' && p.allSlug) || p.slug;   // allSlug: js/content.js
+  const projectPath = (page, p) => `${pagePath(page)}/${slugIn(page, p)}`;
   const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;   // only for the archive's own file links
   // the four pages and their projects, and the addresses they had before (they are still understood and move to the new ones)
   const isWork = (path) => /^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(path);
@@ -42,7 +43,7 @@
     if (!m[1]) return { redirect: pagePath(page) };
     if (page.path && !own) return { redirect: page.path + clean.slice(`/work/${page.slug}`.length) };   // an old address: same project, same file
     if (!m[2]) return { view: 'catalog', page };
-    const project = projectsOf(page).find((p) => p.slug === m[2]);
+    const project = projectsOf(page).find((p) => slugIn(page, p) === m[2]);
     if (!project) return { redirect: pagePath(page) };
     if (!m[3]) return { view: 'folder', page, project };
     const file = project.files.find((f) => f.id === m[3]);
