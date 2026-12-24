@@ -50,9 +50,9 @@ desktops have different ones. Emoji are the exception and follow the device.
 
 | What | Where |
 | --- | --- |
-| Check the contact details (email, socials, location). The WhatsApp number is shown with its last six digits hidden; "Coming Soon" switches it off | `contact` in `js/content.js` |
-| Services (the brief builder) | Nine services and three monthly packages in `BLAN.brief`. No prices anywhere: they are agreed privately. The brief is sent to WhatsApp as a prefilled message |
-| Work experience: the four jobs are **sample entries**; replace them, then set `sample: false` | `experience` in `js/content.js` |
+| Check the contact details (email, socials, location). The WhatsApp number is shown with its last six digits hidden; it needs the country code | the dashboard (Konten → Kontak) or `contact` in `js/site-data.js` |
+| Services (the brief builder) | Nine services and three monthly packages in the dashboard (Konten → Build Your Brief) or `brief` in `js/site-data.js`. No prices anywhere: they are agreed privately. The brief is sent to WhatsApp as a prefilled message |
+| Work experience | the dashboard (Konten → Where I’ve Been) or `experience` in `js/site-data.js` |
 | Real projects: the 18 included ones are **concept samples** | `worlds` in `js/content.js`, images in `assets/work/` |
 | The "concept samples" notes | footer and the `file-tag` line in `index.html` |
 | Social preview image URL (use the full `https://…` address) | `og:image` in `index.html` |
@@ -70,7 +70,7 @@ To publish, upload `index.html`, `css/`, `js/` and `assets/` to any static host.
 | Universe | A spinnable orbit that leads to each world |
 | A Few Feed Faves (id `posters`) | Four feed designs as two columns of 4:5 cards on the paper white of the hero: the left column rises, the right one falls, each on a seamless loop. The headline uses the letters of "Hello, Creativity!". Click a card to open its story panel (`#fsStory`). Built by `js/swipe.js`; the four projects are `ring` in `js/content.js`, their frameless cards `assets/feed/fave-*.webp` |
 | Behind the Canvas | A red page about the designer: Blan peeks out from behind a canvas (poke it). Text is in `index.html`, section `blan`; styles in `css/about.css` |
-| Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit `experience` in `js/content.js` |
+| Where I’ve Been | A sideways slider of work experience cards (drag, swipe, arrows or the slide bar); tap a card to flip it. Edit it in the dashboard (Konten) or `experience` in `js/site-data.js` |
 | Designed to Disappear. | The real Instagram Stories (9:16): one in the middle, two at each side on a desktop and one at each side on phones and tablets. The row slides by itself about every 4 seconds, with the title and project under it and a button to `/story-works`. The pictures come from `REAL_STORIES` in `js/content.js` |
 | Web Chapters | Pinned scroll, one website per chapter, with the colour sweeping across between chapters and a browser preview that locks the page. The three chapters are the real sites cuthief.xyz, pigogo.xyz and slownobi.xyz: edit `BLAN.chapters.projects` in `js/content.js` (`mode: 'live'` embeds the site, `'shot'` scrolls a tall screenshot; `bg`, `accent`, `ink`, `deco` set each chapter's look). `node tools/shot-sites.mjs` retakes the pictures in `assets/chapters/` |
 | Price list | Pick a service and package, or read the full table; both fill an order slip you can mail or copy |
@@ -107,7 +107,8 @@ social metadata, preloads, CSS backgrounds/cursors and JavaScript image sources
 use that host, except the nine loading-screen visuals in `assets/loader/`:
 `lockers.webp`, `cabinet.webp`, `runner.png`, `pencil.webp`, `tube.webp`,
 `cap.webp`, `plane.webp`, `pad.webp` and `bolt.webp`. These nine assets are
-loaded locally by the screen, preloads and progress tracker. The other 29 images
+loaded locally by the screen, preloads and progress tracker. The poses of the job cards
+(`assets/roles/`) are local too. The other 29 images
 preloaded by the loader remain on the CDN. Fonts and sample HTML sites remain local.
 Original artwork remains in `assets/`, `art-source/` and `Karakter/`; media files
 are excluded from `dist/` except those nine explicitly allowed loader assets.

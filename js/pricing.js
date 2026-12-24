@@ -32,6 +32,7 @@
     show(true);
   }
   // flat, chunky icons that take the row's colour; "cut" parts are drawn in the background colour
+  const GLYPHS = ['feed', 'carousel', 'story', 'banner', 'poster', 'card', 'website', 'monthly', 'custom'];   // the names of the icons below, in the same order
   const ICONS = [
     '<rect x="6" y="2" width="12" height="20" rx="3.5"/><rect class="cut" x="8.4" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="8.4" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="9.5" y="16.6" width="5" height="1.8" rx=".9"/>',
     '<rect class="soft" x="1.5" y="6" width="6.5" height="12" rx="2.2"/><rect class="soft" x="16" y="6" width="6.5" height="12" rx="2.2"/><rect x="6.5" y="3" width="11" height="18" rx="3"/><circle class="cut" cx="12" cy="9.5" r="2.4"/><rect class="cut" x="9.3" y="14" width="5.4" height="1.9" rx=".95"/>',
@@ -45,7 +46,7 @@
   ];
   const icon = (i) => {
     const ico = el('span', { class: 'rule-ico', 'aria-hidden': 'true' });
-    ico.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${ICONS[i] || ''}</svg>`;
+    ico.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${ICONS[GLYPHS.indexOf(P.services[i].icon)] || ''}</svg>`;
     return ico;
   };
   const rules = P.services.map((s, i) => {
@@ -55,7 +56,7 @@
     return b;
   });
   const options = P.services.map((s, i) => {
-    const o = el('li', { role: 'option', tabindex: '-1', id: `sd-${s.id}` },
+    const o = el('li', { role: 'option', tabindex: '-1', id: `sd-${i}` },
       icon(i), el('span', { text: s.name }),
       el('i', { class: 'sd-check', 'aria-hidden': 'true' }));
     o.addEventListener('click', () => { pick(i); closeDrop(true); });
@@ -144,7 +145,15 @@
   };
   function swapArt(s) {
     clearInterval(spin); clearTimeout(swapTimer);
-    const build = () => { front = 0; tag.hidden = !s.concept; stage.dataset.look = s.look || ''; stage.replaceChildren(...s.imgs.map((src, i) => el('img', { src, alt: '', ...(s.shapes ? { 'data-shape': s.shapes[i] } : {}) }))); placeCards(); stage.classList.remove('swap'); startSpin(); };
+    const build = async () => {
+      const cards = s.imgs.map((src) => el('img', { src, alt: '' }));
+      if (s.look === 'mix') {   // every card takes the format of its picture, so the pictures are measured first
+        await Promise.all(cards.map((c) => c.decode().catch(() => {})));
+        if (s !== P.services[service]) return;   // another service was picked meanwhile
+        cards.forEach((c) => { const r = c.naturalWidth / c.naturalHeight; c.dataset.shape = r < .68 ? 'story' : r > 1.1 ? 'web' : 'feed'; });
+      }
+      front = 0; tag.hidden = !s.concept; stage.dataset.look = s.look; stage.replaceChildren(...cards); placeCards(); stage.classList.remove('swap'); startSpin();
+    };
     if (!stage.children.length) return build();
     stage.classList.add('swap');
     swapTimer = setTimeout(build, 260);
@@ -185,13 +194,13 @@
     el('th', { scope: 'col' }, el('b', { text: 'Add' })))));
   const tbody = el('tbody');
   P.services.forEach((s, i) => {
-    const what = el('td', { class: 'what' }, ...(isMonthly(s) ? P.packages.map((p) => el('span', {}, el('b', { text: `${p.name}: ` }), p.line)) : s.deliverables.map((d) => el('span', { text: d }))));
+    const what = el('td', { class: 'what' }, ...(isMonthly(s) ? P.packages.map((p) => el('span', {}, el('b', {}, p.name, ': '), p.line)) : s.deliverables.map((d) => el('span', { text: d }))));
     what.dataset.tier = 'What you get';
     const add = el('td', { class: 'add' });
     add.dataset.tier = 'Add';
     if (isMonthly(s)) {
       P.packages.forEach((p, k) => {
-        const b = el('button', { type: 'button', 'aria-label': `Add Monthly Packages, ${p.name}` }, el('b', { text: p.name }), el('i', { text: '+', 'aria-hidden': 'true' }));
+        const b = el('button', { type: 'button', 'aria-label': `Add ${s.name}, ${p.name}` }, el('b', { text: p.name }), el('i', { text: '+', 'aria-hidden': 'true' }));
         b.addEventListener('click', () => addLine(i, k, 1, b));
         add.append(b);
       });
@@ -200,7 +209,7 @@
       b.addEventListener('click', () => addLine(i, -1, 1, b));
       add.append(b);
     }
-    tbody.append(el('tr', {}, el('th', { scope: 'row' }, el('img', { class: 'icon', src: s.icon, alt: '', loading: 'lazy', style: `--tile: ${s.tint}` }), el('span', { text: s.name })), what, add));
+    tbody.append(el('tr', {}, el('th', { scope: 'row' }, el('img', { class: 'icon', src: BLAN.briefIcons[s.icon][0], alt: '', loading: 'lazy', style: `--tile: ${BLAN.briefIcons[s.icon][1]}` }), el('span', { text: s.name })), what, add));
   });
   table.append(tbody);
 
@@ -278,7 +287,7 @@
   /* WhatsApp bold is one asterisk on each side. Labels, service names and package lines follow the active language through Blancanvas.lang.t (the same
      dictionary as the page); what the person typed is never translated. Indents are plain spaces. */
   function message() {
-    const T = (x) => (window.Blancanvas?.lang ? window.Blancanvas.lang.t(x) : x);
+    const T = (x) => (window.Blancanvas?.lang ? window.Blancanvas.lang.t(x, 'brief') : x);
     const brandName = brand.value.trim();
     const gap = ['', ''];                                   // sections are parted by two empty lines
     const out = [`👋 *${T('Hi Blancanvas!')}*`, T('I would like to start a project. Here is my brief:')];

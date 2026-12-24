@@ -1,5 +1,5 @@
 /* PUBLISH: takes the chosen drafts through Git to the live site, one safe step at a time.
-     commit   one commit on develop with only the chosen projects (js/projects-data.js, content/archive.json and their pictures)
+     commit   one commit on develop with only the chosen projects (js/projects-data.js, content/archive.json and their pictures) and parts of the site (js/site-data.js)
      pr       the open pull request develop -> main is used again, or one is opened
      confirm  when develop carries other changes too, the owner sees them and agrees first (for exactly that commit)
      checks   every required check must have passed on exactly that commit
@@ -14,6 +14,9 @@ import * as github from './github.mjs';
 import * as store from './store.mjs';
 import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, applyChange, checkEntry, checkPortfolio, fingerprint, picturesOf, serialize, serializeArchive } from './portfolio.mjs';
 
+import { SECTIONS } from '../kit.mjs';
+import { SITE_FILE, checkSection, checkSite, sectionOf, serializeSite, sitePictures } from './site.mjs';
+
 const SITE = (!process.env.VERCEL && process.env.LIVE_URL) || 'https://www.blancanvas.id';
 const DONE = ['live', 'stopped', 'failed'];
 const REQUIRED = () => (process.env.ADMIN_REQUIRED_CHECKS || 'checks,Vercel').split(',').map((s) => s.trim()).filter(Boolean);
@@ -21,6 +24,13 @@ const TRAILER = 'Blancanvas-Publish';
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const stop = (reason, message, more = {}) => { throw Object.assign(new Error(message), { stop: { reason, message, ...more } }); };
 const VERB = { new: 'Tambah', save: 'Perbarui', archive: 'Arsipkan', restore: 'Pulihkan', delete: 'Hapus' };
+
+/* a change is about a project, or about another part of the site (admin/kit.mjs) */
+const nameOf = (d) => (sectionOf(d.id) ? SECTIONS[sectionOf(d.id)].label : d.entry.title);
+const kindOf = (i) => CATEGORIES[i.category] || 'Konten situs';
+const pathsOf = (i) => (sectionOf(i.id) ? sitePictures(sectionOf(i.id), i.entry) : picturesOf(i.entry));
+const put = (lists, d) => (sectionOf(d.id) ? { ...lists, site: { ...lists.site, [sectionOf(d.id)]: d.entry } } : { ...lists, ...applyChange(lists, d) });
+const checkAll = (lists, items) => { checkPortfolio(lists, { projects: lists.archived }); if (items.some((i) => sectionOf(i.id))) checkSite(lists.site); };
 
 export const status = () => store.load('job');
 
@@ -30,20 +40,20 @@ export const allowed = () => github.configured() && (!process.env.VERCEL || proc
 /* ---------- start ---------- */
 export async function start(ids, { release = false } = {}) {
   if (!allowed()) fail('Publish belum aktif: hubungkan GitHub App dulu (lihat admin/README.md)', 503);
-  if (!Array.isArray(ids) || ids.length > 30 || (!ids.length && !release)) fail('Pilih proyek yang mau dipublish');
+  if (!Array.isArray(ids) || ids.length > 30 || (!ids.length && !release)) fail('Pilih perubahan yang mau dipublish');
   const [mine, now] = await Promise.all([drafts.all(), drafts.published()]);
   if (!now.work.ready) fail('Branch develop belum memuat file data dashboard. Rilis dulu versi dashboard ini ke develop dan main.', 409);
-  let lists = { projects: now.work.projects, archived: now.work.archived };
+  let lists = { projects: now.work.projects, archived: now.work.archived, site: now.work.site };
   const items = [...new Set(ids)].map((id) => {
     const d = mine[id];
-    if (!d || d.shelved) fail('Ada proyek pilihan yang tidak punya perubahan. Muat ulang daftar.', 409);
+    if (!d || d.shelved) fail('Ada pilihan yang tidak punya perubahan. Muat ulang daftar.', 409);
     const before = drafts.current(now.work, id);
-    if (d.base !== fingerprint(before)) fail(`"${d.entry.title}" sudah berubah di develop sejak draft ini dibuat. Buka proyeknya untuk memilih versi yang dipakai.`, 409);
-    if (d.action !== 'delete') checkEntry(d.entry);
-    lists = applyChange(lists, d);
-    return { id, title: d.entry.title, category: d.entry.category, action: before ? d.action : 'new', entry: d.entry, uploads: d.uploads, base: d.base, rev: d.rev };
+    if (d.base !== fingerprint(before)) fail(`"${nameOf(d)}" sudah berubah di develop sejak draft ini dibuat. Buka lagi untuk memilih versi yang dipakai.`, 409);
+    if (sectionOf(id)) checkSection(sectionOf(id), d.entry); else if (d.action !== 'delete') checkEntry(d.entry);
+    lists = put(lists, d);
+    return { id, title: nameOf(d), category: sectionOf(id) ? 'site' : d.entry.category, action: before ? d.action : 'new', entry: d.entry, uploads: d.uploads, base: d.base, rev: d.rev };
   });
-  checkPortfolio(lists, { projects: lists.archived });
+  checkAll(lists, items);
   const job = { id: `${Date.now().toString(36)}${randomBytes(4).toString('hex')}`, at: new Date().toISOString(), state: items.length ? 'commit' : 'pr', items, blobs: {} };
   await store.update('job', (old) => { if (old && !DONE.includes(old.state)) fail('Masih ada publish yang berjalan. Tunggu sampai selesai atau hentikan dulu.', 409); return job; });
   return job;
@@ -76,17 +86,18 @@ const steps = {
       const [recent, base, before] = await Promise.all([github.compare(github.LIVE, parent), github.commit(parent), drafts.listsAt(parent)]);
       const made = recent.commits.find((c) => c.commit.message.includes(mark)) || (base.message?.includes(mark) ? { sha: parent } : null);
       if (made) { job.commit = made.sha; break; }
-      let lists = { projects: before.projects, archived: before.archived };
+      let lists = { projects: before.projects, archived: before.archived, site: before.site };
       for (const item of job.items) {
         const now = drafts.current(before, item.id);
-        if (fingerprint(now) !== item.base) stop('changed', `"${item.title}" berubah di develop saat publish dimulai. Buka proyeknya, pilih versi yang dipakai, lalu publish lagi.`);
-        lists = applyChange(lists, item);
+        if (fingerprint(now) !== item.base) stop('changed', `"${item.title}" berubah di develop saat publish dimulai. Buka lagi, pilih versi yang dipakai, lalu publish lagi.`);
+        lists = put(lists, item);
       }
-      checkPortfolio(lists, { projects: lists.archived });
+      checkAll(lists, job.items);
       const tree = [{ path: DATA_FILE, mode: '100644', type: 'blob', content: serialize({ version: 1, projects: lists.projects }) }];
       if (fingerprint(lists.archived) !== fingerprint(before.archived)) tree.push({ path: ARCHIVE_FILE, mode: '100644', type: 'blob', content: serializeArchive({ version: 1, projects: lists.archived }) });
+      if (fingerprint(lists.site) !== fingerprint(before.site)) tree.push({ path: SITE_FILE, mode: '100644', type: 'blob', content: serializeSite(lists.site) });
       const started = Date.now();
-      for (const item of job.items) for (const path of picturesOf(item.entry)) {
+      for (const item of job.items) for (const path of pathsOf(item)) {
         const up = item.uploads[path.split('/').pop()];
         if (!up) continue;
         if (!job.blobs[up.key]) {
@@ -100,8 +111,8 @@ const steps = {
       await saved();
       const made2 = await github.makeTree(base.tree.sha, tree);
       if (made2 === base.tree.sha) { job.commit = null; break; }   // develop already looks exactly like this
-      const title = job.items.length === 1 ? `Portfolio: ${VERB[job.items[0].action]} ${job.items[0].title} (${CATEGORIES[job.items[0].category]})` : `Portfolio: perbarui ${job.items.length} proyek`;
-      const lines = job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${CATEGORIES[i.category]})`).join('\n');
+      const title = job.items.length === 1 ? `Portfolio: ${VERB[job.items[0].action]} ${job.items[0].title} (${kindOf(job.items[0])})` : `Portfolio: perbarui ${job.items.length} ${job.items.some((i) => sectionOf(i.id)) ? 'bagian' : 'proyek'}`;
+      const lines = job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${kindOf(i)})`).join('\n');
       const sha = await github.makeCommit(`${title}\n\n${lines}\n\n${mark}\n`, made2, parent);
       try { await github.moveBranch(github.WORK, sha); } catch (e) {
         if (e.code === 422 && round < 4) continue;   // someone pushed to develop just now: start again from there
@@ -119,7 +130,7 @@ const steps = {
   async pr(job, saved) {
     const ahead = await github.compare(github.LIVE, github.WORK);
     if (!ahead.ahead_by) { job.merge = job.commit || await github.head(github.LIVE); job.state = 'merged'; return true; }
-    const body = `${job.items.length ? `Dikirim dari dashboard Blancanvas:\n\n${job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${CATEGORIES[i.category]})`).join('\n')}` : 'Rilis perubahan yang sudah ada di develop, dari dashboard Blancanvas.'}\n\nDi-merge otomatis setelah semua check wajib lulus.`;
+    const body = `${job.items.length ? `Dikirim dari dashboard Blancanvas:\n\n${job.items.map((i) => `- ${VERB[i.action]}: ${i.title} (${kindOf(i)})`).join('\n')}` : 'Rilis perubahan yang sudah ada di develop, dari dashboard Blancanvas.'}\n\nDi-merge otomatis setelah semua check wajib lulus.`;
     let pr = await github.openPull();
     if (!pr) pr = await github.makePull(job.items.length === 1 ? `Portfolio: ${job.items[0].title}` : 'Portfolio: rilis dari develop', body)
       .catch(async (e) => (e.code === 422 && await github.openPull()) || Promise.reject(e));
@@ -131,7 +142,7 @@ const steps = {
 
   async confirm(job) {
     const tip = await github.head(github.WORK), all = await github.compare(github.LIVE, tip);
-    const own = new Set(job.items.flatMap((i) => [DATA_FILE, ARCHIVE_FILE, ...picturesOf(i.entry)]));
+    const own = new Set(job.items.flatMap((i) => [DATA_FILE, ARCHIVE_FILE, SITE_FILE, ...pathsOf(i)]));
     const others = all.commits.filter((c) => c.sha !== job.commit);
     job.head = tip;
     if (others.length && job.confirmed !== tip) {
@@ -196,9 +207,12 @@ const steps = {
       job.state = 'live'; job.liveAt = new Date().toISOString(); return false;
     }
     const vercel = (await github.reports(job.merge)).filter((r) => r.name === 'Vercel');
-    if (!on && vercel.some((r) => r.state === 'success')) {   // the site does not say which commit it is: Vercel is done, and the project list it serves is the merged one
-      const [served, merged] = await Promise.all([fetch(`${SITE}/${DATA_FILE}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null), github.fileAt(DATA_FILE, job.merge)]);
-      if (served !== null && served === merged) { job.state = 'live'; job.liveAt = new Date().toISOString(); return false; }
+    if (!on && vercel.some((r) => r.state === 'success')) {   // the site does not say which commit it is: Vercel is done, and the data it serves is the merged data
+      const equal = await Promise.all([DATA_FILE, ...(job.items.some((i) => sectionOf(i.id)) ? [SITE_FILE] : [])].map(async (file) => {
+        const [served, merged] = await Promise.all([fetch(`${SITE}/${file}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null), github.fileAt(file, job.merge)]);
+        return served !== null && served === merged;
+      }));
+      if (equal.every(Boolean)) { job.state = 'live'; job.liveAt = new Date().toISOString(); return false; }
     }
     const wrong = vercel.find((r) => r.state === 'failure');
     if (wrong && !(job.again > Date.now())) stop('deploy', 'Sudah di-merge, tetapi deployment Vercel gagal. Situs masih memakai versi sebelumnya.', { url: wrong.url });

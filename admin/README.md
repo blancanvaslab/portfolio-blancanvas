@@ -1,12 +1,14 @@
 # Dashboard Blancanvas (admin.blancanvas.id)
 
-Tempat owner mengelola semua proyek portfolio. Tombol Publish mengubahnya menjadi commit di `develop`, pull request ke `main`, lalu merge setelah checks lulus.
+Tempat owner mengelola semua proyek portfolio dan konten situs. Tombol Publish mengubahnya menjadi commit di `develop`, pull request ke `main`, lalu merge setelah checks lulus.
 
 ## Cara kerjanya
 
 | Bagian | Tempat |
 | --- | --- |
 | Proyek yang tampil di situs (satu-satunya sumber) | `js/projects-data.js` |
+| Konten situs selain proyek (sekarang: Kontak, Where I’ve Been, Build Your Brief, dan Behind The Canvas) | `js/site-data.js` |
+| Font dan warna dashboard, serta daftar bagian dan kolom yang bisa diedit | `admin/kit.mjs` |
 | Proyek yang diarsipkan (tidak ikut terkirim ke pengunjung) | `content/archive.json` |
 | Gambar proyek | `assets/projects/<slug>/` |
 | Akun owner, draft, upload yang belum terbit, status publish | Vercel Blob **private** (lokal: `.admin-data/`), file statusnya dienkripsi dengan `ADMIN_DATA_KEY` |

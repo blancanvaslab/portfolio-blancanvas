@@ -22,6 +22,8 @@
 .about-id > div + div { padding-left: clamp(1rem, 2vw, 2rem); border-left: 2px solid rgb(255 255 255 / .55); }
 .about-id dt { margin-bottom: .3rem; font-size: .74rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
 .about-id .about-name { font: 700 min(clamp(1.4rem, min(2vw, 3.5svh), 2.8rem), 3.8cqi)/1.12 var(--head); font-variation-settings: "opsz" 14, "wdth" 100; letter-spacing: -.015em; white-space: nowrap; }
+.about-id.long { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.about-id.long .about-name { white-space: normal; overflow-wrap: anywhere; }
 .about-id .about-role { font-weight: 500; font-size: min(clamp(1.2rem, min(1.7vw, 3svh), 2.3rem), 3.5cqi); line-height: 1.22; }
 .cv-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .8rem; }
 .cv-links a { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .25rem 1.3rem; border: 2px solid rgb(255 255 255 / .75); border-radius: 99px; color: #fff; font-weight: 600; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: translate .2s var(--spring), background-color .2s, color .2s, border-color .2s; }
@@ -67,7 +69,7 @@
   .about-note { font-size: clamp(1.75rem, 7.4vw, 2.9rem); }
 }
 @media (max-width: 560px) {
-  .about-id { grid-template-columns: minmax(0, 1fr); }
+  .about-id, .about-id.long { grid-template-columns: minmax(0, 1fr); }
   .about-id > div:first-child { padding-right: 0; }
   .about-id .about-name { font-size: min(1.4rem, 7cqi); }
   .about-id .about-role { font-size: 1.2rem; }

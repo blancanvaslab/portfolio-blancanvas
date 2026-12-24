@@ -13,7 +13,7 @@ export async function searchPages(given = null) {
   const context = {};
   context.window = context;
   // the same scripts, in the same order, as the page itself
-  for (const file of ['js/feed-files.js', 'js/projects-data.js', 'js/content.js']) {
+  for (const file of ['js/feed-files.js', 'js/projects-data.js', 'js/site-data.js', 'js/content.js']) {
     runInNewContext(await readFile(new URL(`./${file}`, import.meta.url), 'utf8'), context, { filename: file });
   }
   const { pages, categories } = context.BLAN.catalog;

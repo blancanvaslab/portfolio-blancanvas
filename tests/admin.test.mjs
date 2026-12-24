@@ -4,19 +4,24 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { deflateSync, crc32 } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 import { TOTP, Secret } from 'otpauth';
 import { fakeGitHub } from './helpers/fake-github.mjs';
+import { SITE_FILE, checkSite, parseSite, serializeSite } from '../admin/server/site.mjs';
 import { DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
 
 const root = new URL('..', import.meta.url), read = (p) => readFile(new URL(p, root), 'utf8');
 const dir = await mkdtemp(join(tmpdir(), 'blan-admin-'));
 const secret = () => randomBytes(24).toString('hex'), TOKEN = secret(), PASSWORD = `uji ${secret()}`;
 // a fixed copy of the projects: the owner's own data changes with every publish and must never decide whether these tests pass
-const gh = await fakeGitHub({ [DATA_FILE]: await read('tests/helpers/projects-data.js'), 'content/archive.json': serializeArchive({ version: 1, projects: [] }), 'js/other.js': 'one' });
+const SITE = { contact: { email: 'halo@contoh.id', whatsapp: '+62 812-0000-1111', socials: [{ name: 'Instagram', handle: '@contoh', url: 'https://www.instagram.com/contoh/' }], location: 'Madiun', timezone: 'Asia/Jakarta', timeLabel: 'WIB', tr: {} }, experience: { jobs: [{ company: 'Studio Uji', role: 'Designer', period: '01,24 - 03,25', art: 'ui', about: 'Made things.', skills: ['Drawing', 'UI'], address: '' }], tr: { Drawing: 'Menggambar', 'Made things.': 'Membuat banyak hal.' } },
+  brief: { services: [{ name: 'Poster', line: 'Big ones.', icon: 'poster', deliverables: ['One file'], packages: false, imgs: ['a', 'b', 'c'].map((n) => `assets/services/brief/${n}.webp`), look: 'feed', concept: true }], packages: [{ name: 'Basic', line: 'Six', includes: ['6 posts'] }], tr: { 'Big ones.': 'Yang besar.' } },
+  about: { note: 'Hi there.', body: 'I like *posters* a lot.', name: 'Nama Uji', role: 'Designer', tr: { 'I like *posters* a lot.': 'Aku suka *poster*.' } } };
+const gh = await fakeGitHub({ [SITE_FILE]: serializeSite(SITE), [DATA_FILE]: await read('tests/helpers/projects-data.js'), 'content/archive.json': serializeArchive({ version: 1, projects: [] }), 'js/other.js': 'one' });
 Object.assign(process.env, { ADMIN_DATA_DIR: dir, ADMIN_DATA_KEY: secret(), ADMIN_SESSION_SECRET: secret(), ADMIN_SETUP_TOKEN: TOKEN, GITHUB_TEST_TOKEN: 'test-token', GITHUB_API_URL: gh.url, GITHUB_RAW_URL: `${gh.url}/raw`, LIVE_URL: gh.url });
 for (const k of ['VERCEL', 'BLOB_READ_WRITE_TOKEN', 'BLOB_STORE_ID', 'ADMIN_REQUIRED_CHECKS']) delete process.env[k];
 const { default: handler } = await import('../api/admin.mjs');
@@ -47,8 +52,8 @@ async function turn(until, n = 12) { let j; for (let i = 0; i < n; i++) { j = (a
 const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.others);
 
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
-  for (const act of ['list', 'project&id=feed-circle-phones', 'job', 'image&key=x', 'preview&id=feed-circle-phones']) assert.equal((await call(act)).status, 401, act);
-  for (const act of ['save', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
+  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
   assert.equal((await call('session')).body.setup, true);
   assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
   assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
@@ -344,6 +349,81 @@ test('a picture replaced under the same name is a change; Live also works when t
   gh.site = null; gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'), 2)).state, 'merged', 'the deployment is not done yet');
   gh.checks[j.merge] = { Vercel: 'success' }; gh.served = 'old'; assert.equal((await turn(is('live'), 2)).state, 'merged', 'an old copy is not Live');
   gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'))).state, 'live');
+});
+
+test('contact: draft, preview, checks, publish, clash; the projects are left alone', async () => {
+  const id = 'site.contact', part = async () => (await ok('list')).sections.find((x) => x.id === id), projects = gh.text(DATA_FILE), start = await ok('section&name=contact');
+  assert.deepEqual(start.entry, SITE.contact); assert.equal((await part()).change, '');
+  assert.equal((await call('section&name=salah')).status, 404); assert.equal((await call('section&name=__proto__')).status, 404);
+  const save = (entry, rev = 0) => call('save-section', { id, rev, entry }), E = SITE.contact;
+  for (const wrong of [{ ...E, email: 'bukan email' }, { ...E, email: 'a@b.id?cc=x@y.id' }, { ...E, whatsapp: '0812 3456 7890' }, { ...E, whatsapp: 'Coming Soon' }, { ...E, socials: [] }, { ...E, socials: [{ ...E.socials[0], url: 'javascript:alert(1)' }] },
+    { ...E, socials: [{ ...E.socials[0], name: ' ' }] }, { ...E, socials: Array(9).fill(E.socials[0]) }, { ...E, timezone: 'Mars/Base' }, { ...E, lain: 1 }, { ...E, tr: [] }, { ...E, tr: { Madiun: 5 } }, null, []]) assert.equal((await save(wrong)).status, 400, JSON.stringify(wrong));
+  assert.equal((await save(E)).body.rev, 0, 'nothing changed: no draft');
+  const next = { ...E, whatsapp: '+62 899-1234-5678', timezone: 'Asia/Makassar', location: 'Based  in Madiun', tr: { 'Based in Madiun': 'Berbasis di Madiun', 'Teks lama': 'dibuang' }, socials: [{ name: 'TikTok', handle: '</script>', url: 'https://www.tiktok.com/@contoh' }, ...E.socials] };
+  assert.equal((await save(next)).body.rev, 1); assert.equal((await save(next)).status, 409, 'another tab');
+  next.tr = { 'Based in Madiun': 'Berbasis di Madiun' };
+  assert.equal((await ok('section&name=contact')).entry.timeLabel, 'WITA', 'the label follows the time zone'); assert.deepEqual((await ok('section&name=contact')).entry.tr, next.tr, 'only the texts in use keep a translation');
+  const html = (await ok(`preview&id=${id}`)), shown = html.match(/window\.BLAN_SITE = (.*?);<\/script>/)[1];
+  assert.equal(JSON.parse(shown).contact.socials[0].handle, '</script>'); assert.ok(html.includes('"/#contact"')); assert.ok(html.includes('js/projects-data.js'));
+  assert.equal(gh.text(SITE_FILE, 'develop'), serializeSite(SITE), 'nothing is public before Publish');
+  for (const act of ['archive', 'restore', 'delete']) assert.equal((await call(act, { id })).status, 400, act);
+  assert.ok(!(await ok('list')).projects.some((p) => p.id === id));
+  // published together with a project, in one commit
+  const p = await ok('project&id=feed-uji-feed'); await ok('save', { id: p.entry.id, rev: p.rev, entry: { ...p.entry, title: 'Bareng Kontak' }, uploads: {} });
+  await ok('publish', { ids: [id, 'feed-uji-feed'] }); let j = await turn(is('checks', 'confirm')); assert.equal(j.state, 'checks');
+  assert.match(gh.log('develop')[0], /Kontak \(Konten situs\)/); assert.equal((await part()).waiting, true); assert.equal((await part()).change, '');
+  gh.pass(); j = await turn(is('merged')); gh.site = null; gh.checks[j.merge] = { Vercel: 'success' }; gh.served = gh.text(DATA_FILE); assert.equal((await turn(is('live'), 2)).state, 'merged', 'the old contact data is still served');
+  gh.site = j.merge; assert.equal((await turn(is('live'))).state, 'live');
+  assert.deepEqual(parseSite(gh.text(SITE_FILE)).contact, { ...next, timeLabel: 'WITA' }); checkSite(parseSite(gh.text(SITE_FILE)));
+  assert.equal(parse(gh.text(DATA_FILE)).projects.length, parse(projects).projects.length);
+  // alone, after somebody changed the same part on develop
+  await save({ ...next, location: 'Solo' }); gh.push('develop', 'Edit langsung', { [SITE_FILE]: serializeSite({ ...SITE, contact: { ...next, timeLabel: 'WITA', location: 'Kudus', tr: {} } }) });
+  assert.equal((await part()).clash, true); assert.equal((await call('publish', { ids: [id] })).status, 409);
+  await ok('keep', { id }); const before = gh.text(DATA_FILE, 'develop'); await ok('publish', { ids: [id] }); j = await turn(is('confirm')); await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  assert.equal(parseSite(gh.text(SITE_FILE)).contact.location, 'Solo'); assert.equal(gh.text(DATA_FILE), before);
+  await save({ ...next, location: 'Batal' }); await ok('discard', { id }); assert.equal((await ok('section&name=contact')).entry.location, 'Solo');
+});
+
+test('jobs: periods, poses, skills and their Indonesian; published without touching the contact details', async () => {
+  const id = 'site.experience', E = SITE.experience, J = E.jobs[0], save = (jobs, tr = E.tr, rev = 0) => call('save-section', { id, rev, entry: { jobs, tr } });
+  assert.deepEqual((await ok('section&name=experience')).entry, E);
+  for (const wrong of [{ period: '13,24 - 01,25' }, { period: '1,24 - 3,25' }, { period: '03,25 - 01,24' }, { period: '03,25' }, { period: '01,24 - Present' }, { period: '01,98 - present' }, { period: '' }, { art: 'tidak-ada' }, { art: '../x' }, { role: '' }, { company: '' }, { about: '' },
+    { skills: 'Drawing' }, { skills: ['a', 'a'] }, { skills: ['a', ''] }, { skills: ['1', '2', '3', '4', '5', '6', '7'] }, { extra: 'x' }]) assert.equal((await save([{ ...J, ...wrong }])).status, 400, JSON.stringify(wrong));
+  assert.equal((await save([])).status, 400);
+  for (const { img } of (await ok('session')).sections.experience.fields.jobs.fields.art.options) assert.ok(existsSync(new URL(`.${img}`, root)), img);
+  const jobs = [{ ...J, company: 'Baru', period: '12,25 - present', art: 'print', skills: ['Sketching'], address: 'Solo' }, J];
+  assert.equal((await save(jobs, { ...E.tr, Sketching: 'Membuat sketsa', Lama: 'x' })).body.rev, 1);
+  const html = await ok(`preview&id=${id}`); assert.ok(html.includes('"/#journey"')); assert.equal(JSON.parse(html.match(/window\.BLAN_SITE = (.*?);<\/script>/)[1]).experience.jobs.length, 2);
+  const contact = parseSite(gh.text(SITE_FILE)).contact;
+  await ok('publish', { ids: [id] }); let j = await turn(is('confirm', 'checks')); if (j.state === 'confirm') await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  const now = parseSite(gh.text(SITE_FILE)); assert.deepEqual(now.experience, { jobs, tr: { ...E.tr, Sketching: 'Membuat sketsa' } }); assert.deepEqual(now.contact, contact);
+});
+
+test('services: their pictures are uploaded, shown in the preview and published with the data', async () => {
+  const id = 'site.brief', E = SITE.brief, V = E.services[0], open = await ok('section&name=brief');
+  assert.deepEqual(open.entry, E); assert.equal(Object.keys(open.pictures).length, 3);
+  const save = (service, uploads = {}, rev = 0) => call('save-section', { id, rev, uploads, entry: { ...E, services: [{ ...V, ...service }] } });
+  for (const wrong of [{ imgs: V.imgs.slice(1) }, { imgs: ['', '', ''] }, { imgs: [...V.imgs.slice(1), 'https://x.id/a.webp'] }, { imgs: [...V.imgs.slice(1), 'assets/../api/x.webp'] }, { imgs: [...V.imgs.slice(1), 'assets/services/brief/lain.webp'] },
+    { concept: 'ya' }, { icon: 'x' }, { look: 'x' }, { packages: 1 }, { name: '' }]) assert.equal((await save(wrong)).status, 400, JSON.stringify(wrong));
+  const bytes = await png(720, 900), up = await ok('upload', bytes, { raw: true }), name = `${up.key.slice(0, 16)}.${up.ext}`, path = `assets/services/brief/${name}`, imgs = [path, V.imgs[1], V.imgs[2]], uploads = { [name]: { key: up.key, w: up.w, h: up.h } };
+  assert.equal((await save({ imgs }, uploads)).body.rev, 1);
+  const again = await ok('section&name=brief'); assert.match(again.pictures[path], /do=image&key=/); assert.deepEqual(again.uploads, uploads);
+  const shown = JSON.parse((await ok(`preview&id=${id}`)).match(/window\.BLAN_SITE = (.*?);<\/script>/)[1]); assert.match(shown.brief.services[0].imgs[0], /do=image&key=/); assert.equal(shown.experience.jobs.length > 0, true);
+  // a picture that is no longer used leaves the private storage
+  assert.equal((await save({ name: 'Poster A' }, {}, 1)).body.rev, 2); assert.equal((await call(`image&key=${up.key}`)).status, 404);
+  const up2 = await ok('upload', await png(721, 900), { raw: true }), n2 = `${up2.key.slice(0, 16)}.${up2.ext}`, p2 = `assets/services/brief/${n2}`;
+  assert.equal((await save({ name: 'Poster A', imgs: [p2, V.imgs[1], V.imgs[2]] }, { [n2]: { key: up2.key, w: 721, h: 900 } }, 2)).body.rev, 3);
+  await ok('publish', { ids: [id] }); let j = await turn(is('confirm', 'checks')); if (j.state === 'confirm') await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  const now = parseSite(gh.text(SITE_FILE)); assert.deepEqual(now.brief.services[0].imgs[0], p2); assert.ok(gh.text(p2), 'the picture is in the same commit'); assert.equal((await ok('section&name=brief')).rev, 0);
+});
+
+test('profile: highlights come in pairs, in both languages', async () => {
+  const id = 'site.about', E = SITE.about, save = (more, rev = 0) => call('save-section', { id, rev, entry: { ...E, ...more } });
+  assert.deepEqual((await ok('section&name=about')).entry, E);
+  for (const wrong of [{ body: 'I like *posters a lot.' }, { body: 'I like ** a lot.' }, { body: 'x* *' }, { tr: { [E.body]: 'Aku suka *poster.' } }, { name: '' }, { role: ' ' }, { note: 'x'.repeat(161) }, { art: 'x.webp' }]) assert.equal((await save(wrong)).status, 400, JSON.stringify(wrong));
+  assert.equal((await save({ body: '*Posters* and *<b>web</b>*', tr: { '*Posters* and *<b>web</b>*': '*Poster* dan web' } })).body.rev, 1);
+  const html = await ok(`preview&id=${id}`); assert.ok(html.includes('"/#behind-canvas"')); assert.ok(!html.includes('<b>web</b>'), 'nothing typed becomes part of the page source');
+  await ok('discard', { id });
 });
 
 test('uploads that nothing needs any more are removed, and the published data is valid', async () => {

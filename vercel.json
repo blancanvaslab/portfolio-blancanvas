@@ -159,10 +159,10 @@
   ],
   "functions": {
     "api/search.mjs": {
-      "includeFiles": "{index.html,js/feed-files.js,js/projects-data.js,js/content.js}"
+      "includeFiles": "{index.html,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js}"
     },
     "api/admin.mjs": {
-      "includeFiles": "{index.html,js/projects-data.js,content/archive.json,admin/ui/**}",
+      "includeFiles": "{index.html,js/projects-data.js,js/site-data.js,content/archive.json,admin/ui/**}",
       "maxDuration": 60
     }
   }

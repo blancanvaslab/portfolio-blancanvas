@@ -6,10 +6,13 @@ import * as drafts from '../admin/server/drafts.mjs';
 import * as publish from '../admin/server/publish.mjs';
 import * as store from '../admin/server/store.mjs';
 import { preview } from '../admin/server/preview.mjs';
+import { SECTIONS, THEME } from '../admin/kit.mjs';
 import { CATEGORIES, TYPES } from '../admin/server/portfolio.mjs';
 
 const MAX_JSON = 1024 * 1024;
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https://raw.githubusercontent.com; connect-src 'self'; frame-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+/* the pictures the dashboard may show: its own, those of the repo, and the ones the kit names */
+const KIT_IMAGES = [...new Set((JSON.stringify(SECTIONS).match(/https:\/\/[^/"]+(?=[^"]*\.(?:webp|png|jpe?g|svg)")/g) || []))].join(' ');
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https://raw.githubusercontent.com " + KIT_IMAGES + "; connect-src 'self'; frame-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 const UI = { 'admin.js': 'text/javascript', 'admin.css': 'text/css' };
 
 function send(res, status, body, type = 'application/json') {
@@ -50,11 +53,13 @@ const addressOf = (req) => String((process.env.VERCEL && (req.headers['x-real-ip
 const READ = {
   async list() { const [o, job] = await Promise.all([drafts.overview(), publish.status()]); return { ...o, job: publish.view(job), publish: publish.allowed() }; },
   project: (q) => drafts.open(q.get('id')),
+  section: (q) => drafts.openSection(q.get('name')),
   async job() { return { job: publish.view(await publish.status()) }; },
 };
 /* changes (POST): signed in only */
 const WRITE = {
   save: async (b) => { const d = await drafts.save(b); return { id: d.id, rev: d.rev }; },
+  'save-section': async (b) => { const d = await drafts.saveSection(b); return { id: d.id, rev: d.rev }; },
   archive: async (b) => { await drafts.change(b.id, 'archive'); return { ok: true }; },
   restore: async (b) => { await drafts.change(b.id, 'restore'); return { ok: true }; },
   delete: async (b) => { await drafts.remove(b.id); return { ok: true }; },
@@ -67,6 +72,10 @@ const WRITE = {
   retry: async () => ({ job: publish.view(await publish.retry()) }),
   cancel: async () => ({ job: publish.view(await publish.cancel()) }),
 };
+/* the page and the styles of the dashboard, with the fonts and colours of the kit */
+const ui = (file) => readFile(new URL(`../admin/ui/${file}`, import.meta.url), 'utf8');
+const pageHtml = async () => (await ui('index.html')).replace('{{fonts}}', () => THEME.fonts.replace(/&/g, '&amp;'));
+const css = async () => `:root { ${Object.entries(THEME.vars).map(([k, v]) => `--${k}: ${v};`).join(' ')} }\n${await ui('admin.css')}`;
 const has = (o, k) => Object.hasOwn(o, k);
 
 export default async function handler(req, res) {
@@ -74,10 +83,10 @@ export default async function handler(req, res) {
     if (!rightHost(req)) return send(res, 404, 'Not found', 'text/plain');
     const q = new URL(req.url, 'http://x').searchParams, act = q.get('do') || 'page';
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (act === 'page') return send(res, 200, await readFile(new URL('../admin/ui/index.html', import.meta.url)), 'text/html');
-      if (act === 'ui' && has(UI, q.get('file') || '')) return send(res, 200, await readFile(new URL(`../admin/ui/${q.get('file')}`, import.meta.url)), UI[q.get('file')]);
+      if (act === 'page') return send(res, 200, await pageHtml(), 'text/html');
+      if (act === 'ui' && has(UI, q.get('file') || '')) return send(res, 200, q.get('file') === 'admin.css' ? await css() : await ui(q.get('file')), UI[q.get('file')]);
       const owner = await auth.signedIn(req, res);
-      if (act === 'session') return send(res, 200, owner ? { owner: auth.USERNAME, categories: CATEGORIES, types: TYPES, limits: drafts.LIMITS } : { owner: null, configured: auth.configured(), setup: await auth.setupOpen() });
+      if (act === 'session') return send(res, 200, owner ? { owner: auth.USERNAME, categories: CATEGORIES, types: TYPES, sections: SECTIONS, limits: drafts.LIMITS } : { owner: null, configured: auth.configured(), setup: await auth.setupOpen() });
       if (!owner) return send(res, 401, { error: 'Silakan masuk dulu' });
       if (act === 'image') {
         const key = q.get('key'), bytes = await store.loadUpload(key);

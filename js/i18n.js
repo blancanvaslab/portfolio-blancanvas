@@ -38,45 +38,18 @@
     'Explore Website': 'Jelajahi Website', 'Different ideas, different websites.': 'Ide berbeda, website berbeda.', 'Open live site': 'Buka situs asli',
     'Back to Showcase': 'Kembali ke Showcase', 'Next Section ↓': 'Bagian Berikutnya ↓',
     'Good things start with a blank canvas': 'Hal baik dimulai dari kanvas kosong', 'Behind every pixel, there’s a person': 'Di balik setiap pixel, ada seorang manusia',
-    'Just a little note about me, sharing what I think you should know. The rest is private. 😄': 'Sedikit catatan tentang aku, yang menurutku perlu kamu tahu. Sisanya privat. 😄',
-    'Passionate about': 'Passionate di bidang', 'and': 'dan',
-    ', and open to connecting with professionals for collaboration and project opportunities.': ', dan terbuka untuk terhubung dengan para profesional untuk kolaborasi dan peluang proyek.',
-    'Name': 'Nama', 'Role': 'Peran', 'Graphic & Web Designer': 'Desainer Grafis & Web', 'Let’s collaborate': 'Ayo berkolaborasi',
+    'Name': 'Nama', 'Role': 'Peran', 'Let’s collaborate': 'Ayo berkolaborasi',
     'The places, people, and projects that shaped my creative journey': 'Tempat, orang, dan proyek yang membentuk perjalanan kreatifku',
     'slide to the left, tap a card to flip it': 'geser ke kiri, ketuk kartu untuk membaliknya',
-    'Web Designer': 'Desainer Web',
-    'Designed and developed client websites using AI-assisted workflows, covering design implementation, feature integration, revisions, and deployment.': 'Merancang dan mengembangkan website klien dengan alur kerja berbantuan AI, mencakup implementasi desain, integrasi fitur, revisi, dan deployment.',
-    'AI-Assisted Workflow': 'Alur Kerja Berbantuan AI',
     'Build beyond the screen': 'Berkarya melampaui layar',
     'More than just websites. A little world of ideas, brought to life through design.': 'Lebih dari sekadar website. Dunia kecil penuh ide, dihidupkan lewat desain.',
     'Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.': 'Kesiangan, tapi tetap datang: ayam yang sangat lelah dengan hoodie robek, pagi penuh rencana besar di layar terbelah, rutinitas harian, dan grup chat Rekt Squad.',
     'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.': 'Koin kecil di dasar sumur harapan tua, sudah menyusun rencana untuk naik lagi. Website bercerita dengan intro sumur yang dalam, koin berjatuhan, dan hero yang ceria.',
     'A Few Feed Faves': 'Beberapa Feed Favorit', 'Instagram grids with a little personality in every post.': 'Grid Instagram dengan sedikit kepribadian di setiap postingan.', 'Pick a grid. Peek inside.': 'Pilih grid. Intip isinya.',
-    'Freelance Graphic Designer': 'Desainer Grafis Freelance', 'About This Role': 'Tentang Peran Ini',
-    'Executed strategic social media designs and cross-platform content strategies to elevate visual identity, expand market reach, and preserve core brand guidelines.': 'Mengeksekusi desain media sosial dan strategi konten lintas platform untuk mengangkat identitas visual, memperluas jangkauan pasar, dan menjaga pedoman inti brand.',
-    'Content Strategy': 'Strategi Konten', 'Visual Identity': 'Identitas Visual', 'SEO Content Writer': 'Penulis Konten SEO',
-    'Crafted informative and soft-selling articles and demonstrated high-impact SEO expertise, successfully ranking 4 out of 6 campaigns on the first page of Google Search.': 'Menulis artikel informatif dan soft-selling dengan keahlian SEO yang berdampak, berhasil membawa 4 dari 6 kampanye ke halaman pertama Google Search.',
-    'SEO Writing': 'Penulisan SEO', 'Content Writing': 'Penulisan Konten', 'Graphic Designer': 'Desainer Grafis',
-    'Designed high-impact digital marketing assets using Adobe Creative Suite and developed comprehensive content plans to drive offline sales conversions and strengthen brand identity.': 'Merancang aset digital marketing dengan Adobe Creative Suite dan rencana konten lengkap untuk mendorong penjualan offline serta memperkuat identitas brand.',
-    'Digital Marketing Design': 'Desain Pemasaran Digital', 'Content Planning': 'Perencanaan Konten', 'Brand Identity': 'Identitas Brand', 'Graphic Design Intern': 'Magang Desain Grafis',
-    'Actively contributed to elevating the company’s professional visual identity through strategic internal design execution.': 'Berkontribusi aktif mengangkat identitas visual profesional perusahaan lewat eksekusi desain internal yang strategis.',
-    'Graphic Design': 'Desain Grafis', 'Internal Design': 'Desain Internal', 'UI Design Intern': 'Magang Desain UI',
-    'Comprehensively redesigned the website interface to deliver a modern, fresh look and optimize the user experience.': 'Mendesain ulang antarmuka website secara menyeluruh untuk tampilan modern dan segar serta pengalaman pengguna yang optimal.',
-    'Web Redesign': 'Desain Ulang Web', 'User Experience': 'Pengalaman Pengguna', 'next stop?': 'pemberhentian berikutnya?',
+    'About This Role': 'Tentang Peran Ini',
+    'next stop?': 'pemberhentian berikutnya?',
     'Build Your': 'Susun', 'Brief.': 'Brief-mu.', 'Pick what you need, build your brief, and': 'Pilih yang kamu butuhkan, susun brief-mu, dan', 'let’s make it happen.': 'yuk wujudkan.',
     'Build a Brief': 'Susun Brief', 'All Services': 'Semua Layanan', 'Choose a service': 'Pilih layanan', 'Package': 'Paket',
-    'Single post designs for your social media feed.': 'Desain satu postingan untuk feed media sosialmu.',
-    'Swipeable carousels that tell a story slide by slide.': 'Carousel yang bisa digeser dan bercerita slide demi slide.',
-    'Vertical story designs made for small screens.': 'Desain story vertikal untuk layar kecil.',
-    'Banners and covers for your social media profiles.': 'Banner dan cover untuk profil media sosialmu.',
-    'Event, campaign and art posters.': 'Poster acara, kampanye, dan seni.', 'Business cards that carry your brand.': 'Kartu nama yang membawa brand-mu.',
-    'A home for your brand on the web. Thoughtfully designed, easy to explore, and ready to make a lasting first impression.': 'Rumah untuk brand-mu di web. Dirancang matang, mudah dijelajahi, dan siap memberi kesan pertama yang melekat.',
-    'Regular feed designs every month. Pick a package and how many months.': 'Desain feed rutin setiap bulan. Pilih paket dan jumlah bulannya.',
-    'Something that is not on the list? Describe it in your brief.': 'Ada yang tidak ada di daftar? Jelaskan di brief-mu.',
-    '6 Feed Designs': '6 Desain Feed', '12 Feed Designs': '12 Desain Feed', '18 Feed Designs': '18 Desain Feed',
-    'Single post design': 'Desain satu postingan', 'Soft file': 'File digital', '4 slides per carousel': '4 slide per carousel', 'Single story design': 'Desain satu story',
-    'Social media banner design': 'Desain banner media sosial', 'Poster design': 'Desain poster', 'Business card design': 'Desain kartu nama',
-    '.com Domain — 1 Year': 'Domain .com — 1 Tahun', 'SSL Protection': 'Proteksi SSL', 'A design made to your own request': 'Desain sesuai permintaanmu sendiri',
     'Quantity': 'Jumlah', 'Add to Brief': 'Tambah ke Brief', 'All services. Press a button to add one to your brief.': 'Semua layanan. Tekan tombol untuk menambahkannya ke brief.',
     'Service': 'Layanan', 'What you get': 'Yang kamu dapat', 'Add': 'Tambah',
     'your project brief ·': 'brief proyekmu ·', 'Your brief is blank. Add a service to get started!': 'Briefmu masih kosong. Tambahkan layanan untuk memulai!',
@@ -140,22 +113,30 @@
     'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',
     'Stories Worth a Second Tap.': 'Story yang Layak Diketuk Dua Kali.', 'Explore my Instagram Story designs, from the opening frame to the final call to action.': 'Jelajahi desain Instagram Story-ku, dari frame pembuka sampai ajakan bertindak terakhir.',
     'Not so blank anymore.': 'Sudah tidak sekosong dulu.', 'Every format, one archive. A little of everything I have been making, collected in one place.': 'Semua format, satu arsip. Sedikit dari semua yang kubuat, terkumpul di satu tempat.',
-    'Basic:': 'Dasar:', 'Standard:': 'Standar:', 'Premium:': 'Premium:', 'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Design Practice': 'Latihan Desain', 'Design Challenge': 'Tantangan Desain', 'Concept Project': 'Proyek Konsep', 'Until': 'Hingga'
+    'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Design Practice': 'Latihan Desain', 'Design Challenge': 'Tantangan Desain', 'Concept Project': 'Proyek Konsep', 'Until': 'Hingga'
   });
   (window.BLAN_PORTFOLIO?.projects || []).forEach((p) => Object.assign(D, p.tr));   // the names and words of the projects (js/projects-data.js)
+  // and of the other parts of the site (js/site-data.js). A part with its own section is translated only there: the same words elsewhere keep theirs
+  const SITE = window.BLAN_SITE || {}, PLACES = { experience: '#journey', brief: '#services', about: '#behind-canvas' };
+  for (const [name, part] of Object.entries(SITE)) if (!PLACES[name]) Object.assign(D, part.tr);
+  const HERE = Object.entries(PLACES).map(([name, place]) => [place, SITE[name]?.tr || {}]);
+  const own = (key, node) => { const found = HERE.find(([place, tr]) => Object.hasOwn(tr, key) && node.parentElement?.closest(place)); return found ? found[1][key] : ''; };
   const DAYS = { Mon: 'Sen', Tue: 'Sel', Wed: 'Rab', Thu: 'Kam', Fri: 'Jum', Sat: 'Sab', Sun: 'Min' };
   const PLACEHOLDERS = { 'Notes: size, theme, text…': 'Catatan: ukuran, tema, teks…' };
   const MONTHS = { May: 'Mei', Aug: 'Agu', Oct: 'Okt', Dec: 'Des' };
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
   const toId = (key) => {
     if (D[key]) return D[key];
-    let m = /^(\d+) mos$/.exec(key); if (m) return `${m[1]} bln`;
+    let m = /^(\d+) yrs?(?: (\d+) mos?)?$/.exec(key); if (m) return `${m[1]} thn${m[2] ? ` ${m[2]} bln` : ''}`;
+    m = /^(\d+) months?$/.exec(key); if (m) return `${m[1]} bulan`;
+    m = /^(.+) package · (\d+) months?$/.exec(key); if (m) return `Paket ${SITE.brief?.tr?.[m[1]] || m[1]} · ${m[2]} bulan`;   // a line of the brief
+    m = /^(\d+) mos$/.exec(key); if (m) return `${m[1]} bln`;
     m = /^(\d+) mo$/.exec(key); if (m) return `${m[1]} bln`;
     m = /^(\d+) stories\.$/.exec(key); if (m) return `${m[1]} story.`;
     m = /^(Post|Story) (\d{2})(?: · (slide|frame) (\d+) of (\d+))?$/.exec(key);
     if (m) return `${m[1] === 'Post' ? 'Postingan' : 'Cerita'} ${m[2]}${m[3] ? ` · ${m[3]} ${m[4]} dari ${m[5]}` : ''}`;
     m = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(key); if (m && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]}`;
-    m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) WIB$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} WIB`;
+    m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) (\S+)$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} ${m[3]}`;   // the clock of the contact section
     return '';
   };
 
@@ -170,7 +151,7 @@
     if (wrote.get(node) === raw) return;            // our own write
     const key = norm(raw);
     if (!key || !/[A-Za-z]/.test(key)) return;
-    const id = toId(key);
+    const id = own(key, node) || toId(key);
     if (!id) return;
     const lead = /^\s*/.exec(raw)[0], tail = /\s*$/.exec(raw)[0];
     original.set(node, raw);
@@ -178,7 +159,7 @@
     wrote.set(node, out);
     node.nodeValue = out;
   }
-  const skip = (n) => { const p = n.parentElement; return !p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.tagName); };
+  const skip = (n) => { const p = n.parentElement; return !p || p.closest('[data-own]') || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.tagName); };
   function walk(from, fn) {
     const w = document.createTreeWalker(from, NodeFilter.SHOW_TEXT);
     const nodes = []; let n;
@@ -227,6 +208,6 @@
   if (lang === 'id') { walk(document.body, translate); holders(document.body).forEach(phSet); }
   paint();
   window.Blancanvas = window.Blancanvas || {};
-  window.Blancanvas.lang = { get: () => lang, set, t: (text) => (lang === 'id' ? toId(norm(text)) || text : text) };
+  window.Blancanvas.lang = { get: () => lang, set, t: (text, part) => (lang === 'id' ? SITE[part]?.tr?.[norm(text)] || toId(norm(text)) || text : text) };
   if (lang === 'id') dispatchEvent(new Event('blancanvas:lang'));   // scripts that built their own text (the headline letters) follow a saved choice too
 })();

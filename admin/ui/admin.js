@@ -144,13 +144,14 @@
   const JOB = { commit: 'Mengirim ke develop', pr: 'Menyiapkan pull request', confirm: 'Butuh konfirmasimu', checks: 'Menunggu checks', merge: 'Siap di-merge', merged: 'Merged, menunggu live', live: 'Live', failed: 'Publish gagal', stopped: 'Dihentikan' };
   const go = (hash) => { location.hash = hash; };
   function frame(...kids) {
-    const j = data?.job, waiting = data ? data.projects.filter((p) => p.change).length : 0;
+    const j = data?.job, waiting = data ? [...data.projects, ...data.sections].filter((p) => p.change).length : 0;
     const news = () => j && (running() || j.state === 'failed') ? el('i', { class: `dot ${j.state}`, title: JOB[j.state] }) : waiting ? el('em', { class: 'num', text: String(waiting) }) : '';
     // on phones the links sit in a menu behind one button; on wider screens they stand in the bar
     const menu = el('button', { type: 'button', class: 'menu-btn', 'aria-label': 'Menu', 'aria-expanded': 'false', 'aria-controls': 'links', onclick: () => shut(menu.getAttribute('aria-expanded') === 'true') }, el('span', { class: 'bars', 'aria-hidden': 'true' }), news());
     const shut = (yes) => { menu.setAttribute('aria-expanded', String(!yes)); };
     app.replaceChildren(el('header', { class: 'top', onkeydown: (e) => { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { shut(true); menu.focus(); } } }, el('a', { href: '#/', class: 'home' }, mark()), menu, el('div', { class: 'links', id: 'links' },
       el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
+        Object.keys(me.sections).length > 0 && el('a', { href: '#/content', 'aria-current': /^#\/content/.test(location.hash) ? 'page' : null, text: 'Konten' }),
         el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', news())),
       btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet'))), el('main', {}, ...kids), sign());
   }
@@ -244,7 +245,7 @@
       Object.assign(shot.style, { width: `${w}px`, height: `${h}px`, transform: `translate(-50%, -50%) scale(${k})` });
     };
     const load = () => { fit(); shot.src = `/api/admin?do=preview&id=${encodeURIComponent(id)}&view=${view}&t=${Date.now()}`; };
-    const d = el('dialog', { class: 'preview', 'aria-label': 'Preview' }, el('header', {}, seg([['detail', 'View Detail'], ['catalog', me.categories[category]], ['home', 'Beranda']], view, (k) => { view = k; load(); }), seg([['d', 'Desktop'], ['m', 'HP']], phone ? 'm' : 'd', (k) => { phone = k === 'm'; load(); }), btn('Tutup', () => d.close())), stage);
+    const d = el('dialog', { class: 'preview', 'aria-label': 'Preview' }, el('header', {}, seg(category ? [['detail', 'View Detail'], ['catalog', me.categories[category]], ['home', 'Beranda']] : [['detail', 'Beranda']], view, (k) => { view = k; load(); }), seg([['d', 'Desktop'], ['m', 'HP']], phone ? 'm' : 'd', (k) => { phone = k === 'm'; load(); }), btn('Tutup', () => d.close())), stage);
     const watch = new ResizeObserver(fit); watch.observe(stage);
     d.addEventListener('close', () => { watch.disconnect(); d.remove(); });
     document.body.append(d); d.showModal(); load();
@@ -340,48 +341,6 @@
     /* ---- pictures ---- */
     const view = (name) => pictures[name] || '';
     const prints = new Map();   // what was uploaded here, so the same picture is recognised under another name
-    const tidy = (name) => { const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/(\s*\(\d+\))+$/, '').normalize('NFKD').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[ .]+$/g, '').slice(0, 100); return [stem || 'gambar', dot > 0 ? name.slice(dot + 1).toLowerCase() : '']; };
-    /* The size limit of the portfolio (1 MB a picture, 2 MB a full page screenshot; set on the server). A bigger picture is saved again here: the same number of pixels, at the best quality that fits. */
-    async function fitted(file, bytes, most) {
-      if (file.size <= most) return bytes;
-      const head = new Uint8Array(bytes, 0, Math.min(4096, bytes.byteLength)), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
-      if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) {   // an animation would lose its movement
-        if (file.size > me.limits.file) throw new Error(`${file.name}: animasi maksimal 4 MB, dan tidak bisa dikompres otomatis tanpa menghilangkan gerakannya.`);
-        return bytes;
-      }
-      const art = await createImageBitmap(new Blob([bytes])).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); });
-      const c = el('canvas'), pen = c.getContext('2d'), steps = [.95, .92, .89, .86, .83, .8, .77];
-      const write = async (q) => {
-        const out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
-        if (!out || out.type === 'image/webp') return out;
-        // Safari cannot write WebP
-        pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'source-over';
-        return new Promise((r) => c.toBlob(r, 'image/jpeg', q));
-      };
-      try {
-        // 16383 is the longest side WebP allows; far more than 60 million pixels is more than a browser handles well
-        for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))), size = 0; scale > .05; scale *= size ? Math.min(.92, Math.sqrt(most / size)) : .7) {   // only when even the lowest quality does not fit does the picture get smaller
-          c.width = Math.round(art.width * scale); c.height = Math.round(art.height * scale);
-          pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, c.width, c.height);
-          let best = null; size = 0;
-          for (let lo = 0, hi = steps.length - 1; lo <= hi;) {   // the best step that fits, found in three tries
-            const mid = (lo + hi) >> 1, out = await write(steps[mid]);
-            if (!out) { size = 0; break; }   // too many pixels for this device
-            size = out.size;
-            if (size <= most) { best = out; hi = mid - 1; } else lo = mid + 1;
-          }
-          if (best) return await best.arrayBuffer();
-        }
-      } finally { art.close(); c.width = c.height = 0; }
-      throw new Error(`${file.name}: gambar terlalu besar untuk diproses browser.`);
-    }
-    async function send(file, page = false) {
-      const original = await file.arrayBuffer(), print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', original))].join();
-      const bytes = await fitted(file, original, page ? me.limits.page : me.limits.picture);
-      const up = await api(page ? 'upload&page=1' : 'upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
-      const [stem, ext] = tidy(file.name), kind = ext === 'jpeg' && up.ext === 'jpg' ? 'jpeg' : up.ext;
-      return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
-    }
     const keep = (name, f) => { uploads[name] = { key: f.up.key, w: f.up.w, h: f.up.h }; pictures[name] = `/api/admin?do=image&key=${f.up.key}`; prints.set(f.print, name); touch(); };
     const picker = (many, take, text) => { const i = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: many, class: 'sr', onchange: async (e) => { const files = [...e.target.files]; e.target.value = ''; await take(files); } }); return el('label', { class: 'btn' }, text, i); };
 
@@ -584,16 +543,197 @@
     form.querySelectorAll('textarea').forEach(grow);
   }
 
+  /* ---------- uploading a picture ---------- */
+  const tidy = (name) => { const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/(\s*\(\d+\))+$/, '').normalize('NFKD').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[ .]+$/g, '').slice(0, 100); return [stem || 'gambar', dot > 0 ? name.slice(dot + 1).toLowerCase() : '']; };
+  /* The size limit of the portfolio (1 MB a picture, 2 MB a full page screenshot; set on the server). A bigger picture is saved again here: the same number of pixels, at the best quality that fits. */
+  async function fitted(file, bytes, most) {
+    if (file.size <= most) return bytes;
+    const head = new Uint8Array(bytes, 0, Math.min(4096, bytes.byteLength)), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
+    if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) {   // an animation would lose its movement
+      if (file.size > me.limits.file) throw new Error(`${file.name}: animasi maksimal 4 MB, dan tidak bisa dikompres otomatis tanpa menghilangkan gerakannya.`);
+      return bytes;
+    }
+    const art = await createImageBitmap(new Blob([bytes])).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); });
+    const c = el('canvas'), pen = c.getContext('2d'), steps = [.95, .92, .89, .86, .83, .8, .77];
+    const write = async (q) => {
+      const out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
+      if (!out || out.type === 'image/webp') return out;
+      // Safari cannot write WebP
+      pen.globalCompositeOperation = 'destination-over'; pen.fillStyle = '#fff'; pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'source-over';
+      return new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+    };
+    try {
+      // 16383 is the longest side WebP allows; far more than 60 million pixels is more than a browser handles well
+      for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))), size = 0; scale > .05; scale *= size ? Math.min(.92, Math.sqrt(most / size)) : .7) {   // only when even the lowest quality does not fit does the picture get smaller
+        c.width = Math.round(art.width * scale); c.height = Math.round(art.height * scale);
+        pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, c.width, c.height);
+        let best = null; size = 0;
+        for (let lo = 0, hi = steps.length - 1; lo <= hi;) {   // the best step that fits, found in three tries
+          const mid = (lo + hi) >> 1, out = await write(steps[mid]);
+          if (!out) { size = 0; break; }   // too many pixels for this device
+          size = out.size;
+          if (size <= most) { best = out; hi = mid - 1; } else lo = mid + 1;
+        }
+        if (best) return await best.arrayBuffer();
+      }
+    } finally { art.close(); c.width = c.height = 0; }
+    throw new Error(`${file.name}: gambar terlalu besar untuk diproses browser.`);
+  }
+  async function send(file, page = false) {
+    const original = await file.arrayBuffer(), print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', original))].join();
+    const bytes = await fitted(file, original, page ? me.limits.page : me.limits.picture);
+    const up = await api(page ? 'upload&page=1' : 'upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
+    const [stem, ext] = tidy(file.name), kind = ext === 'jpeg' && up.ext === 'jpg' ? 'jpeg' : up.ext;
+    return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
+  }
+
+  /* ---------- the other parts of the site: the list and the form follow admin/kit.mjs ---------- */
+  let picsId = 0;
+  async function contentView() {
+    await refresh();
+    frame(el('div', { class: 'head' }, el('h1', { text: 'Konten' })), el('ul', { class: 'rows' }, data.sections.map((s) => el('li', { class: 'project part' },
+      el('div', { class: 'info' }, el('a', { class: 'name', href: `#/content/${s.name}`, text: s.title }), el('p', { class: 'soft', text: s.about }),
+        (s.change || s.waiting) && el('p', { class: 'marks' }, s.change && el('span', { class: 'chip change', text: CHANGE.save }), s.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), s.waiting && !s.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), s.change && el('small', { class: 'soft', text: when(s.at) }))),
+      el('div', { class: 'row acts' }, el('a', { class: 'btn soft-btn', href: `#/content/${s.name}` }, icon('edit'), 'Edit'), btn([icon('eye'), 'Preview'], () => previewBox(s.id), 'soft-btn'))))));
+  }
+  async function sectionView(name, opened = []) {   // opened: which folded items were open before a save
+    await refresh();
+    const { fields, label } = me.sections[name], got = await api(`section&name=${name}`), { id, entry } = got, info = data.sections.find((s) => s.name === name);
+    const uploads = got.uploads, pictures = got.pictures;
+    let rev = got.rev, busy = 0;
+    dirty = false;
+    const state = el('span', { class: 'soft', role: 'status', text: info.change ? `Draft tersimpan ${when(info.at)}` : 'Sama dengan versi terbit' });
+    const touch = () => { dirty = true; state.textContent = 'Belum disimpan'; };
+    const TYPE = { email: 'email', phone: 'tel', url: 'url' };
+    /* the Indonesian version belongs to the field, so it stays when the English is edited; `tr` is written again on every save */
+    const idn = new Map(), idOf = (holder, key) => { if (!idn.has(holder)) idn.set(holder, {}); return (idn.get(holder)[key] ??= entry.tr?.[plain(holder[key] || '')] || ''); };
+    const pairsOf = (fs, holder) => Object.entries(fs).flatMap(([k, f]) => (f.type === 'words' ? [[plain(holder[k] || ''), idOf(holder, k).trim()]] : f.type === 'tags' ? tagPairs(f, holder, k) : f.type === 'list' ? holder[k].flatMap((x) => pairsOf(f.fields, x)) : []));
+    /* tags: two lines with commas, matched one by one; the Indonesian line shows the English where there is no translation */
+    const split = (t) => t.split(',').map(plain).filter(Boolean), tagText = new Map();
+    const tagOf = (holder, key) => { if (!tagText.has(holder)) tagText.set(holder, {}); return (tagText.get(holder)[key] ??= (holder[key] || []).some((t) => entry.tr?.[plain(t)]) ? holder[key].map((t) => entry.tr[plain(t)] || t).join(', ') : ''); };
+    function tagPairs(f, holder, key) {
+      const en = holder[key] || [], ids = split(tagOf(holder, key));
+      if (ids.length && ids.length !== en.length) throw new Error(`${f.label}: ada ${en.length} dalam bahasa Inggris dan ${ids.length} dalam bahasa Indonesia. Samakan jumlahnya, atau kosongkan yang Indonesia.`);
+      return en.map((t, i) => [plain(t), ids[i] && ids[i] !== plain(t) ? ids[i] : '']);
+    }
+    const tidyPeriod = (v) => { const m = /^(\d{1,2})\s*[,./]\s*(\d{2})\s*[-–—]\s*(?:(\d{1,2})\s*[,./]\s*(\d{2})|present)$/i.exec(v.trim()), two = (n) => n.padStart(2, '0'); return m ? `${two(m[1])},${m[2]} - ${m[3] ? `${two(m[3])},${m[4]}` : 'present'}` : v.trim(); };
+    /* a choice between pictures */
+    function imageChoice(f, holder, key, hint) {
+      const id = `pics-${++picsId}`;
+      return el('fieldset', { class: 'field poses' }, el('legend', { text: f.label }), el('div', { class: 'pose-row' }, f.options.map((o) => el('label', { class: 'pose' }, el('input', { type: 'radio', class: 'sr', name: id, value: o.value, checked: o.value === holder[key], onchange: () => { holder[key] = o.value; touch(); } }), el('img', { src: o.img, alt: '', loading: 'lazy' }), el('span', { text: o.label })))), hint);
+    }
+    /* a fixed number of pictures, each in its own place; an upload gets a new file name, so a visitor never sees an old copy */
+    function slots(f, holder, key, hint) {
+      const row = el('div', { class: 'trio' }), waiting = new Set();
+      const take = async (i, file) => {
+        if (!file) return;
+        busy++; waiting.add(i); draw();
+        try {
+          const { up, saved } = await send(file), name = `${up.key.slice(0, 16)}.${up.ext}`, path = f.folder + name;
+          uploads[name] = { key: up.key, w: up.w, h: up.h }; pictures[path] = `/api/admin?do=image&key=${up.key}`; holder[key][i] = path; touch();
+          if (saved) toast(`Gambar dikompres, ${(saved / 1e6).toFixed(1).replace('.', ',')} MB lebih ringan`);
+        } catch (e) { toast(e.message, true); } finally { busy--; waiting.delete(i); draw(); }
+      };
+      const draw = () => row.replaceChildren(...f.slots.map((t, i) => { const src = pictures[holder[key][i]]; return el('div', { class: 'trio-one' }, el('div', { class: 'art feed' }, src && el('img', { src, alt: '' }), el('b', { text: t })),
+        el('label', { class: 'btn' }, waiting.has(i) ? 'Mengupload…' : src ? 'Ganti' : 'Upload', el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', class: 'sr', disabled: waiting.has(i), 'aria-label': `${src ? 'Ganti' : 'Upload'} gambar ${t.toLowerCase()}`, onchange: (e) => take(i, e.target.files[0]) }))); }));
+      draw();
+      return el('div', { class: 'field', role: 'group', 'aria-label': f.label }, el('span', { class: 'field-name', text: f.label }), row, hint);
+    }
+    function field(f, holder, key) {
+      if (f.type === 'list') return listOf(f, holder[key]);
+      const hint = f.hint && el('small', { text: f.hint });
+      if (f.type === 'pictures') return slots(f, holder, key, hint);
+      if (f.type === 'flag') return el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: holder[key], onchange: (e) => { holder[key] = e.target.checked; touch(); } }), f.label);
+      if (f.type === 'words') {
+        idOf(holder, key);
+        /* highlights: the chosen words get an asterisk on each side, or lose them; the line below shows the result */
+        const withMarks = (n) => {
+          if (!f.marks) return [n];
+          const shown = el('p', { class: 'marks-view', 'aria-hidden': 'true' }), show = () => shown.replaceChildren(...n.value.split(/\*([^*]+)\*/).map((t, i) => (i % 2 ? el('mark', { text: t }) : t)));
+          n.addEventListener('input', show); show();
+          const mark = () => {
+            const v = n.value; let a = n.selectionStart, b = n.selectionEnd;
+            while (a < b && /\s/.test(v[a])) a++; while (b > a && /\s/.test(v[b - 1])) b--;
+            const left = v.lastIndexOf('*', a - 1), right = v.indexOf('*', b), inside = a > 0 && left >= 0 && right >= 0 && (v.slice(0, a).split('*').length - 1) % 2 === 1 && !v.slice(a, b).includes('*');
+            if (inside) { n.setRangeText('', right, right + 1); n.setRangeText('', left, left + 1); n.setSelectionRange(a - 1, b - 1); }   // highlighted already: take it away
+            else {
+              const words = v.slice(a, b).replace(/\*/g, '');
+              if (!words) { toast('Pilih dulu kata yang mau di-stabilo.', true); n.focus(); return; }
+              const whole = v.slice(a, b);
+              n.setRangeText(/^\*[^*]+\*$/.test(whole) ? words : `*${words}*`, a, b, 'select');
+            }
+            n.dispatchEvent(new Event('input')); n.focus();
+          };
+          return [n, el('div', { class: 'row mark-row' }, btn('Stabilo', mark, 'soft-btn', { onmousedown: (e) => e.preventDefault() }), el('small', { text: 'Pilih kata, lalu tekan Stabilo. Tekan lagi untuk menghapus.' })), shown];
+        };
+        const make = (value, set, props) => { const n = el(f.area ? 'textarea' : 'input', { maxlength: String(f.max || 1500), ...(f.area ? { rows: '3' } : { type: 'text' }), ...props, oninput: (e) => { set(e.target.value); touch(); } }); n.value = value; return n; };
+        const lang = (cls, title, n) => { const [box, ...more] = withMarks(n), label = el('label', { class: more.length ? null : cls }, el('span', { text: title }), box); return more.length ? el('div', { class: cls }, label, ...more) : label; };   // a button may not stand inside a label
+        return el('div', { class: 'field' }, lang('field-one', f.label, make(holder[key] || '', (v) => { holder[key] = v; })), hint,
+          lang('idn', `${f.label}, bahasa Indonesia`, make(idOf(holder, key), (v) => { idn.get(holder)[key] = v; }, { lang: 'id', placeholder: 'Kosong: teks Inggris yang tampil' })));
+      }
+      if (f.type === 'tags') {
+        tagOf(holder, key);
+        const line = (value, set, props) => el('input', { type: 'text', maxlength: '400', value, ...props, oninput: (e) => { set(e.target.value); touch(); } });
+        return el('div', { class: 'field' }, el('label', {}, el('span', { text: f.label }), line((holder[key] || []).join(', '), (v) => { holder[key] = split(v); })), hint,
+          el('label', { class: 'idn' }, el('span', { text: `${f.label}, bahasa Indonesia` }), line(tagOf(holder, key), (v) => { tagText.get(holder)[key] = v; }, { lang: 'id', placeholder: 'Urutan sama. Kosong: teks Inggris yang tampil' })));
+      }
+      if (f.type === 'choice' && f.options[0].img) return imageChoice(f, holder, key, hint);
+      if (f.type === 'choice') { const node = choice(f.label, f.options.map((o) => [o.value, o.label]), holder[key], (v) => { holder[key] = v; touch(); }); if (hint) node.append(hint); return node; }
+      const input = el('input', { type: TYPE[f.type] || 'text', maxlength: String(f.max || 400), value: holder[key] || '', autocapitalize: TYPE[f.type] ? 'none' : null, placeholder: f.type === 'url' ? 'https://' : null, oninput: (e) => { holder[key] = e.target.value; touch(); },
+        onchange: (e) => { const v = e.target.value.trim(); if (f.type === 'period') e.target.value = holder[key] = tidyPeriod(v); if (f.type === 'url' && v && !/^[a-z]+:/i.test(v)) e.target.value = holder[key] = `https://${v}`; } });
+      return el('label', { class: 'field' }, el('span', { text: f.label }), input, hint);
+    }
+    function listOf(f, items) {
+      const open = new Set(items.filter((x, i) => opened[i])), nameOf = (x) => { const [first, ...more] = f.fold.map((k) => x[k]); return [el('b', { text: first || `${f.item} baru` }), el('small', { class: 'soft', text: more.filter(Boolean).join(' · ') })]; };
+      const rows = el('div', { class: 'items' }), add = btn(`+ Tambah ${f.item.toLowerCase()}`, () => { const fresh = Object.fromEntries(Object.entries(f.fields).map(([k, x]) => [k, /^(tags|list)$/.test(x.type) ? [] : x.type === 'flag' ? false : x.type === 'pictures' ? Array(x.count).fill('') : x.type === 'choice' ? x.options[0].value : ''])); items.push(fresh); open.add(fresh); touch(); draw(); rows.lastElementChild.querySelector('.field input')?.focus(); });
+      const move = (i, to) => { items.splice(to, 0, ...items.splice(i, 1)); touch(); draw(); rows.children[to].querySelector(to < i ? '.up:not(:disabled), .down' : '.down:not(:disabled), .up').focus(); };
+      const folded = (x, i) => {
+        const title = el('span', {}, nameOf(x)), body = el('div', { class: 'fold-body' });
+        const fill = () => { if (!body.children.length) { body.append(...Object.entries(f.fields).map(([k, x2]) => field(x2, x, k))); requestAnimationFrame(() => body.querySelectorAll('textarea').forEach((t) => { t.style.height = `${t.scrollHeight + 2}px`; })); } };
+        if (open.has(x)) fill();
+        return el('details', { open: open.has(x), ontoggle: (e) => { if (e.target.open) { open.add(x); fill(); } else open.delete(x); }, oninput: () => title.replaceChildren(...nameOf(x)), onchange: () => title.replaceChildren(...nameOf(x)) }, el('summary', {}, title), body);
+      };
+      const draw = () => {
+        rows.replaceChildren(...items.map((x, i) => el('fieldset', { class: f.fold ? 'item fold' : 'item', 'aria-label': f.fold ? `${f.item} ${i + 1}` : null }, !f.fold && el('legend', { text: `${f.item} ${i + 1}` }),
+          el('div', { class: 'item-acts row' }, btn('↑', () => move(i, i - 1), 'soft-btn up', { 'aria-label': `Naikkan ${f.item.toLowerCase()} ${i + 1}`, title: 'Naikkan' }), btn('↓', () => move(i, i + 1), 'soft-btn down', { 'aria-label': `Turunkan ${f.item.toLowerCase()} ${i + 1}`, title: 'Turunkan' }),
+            btn(bin(), () => { items.splice(i, 1); touch(); draw(); add.focus(); }, 'soft-btn danger-text icon', { 'aria-label': `Hapus ${f.item.toLowerCase()} ${i + 1}`, title: 'Hapus' })),
+          f.fold ? folded(x, i) : Object.entries(f.fields).map(([k, x2]) => field(x2, x, k)))));
+        rows.querySelectorAll('.item').forEach((n, i) => { n.querySelector('.up').disabled = i === 0; n.querySelector('.down').disabled = i === items.length - 1; n.querySelector('.icon').disabled = items.length <= (f.min || 0); });
+        add.disabled = items.length >= f.max;
+      };
+      draw();
+      return el('section', { class: 'box' }, el('h2', { text: f.label }), f.hint && el('p', { class: 'soft', text: f.hint }), rows, el('div', { class: 'row' }, add));
+    }
+    async function save(quiet) {
+      if (busy) throw new Error('Tunggu sampai upload selesai.');
+      const out = await api('save-section', { id, rev, uploads, entry: { ...entry, tr: Object.fromEntries(pairsOf(fields, entry).filter(([en, t]) => en && t)) } });
+      rev = out.rev; dirty = false;
+      await refresh();
+      if (!quiet) { toast(rev ? 'Draft tersimpan. Situs belum berubah.' : 'Tidak ada perubahan dari versi terbit.'); await sectionView(name, [...document.querySelectorAll('.fold details')].map((d) => d.open)); }
+    }
+    // single fields share a box; a list has its own. The order is the order of the kit
+    const boxes = [];
+    for (const [k, f] of Object.entries(fields)) {
+      const node = field(f, entry, k);
+      if (f.type === 'list') boxes.push(node); else if (boxes.at(-1)?.matches('.plain')) boxes.at(-1).append(node); else boxes.push(el('section', { class: 'box plain' }, node));
+    }
+    const drop = (ask1, words, yes) => async () => { if (await ask(ask1, words, yes, true)) { await api('discard', { id }); dirty = false; toast('Draft dihapus'); await sectionView(name); } };
+    frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/content', text: '← Konten' }), el('h1', { text: label }))),
+      got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Bagian ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await sectionView(name); }), btn('Pakai versi develop', drop('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft')))),
+      el('div', { class: 'editor with-id' }, boxes), el('div', { class: 'bar' }, state, el('div', { class: 'row' }, info.change && btn('Buang perubahan', drop(about('Buang perubahan', label), 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus'), 'quiet danger-text'),
+        btn('Preview', async () => { if (dirty) await save(true); state.textContent = rev ? `Draft tersimpan ${when(new Date().toISOString())}` : 'Sama dengan versi terbit'; previewBox(id); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
+  }
+
   /* ---------- publish ---------- */
   let chosen = null, timer = 0;
   async function publishView() {
     await refresh();
-    const list = data.projects.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = [...data.projects.filter((p) => p.waiting && !p.change), ...data.removed.map((p) => ({ title: `${p.title} (dihapus)` }))];
+    const all = [...data.projects, ...data.sections], list = all.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = [...all.filter((p) => p.waiting && !p.change), ...data.removed.map((p) => ({ title: `${p.title} (dihapus)` }))];
     const picked = new Set(ready.filter((p) => !chosen || chosen.has(p.id)).map((p) => p.id));
     const send = btn('Publish', async () => { data.job = (await api('publish', { ids: [...picked] })).job; chosen = null; await publishView(); }, 'main');
     const sync = () => { send.textContent = picked.size ? `Publish ${picked.size} perubahan` : 'Publish'; send.disabled = !picked.size || !data.publish || running(); };
     frame(el('div', { class: 'head' }, el('h1', { text: 'Publish' })), !data.publish && el('p', { class: 'note', text: 'Publish belum aktif. Hubungkan GitHub App dulu; langkahnya ada di admin/README.md.' }), data.job && jobCard(data.job),
-      el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: p.change === 'delete' ? 'danger-text' : 'soft', text: `${me.categories[p.category]} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek lalu tekan Save Draft.' }),
+      el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: p.change === 'delete' ? 'danger-text' : 'soft', text: `${me.categories[p.category] || 'Konten'} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: p.name ? `#/content/${p.name}` : `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek atau konten lalu tekan Save Draft.' }),
         list.length ? el('div', { class: 'row end' }, send) : ''),
       wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah di develop, belum live' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
     sync();
@@ -649,6 +789,8 @@
       if ((m = hash.match(/^#\/p\/([a-z0-9-]+)$/))) await editView(m[1]);
       else if ((m = hash.match(/^#\/new\/([a-z]+)$/)) && me.categories[m[1]]) await editView('', m[1]);
       else if (hash === '#/publish') await publishView();
+      else if (hash === '#/content') await contentView();
+      else if ((m = hash.match(/^#\/content\/([a-z]+)$/)) && me.sections[m[1]]) await sectionView(m[1]);
       else await listView();
       if (running()) poll();
     } catch (e) { frame(el('div', { class: 'empty' }, el('p', { text: e.message }), btn('Coba lagi', () => route()), el('a', { href: '#/', text: 'Kembali ke Projects' }))); }

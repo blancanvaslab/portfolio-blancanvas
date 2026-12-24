@@ -27,13 +27,13 @@ const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === 'obj
 export const fingerprint = (entry) => (entry ? createHash('sha256').update(JSON.stringify(sorted(entry))).digest('hex').slice(0, 24) : null);
 
 /* ---------- the checks ---------- */
-const bad = (why) => { throw Object.assign(new Error(why), { status: 400 }); };
-const text = (max = 1500) => (v, at) => (typeof v === 'string' && v.length <= max ? v : bad(`${at}: teks tidak valid atau terlalu panjang`));
-const need = (max = 120) => (v, at) => (text(max)(v, at).trim() ? v : bad(`${at}: wajib diisi`));
+export const bad = (why) => { throw Object.assign(new Error(why), { status: 400 }); };
+export const text = (max = 1500) => (v, at) => (typeof v === 'string' && v.length <= max ? v : bad(`${at}: teks tidak valid atau terlalu panjang`));
+export const need = (max = 120) => (v, at) => (text(max)(v, at).trim() ? v : bad(`${at}: wajib diisi`));
 const yes = (v, at) => (typeof v === 'boolean' ? v : bad(`${at}: harus ya atau tidak`));
 const size = (v, at) => (Number.isInteger(v) && v > 0 && v < 40000 ? v : bad(`${at}: ukuran tidak valid`));
 const hex = (v, at) => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : bad(`${at}: warna harus #rrggbb`));
-const https = (v, at) => { try { const u = new URL(v); if (u.protocol === 'https:' && !u.username && !/["'<>\\\s]/.test(v) && v.length < 500) return v; } catch { /* below */ } return bad(`${at}: harus alamat lengkap yang diawali https://`); };
+export const https = (v, at) => { try { const u = new URL(v); if (u.protocol === 'https:' && !u.username && !/["'<>\\\s]/.test(v) && v.length < 500) return v; } catch { /* below */ } return bad(`${at}: harus alamat lengkap yang diawali https://`); };
 const one = (...values) => (v, at) => (values.includes(v) ? v : bad(`${at}: pilihan tidak dikenal`));
 const list = (check, max) => (v, at) => (Array.isArray(v) && v.length <= max ? v.map((x, i) => check(x, `${at} ${i + 1}`)) : bad(`${at}: daftar tidak valid`));
 const shape = (fields, required = []) => (v, at) => {
