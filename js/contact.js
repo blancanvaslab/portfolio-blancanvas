@@ -11,13 +11,12 @@
     let hidden = 0;
     return [...number].reverse().map((ch) => (/\d/.test(ch) && hidden++ < 6 ? 'X' : ch)).reverse().join('');
   };
-  // Shown in this order everywhere. `private` channels keep their address out of the page.
-  const ORDER = ['Email', 'Instagram', 'WhatsApp', 'Behance', 'LinkedIn'];
+  // Shown in this order everywhere: Email, the first social account, WhatsApp, the other accounts. `private` channels keep their address out of the page.
+  const [first, ...others] = C.socials.map((s) => ({ name: s.name, value: s.handle, href: s.url, external: true }));
   const channels = [
-    { name: 'Email', value: C.email, href: `mailto:${C.email}` },
-    { name: 'WhatsApp', value: mask(C.whatsapp), href: `https://wa.me/${C.whatsapp.replace(/\D/g, '')}`, external: true, private: true },
-    ...C.socials.map((s) => ({ name: s.name, value: s.handle, href: s.url, external: true }))
-  ].sort((a, b) => ORDER.indexOf(a.name) - ORDER.indexOf(b.name));
+    { name: 'Email', value: C.email, href: `mailto:${C.email}` }, first,
+    { name: 'WhatsApp', value: mask(C.whatsapp), href: `https://wa.me/${C.whatsapp.replace(/\D/g, '')}`, external: true, private: true }, ...others
+  ].filter(Boolean);
   const isLive = (c) => !!c.href && !isSoon(c.value);
 
   const visit = (c) => window.open(c.href, '_blank', 'noopener');
@@ -149,13 +148,15 @@
   show(0, false);
 
   // The About card links to the LinkedIn profile.
-  channels.filter((c) => isLive(c) && c.name === 'LinkedIn')
+  channels.filter((c) => isLive(c) && c.name.toLowerCase() === 'linkedin')
     .forEach((c) => $('#cvLinks').append(link(c, c.name, el('i', { text: '↗', 'aria-hidden': 'true' }))));
 
   channels.filter(isLive).slice(0, 2).forEach((c) => $('#menuContact').append(link(c, `${c.name}: ${c.value}`)));
 
   /* ---------- where we are, and both clocks ---------- */
-  // the place under TO is written in index.html ("Blancanvas studio"); the cities stay in BLAN.contact for the other places that use them
+  // the place under TO is written in index.html ("Blancanvas"); the studio's city stands on the loading screen
+  const place = $('#studioPlace');
+  if (place) place.textContent = C.location;   // the loading screen may be gone already
   const face = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: C.timezone });
   const tick = () => { $('#studioTime').textContent = `${face.format(new Date()).replace(',', '')} ${C.timeLabel}`; };
   try { tick(); setInterval(tick, 1000); } catch { $('.studio-time').hidden = true; }

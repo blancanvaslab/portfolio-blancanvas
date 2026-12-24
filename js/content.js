@@ -1,61 +1,28 @@
 /* ------------------------------------------------------------------
    Everything you are likely to change lives in this file.
    The portfolio projects themselves (names, words, pictures) are in
-   js/projects-data.js, written by the dashboard; every scene is built
-   from that list.
+   js/projects-data.js, and the contact details, services, jobs and profile in js/site-data.js: both
+   are written by the dashboard.
    ------------------------------------------------------------------ */
 window.BLAN = {
-  /* CONTACT: shown in the Contact us section, the menu and the footer.
-     "Write to us" and the order slip open a mail draft addressed to `email`.
-     Write `whatsapp` with its country code; "Coming Soon" shows it without making it clickable.
-     The page never prints the whole number: its last six digits appear as X, while tapping it still
-     opens a chat with the full number. (Anyone reading the source code can still find it.) */
-  contact: {
-    email: 'Blancanvaslab@gmail.com',
-    whatsapp: '+62 812-2952-6031',
-    address: ['Based in Madiun & Semarang'],
-    cities: ['Madiun', 'Semarang'],
-    timezone: 'Asia/Jakarta',
-    timeLabel: 'WIB',
-    socials: [
-      { name: 'Instagram', handle: '@aalfianrhmnsyah', url: 'https://www.instagram.com/aalfianrhmnsyah/' },
-      { name: 'Behance', handle: 'alfianrhmnsyah', url: 'https://www.behance.net/alfianrhmnsyah' },
-      { name: 'LinkedIn', handle: 'in/alfianrhmnsyah', url: 'https://www.linkedin.com/in/alfianrhmnsyah' }
-    ]
-  },
+  /* CONTACT: shown in the Contact us section, the menu and the loading screen; the order slip sends its brief to `whatsapp`.
+     It comes from js/site-data.js, written by the dashboard. The page never prints the whole phone number: its last six digits
+     appear as X, while tapping it still opens a chat with the full number. (Anyone reading the source code can still find it.) */
+  contact: window.BLAN_SITE?.contact,
 
-  /* THE BRIEF BUILDER (the Services page). Pick what you need, set how many, and the brief fills up. There are no prices here on
-     purpose: they are agreed privately in chat. `deliverables` is what each one is, `imgs` the pictures that fan out on the card, `icon` and `tint` the little picture on its button.
-     The pictures come from art-source/brief/cards.html (node tools/brief-cards.mjs). The first picture starts in front, the second at its right, the third at its left. `look`
-     changes the 4:5 cards: 'story' makes all three 9:16, 'mix' gives each one the format named in `shapes`. Feed, Instastory, Website, Monthly and Custom show real projects; `concept: true` marks
-     a service whose pictures are made-up examples and shows the "Concept Sample" tag: remove it when real work takes their place.
-     Monthly Packages has `packages: true` and uses the three packages below instead of deliverables. */
-  brief: {
-    services: [
-      { id: 'feed', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s1.webp', tint: '#ffe9a8', name: 'Feed Design', detail: 'Single post', line: 'Single post designs for your social media feed.',
-        imgs: ['assets/services/brief/feed-1.webp', 'assets/services/brief/feed-2.webp', 'assets/services/brief/feed-3.webp'], deliverables: ['Single post design', 'Soft file'] },
-      { id: 'carousel', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s2.webp', tint: '#cfe3ff', name: 'Carousel Design', detail: '4 slides per carousel', line: 'Swipeable carousels that tell a story slide by slide.',
-        imgs: ['assets/services/brief/carousel-1.webp', 'assets/services/brief/carousel-2.webp', 'assets/services/brief/carousel-3.webp'], concept: true, deliverables: ['4 slides per carousel', 'Soft file'] },
-      { id: 'story', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s3.webp', tint: '#ffd9cf', name: 'Instastory Design', detail: 'Single story', line: 'Vertical story designs made for small screens.',
-        imgs: ['assets/services/brief/story-ramadhan.webp', 'assets/services/brief/story-imlek.webp', 'assets/services/brief/story-pasmaran.webp'], look: 'story', deliverables: ['Single story design', 'Soft file'] },
-      { id: 'banner', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s4.webp', tint: '#d6f5e3', name: 'Social Media Banner', line: 'Banners and covers for your social media profiles.',
-        imgs: ['assets/services/brief/banner-1.webp', 'assets/services/brief/banner-2.webp', 'assets/services/brief/banner-3.webp'], concept: true, deliverables: ['Social media banner design', 'Soft file'] },
-      { id: 'poster', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', tint: '#fff1b8', name: 'Poster Design', line: 'Event, campaign and art posters.',
-        imgs: ['assets/services/brief/poster-1.webp', 'assets/services/brief/poster-2.webp', 'assets/services/brief/poster-3.webp'], concept: true, deliverables: ['Poster design', 'Soft file'] },
-      { id: 'card', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', tint: '#d9e6ff', name: 'Business Card Design', line: 'Business cards that carry your brand.',
-        imgs: ['assets/services/brief/card-1.webp', 'assets/services/brief/card-2.webp', 'assets/services/brief/card-3.webp'], concept: true, deliverables: ['Business card design', 'Soft file'] },
-      { id: 'website', icon: 'assets/services/website.webp', tint: '#d6e6ff', name: 'Website Design', line: 'A home for your brand on the web. Thoughtfully designed, easy to explore, and ready to make a lasting first impression.',
-        imgs: ['assets/services/brief/web-1.webp', 'assets/services/brief/web-2.webp', 'assets/services/brief/web-3.webp'], deliverables: ['Landing Page', '.com Domain — 1 Year', 'Hosting', 'SSL Protection'] },
-      { id: 'monthly', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', tint: '#ffe9a8', name: 'Monthly Packages', packages: true, line: 'Regular feed designs every month. Pick a package and how many months.',
-        imgs: ['assets/services/brief/monthly-1.webp', 'assets/services/brief/monthly-2.webp', 'assets/services/brief/monthly-3.webp'], deliverables: [] },
-      { id: 'custom', icon: 'https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', tint: '#e3f5d0', name: 'Custom Design', line: 'Something that is not on the list? Describe it in your brief.',
-        imgs: ['assets/services/brief/custom-story.webp', 'assets/catalog/web-cuthief-home.webp', 'assets/services/brief/custom-feed.webp'], look: 'mix', shapes: ['story', 'web', 'feed'], deliverables: ['A design made to your own request'] }
-    ],
-    packages: [
-      { name: 'Basic', line: '6 Feed Designs', includes: ['6 Feed Designs per month', 'Soft file', '2 revisions per week'] },
-      { name: 'Standard', line: '12 Feed Designs', includes: ['12 Feed Designs per month', '1 bonus Instagram Story per month', 'Soft file', '2 revisions per week'] },
-      { name: 'Premium', line: '18 Feed Designs', includes: ['18 Feed Designs per month', '2 bonus Instagram Stories per month', 'Soft file', '2 revisions per week'] }
-    ]
+  /* THE BRIEF BUILDER (the Services page): the services and the monthly packages. From js/site-data.js, written by the dashboard. There are no
+     prices here on purpose: they are agreed privately in chat. Of a service, `deliverables` is what the visitor gets (a service with `packages: true`
+     offers the packages instead), `imgs` the pictures that fan out on the card: the first starts in front, the second at its right, the third at its
+     left. `look`: feed (4:5), story (9:16) or mix (each picture keeps its own format). `concept: true` shows the "Concept Sample" tag: the pictures
+     are made-up examples. `icon` is a name below. The first pictures were made by tools/brief-cards.mjs. */
+  brief: window.BLAN_SITE?.brief,
+  // the little picture of a service in the All Services table and the colour behind it; js/pricing.js draws the icon of its button. The same names are in admin/kit.mjs
+  briefIcons: {
+    feed: ['https://img.adhityaalba.com/blancanvas/assets-services-s1.webp', '#ffe9a8'], carousel: ['https://img.adhityaalba.com/blancanvas/assets-services-s2.webp', '#cfe3ff'],
+    story: ['https://img.adhityaalba.com/blancanvas/assets-services-s3.webp', '#ffd9cf'], banner: ['https://img.adhityaalba.com/blancanvas/assets-services-s4.webp', '#d6f5e3'],
+    poster: ['https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', '#fff1b8'], card: ['https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', '#d9e6ff'],
+    website: ['assets/services/website.webp', '#d6e6ff'], monthly: ['https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', '#ffe9a8'],
+    custom: ['https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', '#e3f5d0']
   },
 
   // Preview picture and one-liner for each stop in the menu.
@@ -72,37 +39,13 @@ window.BLAN = {
     journey: ['https://img.adhityaalba.com/blancanvas/assets-scenes-traveler.webp', 'Work experience, card by card']
   },
 
-  /* WORK EXPERIENCE ("Where I've Been"), newest first.
-     `period` is written MM,YY - MM,YY. For a job you still have, end it with the word present (02,26 - present): the page then
-     shows PRESENT and keeps the length up to date. Both the first and the last month count, so 01,26 - 10,26 is 10 months.
-     `address` and `skills` are optional: leave an address out and none is shown. The address and the skills appear on the back.
-     `art` picks the pose: studio (tablet and stylus), writer (laptop and notebook), social (smartphone), swatch (colour swatches and
-     drafts), ui (laptop showing a website), web (laptop), print (posters). */
-  experience: {
-    jobs: [
-      { company: 'Freelance', role: 'Web Designer', period: '12,26 - present', art: 'web',
-        address: 'Remote',
-        about: 'Designed and developed client websites using AI-assisted workflows, covering design implementation, feature integration, revisions, and deployment.',
-        skills: ['Web Design', 'AI-Assisted Workflow', 'Deployment'] },
-      { company: 'Trims Creative', role: 'Freelance Graphic Designer', period: '01,26 - 10,26', art: 'studio',
-        about: 'Executed strategic social media designs and cross-platform content strategies to elevate visual identity, expand market reach, and preserve core brand guidelines.',
-        skills: ['Social Media Design', 'Content Strategy', 'Visual Identity'] },
-      { company: 'Freelance', role: 'SEO Content Writer', period: '02,26 - 06,26', art: 'writer',
-        about: 'Crafted informative and soft-selling articles and demonstrated high-impact SEO expertise, successfully ranking 4 out of 6 campaigns on the first page of Google Search.',
-        skills: ['SEO Writing', 'Content Writing', 'Soft Selling'] },
-      { company: 'Circle Phones', role: 'Graphic Designer', period: '08,24 - 11,24', art: 'social',
-        address: 'Jl. Kyai Saleh, Mugassari, Semarang Sel, Kota Semarang',
-        about: 'Designed high-impact digital marketing assets using Adobe Creative Suite and developed comprehensive content plans to drive offline sales conversions and strengthen brand identity.',
-        skills: ['Digital Marketing Design', 'Content Planning', 'Brand Identity'] },
-      { company: 'PT Parcelin Creative Indonesia', role: 'Graphic Design Intern', period: '10,23 - 12,23', art: 'swatch',
-        address: 'Jl. Soekarno Hatta No.46, Kalicari, Kec. Pedurungan, Kota Semarang',
-        about: 'Actively contributed to elevating the company’s professional visual identity through strategic internal design execution.',
-        skills: ['Graphic Design', 'Visual Identity', 'Internal Design'] },
-      { company: 'Visit Indonesia', role: 'UI Design Intern', period: '10,21 - 01,22', art: 'ui',
-        about: 'Comprehensively redesigned the website interface to deliver a modern, fresh look and optimize the user experience.',
-        skills: ['UI Design', 'Web Redesign', 'User Experience'] }
-    ]
-  },
+  // BEHIND THE CANVAS: the note, the profile paragraph (*words* between asterisks are highlighted), name and role. From js/site-data.js, written by the dashboard; js/about.js shows them
+  about: window.BLAN_SITE?.about,
+
+  /* WHERE I'VE BEEN: one card per job, in this order. From js/site-data.js, written by the dashboard. `period` is MM,YY - MM,YY, or
+     MM,YY - present for a job you still have: the page then shows PRESENT and keeps the length up to date. `art` is the pose
+     (assets/roles/<art>.webp); which poses exist: admin/kit.mjs. `address` and `skills` may be empty. */
+  experience: window.BLAN_SITE?.experience,
 
   worlds: {
     /* "A Few Feed Faves": the cards of the home page. They come from the real projects in js/projects-data.js; `ring` lists which of them get a card. */

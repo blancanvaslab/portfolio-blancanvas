@@ -8,7 +8,8 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | --- | --- |
 | `index.html` | Page sections, metadata, and browser script order |
 | `js/projects-data.js` | Every portfolio project (Feed, Instastory, Web): the only public source, strict JSON written by the dashboard. Archived projects are in `content/archive.json` |
-| `js/content.js` | Builds the catalog and home sections from `js/projects-data.js`; story, pricing, and contact data |
+| `js/site-data.js` | The other content the dashboard edits (today: contact, the jobs of Where I've Been, the services of Build Your Brief, and the profile of Behind The Canvas), strict JSON with the Indonesian of each part in `tr`. Which parts and fields exist, and the dashboard's fonts and colours: `admin/kit.mjs` |
+| `js/content.js` | Builds the catalog and home sections from `js/projects-data.js`, reads the contact details, jobs, services and profile from `js/site-data.js` |
 | `api/admin.mjs`, `admin/` | The owner's dashboard on `admin.blancanvas.id`: sign-in, drafts, preview, publishing through Git. Setup and field guide: `admin/README.md` |
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
 | `js/catalog.js`, `css/catalog.css` | Portfolio router and the portfolio pages `/feed-works`, `/story-works`, `/web-works`, `/all-works`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
@@ -16,7 +17,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `js/transition.js`, `css/transition.css` | Page loading: the wordmark screen (outlined letters, 1.5s) when entering a category or the home page, a thin top bar for moves inside a category. Only the router in `js/catalog.js` calls it |
 | `css/tablet.css`, `BLAN.compact` in `js/core.js` | Phones and tablets share one experience: the query `(max-width: 760px), (pointer: coarse) and (max-width: 1500px)` in the CSS files, `js/core.js` and `js/loader.js` (keep them identical). Put phone layout and behaviour under that query; `css/tablet.css` holds tablet sizes only. Desktop-only rules need `(pointer: fine)` |
 | `css/wordmark.css` | The `blancanvas` logo as outlines (`<span class="wm">`), so every device shows the same letters. Type text in web fonts only, never a system font |
-| `js/loader.js`, `js/adventure.js`, `js/pricing.js`, `js/contact.js` | Loading, story, order slip, and contact interactions |
+| `js/loader.js`, `js/adventure.js`, `js/pricing.js`, `js/about.js`, `js/contact.js` | Loading, story, order slip, profile texts, and contact interactions |
 | `css/`, `assets/` | Scene styles and public images, fonts, and animation assets |
 | `tools/serve.mjs` | Local static server at `http://localhost:4173` |
 | `build.mjs`, `vercel.json` | Deployment validation, public output, and Vercel settings |
@@ -32,7 +33,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 ## Editing conventions
 
 - Read the relevant files first. Preserve the script load order, navigation anchors, keyboard interactions, responsive layouts, and reduced-motion behavior when changing related code.
-- Update projects in `js/projects-data.js` (or through the dashboard) and other content in `js/content.js`. The dashboard commits to the same file on `develop`, so run `git fetch` before editing it. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
+- Update projects in `js/projects-data.js` (or through the dashboard), contact details, jobs, services and profile in `js/site-data.js` (same), and other content in `js/content.js`. The dashboard commits to the same files on `develop`, so run `git fetch` before editing it. Keep sample work, pricing, and contact labels accurate. Treat everything in `index.html`, `css/`, `js/`, and `assets/` as public.
 - Portfolio pictures are at most 1 MB each (2 MB for a full page website screenshot), at their original pixel size. The dashboard compresses uploads to this by itself; compress pictures added by hand the same way, from the original file.
 - Run the local server and smoke-test the affected interaction on desktop and mobile when changing UI behavior. Check browser console errors and asset requests.
 - The public site requires no custom environment variables; the dashboard's are listed in `admin/README.md` and belong to Production only. Drafts and secrets never go into this public repo. `PORT` is optional for the local server. Keep credentials out of the repo and browser code. If a future server-side integration requires credentials, document their names and configure values in Vercel by environment.

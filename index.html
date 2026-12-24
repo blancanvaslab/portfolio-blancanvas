@@ -116,7 +116,7 @@
         </div>
 
         <div class="arc-front">
-          <p class="arc-front-info"><small>Studio</small> Madiun &amp; Semarang <small>Making</small> Creative graphic design</p>
+          <p class="arc-front-info"><small>Studio</small> <span id="studioPlace">Madiun &amp; Semarang</span> <small>Making</small> Creative graphic design</p>
           <p class="stamp" aria-hidden="true"><b id="stampNum">0/5</b><small>fun collected</small></p>
           <button class="start" id="startBtn" type="button"><i aria-hidden="true"></i><span id="startLabel">Please wait</span></button>
         </div>
@@ -320,11 +320,12 @@
 
     <div class="about">
       <h2 class="about-title">Behind the Canvas</h2>
-      <p class="about-note">Just a little note about me, sharing what I think you should know. The rest is private. 😄</p>
-      <p class="about-body">Passionate about <mark>Social Media Design</mark> and <mark>Web Design</mark>, and open to connecting with professionals for collaboration and project opportunities.</p>
+      <!-- the words come from js/site-data.js (js/about.js) -->
+      <p class="about-note"></p>
+      <p class="about-body" data-own></p>
       <dl class="about-id">
-        <div><dt>Name</dt><dd class="about-name">Alfian Kholifatu Rahmansyah</dd></div>
-        <div><dt>Role</dt><dd class="about-role">Graphic &amp; Web Designer</dd></div>
+        <div><dt>Name</dt><dd class="about-name"></dd></div>
+        <div><dt>Role</dt><dd class="about-role"></dd></div>
       </dl>
       <div class="cv-links" id="cvLinks">
         <a class="cv-talk" href="#contact">Let’s collaborate <i aria-hidden="true">→</i></a>
@@ -548,6 +549,7 @@
 
 <script src="js/feed-files.js"></script>
 <script src="js/projects-data.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/content.js"></script>
 <script src="js/core.js"></script>
 <script src="js/detail.js"></script>
@@ -557,6 +559,7 @@
 <script src="js/swipe.js"></script>
 <script src="js/chapters.js"></script>
 <script src="js/pricing.js"></script>
+<script src="js/about.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/universe.js"></script>
 <script src="js/journey.js"></script>

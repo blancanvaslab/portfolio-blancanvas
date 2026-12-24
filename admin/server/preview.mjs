@@ -1,12 +1,29 @@
 /* The preview: the real page (index.html with its own scripts and styles), given the project list as it would be after publishing this draft.
    Only the signed-in owner can open it, and nothing is written anywhere. */
 import { readFile } from 'node:fs/promises';
-import { all, current, pictureAddress, published, uploadUrl } from './drafts.mjs';
-import { applyChange, picturesOf } from './portfolio.mjs';
+import { all, current, deployed, pictureAddress, published, uploadUrl } from './drafts.mjs';
+import { SECTIONS } from '../kit.mjs';
+import { SITE_FILE, mapPictures, sectionOf } from './site.mjs';
+import { DATA_FILE, applyChange, picturesOf } from './portfolio.mjs';
 
 const PAGES = { feed: '/feed-works', story: '/story-works', web: '/web-works' };
+/* `path` is what the page reads as its address; `file` is the data script that is replaced by `name` = `data` */
+async function page(path, file, name, data) {
+  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8'), tag = `<script src="${file}"></script>`;
+  if (!html.includes(tag)) throw new Error(`index.html: ${file} is not where the preview expects it`);
+  const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
+  return html
+    // the page reads its address to know what to show; this happens before any of its own scripts
+    .replace('<base href="/">', () => `<base href="/"><meta name="robots" content="noindex"><script>history.replaceState(null, '', ${JSON.stringify(path)});</script>`)
+    .replace(tag, () => `<script>window.${name} = ${json};</script>`);
+}
 export async function preview(id, view) {
   const [now, drafts] = await Promise.all([published(), all()]);
+  if (sectionOf(id)) {
+    const name = sectionOf(id), site = { ...(now.work.site || (await deployed()).site), ...(drafts[id] ? { [name]: drafts[id].entry } : {}) }, uploads = drafts[id]?.uploads || {}, where = await pictureAddress(now.workSha);
+    for (const part of Object.keys(site)) site[part] = mapPictures(part, site[part], (path) => { const u = part === name && uploads[path.split('/').pop()]; return u ? uploadUrl(u.key) : where(path); });
+    return page(`/#${SECTIONS[name].at}`, SITE_FILE, 'BLAN_SITE', { version: 1, ...site });
+  }
   const draft = drafts[id], entry = draft?.entry || current(now.work, id);
   if (!entry) throw Object.assign(new Error('Proyek tidak ditemukan'), { status: 404 });
   const address = await pictureAddress(now.workSha);
@@ -22,12 +39,5 @@ export async function preview(id, view) {
   }).filter((p) => p && (p.category !== 'web' || p.files.length));
   const shown = projects.some((p) => p.id === id);
   const path = view === 'home' ? '/' : PAGES[entry.category] + (view === 'detail' && shown ? `/${entry.slug}` : '');
-  const json = JSON.stringify({ version: 1, projects }).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, '');
-  const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
-  const tag = '<script src="js/projects-data.js"></script>';
-  if (!html.includes(tag)) throw new Error('index.html: the project list is not where the preview expects it');
-  return html
-    // the page reads its address to know what to show; this happens before any of its own scripts
-    .replace('<base href="/">', () => `<base href="/"><meta name="robots" content="noindex"><script>history.replaceState(null, '', ${JSON.stringify(path)});</script>`)
-    .replace(tag, () => `<script>window.BLAN_PORTFOLIO = ${json};</script>`);
+  return page(path, DATA_FILE, 'BLAN_PORTFOLIO', { version: 1, projects });
 }

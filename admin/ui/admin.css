@@ -1,5 +1,5 @@
-/* The dashboard's own look: Blancanvas paper, ink and sun, kept quiet so the artwork is what stands out. */
-:root { --paper: #fffefb; --ink: #15131a; --soft: #625f69; --line: #dddad3; --wash: #f5f3ed; --sun: #ffc414; --cobalt: #2845f0; --leaf: #0d7a45; --red: #c22412; --head: "Bricolage Grotesque", "Avenir Next", sans-serif; --text: "Outfit", "Avenir Next", sans-serif; }
+/* The dashboard's own look: Blancanvas paper, ink and sun, kept quiet so the artwork is what stands out.
+   The colours and fonts (--paper, --ink, --head, ...) come from THEME in admin/kit.mjs. */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scrollbar-gutter: stable; }   /* a short list has no scrollbar: its place is kept, so nothing moves sideways */
@@ -108,6 +108,36 @@ textarea { min-height: 5rem; resize: vertical; line-height: 1.5; }
 input:disabled { background: var(--wash); color: var(--soft); }
 input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid #a9a5a0; border-radius: 8px; background: #fff; }
 .field { display: grid; gap: .35rem; align-content: start; }
+/* the other parts of the site */
+.project.part { grid-template-columns: 1fr auto; }
+.items { display: grid; gap: 1rem; }
+.item { position: relative; display: grid; gap: .9rem; min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.item legend { float: left; min-height: 44px; padding: 0; font-weight: 600; line-height: 44px; }
+.item.fold { padding: 0; }
+.fold summary { display: flex; gap: .5rem; align-items: center; min-height: 76px; padding: .8rem 11rem .8rem 1rem; border-radius: 10px; font-weight: 600; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: ""; flex: none; width: 9px; height: 9px; margin: 0 .35rem 0 .15rem; border: solid var(--ink); border-width: 0 2px 2px 0; rotate: -45deg; }
+.fold details[open] summary::before { rotate: 45deg; }
+.fold summary span { display: grid; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.fold summary small { font-weight: 400; }
+.fold-body { display: grid; gap: .9rem; padding: .4rem 1rem 1.1rem; }
+.poses { margin: 0; padding: 0; border: 0; min-width: 0; }
+.item .poses legend { float: none; min-height: 0; padding: 0 0 .35rem; line-height: inherit; }
+.pose-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .5rem; }
+.pose { display: grid; gap: .3rem; align-content: start; justify-items: center; padding: .6rem .4rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .82rem; font-weight: 500; line-height: 1.25; text-align: center; cursor: pointer; }
+.pose img { height: 128px; width: 100%; object-fit: contain; }
+.pose:has(:checked) { border-color: var(--ink); background: var(--sun); box-shadow: inset 0 0 0 1px var(--ink); }
+.field-name { font-weight: 600; }
+.field-one, .idn { gap: .35rem; }
+.field-one, .field-one > label, .idn > label { display: grid; gap: .35rem; }
+.mark-row { gap: .7rem; }
+.marks-view { margin: 0; padding: .6rem .75rem; border-radius: 8px; background: var(--wash); line-height: 1.6; }
+.marks-view:empty { display: none; }
+.marks-view mark { padding: .05em .3em; border-radius: .3em; background: var(--sun); color: var(--ink); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 170px)); gap: .6rem; }
+.trio-one { display: grid; gap: .4rem; }
+.trio .btn { padding-inline: .3rem; }
+.item-acts { position: absolute; top: 1rem; right: 1rem; }
 .field > label { display: grid; gap: .35rem; }
 .field span { font-weight: 500; }
 .choice { position: relative; }
@@ -286,6 +316,9 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
   .acts { flex-wrap: nowrap; gap: .4rem; }
   .acts > .btn { padding-inline: .5rem; }
   .acts > .icon { flex: 0 0 48px; }
+  .fold { display: flex; flex-direction: column-reverse; }
+  .fold .item-acts { position: static; justify-content: flex-end; padding: 0 1rem 1rem; }
+  .fold summary { padding-right: 1rem; }
   .pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mini button { min-height: 44px; }
   .order { gap: .7rem; min-height: 3.6rem; }

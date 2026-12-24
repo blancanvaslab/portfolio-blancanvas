@@ -1,11 +1,14 @@
 /* Drafts: changes that are not on the site yet. They live only in the private storage (store.mjs) until the owner publishes them.
      { id, action: 'save' | 'archive' | 'restore' | 'delete', entry, uploads: { file name: { key, w, h } }, base, rev, at, shelved, was }
    `base` is the fingerprint of the project on develop when the draft was started (null for a new project): it shows when the project was changed somewhere else meanwhile.
+   A part of the site besides the projects (admin/kit.mjs) is drafted in the same way, with the id "site.<name>" and only the action 'save'.
    The published side is read from GitHub (develop, and main for what is live); without GitHub, on this computer, from the files of this folder. */
 import { readFile } from 'node:fs/promises';
 import { imageSize } from 'image-size';
 import * as github from './github.mjs';
 import * as store from './store.mjs';
+import { SECTIONS } from '../kit.mjs';
+import { SITE_FILE, allPictures, checkSection, parseSite, sectionOf, siteId, sitePictures } from './site.mjs';
 import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, checkEntry, fileNameOk, fingerprint, parse, parseArchive, picturesOf, slugOk } from './portfolio.mjs';
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
@@ -16,14 +19,14 @@ export const same = (a, b) => fingerprint(a) === fingerprint(b);
 const kept = new Map();   // a commit never changes, so its lists are read once
 export async function listsAt(sha) {
   if (!kept.has(sha)) {
-    const [data, archive] = await Promise.all([github.fileAt(DATA_FILE, sha), github.fileAt(ARCHIVE_FILE, sha)]);
+    const [data, archive, site] = await Promise.all([github.fileAt(DATA_FILE, sha), github.fileAt(ARCHIVE_FILE, sha), github.fileAt(SITE_FILE, sha)]);
     if (kept.size > 20) kept.clear();
-    kept.set(sha, { ready: data !== null, projects: data === null ? [] : parse(data).projects, archived: parseArchive(archive).projects });
+    kept.set(sha, { ready: data !== null, projects: data === null ? [] : parse(data).projects, archived: parseArchive(archive).projects, site: site === null ? null : parseSite(site) });
   }
   return structuredClone(kept.get(sha));
 }
 let bundled;
-export const deployed = async () => (bundled ??= { projects: parse(await here(DATA_FILE)).projects, archived: parseArchive(await here(ARCHIVE_FILE).catch(() => '')).projects });
+export const deployed = async () => (bundled ??= { projects: parse(await here(DATA_FILE)).projects, archived: parseArchive(await here(ARCHIVE_FILE).catch(() => '')).projects, site: parseSite(await here(SITE_FILE)) });
 export async function published() {
   if (!github.configured()) {
     bundled = undefined;   // the files of this folder may be edited while the local server runs
@@ -34,11 +37,11 @@ export async function published() {
   const [work, live] = await Promise.all([listsAt(workSha), listsAt(liveSha)]);
   return { git: true, workSha, liveSha, work, live };
 }
-export const current = (lists, id) => lists.projects.find((p) => p.id === id) || lists.archived.find((p) => p.id === id) || null;
+export const current = (lists, id) => (sectionOf(id) ? lists.site?.[sectionOf(id)] : lists.projects.find((p) => p.id === id) || lists.archived.find((p) => p.id === id)) || null;
 
 /* The address of a published picture: the site's own copy when this deployment has it, otherwise the file on GitHub (the repository is public). */
 export async function pictureAddress(workSha) {
-  const own = await deployed(), have = new Set([...own.projects, ...own.archived].flatMap(picturesOf));
+  const own = await deployed(), have = new Set([...[...own.projects, ...own.archived].flatMap(picturesOf), ...allPictures(own.site)]);
   return (path) => (have.has(path) || !workSha ? `/${encodeURI(path)}` : `${github.RAW}/${github.REPO}/${workSha}/${encodeURI(path)}`);
 }
 
@@ -52,7 +55,7 @@ export const uploadUrl = (key) => `/api/admin?do=image&key=${key}`;
 export async function overview() {
   const [now, drafts] = await Promise.all([published(), all()]);
   const address = await pictureAddress(now.workSha);
-  const ids = new Set([...now.work.projects, ...now.work.archived, ...Object.values(drafts).map((d) => d.entry)].map((p) => p.id));
+  const ids = new Set([...now.work.projects, ...now.work.archived, ...Object.values(drafts).filter((d) => !sectionOf(d.id)).map((d) => d.entry)].map((p) => p.id));
   const list = [...ids].map((id) => {
     const d = drafts[id], work = current(now.work, id), live = now.live.projects.find((p) => p.id === id);
     const archived = now.work.archived.some((p) => p.id === id), p = d?.entry || work, front = frontOf(p), up = d?.uploads?.[front];
@@ -65,10 +68,56 @@ export async function overview() {
   });
   // deleted on develop already, not on the site yet
   const removed = now.live.projects.filter((p) => !ids.has(p.id)).map((p) => ({ id: p.id, title: p.title }));
-  return { git: now.git, projects: list, removed };
+  const sections = Object.entries(SECTIONS).map(([name, { label, about }]) => {
+    const d = drafts[siteId(name)], work = current(now.work, siteId(name));
+    return { id: siteId(name), name, title: label, about, change: d ? 'save' : '', rev: d?.rev || 0, at: d?.at || '', clash: !!d && d.base !== fingerprint(work), waiting: !same(work, current(now.live, siteId(name))) };
+  });
+  return { git: now.git, projects: list, removed, sections };
 }
 
+function checkUploads(sent = {}) {
+  const uploads = {};
+  for (const [name, u] of Object.entries(sent)) {
+    if (!fileNameOk(name) || !store.uploadKey(u?.key) || !(u.w > 0) || !(u.h > 0)) fail('Data upload tidak valid');
+    uploads[name] = { key: u.key, w: Math.round(u.w), h: Math.round(u.h) };
+  }
+  return uploads;
+}
+
+/* ---------- the other parts of the site ---------- */
+export async function openSection(name) {
+  const id = siteId(name);
+  if (!sectionOf(id)) fail('Bagian tidak ditemukan', 404);
+  const [now, drafts] = await Promise.all([published(), all()]), d = drafts[id], work = current(now.work, id);
+  const entry = d?.entry || work || (await deployed()).site[name], uploads = d?.uploads || {}, address = await pictureAddress(now.workSha);
+  const pictures = Object.fromEntries(sitePictures(name, entry).map((path) => { const u = uploads[nameOf(path)]; return [path, u ? uploadUrl(u.key) : address(path)]; }));
+  return { id, entry, uploads, pictures, rev: d?.rev || 0, clash: !!d && d.base !== fingerprint(work) };
+}
+export async function saveSection({ id, rev, entry: given, uploads: sent }) {
+  const name = sectionOf(id);
+  if (!name) fail('Bagian tidak ditemukan', 404);
+  const uploads = checkUploads(sent), entry = checkSection(name, given), work = current((await published()).work, id);
+  const onSite = sitePictures(name, work || (await deployed()).site[name]);
+  let draft, old = {};
+  await store.update('drafts', (drafts) => {
+    drafts ||= {};
+    const before = drafts[id];
+    if ((before?.rev || 0) !== (rev || 0)) fail('Draft ini sudah diubah di tab lain. Muat ulang dulu.', 409);
+    // every picture must be on the site already or uploaded with this draft
+    const known = new Set([...onSite, ...sitePictures(name, before?.entry).filter((p) => !before.uploads?.[nameOf(p)])]), used = {};
+    for (const path of sitePictures(name, entry)) { const n = nameOf(path); if (uploads[n]) used[n] = uploads[n]; else if (!known.has(path)) fail(`Gambar "${n}" belum terupload`); }
+    old = before?.uploads || {};
+    if (work && same(entry, work) && !Object.keys(used).length) { draft = { id, rev: 0 }; const { [id]: gone, ...rest } = drafts; return rest; }   // nothing differs from what is published
+    draft = { id, action: 'save', entry, uploads: used, base: before ? before.base : fingerprint(work), rev: (before?.rev || 0) + 1, at: new Date().toISOString() };
+    return { ...drafts, [id]: draft };
+  });
+  await dropUnused(old);
+  return draft;
+}
+const projectOnly = (id) => { if (sectionOf(id)) fail('Hanya untuk proyek'); };
+
 export async function open(id) {
+  projectOnly(id);
   const [now, drafts] = await Promise.all([published(), all()]);
   const d = drafts[id], work = current(now.work, id), entry = d?.entry || work;
   if (!entry) fail('Proyek tidak ditemukan', 404);
@@ -90,14 +139,11 @@ function settle(entry, uploads, work) {
 }
 
 export async function save({ id, rev, entry: given, uploads: sent = {} }) {
+  projectOnly(id);
   if (!given || typeof given !== 'object' || !CATEGORIES[given.category]) fail('Kategori tidak dikenal');
   if (!String(given.title || '').trim()) fail('Isi nama proyek dulu');
   if (!slugOk(given.slug)) fail('Alamat (slug) hanya boleh huruf kecil, angka, dan tanda hubung');
-  const uploads = {};
-  for (const [name, u] of Object.entries(sent)) {
-    if (!fileNameOk(name) || !store.uploadKey(u?.key) || !(u.w > 0) || !(u.h > 0)) fail('Data upload tidak valid');
-    uploads[name] = { key: u.key, w: Math.round(u.w), h: Math.round(u.h) };
-  }
+  const uploads = checkUploads(sent);
   const now = await published();
   const work = id ? current(now.work, id) : null;
   const everyone = [...now.work.projects, ...now.work.archived];
@@ -137,6 +183,7 @@ export async function save({ id, rev, entry: given, uploads: sent = {} }) {
 const LEAVING = 'Proyek ini ditandai untuk dihapus. Tekan Batal hapus dulu.';
 /* archive, restore: for a published project a change that waits for Publish; a draft that was never published is only put aside, inside the dashboard */
 export async function change(id, action) {
+  projectOnly(id);
   const now = await published(), work = current(now.work, id), archived = now.work.archived.some((p) => p.id === id);
   await store.update('drafts', (drafts) => {
     drafts ||= {};
@@ -158,6 +205,7 @@ export async function change(id, action) {
 /* delete: a draft that was never published is gone at once; a published project waits for Publish, and until then `keepProject` puts everything back,
    the changes that were waiting (`was`) included. The picture files stay in the repository: other pages may show them. */
 export async function remove(id) {
+  projectOnly(id);
   const work = current((await published()).work, id);
   if (!work) { if (!(await all())[id]) fail('Proyek tidak ditemukan', 404); return discard(id); }
   await store.update('drafts', (drafts) => {
