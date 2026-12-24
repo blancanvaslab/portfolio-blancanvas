@@ -189,7 +189,11 @@ test('bad input is refused', async () => {
   for (const live of ['javascript:alert(1)', 'http://instagram.com/p/x', 'https://x.com/"><script>']) await no(gallery('feed', 'x', { live }));
   const same = await ok('project&id=feed-circle-phones');
   assert.equal((await ok('save', { id: same.entry.id, rev: 0, entry: same.entry, uploads: {} })).rev, 0, 'saving without a change makes no draft');
-  assert.equal((await call('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, slug: 'lain' }, uploads: {} })).status, 400, 'a published address stays');
+  assert.equal((await call('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, category: 'story' }, uploads: {} })).status, 400, 'a published category stays');
+  assert.equal((await call('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, slug: 'microboy-store' }, uploads: {} })).status, 400, 'not the address of another project');
+  const moved = await ok('save', { id: same.entry.id, rev: 0, entry: { ...same.entry, slug: 'alamat-baru' }, uploads: {} }), there = await ok('project&id=feed-circle-phones');
+  assert.deepEqual([moved.id, there.entry.slug, there.address, there.entry.folder], [same.entry.id, 'alamat-baru', 'circle-phones', same.entry.folder], 'a published address may change; the project and its pictures stay');
+  await ok('discard', { id: moved.id });
 });
 
 test('publish: only the chosen project, one commit, checks first, Merged is not yet Live', async () => {

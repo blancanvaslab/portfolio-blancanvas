@@ -316,9 +316,13 @@
     const box = (title, hint, ...kids) => el('section', { class: 'box' }, el('h2', { text: title }), hint && el('p', { class: 'soft', text: hint }), ...kids);
 
     /* ---- the basics ---- */
-    const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', disabled: !got.isNew, oninput: (e) => { entry.slug = e.target.value; slugTouched = true; showLink(); touch(); } });
+    const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', oninput: (e) => { entry.slug = e.target.value; slugTouched = true; showLink(); touch(); } });
     const paths = { feed: '/feed-works/', story: '/story-works/', web: '/web-works/' };
-    const slugLink = el('small', {}), showLink = () => { slugLink.textContent = `Link proyek: blancanvas.id${paths[entry.category]}${entry.slug || '…'}`; };
+    const slugLink = el('small', {}), slugWarn = el('div', { role: 'status' }), showLink = () => {
+      slugLink.textContent = `Link proyek: blancanvas.id${paths[entry.category]}${entry.slug || '…'}`;
+      const moved = !!got.address && entry.slug !== got.address;   // a published address that changes: said once, right under the field
+      if (moved !== !!slugWarn.firstChild) slugWarn.replaceChildren(...(moved ? [el('div', { class: 'note slug-note' }, el('p', {}, el('b', { text: 'Link lama akan mati. ' }), `Setelah dipublish, blancanvas.id${paths[entry.category]}${got.address} tidak bisa dibuka lagi. Kirim link baru ke semua orang yang sudah menerima link lama.`))] : []));
+    };
     slugInput.id = 'slug'; showLink();
     /* Industry: one of the four main ones, or Other: typed by hand and never added to the list. Always in capitals; a project that is only opened keeps what it has. */
     function industryField() {
@@ -338,7 +342,7 @@
       simple(web ? 'Alamat website' : 'Link hasil upload klien (opsional)', entry.live, (v) => { const link = v.trim(); if (link) entry.live = /^[a-z]+:/i.test(link) ? link : `https://${link}`; else delete entry.live; },
         { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/p/…', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : `Link ${story ? 'story, highlight,' : 'postingan'} atau akun klien. Jadi tombol "See it live" di View Detail.`),
       choice('Project Type', [['', 'Tanpa label'], ...Object.entries(me.types)], entry.type || '', (v) => { if (v) entry.type = v; else delete entry.type; touch(); }),
-      el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', got.isNew ? 'Setelah proyek terbit, alamat ini dikunci supaya link yang sudah dibagikan tetap bisa dibuka.' : 'Proyek ini sudah terbit, jadi alamatnya dikunci supaya link yang sudah dibagikan tetap bisa dibuka.')), slugInput, slugLink),
+      el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', 'Setelah proyek terbit, alamat ini masih bisa diganti, tapi link lama yang sudah dibagikan tidak bisa dibuka lagi.')), slugInput, slugLink, slugWarn),
       entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (Maks. 4 proyek)'));
 
     /* ---- pictures ---- */
