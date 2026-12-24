@@ -637,6 +637,114 @@ window.BLAN_PORTFOLIO = {
       }
     },
     {
+      "category": "feed",
+      "slug": "brewpoint",
+      "title": "Brewpoint",
+      "sector": "COFFEE AND BEVERAGE",
+      "showcase": true,
+      "folder": "assets/projects/brewpoint/",
+      "cover": "FEED 06 Makanan.webp",
+      "posts": [
+        "FEED 01 Product.webp",
+        "FEED 03 Snack Ads.webp",
+        "FEED 04 Promo pada hari tertentu.webp",
+        "FEED 05 3 Coffee.webp",
+        "FEED 06 Makanan.webp",
+        "FEED 07 Highlight produk minuman.webp"
+      ],
+      "sizes": {
+        "FEED 01 Product.webp": [
+          4500,
+          5625
+        ],
+        "FEED 03 Snack Ads.webp": [
+          4500,
+          5625
+        ],
+        "FEED 04 Promo pada hari tertentu.webp": [
+          4500,
+          5625
+        ],
+        "FEED 05 3 Coffee.webp": [
+          4500,
+          5625
+        ],
+        "FEED 06 Makanan.webp": [
+          4500,
+          5625
+        ],
+        "FEED 07 Highlight produk minuman.webp": [
+          4500,
+          5625
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "FEED 01 Product.webp": {
+          "headline": "Croissant Délice",
+          "spark": "I wanted to celebrate the simple pleasure of a buttery croissant through an appetizing visual that speaks for itself.",
+          "mess": "The challenge was making a simple pastry visually striking without overcrowding the composition or distracting from its natural texture.",
+          "magic": "I used oversized product imagery, contrasting green tones, and generous negative space to highlight the croissant’s golden, flaky layers.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "FEED 03 Snack Ads.webp": {
+          "headline": "Berry Cloud Waffle",
+          "spark": "I wanted to make waffles an irresistible everyday treat, combining appetizing food visuals with an inviting promotional offer.",
+          "mess": "The challenge was highlighting the discount without interrupting the clean composition or reducing the visual appeal of the waffles.",
+          "magic": "I used overhead food photography, cropped supporting plates, and a contrasting red discount badge to create balance and movement.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "FEED 04 Promo pada hari tertentu.webp": {
+          "headline": "Beat the Monday Blues",
+          "spark": "I wanted to turn Monday’s familiar fatigue into an opportunity to enjoy a small, indulgent coffee break.",
+          "mess": "The challenge was giving two similar beverages equal attention while keeping their individual details and promotional information distinct.",
+          "magic": "I paired symmetrical product placement with tilted typography, soft window shadows, and muted green tones to create an uplifting composition.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "FEED 05 3 Coffee.webp": {
+          "headline": "Sweet Escape Trio",
+          "spark": "I wanted to present three creamy coffee variants as little everyday indulgences, inviting customers to find their favorite escape.",
+          "mess": "The challenge was balancing different glass sizes and similar coffee colors while giving each variant its own visual presence.",
+          "magic": "I arranged the drinks at staggered heights, highlighting swirling milk textures against a muted green backdrop with playful curved typography.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "FEED 06 Makanan.webp": {
+          "headline": "Dessert Delights",
+          "spark": "I wanted to bring the dessert experience closer to customers by recreating the inviting atmosphere of a cozy café.",
+          "mess": "The challenge was integrating two distinct desserts into a realistic café setting while keeping their details and pricing clearly visible.",
+          "magic": "I combined warm wooden textures, deep green tones, and balanced product placement to make the desserts feel naturally inviting.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "FEED 07 Highlight produk minuman.webp": {
+          "headline": "Matcha Whisp",
+          "spark": "I wanted to capture matcha’s creamy texture and earthy character through an immersive visual that almost lets you taste it.",
+          "mess": "The challenge was creating depth within a predominantly green palette while keeping the product details and typography visually distinct.",
+          "magic": "I used extreme close-up imagery, contrasting green shades, layered typography, and hand-drawn accents to emphasize texture and product character.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        }
+      },
+      "tr": {},
+      "type": "practice",
+      "id": "feed-brewpoint"
+    },
+    {
       "id": "web-cuthief",
       "category": "web",
       "slug": "cuthief",
@@ -1000,6 +1108,65 @@ window.BLAN_PORTFOLIO = {
         "September Discount Voucher": "Voucher Diskon September",
         "I took inspiration from traditional paper vouchers to give the September promotion a nostalgic character. Scalloped edges, varsity-style typography, and a green and gold palette make the discount the centerpiece, while a structured layout keeps the promotional details easy to read.": "Aku mengambil inspirasi dari voucher kertas tradisional untuk memberi promo September karakter yang nostalgik. Tepi bergerigi lengkung, tipografi bergaya varsity, dan palet hijau-emas menjadikan diskon sebagai pusat perhatian, sementara layout yang terstruktur membuat detail promonya tetap mudah dibaca."
       }
+    },
+    {
+      "category": "story",
+      "slug": "instastory-brewpoint",
+      "title": "Brewpoint",
+      "sector": "COFFEE AND BEVERAGE",
+      "folder": "assets/projects/instastory-brewpoint/",
+      "cover": "IGS 01 BUY ONE GET ONE FREE.webp",
+      "posts": [
+        "IGS 01 BUY ONE GET ONE FREE.webp",
+        "IGS 03 MONDAY DRINK.webp",
+        "IGS 05 CAKES.webp"
+      ],
+      "sizes": {
+        "IGS 01 BUY ONE GET ONE FREE.webp": [
+          4500,
+          8000
+        ],
+        "IGS 03 MONDAY DRINK.webp": [
+          4500,
+          8000
+        ],
+        "IGS 05 CAKES.webp": [
+          4500,
+          8000
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "IGS 01 BUY ONE GET ONE FREE.webp": {
+          "headline": "Double the Délice – Buy One, Get One Free",
+          "description": "I wanted to make the croissant promotion feel both appetizing and straightforward. Bold color blocks emphasize the offer, while close-up product imagery highlights the golden, flaky texture. The spacious layout keeps the message clear without losing Brewpoint’s distinctive visual character.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "IGS 03 MONDAY DRINK.webp": {
+          "headline": "Monday’s Perfect Pair",
+          "description": "I wanted to turn an ordinary Monday into something worth looking forward to. Pairing both drinks against a muted green backdrop allows their rich colors and creamy textures to stand out, creating a refreshing visual that feels inviting and approachable.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        },
+        "IGS 05 CAKES.webp": {
+          "headline": "Dessert Delights – A Sweet Escape",
+          "description": "Rather than simply showcasing the desserts, I wanted to recreate the experience of enjoying them at a café. Warm wooden textures, natural greenery, and a deep green backdrop create a cozy setting, while the clean composition lets both desserts shine.",
+          "tools": [
+            "Adobe Illustrator"
+          ]
+        }
+      },
+      "tr": {},
+      "type": "practice",
+      "id": "story-instastory-brewpoint"
     }
   ]
 };
