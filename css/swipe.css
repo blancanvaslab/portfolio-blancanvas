@@ -141,7 +141,7 @@ html.ss-lock { overflow: hidden; }
 .fs-zoom { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--fs-cream); }
 .fs-zoom[hidden], .fs-story[hidden] { display: none; }
 .fs-zbar { flex: none; display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem .6rem 1.4rem; border-bottom: 1px solid rgb(21 19 26 / .25); }
-.fs-zbar button { min-width: 40px; min-height: 40px; padding: 0 .85rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); font: 700 .9rem/1 var(--sans); cursor: pointer; }
+.fs-zbar button { flex: none; white-space: nowrap; min-width: 40px; min-height: 40px; padding: 0 .85rem; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: var(--ink); font: 700 .9rem/1 var(--sans); cursor: pointer; }
 .fs-zbar button:hover { background: var(--ink); color: var(--paper); }
 .fs-zbar .fs-zback { margin-right: auto; background: var(--ink); color: var(--paper); }
 .fs-zbar .fs-zback:hover { background: var(--sun); color: var(--ink); }
@@ -173,9 +173,13 @@ html.ss-lock { overflow: hidden; }
   .fs-notes { padding: 1.4rem 1.2rem 1.6rem; }
   .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
   .fs-dots { display: none; }
+  .fs-zbar { padding: .6rem; }
+  .fs-zbar button { padding: 0 .7rem; }   /* the buttons keep their size, so the toolbar itself has to be tight on a phone */
+  .fs-zlevel { margin-right: 0; }
   .fs-nav small { display: none; }
   .fs-count { display: none; }   /* the counter (01 / 04) of every detail view is left out on phones and tablets */
 }
+@media (max-width: 350px) { .fs-zlevel { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .fs[open], .fs[open] .fs-art, .fs[open] .fs-notes { animation: none; }
   .fs-dots button { transition: none; }

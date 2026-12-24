@@ -134,9 +134,10 @@
     const zbtn = (text, name, fn) => el('button', { type: 'button', 'aria-label': name, text, onclick: fn });
     const zoomView = el('div', { class: 'fs-zoom' },
       el('div', { class: 'fs-zbar', role: 'toolbar', 'aria-label': 'Artwork view' },
-        el('button', { type: 'button', class: 'fs-zback', text: '← Back to story', onclick: () => leaveZoom() }), level,
-        zbtn('−', 'Zoom out', () => setZoom(zoom / 1.5)), zbtn('Fit', 'Reset to fit', () => setZoom(1)), zbtn('+', 'Zoom in', () => setZoom(zoom * 1.5))),
+        el('button', { type: 'button', class: 'fs-zback', text: BLAN.compact.matches ? '← Back' : '← Back to story', onclick: () => leaveZoom() }), level,
+        zbtn('−', 'Zoom out', () => setZoom(zoom - .5)), zbtn('Fit', 'Reset to fit', () => setZoom(1)), zbtn('+', 'Zoom in', () => setZoom(zoom + .5))),
       el('div', { class: 'fsc-stage' }, pan));
+    big.addEventListener('load', () => { if (big.naturalWidth > 1) big.style.setProperty('--r', String(big.naturalWidth / big.naturalHeight)); });
     zoomView.hidden = true;
     const prev = el('button', { type: 'button', class: 'fs-nav fs-prev' }, el('span', { class: 'fs-dir', text: '← Previous' }), el('small')),
       next = el('button', { type: 'button', class: 'fs-nav fs-next' }, el('span', { class: 'fs-dir', text: 'Next →' }), el('small'));
@@ -146,7 +147,7 @@
       el('div', { class: 'fs-shell' }, el('header', { class: 'fs-head' }, label, count, close), el('div', { class: 'fs-body' }, story, zoomView), foot));
 
     function setZoom(z) {
-      zoom = Math.min(4, Math.max(1, z));
+      zoom = Math.min(2, Math.max(1, z));   // 200% at most: twice the size it has when it fits
       big.style.setProperty('--z', String(zoom));
       pan.classList.toggle('zoomed', zoom > 1);
       level.textContent = zoom === 1 ? 'Fit' : `${Math.round(zoom * 100)}%`;

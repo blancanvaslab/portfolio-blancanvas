@@ -234,11 +234,11 @@ html.is-web .arc-id b { color: #fff; }
 .fsc { --fs-cream: #fff; --cobalt: #17161a; --sun: #ececec; }
 .fsc .fs-close:hover { background: #ececec; color: #17161a; }
 .fsc .fs-nav:hover { background: #ececec; }
-.fsc .fsc-stage { position: relative; flex: 1 1 auto; min-height: 0; background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; }
+.fsc .fsc-stage { container-type: size; position: relative; flex: 1 1 auto; min-height: 0; background-image: linear-gradient(rgb(21 19 26 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(21 19 26 / .07) 1px, transparent 1px); background-size: 32px 32px; }
 .fsc .fsc-pan { position: absolute; inset: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: 14px; cursor: zoom-in; }
 .fsc .fsc-pan.zoomed { cursor: zoom-out; }
-.fsc .fsc-pan img { --z: 1; flex: none; margin: auto; height: calc((100% - 0px) * var(--z)); width: auto; max-width: none; }
-.fsc .fsc-pan:not(.zoomed) img { max-width: 100%; object-fit: contain; }
+/* the size that fits (inside the 14px edge, --r = width / height) times the zoom, so 200% is twice that on every screen */
+.fsc .fsc-pan img { --z: 1; flex: none; margin: auto; height: calc(min(100cqh - 28px, (100cqw - 28px) / var(--r, 1)) * var(--z)); width: auto; max-width: none; }
 .fsc .fsc-pan:focus-visible { outline: 3px solid #17161a; outline-offset: -3px; }
 .fsc button:focus-visible { outline-color: #17161a; }
 /* a cover of another shape, shown whole on its own edge colour */
