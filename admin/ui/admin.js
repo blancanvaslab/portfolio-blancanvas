@@ -43,7 +43,7 @@
   /* A dropdown that opens under its field, in the look of "Proyek baru" (the system's own menu covers the field on a Mac).
      Works like a select: arrows, Home, End, Enter, Escape, or typing the first letters. */
   let choices = 0;
-  function choice(label, options, value, pick) {
+  function choice(label, options, value, pick, hint) {
     const id = `choice-${++choices}`;
     let now = Math.max(0, options.findIndex(([v]) => v === value)), at = now, typed = '', last = 0;
     const shown = el('span', { class: 'choice-now', id: `${id}-now`, text: options[now][1] });
@@ -69,8 +69,40 @@
     };
     const b = el('button', { type: 'button', class: 'choice-field', id, role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': `${id}-list`, 'aria-labelledby': `${id}-label ${id}-now`,
       onclick: () => { b.focus(); open(list.hidden); }, onblur: () => open(false), onkeydown: keys }, shown);
-    return el('div', { class: 'field' }, el('label', { for: id, id: `${id}-label` }, el('span', { text: label })), el('div', { class: 'choice' }, b, list));
+    return el('div', { class: 'field' }, hint ? el('div', { class: 'label-row' }, el('label', { for: id, id: `${id}-label` }, el('span', { text: label })), tip(label, hint)) : el('label', { for: id, id: `${id}-label` }, el('span', { text: label })), el('div', { class: 'choice' }, b, list));
   }
+  /* A small "i" beside a name, with what there is to explain: on hover, on focus, and on a tap. The text is placed by hand, so no edge of the screen or of a popup cuts it off. */
+  let tips = 0, shown = null;
+  function tip(about, ...lines) {
+    const id = `tip-${++tips}`;
+    let pinned = false;
+    const show = () => {
+      if (shown && shown !== root) shown.hide();
+      shown = root; root.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+      const at = b.getBoundingClientRect(), w = text.offsetWidth, h = text.offsetHeight, up = at.top - h - 10;
+      text.style.left = `${Math.max(12, Math.min(at.left - 10, document.documentElement.clientWidth - w - 12))}px`;
+      text.style.top = `${up >= 8 ? up : at.bottom + 10}px`;
+    };
+    const hide = () => { pinned = false; if (shown === root) shown = null; root.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); };
+    const b = el('button', { type: 'button', class: 'tip-dot', 'aria-label': `Penjelasan ${about}`, 'aria-expanded': 'false', 'aria-describedby': id,
+      onclick: () => { if (pinned) hide(); else { pinned = true; show(); } }, onfocus: () => { if (b.matches(':focus-visible')) show(); }, onblur: hide,
+      onkeydown: (e) => { if (e.key === 'Escape' && shown === root) { e.preventDefault(); e.stopPropagation(); hide(); } } });
+    const text = el('div', { class: 'tip-text', role: 'tooltip', id }, lines.map((t) => el('p', {}, t)));
+    const root = el('div', { class: 'tip', onpointerenter: (e) => { if (e.pointerType === 'mouse') show(); }, onpointerleave: (e) => { if (e.pointerType === 'mouse' && !pinned) hide(); } }, b, text);
+    root.hide = hide;
+    return root;
+  }
+  document.addEventListener('pointerdown', (e) => { if (shown && !shown.contains(e.target)) shown.hide(); });
+  document.addEventListener('scroll', () => shown?.hide(), { capture: true, passive: true });
+  const heading = (tag, title, ...lines) => (lines.some(Boolean) ? el('div', { class: 'label-row' }, el(tag, { text: title }), tip(title, ...lines)) : el(tag, { text: title }));
+  /* the name of a field above its input; with something to explain, the "i" stands beside the label, not inside it */
+  let named = 0;
+  const labelled = (label, input, hint, more) => {
+    const name = el('span', {}, label, more);
+    if (!hint) return [el('label', {}, name, input)];
+    input.id ||= `field-${++named}`;
+    return [el('div', { class: 'label-row' }, el('label', { for: input.id }, name), tip(label, hint)), input];
+  };
   const mark = () => el('span', { class: 'brand' }, el('span', { class: 'wm', role: 'img', 'aria-label': 'blancanvas' }), el('b', { text: 'Dashboard' }));
 
   /* ---------- sign-in and setup ---------- */
@@ -278,18 +310,20 @@
 
     /* one text with its Indonesian version. The Indonesian text belongs to the field, so it stays when the English is edited. */
     const pairs = new Map();
+    /* a reminder beside the name of a field: what to write there */
+    const ASK = { spark: 'mau bikin apa, dan kenapa?', mess: 'apa yang susah dipecahkan?', magic: 'solusinya apa, dan efeknya?' };
     function words(holder, key, label, { area = false, max = 1500, hint = '', on } = {}) {
-      const pair = { en: () => holder[key] || '', id: entry.tr?.[plain(holder[key] || '')] || '' };
+      const pair = { label, en: () => holder[key] || '', id: entry.tr?.[plain(holder[key] || '')] || '' };
       pairs.set(`${pairs.size}`, pair);
       const make = (value, input, props = {}) => el(area ? 'textarea' : 'input', { maxlength: String(max), ...(area ? { rows: '3' } : { type: 'text' }), oninput: (e) => { input(e.target.value); touch(); grow(e.target); }, ...props });
       const en = make(0, (v) => { holder[key] = v; on?.(v); }), idn = make(0, (v) => { pair.id = v; }, { lang: 'id', placeholder: 'Kosong: teks Inggris yang tampil' });
       en.value = holder[key] || ''; idn.value = pair.id;
-      const node = el('div', { class: 'field' }, el('label', {}, el('span', { text: label }), en), hint && el('small', { text: hint }), el('label', { class: 'idn' }, el('span', { text: `${label}, bahasa Indonesia` }), idn));
+      const node = el('div', { class: 'field' }, labelled(label, en, hint, ASK[key] && el('span', { class: 'recall', text: ` (${ASK[key]})` })), el('label', { class: 'idn' }, el('span', { text: `${label}, bahasa Indonesia` }), idn));
       node.forget = () => { pair.off = true; };
       return node;
     }
     const grow = (t) => { if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; } };
-    const simple = (label, value, set, props = {}, hint) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'text', ...props, value: value || '', oninput: (e) => { set(e.target.value); touch(); } }), hint && el('small', { text: hint }));
+    const simple = (label, value, set, props = {}, hint) => el('div', { class: 'field' }, labelled(label, el('input', { type: 'text', ...props, value: value || '', oninput: (e) => { set(e.target.value); touch(); } }), hint));
     /* the language switch sits on every box with texts to translate; they all move together */
     const langs = [];
     let withId = false;
@@ -305,15 +339,8 @@
       langs.push(seg);
       return seg;
     }
-    const textBox = (title, hint, ...kids) => el('section', { class: 'box' }, el('div', { class: 'box-head' }, el('h2', { text: title }), langSwitch()), hint && el('p', { class: 'soft', text: hint }), ...kids);
-    /* a small "i" that explains a field: on hover, on focus, and on click for touch screens */
-    function tip(about, ...lines) {
-      const id = `tip-${about.replace(/\W+/g, '-')}`, open = (v) => { root.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); };
-      const b = el('button', { type: 'button', class: 'tip-dot', 'aria-label': `Apa itu ${about}?`, 'aria-expanded': 'false', 'aria-describedby': id, onclick: () => open(!root.classList.contains('open')), onblur: () => open(false), onkeydown: (e) => { if (e.key === 'Escape') { open(false); b.blur(); } } });
-      const root = el('div', { class: 'tip' }, b, el('div', { class: 'tip-text', role: 'tooltip', id }, lines.map((t) => el('p', { text: t }))));
-      return root;
-    }
-    const box = (title, hint, ...kids) => el('section', { class: 'box' }, el('h2', { text: title }), hint && el('p', { class: 'soft', text: hint }), ...kids);
+    const textBox = (title, ...kids) => el('section', { class: 'box' }, el('div', { class: 'box-head' }, el('h2', { text: title }), langSwitch()), ...kids);
+    const box = (title, hint, ...kids) => el('section', { class: 'box' }, heading('h2', title, hint), ...kids);
 
     /* ---- the basics ---- */
     const slugInput = el('input', { type: 'text', value: entry.slug, maxlength: '60', autocapitalize: 'none', spellcheck: 'false', oninput: (e) => { entry.slug = e.target.value; slugTouched = true; showLink(); touch(); } });
@@ -336,11 +363,12 @@
       const pick = (v) => { const more = v === '+'; other.hidden = !more; entry.sector = more ? own.value.trim().toUpperCase() : v; touch(); if (more) own.focus(); };
       return [choice('Industry', [['', 'Pilih industry'], ...known.map((s) => [s, s]), ['+', 'Other (isi sendiri)']], byHand ? '+' : now, pick), other];
     }
+    const full = (v) => (/^[a-z]+:/i.test(v.trim()) ? v.trim() : `https://${v.trim()}`);   // a link pasted without https://
     const basics = box('Informasi proyek', '',
       words(entry, 'title', 'Project Name', { max: 120, on: (v) => { if (got.isNew && !slugTouched) { entry.slug = slugOf(v); slugInput.value = entry.slug; showLink(); } } }),
       !web && industryField(),
-      simple(web ? 'Alamat website' : 'Link hasil upload klien (opsional)', entry.live, (v) => { const link = v.trim(); if (link) entry.live = /^[a-z]+:/i.test(link) ? link : `https://${link}`; else delete entry.live; },
-        { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/p/…', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : `Link ${story ? 'story, highlight,' : 'postingan'} atau akun klien. Jadi tombol "See it live" di View Detail.`),
+      simple(web ? 'Alamat website' : 'Link sosmed atau website klien (opsional)', entry.live, (v) => { if (v.trim()) entry.live = full(v); else delete entry.live; },
+        { type: 'url', placeholder: web ? 'https://' : 'https://www.instagram.com/namaklien', maxlength: '400' }, web ? 'Dibuka langsung di View Detail.' : 'Akun atau website klien. Jadi tombol "Visit client" di View Detail. Link ke postingannya sendiri diisi lewat tombol caption di bawah gambarnya.'),
       choice('Project Type', [['', 'Tanpa label'], ...Object.entries(me.types)], entry.type || '', (v) => { if (v) entry.type = v; else delete entry.type; touch(); }),
       el('div', { class: 'field' }, el('div', { class: 'label-row' }, el('label', { for: 'slug' }, el('span', { text: 'Alamat (slug)' })), tip('Alamat (slug)', 'Bagian akhir dari link proyek ini di website. Link inilah yang bisa kamu kirim ke orang lain.', `Contoh: "kopi-senja" jadi blancanvas.id${paths[entry.category]}kopi-senja`, 'Terisi otomatis dari nama proyek, jadi biasanya tidak perlu diubah.', 'Setelah proyek terbit, alamat ini masih bisa diganti, tapi link lama yang sudah dibagikan tidak bisa dibuka lagi.')), slugInput, slugLink, slugWarn),
       entry.category === 'feed' && el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: !!entry.showcase, onchange: (e) => { entry.showcase = e.target.checked; touch(); } }), 'Tampilkan di "A Few Feed Faves" (Maks. 4 proyek)'));
@@ -351,9 +379,9 @@
     const keep = (name, f) => { uploads[name] = { key: f.up.key, w: f.up.w, h: f.up.h }; pictures[name] = `/api/admin?do=image&key=${f.up.key}`; prints.set(f.print, name); touch(); };
     const picker = (many, take, text) => { const i = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', multiple: many, class: 'sr', onchange: async (e) => { const files = [...e.target.files]; e.target.value = ''; await take(files); } }); return el('label', { class: 'btn' }, text, i); };
 
-    const gallery = el('div');
-    const perPost = el('div', { class: 'posts' });
-    let busy = 0;
+    const gallery = el('div'), sortRow = el('div', { class: 'row' });
+    const forAll = el('div', { class: 'for-all' });
+    let busy = 0, busySet = false;   // uploads under way, and whether the last one is for a carousel
     const noun = story ? { post: 'Story', slide: 'frame' } : { post: 'Post', slide: 'slide' };
     /* A feed gallery is shown design by design: a carousel is one design with several pictures. The file names say which belong together until the owner
        groups them by hand; from then on `entry.carousels` does. */
@@ -368,27 +396,42 @@
     };
     const sets = () => units().map((u) => u.names);
     const told = (name) => !!entry.details[name];
-    // two pictures trade their texts: the texts of a carousel are those of its first picture, whichever that is
+    /* the address of the upload of one picture, apart from its texts: a picture with a link may still use the shared texts */
+    const setLink = (name, v = '') => {
+      const links = { ...entry.links }, box = panels.get(name)?.url;
+      if (v) links[name] = v; else delete links[name];
+      if (Object.keys(links).length) entry.links = links; else delete entry.links;
+      if (box && box !== document.activeElement) box.value = v;
+    };
+    // two pictures trade their texts and links: the texts of a carousel are those of its first picture, whichever that is
     const trade = (a, b) => {
       const x = entry.details[a], y = entry.details[b], p = panels.get(a), q = panels.get(b);
-      for (const [n, d, panel] of [[a, y, q], [b, x, p]]) {
+      for (const [n, d, panel, link] of [[a, y, q, entry.links?.[b]], [b, x, p, entry.links?.[a]]]) {
         if (d) entry.details[n] = d; else delete entry.details[n];
         if (panel) { panel.name = n; panels.set(n, panel); } else panels.delete(n);
+        setLink(n, link);
       }
     };
-    const put = (list) => {
-      const many = list.filter((u) => u.length > 1);
+    /* Feed: the gallery has a section for single posts and one for carousels, and the site shows them in that order */
+    const lone = (u) => u.length < 2, inSections = (list) => (carousels ? [...list.filter(lone), ...list.filter((u) => !lone(u))] : list);
+    const settle = (list) => {
+      const many = list.filter((u) => !lone(u));
       entry.posts = list.flat();
       delete entry.carousels;
       if (carousels && JSON.stringify(sets().filter((u) => u.length > 1)) !== JSON.stringify(many)) entry.carousels = many;   // only when the names say something else
-      for (const u of many) { const from = !told(u[0]) && u.find(told); if (from) trade(from, u[0]); }
+      return many;
+    };
+    if (carousels && sets().some((u, i, all) => i && lone(u) && !lone(all[i - 1]))) settle(inSections(sets()));
+    const put = (list) => {
+      const many = settle(inSections(list));
+      for (const u of many) { const from = !told(u[0]) && u.find(told); if (from) trade(from, u[0]); const linked = !entry.links?.[u[0]] && u.find((n) => entry.links?.[n]); if (linked) { setLink(u[0], entry.links[linked]); setLink(linked); } }
       touch(); drawGallery(); drawPosts();
     };
     const byName = () => {
       const best = BlanFeedFiles.order(entry.posts).map((f) => f.name);
-      return entry.carousels ? sets().sort((a, b) => best.indexOf(a[0]) - best.indexOf(b[0])) : [best];
+      return carousels ? inSections(sets().sort((a, b) => best.indexOf(a[0]) - best.indexOf(b[0]))) : [best];
     };
-    const sorted = () => { if (entry.carousels) put(byName()); else { entry.posts = byName().flat(); touch(); drawGallery(); drawPosts(); } };
+    const sorted = () => { if (carousels) put(byName()); else { entry.posts = byName().flat(); touch(); drawGallery(); drawPosts(); } };
     const numbered = () => byName().flat().every((n, i) => n === entry.posts[i]);
     /* `set`: the files become one carousel together, or more slides of the carousel that holds the picture `into` */
     async function addPosts(files, set = false, into = '') {
@@ -399,26 +442,32 @@
         if (!into && files.length < 2) return toast('Pilih minimal 2 gambar untuk satu carousel', true);
         if (home().length + files.length > MOST) return toast(`Satu carousel paling banyak ${MOST} slide`, true);
       }
-      busy++; drawGallery();
+      busy++; busySet = set; drawGallery();
       const inOrder = numbered(), done = [], replaced = [];
       try {
         const queue = files.slice();
         await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length) { const f = queue.shift(); try { done.push([files.indexOf(f), await send(f)]); } catch (e) { toast(e.message, true); } } }));
         done.sort((a, b) => a[0] - b[0]);
         const batch = new Set(), list = sets(), added = [], own = home().map((n) => n.toLowerCase());
-        const used = (n) => batch.has(n.toLowerCase()) || (set && !own.includes(n.toLowerCase()) && entry.posts.some((p) => p.toLowerCase() === n.toLowerCase()));   // the "1.jpg" of another carousel is another picture
+        /* Feed: a new picture never replaces another one by itself, because "cover.jpg" of one post is not "cover.jpg" of the next. Only where it could be a
+           new version (the same name among the single posts, or among the slides of this carousel) the owner is asked. */
+        const twins = into ? own : set ? [] : list.filter((u) => u.length < 2).map((u) => u[0].toLowerCase());
+        const same = carousels ? done.filter(([, f]) => twins.some((n) => n === `${f.stem}.${f.ext}`.toLowerCase() || n === `${f.stem}.${f.was}`.toLowerCase())).map(([, f]) => f.stem) : [];
+        const swap = !carousels || (same.length > 0 && await ask('Ganti gambar yang lama?', [`${same.length > 1 ? `${same.length} gambar` : `"${same[0]}"`} punya nama yang sama dengan gambar di ${into ? 'carousel ini' : 'galeri'}.`, `Pilih Ganti kalau ini revisinya. Kalau gambarnya berbeda, tambahkan sebagai ${into ? 'slide' : 'post'} baru.`], 'Ganti', false, into ? 'Tambah slide baru' : 'Tambah post baru'));
+        const used = (n) => batch.has(n.toLowerCase()) || (carousels && !(swap && twins.includes(n.toLowerCase())) && entry.posts.some((p) => p.toLowerCase() === n.toLowerCase()));
         for (const [, f] of done) {
           let name = `${f.stem}.${f.ext}`;
           for (let n = 2; used(name); n++) name = `${f.stem} copy${n > 2 ? String.fromCharCode(96 + n) : ''}.${f.ext}`;
           batch.add(name.toLowerCase());
           // a picture that got another file type here still takes the place of the one it was before
-          const before = !set && f.saved && f.was !== f.ext && !entry.posts.some((p) => p.toLowerCase() === name.toLowerCase()) ? entry.posts.findIndex((p) => p.toLowerCase() === `${f.stem}.${f.was}`.toLowerCase()) : -1;
+          const before = !set && swap && f.saved && f.was !== f.ext && !entry.posts.some((p) => p.toLowerCase() === name.toLowerCase()) ? entry.posts.findIndex((p) => p.toLowerCase() === `${f.stem}.${f.was}`.toLowerCase() && (!carousels || twins.includes(p.toLowerCase()))) : -1;
           if (before >= 0) {
             const old = entry.posts[before];
             entry.posts[before] = name;
             for (const u of [...list, ...(entry.carousels || [])]) if (u.includes(old)) u[u.indexOf(old)] = name;
-            if (entry.details[old]) { entry.details[name] = entry.details[old]; delete entry.details[old]; }
+            if (told(old)) { entry.details[name] = entry.details[old]; delete entry.details[old]; }
             if (panels.has(old)) { const kept = panels.get(old); kept.name = name; panels.set(name, kept); panels.delete(old); }
+            if (entry.links?.[old]) { setLink(name, entry.links[old]); setLink(old); }
             if (entry.cover === old) entry.cover = name;
             delete entry.sizes?.[old];
           }
@@ -429,26 +478,43 @@
           keep(name, f); (entry.sizes ||= {})[name] = [f.up.w, f.up.h];
         }
         if (set && added.length) { const at = list.find((u) => u.includes(into)); if (at) at.push(...added); else list.push(added); put(list); }
-        else if (entry.carousels && added.length) { BlanFeedFiles.arrange(added, noun).forEach((f) => { if (f.slide > 1) list[list.length - 1].push(f.name); else list.push([f.name]); }); put(list); if (inOrder) sorted(); }
-        else if (inOrder && !set) entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name);
+        else if (carousels && added.length) {   // from the "Single feed" box: every picture is a post of its own, whatever its file name says
+          list.push(...added.map((n) => [n]));
+          if (inOrder && list.every((u) => u.length < 2)) { const best = BlanFeedFiles.order(entry.posts).map((f) => f.name); list.sort((x, y) => best.indexOf(x[0]) - best.indexOf(y[0])); }
+          put(list);
+        }
+        else if (inOrder && !carousels) entry.posts = BlanFeedFiles.order(entry.posts).map((f) => f.name);
         if (!entry.cover && entry.posts.length) entry.cover = entry.posts[0];
         const lighter = done.filter(([, f]) => f.saved).length;
-        if (done.length) toast(`${done.length} gambar terupload${lighter ? `, ${lighter} dikompres otomatis, tetap HD` : ''}${replaced.length ? `, ${replaced.length} menggantikan gambar bernama sama (${replaced.join(', ')})` : ''}`);
+        const made = set && !into && added.length && units().find((u) => u.names[0] === added[0]);
+        if (done.length) toast(`${made ? `${made.label}: carousel ${added.length} slide` : `${done.length} gambar terupload`}${lighter ? `, ${lighter} dikompres otomatis, tetap HD` : ''}${replaced.length ? `, ${replaced.length} menggantikan gambar bernama sama (${replaced.join(', ')})` : ''}`);
       } finally { busy--; drawGallery(); drawPosts(); }
     }
-    const move = (from, to) => { const list = sets(); if (to < 0 || to >= list.length || from === to) return; list.splice(to, 0, ...list.splice(from, 1)); put(list); gallery.querySelectorAll('.pic')[to]?.querySelector('.grip')?.focus(); };
+    /* the order is changed by dragging: a line shows where the card will land. The arrows are for touch screens, and for the keyboard (they show on focus). */
+    const dragging = (name, i, on) => {
+      const off = (li) => li.classList.remove('to-before', 'to-after');
+      return { draggable: true,
+        ondragstart: (e) => { on.start(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', name); e.currentTarget.classList.add('lifted'); },
+        ondragover: (e) => { const from = on.from(); if (from < 0 || !on.may(from)) return; e.preventDefault(); if (from !== i) e.currentTarget.classList.add(from < i ? 'to-after' : 'to-before'); },
+        ondragleave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) off(e.currentTarget); },
+        ondrop: (e) => { const from = on.from(); off(e.currentTarget); if (from < 0 || !on.may(from)) return; e.preventDefault(); e.stopPropagation(); on.start(-1); if (from !== i) on.drop(from, i); },
+        ondragend: (e) => { on.start(-1); e.currentTarget.classList.remove('lifted'); } };
+    };
+    const arrows = (what, back, forth, go) => [['←', 'depan', back, -1], ['→', 'belakang', forth, 1]].map(([text, to, can, step]) => el('button', { type: 'button', class: 'arrow', 'aria-label': `Geser ${what} ke ${to}`, text, disabled: !can, onclick: () => go(step) }));
+    const howTo = () => [el('span', { class: 'by-drag', text: 'Seret gambar untuk mengubah urutan.' }), el('span', { class: 'by-arrow', text: 'Pakai panah untuk mengubah urutan.' })];
+    const move = (from, to, byKey) => { const list = sets(); if (to < 0 || to >= list.length || from === to) return; list.splice(to, 0, ...list.splice(from, 1)); put(list); if (byKey) { const b = [...gallery.querySelectorAll('.pic')[to].querySelectorAll('.arrow')]; if (to < from) b.reverse(); (b.reverse().find((x) => !x.disabled) || b[0]).focus(); } };
     const remove = async (names) => {
       const own = names.filter(told).length;
-      if ((names.length > 1 || own) && !await ask(names.length > 1 ? 'Hapus carousel ini?' : 'Hapus gambar ini?', `${names.length > 1 ? `${names.length} slide dihapus dari galeri` : `${names[0]} dihapus dari galeri`}${own ? ', termasuk teks khususnya' : ''}.`, 'Hapus', true)) return;
+      if ((names.length > 1 || own) && !await ask(names.length > 1 ? 'Hapus carousel ini?' : 'Hapus gambar ini?', `${names.length > 1 ? `${names.length} slide dihapus dari galeri` : `${names[0]} dihapus dari galeri`}${own ? ', termasuk caption khususnya' : ''}.`, 'Hapus', true)) return;
       const list = sets().filter((u) => u[0] !== names[0]);
-      for (const n of names) { delete entry.details[n]; delete entry.sizes?.[n]; }
+      for (const n of names) { delete entry.details[n]; setLink(n); delete entry.sizes?.[n]; }
       if (names.includes(entry.cover)) entry.cover = list[0]?.[0] || '';
       put(list);
     };
     /* making a carousel: the pictures are pressed in the order of the slides */
     let picks = null;
     const picked = () => sets().filter((u) => picks.includes(u[0])).sort((a, b) => picks.indexOf(a[0]) - picks.indexOf(b[0]));
-    const picking = (on) => { picks = on ? [] : null; drawGallery(); gallery.querySelector(on ? '.pic.choose button' : '.make')?.focus({ preventScroll: true }); };
+    const picking = (on) => { picks = on ? [] : null; drawGallery(); const y = gallery.getBoundingClientRect().top; if (on && y < 90) scrollBy(0, y - 90); gallery.querySelector(on ? '.pic.choose button' : '.make')?.focus({ preventScroll: true }); };
     function join() {
       const chosen = picked(), whole = chosen.flat(), all = sets();
       if (whole.length > MOST) return toast(`Satu carousel paling banyak ${MOST} slide`, true);
@@ -456,7 +522,7 @@
       rest.splice(at, 0, whole);
       picks = null; put(rest);
       toast(`Carousel dibuat, ${whole.length} slide`);
-      gallery.querySelectorAll('.pic')[at]?.querySelector('.slides')?.focus();
+      gallery.querySelectorAll('.pic')[sets().findIndex((u) => u.includes(whole[0]))]?.querySelector('.slides')?.focus();
     }
     /* the slides of one carousel: their order, taking one out, adding more, taking it apart */
     function slidesOf(head) {
@@ -469,47 +535,48 @@
         head = next[0]; put(list);
         if (next.length < 2) d.close(); else draw();
       };
-      const shift = (i, to) => { const next = now().slice(); next.splice(to, 0, ...next.splice(i, 1)); change(next); const b = strip.children[to].querySelectorAll('button'); (b[to > i ? 1 : 0].disabled ? b[to > i ? 0 : 1] : b[to > i ? 1 : 0]).focus(); };
+      const shift = (i, to, byKey) => { const next = now().slice(); next.splice(to, 0, ...next.splice(i, 1)); change(next); if (!byKey || !strip.children[to]) return; const b = strip.children[to].querySelectorAll('.arrow'); (b[to > i ? 1 : 0].disabled ? b[to > i ? 0 : 1] : b[to > i ? 1 : 0]).focus(); };
       let from = -1;
       function draw() {
         const names = now(), i = sets().findIndex((u) => u.includes(head));
         title.textContent = `Atur slide: ${units()[i]?.label || ''}`; tally.textContent = `${names.length} slide`;
-        strip.replaceChildren(...names.map((name, n) => el('li', { class: 'pic', draggable: true, ondragstart: (e) => { from = n; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', name); }, ondragover: (e) => { if (from >= 0) e.preventDefault(); }, ondrop: (e) => { e.preventDefault(); if (from >= 0 && from !== n) shift(from, n); from = -1; }, ondragend: () => { from = -1; } },
+        strip.replaceChildren(...names.map((name, n) => el('li', { class: 'pic', ...dragging(name, n, { start: (x) => { from = x; }, from: () => from, may: () => true, drop: (a, b) => shift(a, b) }) },
           el('div', { class: 'art feed' }, el('img', { src: view(name), alt: '', draggable: 'false' }), el('b', { class: 'nth', text: String(n + 1) })), el('small', { title: name, text: name }),
-          el('div', { class: 'mini two' }, el('button', { type: 'button', 'aria-label': `Geser slide ${n + 1} ke depan`, text: '←', disabled: !n, onclick: () => shift(n, n - 1) }), el('button', { type: 'button', 'aria-label': `Geser slide ${n + 1} ke belakang`, text: '→', disabled: n === names.length - 1, onclick: () => shift(n, n + 1) }),
+          el('div', { class: 'mini two' }, arrows(`slide ${n + 1}`, n > 0, n < names.length - 1, (step) => shift(n, n + step, true)),
             el('button', { type: 'button', class: 'as-cover', 'aria-label': `Keluarkan slide ${n + 1} dari carousel`, text: 'Keluarkan', onclick: () => change(names.filter((x) => x !== name), [name]) })))));
       }
-      const d = el('dialog', { class: 'own set', 'aria-labelledby': 'slides-title' }, el('header', {}, title, tally),
-        el('div', { class: 'set-body' }, el('p', { class: 'soft', text: 'Slide 1 tampil pertama. Slide yang dikeluarkan kembali jadi single feed di galeri.' }), strip),
+      const d = el('dialog', { class: 'own set', 'aria-labelledby': 'slides-title' }, el('header', {}, title, tally, tip('Atur slide', howTo(), 'Slide yang dikeluarkan kembali jadi single feed di galeri.')),
+        el('div', { class: 'set-body' }, strip),
         el('footer', {}, el('div', { class: 'row' }, picker(true, async (files) => { tally.textContent = 'Mengupload…'; await addPosts(files, true, head); draw(); }, 'Tambah slide'),
           btn('Pisahkan semua', () => { const list = sets(), at = list.findIndex((u) => u.includes(head)); list.splice(at, 1, ...list[at].map((n) => [n])); put(list); d.close(); toast('Carousel dipisah jadi single feed'); }, 'quiet')), btn('Selesai', () => d.close(), 'main')));
       d.addEventListener('close', () => { d.remove(); [...gallery.querySelectorAll('.pic')][sets().findIndex((u) => u.includes(head))]?.querySelector('button:not(:disabled)')?.focus(); });
-      document.body.append(d); d.showModal(); draw();
+      document.body.append(d); d.showModal(); draw(); d.querySelector('footer .main').focus();
     }
     let dragged = -1;
+    const capOf = (name) => (told(name) ? 'Edit caption' : 'Isi caption');
     function drawGallery() {
       if (web) return drawWeb();
       const all = units(), apart = entry.cover && !entry.posts.some((n) => n.toLowerCase() === entry.cover.toLowerCase());
-      // an empty gallery has one wide box; with pictures it is a card of their size after the last one, and a file may be dropped anywhere on the gallery
-      const some = all.length > 0;
-      const drop = el(some ? 'li' : 'div', { class: some ? `drop tile art ${entry.category}` : 'drop' },
-        el('p', { text: busy ? 'Mengupload…' : some ? 'Seret ke sini, atau' : 'Seret gambar ke sini, atau' }), picker(true, (files) => addPosts(files), some ? 'Tambah file' : 'Pilih banyak file'),
-        carousels && el('div', { class: 'as-set' }, picker(true, (files) => addPosts(files, true), 'Upload carousel')),
-        some && el('small', { text: story ? 'Nama: IGS 08\nSequence: IGS 03 - 1' : 'Beberapa gambar jadi satu carousel' }));
-      const zone = el('div', { ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }, ondragleave: () => drop.classList.remove('over'), ondrop: (e) => { drop.classList.remove('over'); if (e.dataTransfer.files.length) { e.preventDefault(); addPosts([...e.dataTransfer.files]); } } });
+      // A box to upload: wide when there is nothing yet, else a card of the size of a picture after the last one. A file may also be dropped anywhere around it.
+      const over = (node, on) => node.classList.toggle('over', on);
+      const dropBox = (some, take, text, note) => el(some ? 'li' : 'div', { class: some ? `drop tile art ${entry.category}` : 'drop' },
+        el('p', { text: some ? 'Seret ke sini, atau' : 'Seret gambar ke sini, atau' }), picker(true, take, text), some && note && el('small', { text: note }));
+      const zoneOf = (drop, take, ...kids) => el('div', { ondragover: (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); over(drop, true); } }, ondragleave: () => over(drop, false), ondrop: (e) => { over(drop, false); if (e.dataTransfer.files.length) { e.preventDefault(); take([...e.dataTransfer.files]); } } }, ...kids);
+      const waiting = (drop) => { drop.querySelector('p').textContent = 'Mengupload…'; };
       const isCover = (u) => u.names.some((n) => n.toLowerCase() === (entry.cover || '').toLowerCase());
-      const face = (u) => [el('div', { class: `art ${entry.category}${u.names.length > 1 ? ' stacked' : ''}` }, el('img', { src: view(u.names[0]), alt: '', loading: 'lazy', draggable: 'false' }), !picks && isCover(u) && el('b', { text: 'Cover' }), u.names.length > 1 && el('i', { text: `${u.names.length} slide` })),
-        el('strong', { text: u.names.length > 1 ? `${u.label} · Carousel` : u.label }), el('small', { title: u.names.join('\n'), text: u.names[0] })];
+      const face = (u) => [el('div', { class: `art ${entry.category}` }, el('img', { src: view(u.names[0]), alt: '', loading: 'lazy', draggable: 'false' }), !picks && isCover(u) && el('b', { text: 'Cover' }), u.names.length > 1 && el('i', { text: `${u.names.length} slide` })),
+        el('strong', { text: u.label }), el('small', { title: u.names.join('\n'), text: u.names[0] })];
       const card = (u, i) => {
         const cover = isCover(u), many = u.names.length > 1, what = many ? u.label : u.names[0];
-        return el('li', { class: `pic${cover ? ' is-cover' : ''}`, draggable: true, ondragstart: (e) => { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', u.names[0]); }, ondragover: (e) => { if (dragged >= 0) e.preventDefault(); }, ondrop: (e) => { if (dragged >= 0) { e.preventDefault(); e.stopPropagation(); move(dragged, i); dragged = -1; } }, ondragend: () => { dragged = -1; } },
+        const near = (k) => !!all[k] && (!carousels || lone(all[k].names) === !many);   // a card moves within its own section
+        return el('li', { class: `pic${cover ? ' is-cover' : ''}`, ...dragging(u.names[0], i, { start: (x) => { dragged = x; }, from: () => dragged, may: near, drop: (a, b) => move(a, b) }) },
           face(u),
           el('div', { class: 'mini' }, many && el('button', { type: 'button', class: 'as-cover slides', 'aria-haspopup': 'dialog', text: 'Atur slide', onclick: () => slidesOf(u.names[0]) }),
             el('button', { type: 'button', class: 'as-cover', text: cover ? 'Cover saat ini' : 'Jadikan cover', disabled: cover, onclick: () => { entry.cover = u.names[0]; touch(); drawGallery(); drawPosts(); } }),
-            el('button', { type: 'button', class: 'grip', 'aria-label': `Geser ${what} ke depan`, text: '←', disabled: !i, onclick: () => move(i, i - 1) }), el('button', { type: 'button', 'aria-label': `Geser ${what} ke belakang`, text: '→', disabled: i === all.length - 1, onclick: () => move(i, i + 1) }),
-            el('button', { type: 'button', class: 'del', title: 'Hapus', 'aria-label': `Hapus ${what} dari galeri`, onclick: () => remove(u.names) }, bin())));
+            el('button', { type: 'button', class: 'cap', 'aria-haspopup': 'dialog', 'aria-label': `Caption ${what}`, text: capOf(u.names[0]), onclick: () => ownWords(u.names[0]) }),
+            el('button', { type: 'button', class: 'del', title: 'Hapus', 'aria-label': `Hapus ${what} dari galeri`, onclick: () => remove(u.names) }, bin()), arrows(what, near(i - 1), near(i + 1), (step) => move(i, i + step, true))));
       };
-      let head;
+      const top = [];
       if (picks) {
         const tell = el('p', { role: 'status' }), go = btn('Jadikan carousel', join, 'main');
         const cards = all.map((u) => {
@@ -522,14 +589,29 @@
           cards.forEach(({ u, nth, b }) => { const t = at.get(u.names[0]); nth.textContent = t || ''; nth.hidden = !t; b.setAttribute('aria-pressed', String(!!t)); });
           tell.textContent = !n ? 'Klik gambar sesuai urutan slide-nya.' : picks.length < 2 ? 'Pilih minimal satu gambar lagi.' : `${n} slide dipilih.`; go.disabled = picks.length < 2;
         };
-        head = el('div', { class: 'order choosing' }, tell, el('div', { class: 'row' }, btn('Batal', () => picking(false)), go));
-        zone.append(el('ol', { class: `pics ${entry.category}` }, cards.map((c) => c.li))); mark();
+        top.push(el('div', { class: 'order choosing' }, tell, el('div', { class: 'row' }, btn('Batal', () => picking(false)), go)), el('ol', { class: `pics ${entry.category}` }, cards.map((c) => c.li))); mark();
       } else {
-        head = el('div', { class: 'order' }, el('p', { class: 'soft', text: 'Seret kartu atau pakai panah untuk mengubah urutan.' }), el('div', { class: 'row' }, all.length > 1 && !numbered() && btn('Urutkan ulang', sorted), carousels && all.length > 1 && btn('Buat carousel', () => picking(true), 'make')));
-        zone.append(some ? el('ol', { class: `pics ${entry.category}` }, all.map(card), drop) : drop);
+        const list = (cards, drop) => (cards.length ? el('ol', { class: `pics ${entry.category}` }, cards, drop) : drop);
+        if (carousels) {
+          const section = (set, name, about, text, extra) => {
+            const mine = (u) => lone(u) !== set, now = sets().filter(mine), best = byName().filter(mine);
+            const take = (files) => addPosts(files, set), drop = dropBox(now.length > 0, take, text);
+            if (busy && busySet === set) waiting(drop);
+            const sort = now.some((u, i) => u[0] !== best[i][0]) && btn('Urutkan ulang', () => put([...sets().filter((u) => !mine(u)), ...best]));
+            return el('section', { class: 'kind', 'aria-label': name }, el('div', { class: 'order' }, heading('h3', name, about, howTo()), el('div', { class: 'row' }, sort, extra)),
+              zoneOf(drop, take, list(all.map((u, i) => mine(u.names) && card(u, i)).filter(Boolean), drop)));
+          };
+          top.push(section(false, 'Single feed', 'Satu gambar jadi satu post.', 'Pilih gambar'),
+            section(true, 'Carousel', 'Beberapa gambar jadi satu post. Tampil setelah single feed di website.', 'Pilih slide', all.length > 1 && all.some((u) => lone(u.names)) && btn('Buat dari single feed', () => picking(true), 'make')));
+        } else {
+          const some = all.length > 0, drop = dropBox(some, (files) => addPosts(files), some ? 'Tambah file' : 'Pilih banyak file', 'Nama: IGS 08\nSequence: IGS 03 - 1');
+          if (busy) waiting(drop);
+          sortRow.replaceChildren(...(all.length > 1 && !numbered() ? [btn('Urutkan ulang', sorted)] : []));
+          top.push(zoneOf(drop, (files) => addPosts(files), list(all.map(card), drop)));
+        }
       }
-      gallery.replaceChildren(head, zone,
-        el('div', { class: 'cover-row' }, apart && el('div', { class: `art ${entry.category}` }, el('img', { src: view(entry.cover), alt: 'Cover' })), el('div', {}, el('p', { text: apart ? `Cover terpisah: ${entry.cover}. Tampil sebagai pembuka View Detail.` : 'Cover memakai salah satu gambar galeri, jadi tampil sekali saja.' }), picker(false, async ([file]) => {
+      gallery.replaceChildren(...top, ...(picks ? [] : [forAll]),
+        el('div', { class: 'cover-row' }, apart && el('div', { class: `art ${entry.category}` }, el('img', { src: view(entry.cover), alt: 'Cover' })), el('div', {}, el('p', { text: apart ? `Cover terpisah: ${entry.cover}. Tampil sebagai pembuka View Detail.` : 'Mau cover di luar galeri?' }), picker(false, async ([file]) => {
           if (!file) return;
           try {
             const f = await send(file), known = prints.get(f.print); let name = `${f.stem}.${f.ext}`;
@@ -558,41 +640,44 @@
     }
 
     /* ---- the texts: a list (all pictures together, then every picture), and a popup with the picture beside its fields ---- */
-    const panels = new Map(), rows = new Map();   // the fields of a picture stay as they were typed while the editor is open
+    const panels = new Map();   // the fields of a picture stay as they were typed while the editor is open
     const forget = (panel) => panel.node.querySelectorAll('.field').forEach((f) => f.forget?.());
     const ALL = '';   // the key of the texts for all pictures
     function panelOf(name) {
       if (name === ALL && !panels.has(ALL)) {
-        const on = () => rows.get(ALL)?.mark();
+        const on = () => sync();
         panels.set(ALL, { name, node: el('div', { class: 'stack' }, words(entry, 'spark', 'The Spark', { area: true, on }), words(entry, 'mess', 'The Mess', { area: true, on }), words(entry, 'magic', 'The Magic', { area: true, on }),
           words(entry, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }), simple('Tools', (entry.tools || []).join(', '), (v) => { entry.tools = v.split(',').map((t) => t.trim()).filter(Boolean); on(); }, { maxlength: '400' }, 'Pisahkan dengan koma.'), words(entry, 'remarks', 'Notes', { area: true, on })) });
       }
       if (panels.has(name)) return panels.get(name);
       const d = entry.details[name] || { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }) }, panel = { name };
       // texts of its own exist as soon as one field is filled in, and are gone when all are empty
-      const on = () => { if (Object.values(d).some((v) => (typeof v === 'string' ? v.trim() : v?.length))) entry.details[panel.name] = d; else delete entry.details[panel.name]; panel.changed?.(); rows.get(panel.name)?.mark(); };
-      panel.node = el('div', { class: 'stack' }, words(d, 'headline', 'Judul', { max: 160, on }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }), words(d, 'spark', 'The Spark', { area: true, on }), words(d, 'mess', 'The Mess', { area: true, on }), words(d, 'magic', 'The Magic', { area: true, on }),
-        simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; on(); }, { maxlength: '400' }, 'Kosong: memakai Tools dari teks bersama.'), words(d, 'remarks', 'Notes khusus', { area: true, on, hint: 'Kosong: memakai Notes dari teks bersama.' }));
+      const on = () => { if (Object.values(d).some((v) => (typeof v === 'string' ? v.trim() : v?.length))) entry.details[panel.name] = d; else delete entry.details[panel.name]; panel.changed?.(); sync(); };
+      panel.node = el('div', { class: 'stack' }, words(d, 'headline', 'Judul', { max: 160, on }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }),
+        simple(`Link ${story ? 'story' : 'postingan'} (opsional)`, entry.links?.[name], (v) => setLink(panel.name, v.trim() && full(v)), { type: 'url', placeholder: story ? 'https://www.instagram.com/stories/…' : 'https://www.instagram.com/p/…', maxlength: '400' }, `Langsung ke ${story ? 'story ini' : 'postingan ini'} di sosmed klien. Jadi tombol "See it live".`), words(d, 'spark', 'The Spark', { area: true, on }), words(d, 'mess', 'The Mess', { area: true, on }), words(d, 'magic', 'The Magic', { area: true, on }),
+        simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; on(); }, { maxlength: '400' }, 'Kosong: memakai Tools dari Caption Bersama.'), words(d, 'remarks', 'Notes khusus', { area: true, on, hint: 'Kosong: memakai Notes dari Caption Bersama.' }));
+      panel.url = panel.node.querySelector('input[type=url]');
       panels.set(name, panel);
       return panel;
     }
     function ownWords(name) {
+      const fromGallery = name !== ALL;
       const all = units(), posts = all.map((u) => u.names[0]), n = posts.length;   // a carousel has one text for all its slides
       let at = name === ALL ? -1 : posts.indexOf(name), panel;   // -1: all pictures
       const title = el('h2', { id: 'own-title' }), count = el('span', { class: 'soft' }), img = el('img', { alt: '' }), file = el('small'), status = el('p', { role: 'status' }), side = el('div', { class: 'own-fields' });
-      const back = btn('Pakai teks bersama', async () => {
-        if (!await ask('Pakai teks bersama?', 'Teks khusus gambar ini dihapus dari draft.', 'Hapus teks khusus', true)) return;
-        const now = posts[at]; forget(panel); panels.delete(now); delete entry.details[now]; touch(); rows.get(now)?.mark(); show(at); side.querySelector('input')?.focus();
+      const back = btn('Pakai Caption Bersama', async () => {
+        if (!await ask('Pakai Caption Bersama?', 'Caption khusus gambar ini dihapus dari draft.', 'Hapus caption khusus', true)) return;
+        const now = posts[at]; forget(panel); panels.delete(now); delete entry.details[now]; touch(); sync(); show(at); side.querySelector('input')?.focus();
       }, 'quiet danger-text');
       const far = (t) => el('span', { class: 'far', text: t });   // left out on a phone
       const prev = btn(['←', far(' Sebelumnya')], () => show(at - 1), '', { 'aria-label': 'Gambar sebelumnya' }), next = btn([far('Berikutnya '), '→'], () => show(at + 1), '', { 'aria-label': 'Gambar berikutnya' }), lang = langSwitch();
       const none = el('p', { class: 'soft', text: 'Belum ada gambar' });
-      const mark = () => { if (at < 0) { status.textContent = 'Dipakai semua gambar di proyek ini yang tidak punya teks khusus. Kolom kosong tidak tampil.'; back.hidden = true; return; } const own = told(posts[at]), it = all[at].names.length > 1 ? 'Carousel' : 'Gambar'; status.textContent = own ? `${it} ini memakai teks khusus.` : `${it} ini memakai teks bersama. Isi salah satu kolom untuk memberinya teks sendiri.`; back.hidden = !own; };
+      const mark = () => { if (at < 0) { status.textContent = 'Dipakai semua gambar di proyek ini yang tidak punya caption khusus. Kolom kosong tidak tampil.'; back.hidden = true; return; } const own = told(posts[at]), it = all[at].names.length > 1 ? 'Carousel' : 'Gambar'; status.textContent = own ? `${it} ini memakai caption khusus.` : `${it} ini memakai Caption Bersama. Isi salah satu kolom (selain link) untuk memberinya caption sendiri.`; back.hidden = !own; };
       function show(i) {
         if (i < -1 || i >= n) return;
         if (panel) panel.changed = null;
         at = i; const post = at < 0 ? entry.cover || posts[0] || '' : posts[at]; panel = panelOf(at < 0 ? ALL : post); panel.changed = mark;
-        title.replaceChildren(...(at < 0 ? ['Teks bersama'] : [far('Teks khusus: '), all[at].label])); count.textContent = at >= 0 && n > 1 ? `${at + 1} / ${n}` : '';
+        title.replaceChildren(...(at < 0 ? ['Caption Bersama'] : [far('Caption khusus: '), all[at].label])); count.textContent = at >= 0 && n > 1 ? `${at + 1} / ${n}` : '';
         if (post) img.src = view(post); img.hidden = !post; none.hidden = !!post; file.textContent = at < 0 ? `${entry.posts.length} gambar` : all[at].names.length > 1 ? `Carousel, ${all[at].names.length} slide` : post; file.hidden = !post;
         prev.disabled = at < 0; next.disabled = at === n - 1;
         side.replaceChildren(panel.node); side.scrollTop = 0; panel.node.querySelectorAll('textarea').forEach(grow); mark();
@@ -600,34 +685,29 @@
       const d = el('dialog', { class: 'own', 'aria-labelledby': 'own-title' }, el('header', {}, title, count, lang),
         el('div', { class: 'own-body' }, el('div', { class: 'own-art' }, img, none, file), el('div', { class: 'own-side' }, el('div', { class: 'own-state' }, status, back), side)),
         el('footer', {}, el('div', { class: 'row' }, n > 0 && [prev, next]), btn('Selesai', () => d.close(), 'main')));
-      d.addEventListener('close', () => { panel.changed = null; langs.splice(langs.indexOf(lang), 1); d.remove(); rows.get(at < 0 ? ALL : posts[at])?.line.focus(); });
+      d.addEventListener('close', () => { panel.changed = null; langs.splice(langs.indexOf(lang), 1); d.remove();
+        (gallery.querySelectorAll('.cap')[fromGallery ? Math.max(at, 0) : at] || forAll.querySelector('button')).focus(); });
       form.append(d); d.showModal(); show(at); side.querySelector('input, textarea')?.focus();
     }
+    /* what the page says about the captions: the button under every picture, and the card of the shared one */
+    function sync() {
+      const all = units(), left = all.filter((u) => !told(u.names[0])).length, one = story ? 'story' : 'post';
+      gallery.querySelectorAll('.cap').forEach((b, i) => { b.textContent = capOf(all[i].names[0]); });
+      const full = [['spark', 'Spark'], ['mess', 'Mess'], ['magic', 'Magic'], ['description', 'Deskripsi'], ['tools', 'Tools'], ['remarks', 'Notes']].filter(([k]) => (Array.isArray(entry[k]) ? entry[k].length : (entry[k] || '').trim())).map(([, t]) => t);
+      const [who, has, open] = ['.who', '.has', 'b'].map((q) => forAll.querySelector(q));
+      who.textContent = all.length && !left ? `Semua ${one} sudah punya caption sendiri` : left === all.length ? `Satu caption untuk semua ${one}` : `Dipakai ${left} dari ${all.length} ${one}, yang belum punya caption sendiri`;
+      has.textContent = full.length ? `Terisi: ${full.join(', ')}` : 'Belum diisi'; open.textContent = full.length ? 'Edit' : 'Isi';
+    }
     function drawPosts() {
-      const all = units();
       for (const [name, panel] of panels) if (name !== ALL && !entry.posts.includes(name)) { forget(panel); panels.delete(name); }
-      rows.clear();
-      const add = (key, node, mark) => { rows.set(key, { line: node, mark }); mark(); return node; };
-      const n = entry.posts.length, button = (key, cls, ...kids) => el('button', { type: 'button', class: cls, 'aria-haspopup': 'dialog', onclick: () => ownWords(key) }, ...kids);
-      // the shared texts: a card of its own with a pile of pictures, so it is not taken for one of them
+      // the shared caption: a card of its own with a pile of pictures, so it is not taken for one of them
       const pile = [...new Set([entry.cover, ...entry.posts].filter(Boolean))].slice(0, 3).reverse();
-      const has = el('small'), open = el('b');
-      const shared = add(ALL, button(ALL, 'own-all', el('span', { class: 'pile' }, pile.map((x) => el('img', { src: view(x), alt: '' }))), el('span', { class: 'own-what' }, el('strong', { text: 'Teks bersama' }), el('span', { text: n ? `Satu teks untuk semua gambar di proyek ini (${n} gambar)` : 'Satu teks untuk semua gambar di proyek ini' }), has), open), () => {
-        const full = [['spark', 'Spark'], ['mess', 'Mess'], ['magic', 'Magic'], ['description', 'Deskripsi'], ['tools', 'Tools'], ['remarks', 'Notes']].filter(([k]) => (Array.isArray(entry[k]) ? entry[k].length : (entry[k] || '').trim())).map(([, t]) => t);
-        has.textContent = full.length ? `Terisi: ${full.join(', ')}` : 'Belum diisi'; open.textContent = full.length ? 'Edit' : 'Isi';
-      });
-      const tally = el('span', { class: 'soft' }), count = () => { tally.textContent = `${all.filter((u) => told(u.names[0])).length} dari ${all.length} punya teks khusus`; };
-      const list = all.map(({ names: [name, ...more], label }) => {
-        const head = el('span', { class: 'soft' }), kind = el('em'), act = el('b');
-        return add(name, button(name, 'own-row', el('img', { src: view(name), alt: '', loading: 'lazy' }), el('strong', { text: more.length ? `${label} · Carousel` : label }), head, kind, act), () => {
-          head.textContent = entry.details[name]?.headline || ''; kind.textContent = told(name) ? 'Teks khusus' : 'Teks bersama'; kind.classList.toggle('on', told(name)); act.textContent = told(name) ? 'Edit' : 'Isi'; count();
-        });
-      });
-      perPost.replaceChildren(shared, ...(n ? [el('div', { class: 'own-head' }, el('h3', { text: all.length < n ? 'Teks khusus per desain' : 'Teks khusus per gambar' }), tally), ...list] : []));
+      forAll.replaceChildren(el('button', { type: 'button', class: 'own-all', 'aria-haspopup': 'dialog', onclick: () => ownWords(ALL) }, el('span', { class: 'pile' }, pile.map((x) => el('img', { src: view(x), alt: '' }))), el('span', { class: 'own-what' }, el('strong', { text: 'Caption Bersama' }), el('span', { class: 'who' }), el('small', { class: 'has' })), el('b')));
+      sync();
     }
 
     /* ---- words of the project ---- */
-    const text = web && textBox('Teks', '', words(entry, 'description', 'Deskripsi', { area: true }));
+    const text = web && textBox('Teks', words(entry, 'description', 'Deskripsi', { area: true }));
     const chapter = web && el('div');
     const drawChapter = () => {
       const c = entry.chapter, color = (k, label) => el('label', { class: 'field' }, el('span', { text: label }), el('input', { type: 'color', value: c[k], oninput: (e) => { c[k] = e.target.value; touch(); } }));
@@ -640,6 +720,8 @@
     async function save(quiet) {
       if (busy) throw new Error('Tunggu sampai upload selesai');
       if (!entry.title.trim()) throw new Error('Isi Project Name dulu');
+      const lost = [...pairs.values()].find((p) => !p.off && p.id.trim() && !plain(p.en()));   // the site is kept under the English text
+      if (lost) throw new Error(`"${lost.label}" baru ada dalam bahasa Indonesia. Isi versi Inggrisnya dulu.`);
       const tr = {};
       for (const p of pairs.values()) if (!p.off && plain(p.en()) && p.id.trim()) tr[plain(p.en())] = p.id.trim();
       // pictures whose words were never opened keep their translations
@@ -664,7 +746,7 @@
       if (!await ask(about(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', entry.title), info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
-    const form = el('div', { class: 'editor' }, basics, box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, '', gallery), text, web ? chapter : box('Teks di View Detail', 'Tulisan di samping gambar saat proyek dibuka di website.', perPost));
+    const form = el('div', { class: 'editor' }, basics, story ? el('section', { class: 'box' }, el('div', { class: 'order' }, heading('h2', `Galeri ${me.categories.story}`, 'Satu gambar jadi satu story.', howTo()), sortRow), gallery) : box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, '', gallery), text, chapter);
     frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), info && el('p', { class: 'marks' }, chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
       form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
@@ -747,12 +829,12 @@
     }
     const tidyPeriod = (v) => { const m = /^(\d{1,2})\s*[,./]\s*(\d{2})\s*[-–—]\s*(?:(\d{1,2})\s*[,./]\s*(\d{2})|present)$/i.exec(v.trim()), two = (n) => n.padStart(2, '0'); return m ? `${two(m[1])},${m[2]} - ${m[3] ? `${two(m[3])},${m[4]}` : 'present'}` : v.trim(); };
     /* a choice between pictures */
-    function imageChoice(f, holder, key, hint) {
+    function imageChoice(f, holder, key) {
       const id = `pics-${++picsId}`;
-      return el('fieldset', { class: 'field poses' }, el('legend', { text: f.label }), el('div', { class: 'pose-row' }, f.options.map((o) => el('label', { class: 'pose' }, el('input', { type: 'radio', class: 'sr', name: id, value: o.value, checked: o.value === holder[key], onchange: () => { holder[key] = o.value; touch(); } }), el('img', { src: o.img, alt: '', loading: 'lazy' }), el('span', { text: o.label })))), hint);
+      return el('fieldset', { class: 'field poses' }, el('legend', {}, heading('span', f.label, f.hint)), el('div', { class: 'pose-row' }, f.options.map((o) => el('label', { class: 'pose' }, el('input', { type: 'radio', class: 'sr', name: id, value: o.value, checked: o.value === holder[key], onchange: () => { holder[key] = o.value; touch(); } }), el('img', { src: o.img, alt: '', loading: 'lazy' }), el('span', { text: o.label })))));
     }
     /* a fixed number of pictures, each in its own place; an upload gets a new file name, so a visitor never sees an old copy */
-    function slots(f, holder, key, hint) {
+    function slots(f, holder, key) {
       const row = el('div', { class: 'trio' }), waiting = new Set();
       const take = async (i, file) => {
         if (!file) return;
@@ -766,12 +848,11 @@
       const draw = () => row.replaceChildren(...f.slots.map((t, i) => { const src = pictures[holder[key][i]]; return el('div', { class: 'trio-one' }, el('div', { class: 'art feed' }, src && el('img', { src, alt: '' }), el('b', { text: t })),
         el('label', { class: 'btn' }, waiting.has(i) ? 'Mengupload…' : src ? 'Ganti' : 'Upload', el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/gif', class: 'sr', disabled: waiting.has(i), 'aria-label': `${src ? 'Ganti' : 'Upload'} gambar ${t.toLowerCase()}`, onchange: (e) => take(i, e.target.files[0]) }))); }));
       draw();
-      return el('div', { class: 'field', role: 'group', 'aria-label': f.label }, el('span', { class: 'field-name', text: f.label }), row, hint);
+      return el('div', { class: 'field', role: 'group', 'aria-label': f.label }, f.hint ? el('div', { class: 'label-row' }, el('span', { class: 'field-name', text: f.label }), tip(f.label, f.hint)) : el('span', { class: 'field-name', text: f.label }), row);
     }
     function field(f, holder, key) {
       if (f.type === 'list') return listOf(f, holder[key]);
-      const hint = f.hint && el('small', { text: f.hint });
-      if (f.type === 'pictures') return slots(f, holder, key, hint);
+      if (f.type === 'pictures') return slots(f, holder, key);
       if (f.type === 'flag') return el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: holder[key], onchange: (e) => { holder[key] = e.target.checked; touch(); } }), f.label);
       if (f.type === 'words') {
         idOf(holder, key);
@@ -793,24 +874,24 @@
             }
             n.dispatchEvent(new Event('input')); n.focus();
           };
-          return [n, el('div', { class: 'row mark-row' }, btn('Stabilo', mark, 'soft-btn', { onmousedown: (e) => e.preventDefault() }), el('small', { text: 'Pilih kata, lalu tekan Stabilo. Tekan lagi untuk menghapus.' })), shown];
+          return [n, el('div', { class: 'row mark-row' }, btn('Stabilo', mark, 'soft-btn', { onmousedown: (e) => e.preventDefault() }), tip('Stabilo', 'Pilih kata, lalu tekan Stabilo. Tekan lagi untuk menghapus.')), shown];
         };
         const make = (value, set, props) => { const n = el(f.area ? 'textarea' : 'input', { maxlength: String(f.max || 1500), ...(f.area ? { rows: '3' } : { type: 'text' }), ...props, oninput: (e) => { set(e.target.value); touch(); } }); n.value = value; return n; };
-        const lang = (cls, title, n) => { const [box, ...more] = withMarks(n), label = el('label', { class: more.length ? null : cls }, el('span', { text: title }), box); return more.length ? el('div', { class: cls }, label, ...more) : label; };   // a button may not stand inside a label
-        return el('div', { class: 'field' }, lang('field-one', f.label, make(holder[key] || '', (v) => { holder[key] = v; })), hint,
+        const lang = (cls, title, n, hint) => { const [box, ...more] = withMarks(n); return el('div', { class: cls }, labelled(title, box, hint), ...more); };
+        return el('div', { class: 'field' }, lang('field-one', f.label, make(holder[key] || '', (v) => { holder[key] = v; }), f.hint),
           lang('idn', `${f.label}, bahasa Indonesia`, make(idOf(holder, key), (v) => { idn.get(holder)[key] = v; }, { lang: 'id', placeholder: 'Kosong: teks Inggris yang tampil' })));
       }
       if (f.type === 'tags') {
         tagOf(holder, key);
         const line = (value, set, props) => el('input', { type: 'text', maxlength: '400', value, ...props, oninput: (e) => { set(e.target.value); touch(); } });
-        return el('div', { class: 'field' }, el('label', {}, el('span', { text: f.label }), line((holder[key] || []).join(', '), (v) => { holder[key] = split(v); })), hint,
+        return el('div', { class: 'field' }, labelled(f.label, line((holder[key] || []).join(', '), (v) => { holder[key] = split(v); }), f.hint),
           el('label', { class: 'idn' }, el('span', { text: `${f.label}, bahasa Indonesia` }), line(tagOf(holder, key), (v) => { tagText.get(holder)[key] = v; }, { lang: 'id', placeholder: 'Urutan sama. Kosong: teks Inggris yang tampil' })));
       }
-      if (f.type === 'choice' && f.options[0].img) return imageChoice(f, holder, key, hint);
-      if (f.type === 'choice') { const node = choice(f.label, f.options.map((o) => [o.value, o.label]), holder[key], (v) => { holder[key] = v; touch(); }); if (hint) node.append(hint); return node; }
+      if (f.type === 'choice' && f.options[0].img) return imageChoice(f, holder, key);
+      if (f.type === 'choice') return choice(f.label, f.options.map((o) => [o.value, o.label]), holder[key], (v) => { holder[key] = v; touch(); }, f.hint);
       const input = el('input', { type: TYPE[f.type] || 'text', maxlength: String(f.max || 400), value: holder[key] || '', autocapitalize: TYPE[f.type] ? 'none' : null, placeholder: f.type === 'url' ? 'https://' : null, oninput: (e) => { holder[key] = e.target.value; touch(); },
         onchange: (e) => { const v = e.target.value.trim(); if (f.type === 'period') e.target.value = holder[key] = tidyPeriod(v); if (f.type === 'url' && v && !/^[a-z]+:/i.test(v)) e.target.value = holder[key] = `https://${v}`; } });
-      return el('label', { class: 'field' }, el('span', { text: f.label }), input, hint);
+      return el('div', { class: 'field' }, labelled(f.label, input, f.hint));
     }
     function listOf(f, items) {
       const open = new Set(items.filter((x, i) => opened[i])), nameOf = (x) => { const [first, ...more] = f.fold.map((k) => x[k]); return [el('b', { text: first || `${f.item} baru` }), el('small', { class: 'soft', text: more.filter(Boolean).join(' · ') })]; };
@@ -831,7 +912,7 @@
         add.disabled = items.length >= f.max;
       };
       draw();
-      return el('section', { class: 'box' }, el('h2', { text: f.label }), f.hint && el('p', { class: 'soft', text: f.hint }), rows, el('div', { class: 'row' }, add));
+      return el('section', { class: 'box' }, heading('h2', f.label, f.hint), rows, el('div', { class: 'row' }, add));
     }
     async function save(quiet) {
       if (busy) throw new Error('Tunggu sampai upload selesai.');

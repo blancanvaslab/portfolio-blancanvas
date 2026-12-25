@@ -106,7 +106,7 @@
     'This one’s a page-turner. Literally.': 'Yang ini bikin betah membalik halaman. Secara harfiah.', 'Blan, in story mode': 'Blan, mode cerita', 'Go ahead. Flip a page.': 'Silakan. Balik satu halaman.',
     // the detail views
     'The spark': 'Percikan', 'The mess': 'Kekacauan', 'The magic': 'Keajaiban', 'Tools': 'Alat', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
-    'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs', 'See it live': 'Lihat versi tayangnya',
+    'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs', 'See it live': 'Lihat aslinya', 'Visit client': 'Kunjungi klien',
     'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'AUTOMOTIVE AND RUBBER': 'OTOMOTIF DAN KARET', 'ONLINE GAMES': 'GAME ONLINE', 'COFFEE AND BEVERAGE': 'KOPI DAN MINUMAN', 'Automotive and Rubber': 'Otomotif dan Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
     'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
     // the portfolio pages

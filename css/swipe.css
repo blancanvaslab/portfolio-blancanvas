@@ -127,8 +127,10 @@ html.ss-lock { overflow: hidden; }
 .fs-entries p { margin: 0; font: 400 .8rem/1.45 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
 .fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 400 .8rem/1.45 var(--sans); }
 /* to the client's own upload of the work: the same button as "Visit live site" */
-.fs-live { align-self: flex-start; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin: .2rem 0 .9rem; padding: 0 1.3rem; border-radius: 99px; background: #17161a; color: #fff; font: 700 .9rem/1 var(--sans); text-decoration: none; }
-.fs-live:hover { background: var(--cobalt); }
+.fs-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .9rem; }
+.fs-live { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.3rem; border: 1.5px solid #17161a; border-radius: 99px; background: #17161a; color: #fff; font: 700 .9rem/1 var(--sans); text-decoration: none; }
+.fs-live.is-client { background: none; color: #17161a; }
+.fs-live:hover, .fs-live.is-client:hover { border-color: var(--cobalt); background: var(--cobalt); color: #fff; }
 .fs-live:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
 .fs-live i { font-style: normal; }
 .fs-entries li.fs-plain { grid-template-columns: minmax(0, 1fr); }
@@ -171,6 +173,8 @@ html.ss-lock { overflow: hidden; }
   .fs-art { padding: 1.4rem 1.4rem 1rem; border-right: 0; border-bottom: 1.5px solid rgb(21 19 26 / .85); }
   .fs-proof img { max-height: 34dvh; }   /* the artwork keeps its place above; the notes below take the rest and scroll */
   .fs-notes { padding: 1.4rem 1.2rem 1.6rem; }
+  .fs-links { gap: .4rem; }
+  .fs-links .fs-live { gap: .3rem; padding: 0 .85rem; font-size: .85rem; }   /* both buttons on one line, in Indonesian and on a small phone too */
   .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
   .fs-dots { display: none; }
   .fs-zbar { padding: .6rem; }
