@@ -1,10 +1,10 @@
 /* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("A Few Feed Faves" on the home page, and the Feed and Instastory
    pages), so they always read in the same order:
-     Industry, Project name, Description (only if written), See it live (only with a link), The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
+     Industry, Project name, Description (only if written), See it live and Visit client (each only with its link), The spark, The mess, The magic (only if written), Tools (only if listed), Notes (only if written).
    A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.
    Tools and Notes are plain labels, without numbers.
 
-   Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, live, entries: [[label, text]], tools: [name], remark, stamp })
+   Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, live, client, entries: [[label, text]], tools: [name], remark, stamp })
    returns the elements to put into a `.fs-notes` column. Data fields in js/content.js: sector (Industry), notes (the spark / mess / magic),
    tools (a list of names), remarks (the Notes text). */
 (() => {
@@ -14,7 +14,10 @@
   const clean = (v) => (typeof v === 'string' ? v.trim() : '');
   const pad = (n) => String(n).padStart(2, '0');
 
+  const button = (to, words, cls) => (/^https:\/\//.test(to || '') ? el('a', { class: cls, href: to, target: '_blank', rel: 'noopener noreferrer' }, `${words} `, el('i', { 'aria-hidden': 'true', text: '↗' })) : '');
+
   function notes(d) {
+    const links = [button(d.live, 'See it live', 'fs-live'), button(d.client, 'Visit client', 'fs-live is-client')].filter(Boolean);   // the upload of this design; the client's account or website
     const entries = (d.entries || []).map(([k, v]) => [clean(k), clean(v)]).filter(([k, v]) => k && v);
     const tools = (Array.isArray(d.tools) ? d.tools : clean(d.tools).split(',')).map(clean).filter(Boolean);
     const remark = clean(d.remark), words = clean(d.description);
@@ -29,7 +32,7 @@
       d.carousel ? el('p', { class: 'fs-many', text: `Carousel · ${d.carousel} slides` }) : '',
       el('h2', { class: 'fs-title', id: d.titleId || '', tabindex: '-1', text: d.title || '' }),
       words ? el('p', { class: 'fs-desc', text: words }) : '',
-      /^https:\/\//.test(d.live || '') ? el('a', { class: 'fs-live', href: d.live, target: '_blank', rel: 'noopener noreferrer' }, 'See it live ', el('i', { 'aria-hidden': 'true', text: '↗' })) : '',   // the client's own upload
+      links.length ? el('p', { class: 'fs-links' }, ...links) : '',
       rows.length ? el('ol', { class: 'fs-entries' }, ...rows) : '',
     ].filter(Boolean);
   }

@@ -158,7 +158,8 @@ window.BLAN = {
                   ("FEED 03 - 1", "FEED 03 - 2"; see js/feed-files.js)
        sizes      optional: the real width and height of a picture, by file name
        sector     Industry       type   the small stamp: practice, challenge or concept (none when empty)
-       live       optional: the client's own upload of the work (https); the detail view then has a "See it live" button
+       live       optional: the client's social media or website (https); the detail view then has a "Visit client" button
+       links      optional: the client's upload of one picture, by file name (https); a "See it live" button beside that picture
        description (one paragraph, under the title); spark, mess, magic; tools; remarks (Notes). A part left empty is not shown at all (no heading, no gap).
        details    optional: the words of one picture, by file name; whatever is left out there is the project's
        showcase   a feed with a card in "A Few Feed Faves" (four at most)
@@ -181,6 +182,7 @@ window.BLAN = {
       if (d.tools) f.tools = d.tools;
       if (d.remarks) f.remarks = d.remarks;
     });
+    Object.entries(r.links || {}).forEach(([name, to]) => { const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase()); if (f) f.live = to; });
     // the cover may be one of the posts, in any capitals: then it is not added a second time
     const same = posts.find((f) => f.file.toLowerCase() === r.cover.toLowerCase());
     const files = posts.slice();

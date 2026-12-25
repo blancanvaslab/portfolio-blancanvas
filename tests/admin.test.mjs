@@ -12,7 +12,7 @@ import { runInNewContext } from 'node:vm';
 import { TOTP, Secret } from 'otpauth';
 import { fakeGitHub } from './helpers/fake-github.mjs';
 import { SITE_FILE, checkSite, parseSite, serializeSite } from '../admin/server/site.mjs';
-import { DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
+import { checkEntry, DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
 
 const root = new URL('..', import.meta.url), read = (p) => readFile(new URL(p, root), 'utf8');
 const dir = await mkdtemp(join(tmpdir(), 'blan-admin-'));
@@ -461,6 +461,13 @@ test('profile: highlights come in pairs, in both languages', async () => {
   assert.equal((await save({ body: '*Posters* and *<b>web</b>*', tr: { '*Posters* and *<b>web</b>*': '*Poster* dan web' } })).body.rev, 1);
   const html = await ok(`preview&id=${id}`); assert.ok(html.includes('"/#behind-canvas"')); assert.ok(!html.includes('<b>web</b>'), 'nothing typed becomes part of the page source');
   await ok('discard', { id });
+});
+
+test('a link of one picture: https only, only for a picture of the gallery, kept apart from the texts', () => {
+  const entry = { id: 'feed-uji-link', ...gallery('feed', 'uji-link', { posts: ['a.png', 'b.png'], cover: 'a.png', live: 'https://www.instagram.com/klien', links: { 'b.png': 'https://www.instagram.com/p/abc/' } }) };
+  assert.deepEqual(checkEntry(entry).links, { 'b.png': 'https://www.instagram.com/p/abc/' });
+  assert.deepEqual(checkEntry(entry).details, {});
+  for (const links of [{ 'b.png': 'http://www.instagram.com/p/abc/' }, { 'b.png': 'javascript:alert(1)' }, { 'c.png': 'https://www.instagram.com/p/abc/' }, []]) assert.throws(() => checkEntry({ ...entry, links }), /link|data tidak valid/);
 });
 
 test('uploads that nothing needs any more are removed, and the published data is valid', async () => {

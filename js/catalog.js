@@ -200,7 +200,7 @@
       if (many) slideTo(slide, true); else { at = 0; big.src = f.asset; big.alt = art.alt; }
       // a design may have its own words; whatever it leaves out is the project's (its description only when the design tells nothing itself)
       notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, carousel: many ? d.length : 0, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
-        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || (f.notes?.length ? '' : project.description), stamp: project.stamp, live: project.live,
+        title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || (f.notes?.length ? '' : project.description), stamp: project.stamp, live: f.live, client: project.live,
         entries: f.notes || project.notes, tools: f.tools || project.tools, remark: f.remarks || project.remarks }));
       count.textContent = `${pad(pos + 1)} / ${pad(designs.length)}`;
       prev.lastChild.textContent = nameOf(designs[(pos - 1 + designs.length) % designs.length]);
