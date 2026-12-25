@@ -885,6 +885,90 @@ window.BLAN_PORTFOLIO = {
       "id": "feed-executive-roleplay"
     },
     {
+      "category": "feed",
+      "slug": "kampakan",
+      "title": "Kampakan",
+      "sector": "AUTOMOTIVE AND E-COMMERCE",
+      "showcase": false,
+      "folder": "assets/projects/feed-kampakan/",
+      "cover": "SLIDE 01 _ COVER.jpg",
+      "posts": [
+        "SLIDE 01 _ COVER.jpg",
+        "SLIDE 02 _ FAKTANYA.jpg",
+        "SLIDE 01 _ COVER copy.jpg",
+        "SLIDE 02 _ KENALI GEJALANYA.jpg",
+        "SLIDE 03 _ LANGKAH SAAT OVERHEAT.jpg",
+        "SLIDE 04 _ HAL YANG PERLU DIHINDARI.jpg"
+      ],
+      "sizes": {
+        "SLIDE 01 _ COVER.jpg": [
+          1080,
+          1350
+        ],
+        "SLIDE 02 _ FAKTANYA.jpg": [
+          1080,
+          1350
+        ],
+        "SLIDE 01 _ COVER copy.jpg": [
+          1080,
+          1350
+        ],
+        "SLIDE 02 _ KENALI GEJALANYA.jpg": [
+          1080,
+          1350
+        ],
+        "SLIDE 03 _ LANGKAH SAAT OVERHEAT.jpg": [
+          1080,
+          1350
+        ],
+        "SLIDE 04 _ HAL YANG PERLU DIHINDARI.jpg": [
+          1080,
+          1350
+        ]
+      },
+      "spark": "",
+      "mess": "",
+      "magic": "",
+      "description": "",
+      "tools": [],
+      "remarks": "",
+      "details": {
+        "SLIDE 01 _ COVER.jpg": {
+          "headline": "Myths or Facts: Wheel Alignment vs Balancing",
+          "spark": "I wanted to give drivers a chance to test what they knew about wheel alignment and balancing. A quick quiz felt like a fun way to clear up the confusion.",
+          "mess": "Both photos showed wheels and workshop equipment, so they looked quite similar at first glance. I had just one slide to show what each service does without crowding the layout.",
+          "magic": "I paired a tilted question card with a puzzled expression on the cover. Then I stacked the workshop photos and added short captions so readers could compare both services instantly.",
+          "description": "",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        },
+        "SLIDE 01 _ COVER copy.jpg": {
+          "headline": "Behind the ABS Warning Light",
+          "spark": "I started with a question I could imagine asking behind the wheel. Is it safe to keep driving? I wanted the carousel to give drivers a clear place to start.",
+          "mess": "The same car appears on every slide. I needed each image to tell a different part of the story while keeping the safety advice easy to spot on a phone.",
+          "magic": "I opened with the glowing amber ABS light, then shifted focus to the sensor, the driver, and the mechanic. Bold italics helped readers pick out key instructions as they swiped.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
+        }
+      },
+      "tr": {},
+      "carousels": [
+        [
+          "SLIDE 01 _ COVER.jpg",
+          "SLIDE 02 _ FAKTANYA.jpg"
+        ],
+        [
+          "SLIDE 01 _ COVER copy.jpg",
+          "SLIDE 02 _ KENALI GEJALANYA.jpg",
+          "SLIDE 03 _ LANGKAH SAAT OVERHEAT.jpg",
+          "SLIDE 04 _ HAL YANG PERLU DIHINDARI.jpg"
+        ]
+      ],
+      "id": "feed-kampakan"
+    },
+    {
       "id": "web-cuthief",
       "category": "web",
       "slug": "cuthief",
