@@ -206,7 +206,7 @@ html.is-web .arc-id b { color: #fff; }
 .tile-name, .peek-head b, .peek-about h2 { font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-variation-settings: normal; font-weight: 600; letter-spacing: -.02em; }
 
 /* a cover: every picture fills its frame, so each page is a tidy grid (the detail view shows the whole design) */
-.tile-feed .tile-shot { aspect-ratio: 3 / 4; }
+.tile-feed .tile-shot { aspect-ratio: 4 / 5; }   /* a feed post is 1080 x 1350, so its cover shows whole */
 .tile-story .tile-shot { aspect-ratio: 9 / 16; }
 .tile-feed .tile-shot img, .tile-story .tile-shot img { object-fit: cover; object-position: center top; }
 [data-page="instastory"] .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -244,3 +244,38 @@ html.is-web .arc-id b { color: #fff; }
 /* a cover of another shape, shown whole on its own edge colour */
 .tile-feed .tile-shot[style*="--pad"] { background: var(--pad); }
 .tile-feed .tile-shot[style*="--pad"] img { object-fit: contain; }
+
+/* a carousel in the popup: one design whose slides are swiped inside the artboard (js/catalog.js, detail) */
+.fs-strip, .fs-slide { display: none; }
+.is-carousel { --h: calc(var(--fs-h) - 235px); width: min(100% - 84px, calc(var(--h) * var(--ar)));   /* as tall as a single post, so "View larger" stays where it is */ }
+.is-carousel > img { display: none; }
+.is-carousel .fs-strip { display: flex; width: 100%; aspect-ratio: var(--ar); overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; box-shadow: 0 14px 28px -16px rgb(0 0 0 / .5); }
+.fs-strip::-webkit-scrollbar { display: none; }
+.is-carousel .fs-strip img { flex: 0 0 100%; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; scroll-snap-align: start; scroll-snap-stop: always; box-shadow: none; }
+.fs-strip:focus-visible { outline: 3px solid #17161a; outline-offset: 3px; }
+.is-carousel .fs-slide { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #17161a; font: 700 1.1rem/1 var(--sans); box-shadow: 0 2px 10px rgb(0 0 0 / .28); cursor: pointer; }
+.is-carousel .fs-slide:hover { background: #17161a; color: #fff; }
+.is-carousel .fs-slide:disabled { display: none; }
+.fs-sprev { left: -62px; } .fs-snext { right: -62px; }
+/* the dots lie on the artwork, one for each slide: plain white, as on Instagram */
+.fs-sdots { display: none; }
+.is-carousel .fs-sdots { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 7px; pointer-events: none; }
+.fs-sdots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(255 255 255 / .5); transition: background .2s; }
+.fs-sdots i.on { background: #fff; }
+.fs-many { margin: 0; font: 700 .85rem/1.3 var(--sans); }
+/* the card of a project that has one */
+.tile-shot { position: relative; }
+.tile-carousel { position: absolute; top: .6rem; right: .6rem; display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border-radius: 99px; background: rgb(21 19 26 / .82); color: #fff; font: 600 .75rem/1 "Inter", "Segoe UI", system-ui, sans-serif; }
+.tile-carousel::before { content: ""; width: 9px; height: 9px; margin: 3px 3px 0 0; border-radius: 2px; background: currentColor; box-shadow: 3px -3px 0 -1px rgb(21 19 26), 3px -3px 0 0 currentColor; }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
+  .is-carousel { --h: 34dvh; }
+  .is-carousel .fs-slide { width: 40px; height: 40px; }
+  .fs-sprev { left: -52px; } .fs-snext { right: -52px; }
+}
+/* two small cards in a row: the sign alone, so it leaves the cover free */
+@media (max-width: 600px) {
+  .is-carousel .fs-sdots { bottom: 11px; gap: 6px; }
+  .fs-sdots i { width: 6px; height: 6px; }
+  .tile-carousel { padding: .45rem .5rem; }
+  .tile-carousel > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

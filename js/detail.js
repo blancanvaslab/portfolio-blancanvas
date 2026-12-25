@@ -26,6 +26,7 @@
     return [
       clean(d.stamp) ? el('p', { class: 'fs-stamp', text: d.stamp }) : '',   // the Project Type, above the industry
       el('p', { class: 'fs-kind', text: clean(d.industry) || d.fallbackKind || '' }),
+      d.carousel ? el('p', { class: 'fs-many', text: `Carousel · ${d.carousel} slides` }) : '',
       el('h2', { class: 'fs-title', id: d.titleId || '', tabindex: '-1', text: d.title || '' }),
       words ? el('p', { class: 'fs-desc', text: words }) : '',
       /^https:\/\//.test(d.live || '') ? el('a', { class: 'fs-live', href: d.live, target: '_blank', rel: 'noopener noreferrer' }, 'See it live ', el('i', { 'aria-hidden': 'true', text: '↗' })) : '',   // the client's own upload
