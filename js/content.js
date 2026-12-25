@@ -153,6 +153,8 @@ window.BLAN = {
        cover      the picture that fronts the project. When it is one of the posts it stays in its place in the gallery and is shown once; another file
                   opens the detail view, in front of the posts
        posts      every picture of the gallery, in the order it is shown. Neighbours with the same number are one carousel or story sequence
+       carousels  optional (feed): the pictures that belong together, [[file, file], …], each in slide order. It takes the place of the numbers in the names;
+                  a carousel uses the words (`details`) of its first picture
                   ("FEED 03 - 1", "FEED 03 - 2"; see js/feed-files.js)
        sizes      optional: the real width and height of a picture, by file name
        sector     Industry       type   the small stamp: practice, challenge or concept (none when empty)
@@ -167,8 +169,9 @@ window.BLAN = {
     // `urls` is only used by the dashboard's preview, for pictures that are not on the site yet
     const at = (name) => r.urls?.[name] || encodeURI(r.folder + name);
     const size = (name) => (r.sizes?.[name] ? { width: r.sizes[name][0], height: r.sizes[name][1] } : null);
-    const posts = BlanFeedFiles.arrange(r.posts, kind.words).map((f) => ({ id: `${kind.id}-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: kind.tw,
-      ...(kind.every || {}), ...size(f.name), alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? kind.group : kind.single, file: f.name }));
+    const posts = BlanFeedFiles.arrange(r.posts, kind.words, kind.carousel ? r.carousels : null).map((f) => ({ id: `${kind.id}-${String(f.index + 1).padStart(2, '0')}`, title: f.label, asset: at(f.name), thumb: at(f.name), tw: kind.tw,
+      ...(kind.every || {}), ...size(f.name), alt: `${r.title}, ${f.label}`, format: f.slides > 1 ? kind.group : kind.single, file: f.name,
+      ...(kind.carousel && f.slides > 1 ? { slide: f.slide, slides: f.slides } : {}) }));   // the popup shows the slides of a carousel as one design (js/catalog.js)
     // a picture with words of its own (r.details, by file name): its name, `description`, spark / mess / magic, `tools` and `remarks`
     Object.entries(r.details || {}).forEach(([name, d]) => {
       const f = posts.find((x) => x.file.toLowerCase() === name.toLowerCase());
@@ -188,7 +191,7 @@ window.BLAN = {
       description: r.description || '', live: r.live || '', cover: front.id, notes: told(r), files };
     return { project, front, at };
   };
-  const FEED = { id: 'post', tw: 1080, cover: { width: 1080, height: 1350 }, single: 'Feed post', group: 'Feed post · carousel', front: 'Cover · 4:5' };
+  const FEED = { id: 'post', tw: 1080, cover: { width: 1080, height: 1350 }, single: 'Feed post', group: 'Feed post · carousel', carousel: true, front: 'Cover · 4:5' };
   const STORY = { id: 'story', tw: 720, words: { post: 'Story', slide: 'frame' }, every: { width: 1125, height: 2000 }, cover: { width: 1125, height: 2000 },
     single: 'Instagram Story · 9:16', group: 'Instagram Story · sequence', front: 'Cover · 9:16' };
 

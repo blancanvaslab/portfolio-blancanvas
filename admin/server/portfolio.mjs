@@ -56,7 +56,7 @@ const picture = (v, at) => (typeof v === 'string' && v.length < 300 && /^assets\
 
 const words = { headline: text(160), description: text(), spark: text(), mess: text(), magic: text(), tools: list(text(60), 20), remarks: text() };
 const shared = { id: idOk, category: one('feed', 'story', 'web'), slug, title: need(), type: one('', ...Object.keys(TYPES)), description: text(), tools: list(text(60), 20), remarks: text(), tr: map((k) => k, text(), 300) };
-const gallery = { ...shared, live: https, sector: text(80), showcase: yes, folder, cover: (v, at) => (v === '' ? v : fileName(v, at)), posts: list(fileName, 60), sizes: map(fileName, (v, at) => (Array.isArray(v) && v.length === 2 ? v.map((n) => size(n, at)) : bad(`${at}: ukuran tidak valid`)), 61),
+const gallery = { ...shared, live: https, sector: text(80), showcase: yes, folder, cover: (v, at) => (v === '' ? v : fileName(v, at)), posts: list(fileName, 60), carousels: list(list(fileName, 20), 30), sizes: map(fileName, (v, at) => (Array.isArray(v) && v.length === 2 ? v.map((n) => size(n, at)) : bad(`${at}: ukuran tidak valid`)), 61),
   color: hex, ink: hex, accent: hex, spark: text(), mess: text(), magic: text(), details: map(fileName, shape(words), 61) };
 const site = { ...shared, live: https, bg: hex,
   files: list(shape({ id: one('homepage', 'full-page'), title: need(), asset: picture, thumb: picture, tw: size, alt: text(300), width: size, height: size, format: text(80) }, ['id', 'title', 'asset', 'thumb', 'width', 'height']), 2),
@@ -76,6 +76,13 @@ export function checkEntry(v, { draft = false } = {}) {
   if (new Set(lower).size !== lower.length) bad(`${name}: ada nama file yang sama di galeri`);
   if (!draft && !entry.posts.length) bad(`${name}: galeri masih kosong`);
   if (!draft && !entry.cover) bad(`${name}: cover belum dipilih`);
+  // a carousel is two pictures or more that stand next to each other in the gallery, in slide order
+  if (entry.carousels && entry.category !== 'feed') bad(`${name}: carousel hanya untuk Feed`);
+  for (const set of entry.carousels || []) {
+    const at = entry.posts.indexOf(set[0]);
+    if (set.length < 2 || at < 0 || set.some((n, i) => entry.posts[at + i] !== n)) bad(`${name}: susunan carousel tidak valid`);
+  }
+  if (new Set((entry.carousels || []).flat()).size !== (entry.carousels || []).flat().length) bad(`${name}: satu gambar ada di dua carousel`);
   for (const k of Object.keys(entry.details)) if (!lower.includes(k.toLowerCase())) bad(`${name}: teks khusus untuk "${k}" tidak punya gambar`);
   return entry;
 }

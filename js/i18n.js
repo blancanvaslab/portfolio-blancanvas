@@ -135,6 +135,7 @@
     m = /^(\d+) stories\.$/.exec(key); if (m) return `${m[1]} story.`;
     m = /^(Post|Story) (\d{2})(?: · (slide|frame) (\d+) of (\d+))?$/.exec(key);
     if (m) return `${m[1] === 'Post' ? 'Postingan' : 'Cerita'} ${m[2]}${m[3] ? ` · ${m[3]} ${m[4]} dari ${m[5]}` : ''}`;
+    m = /^Carousel · (\d+) slides$/.exec(key); if (m) return `Carousel · ${m[1]} slide`;
     m = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(key); if (m && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]}`;
     m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) (\S+)$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} ${m[3]}`;   // the clock of the contact section
     return '';

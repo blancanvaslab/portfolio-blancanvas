@@ -27,15 +27,18 @@
     });
   }
   /* The labels of a gallery whose order is already decided (js/projects-data.js, `posts`): neighbours with the same number are one carousel or sequence. The
-     number in the file name is shown while the gallery still runs in number order; after a manual reorder the posts are numbered by their place. */
-  function arrange(names, words = {}) {
+     number in the file name is shown while the gallery still runs in number order; after a manual reorder the posts are numbered by their place.
+     `sets` is the owner's own grouping ([[name, name], …], made in the dashboard): then the file names say nothing about it any more. */
+  function arrange(names, words = {}, sets = null) {
     const noun = words.post || 'Post', part = words.slide || 'slide', pad = (n) => String(n).padStart(2, '0');
-    const groups = [];
+    const groups = [], setOf = new Map();
+    (sets || []).forEach((set, i) => set.forEach((name) => setOf.set(name.toLowerCase(), i)));
+    const together = (a, b) => (sets ? setOf.has(b.name.toLowerCase()) && setOf.get(a.name.toLowerCase()) === setOf.get(b.name.toLowerCase()) : Number.isFinite(b.post) && a.post === b.post);
     names.map(read).forEach((f) => {
       const last = groups[groups.length - 1];
-      if (last && Number.isFinite(f.post) && last[0].post === f.post) last.push(f); else groups.push([f]);
+      if (last && together(last[0], f)) last.push(f); else groups.push([f]);
     });
-    const inOrder = groups.every((g, i) => !i || g[0].post > groups[i - 1][0].post || g[0].post === Infinity);
+    const inOrder = !sets && groups.every((g, i) => !i || g[0].post > groups[i - 1][0].post || g[0].post === Infinity);
     let index = 0;
     return groups.flatMap((g, k) => g.map((f, n) => {
       const post = !inOrder ? pad(k + 1) : Number.isFinite(f.post) ? pad(f.post) : null;

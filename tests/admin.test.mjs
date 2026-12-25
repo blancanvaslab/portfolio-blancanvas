@@ -116,6 +116,18 @@ const gallery = (category, slug, extra = {}) => ({ category, slug, title: `Uji $
 const load = (html) => { const c = { }; c.window = c; const [, json] = html.match(/<script>window\.BLAN_PORTFOLIO = (.*?);<\/script>/s); c.BLAN_PORTFOLIO = JSON.parse(json); return c; };
 const pages = async (c) => { for (const f of ['js/feed-files.js', 'js/content.js']) runInNewContext(await read(f), c); return c.BLAN; };
 
+test('pictures grouped in the dashboard are one carousel on the site', async () => {
+  const names = ['c.png', 'a.png', 'b.png'], uploads = {}; for (const [i, n] of names.entries()) uploads[n] = await upload(1080, 1350, 40 + i);
+  const entry = gallery('feed', 'uji-carousel', { posts: names, carousels: [['a.png', 'b.png']], cover: 'c.png', sizes: Object.fromEntries(names.map((n) => [n, [1080, 1350]])), details: { 'a.png': { headline: 'Swipe' } } });
+  const { id } = await ok('save', { entry, uploads });
+  assert.deepEqual((await ok(`project&id=${id}`)).entry.carousels, [['a.png', 'b.png']]);
+  const p = (await pages(load(await ok(`preview&id=${id}&view=detail`)))).catalog.projects.find((x) => x.id === id);
+  assert.deepEqual([...p.files].map((f) => [f.file, f.slide ?? 0, f.slides ?? 0]), [['c.png', 0, 0], ['a.png', 1, 2], ['b.png', 2, 2]]);
+  for (const carousels of [[['a.png']], [['b.png', 'a.png']], [['c.png', 'b.png']], [['x.png', 'a.png']], [['a.png', 'b.png'], ['a.png', 'b.png']]]) assert.equal((await call('save', { entry: { ...entry, slug: 'uji-salah', carousels }, uploads })).status, 400, JSON.stringify(carousels));
+  assert.equal((await call('save', { entry: { ...gallery('story', 'uji-salah'), posts: names, carousels: [['a.png', 'b.png']] }, uploads })).status, 400, 'a feed only');
+  await ok('discard', { id });
+});
+
 test('feed, story and web: save, edit, preview, and nothing public before publishing', async () => {
   const start = gh.refs.develop, names = ['FEED 02.png', 'FEED 10.png', 'FEED 01.png'];
   for (const category of ['feed', 'story']) {

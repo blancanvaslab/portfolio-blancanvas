@@ -115,11 +115,15 @@
 
   /* Feed and story work opens in the same detail view as "A Few Feed Faves" on the home page (same classes, so the same look, in the colours of
      these pages): the artwork on its artboard, the notes beside it, a way to enlarge it. Previous and Next walk through the designs of this one
-     project (a client's collection); a project with a single design has no footer. */
+     project (a client's collection); a project with a single design has no footer. A carousel is one design: its slides are swiped inside the artboard
+     (or moved with the arrows on it), and its words are those of its first slide. */
   function detail(project, host = root, start = '') {
     // the same picture is shown once: a cover that is also a post is not a second slide. The counter, the dots and Previous / Next follow what is listed here.
     const items = project.files.filter((f, i, all) => all.findIndex((g) => g.asset === f.asset) === i);
-    let pos = 0, zoom = 1;
+    const designs = [];
+    items.forEach((f) => { if (f.slide > 1 && designs.length && designs[designs.length - 1][0].slides) designs[designs.length - 1].push(f); else designs.push([f]); });
+    const nameOf = (d) => d[0].title.split(' · ')[0];
+    let pos = 0, at = 0, zoom = 1;
     const pad = (n) => String(n).padStart(2, '0');
     const opener = document.activeElement;
     const uid = `fsc-${Math.random().toString(36).slice(2, 7)}`;
@@ -128,6 +132,13 @@
     const label = el('span', { class: 'fs-label' }), count = el('span', { class: 'fs-count', 'aria-live': 'polite' });
     const close = el('button', { type: 'button', class: 'fs-close', 'data-close': '' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
     const artEl = el('figure', { class: 'fs-art' }, el('div', { class: 'fs-proof' }, ...['r1', 'r2', 'r3', 'r4'].map((r) => el('i', { class: `fs-reg ${r}`, 'aria-hidden': 'true' })), art), larger);
+    // the slides of a carousel: a row that scrolls sideways and stops at every slide, so a finger, a trackpad and the arrows all move the same thing
+    const strip = el('div', { class: 'fs-strip', tabindex: '0', role: 'group', 'data-lenis-prevent': '' });
+    const sprev = el('button', { type: 'button', class: 'fs-slide fs-sprev', 'aria-label': 'Previous slide', text: '←', onclick: () => slideTo(at - 1) }),
+      snext = el('button', { type: 'button', class: 'fs-slide fs-snext', 'aria-label': 'Next slide', text: '→', onclick: () => slideTo(at + 1) });
+    const tag = el('span', { class: 'fs-of sr', 'aria-live': 'polite' }), sdots = el('div', { class: 'fs-sdots', 'aria-hidden': 'true' });
+    const proof = artEl.firstChild;
+    proof.append(strip, sprev, snext, sdots, tag);
     const notes = el('div', { class: 'fs-notes', 'data-lenis-prevent': '' });
     const story = el('div', { class: 'fs-story' }, artEl, notes);
     const big = el('img', { src: 'data:,', alt: '', draggable: false }), pan = el('div', { class: 'fsc-pan', tabindex: '0', 'data-lenis-prevent': '', 'aria-label': 'Artwork. Use the buttons to zoom, scroll to move.' }, big);
@@ -154,37 +165,71 @@
       level.textContent = zoom === 1 ? 'Fit' : `${Math.round(zoom * 100)}%`;
     }
     function leaveZoom() { zoomView.hidden = true; story.hidden = false; larger.focus({ preventScroll: true }); }
-    function show(i) {
-      pos = (i + items.length) % items.length;
-      const f = items[pos];
-      art.src = f.asset; art.alt = f.alt || project.title; big.src = f.asset; big.alt = art.alt;
+    // which slide is in view: the counter, the dots, the arrows and "View larger" follow it
+    function mark(n) {
+      const d = designs[pos], f = d[n];
+      at = n;
+      big.src = f.asset; big.alt = f.alt || project.title;
+      tag.textContent = `Slide ${n + 1} of ${d.length}`;   // read out only; the dots show it
+      sprev.disabled = n === 0; snext.disabled = n === d.length - 1;
+      [...sdots.children].forEach((dot, k) => dot.classList.toggle('on', k === n));
+    }
+    function slideTo(n, still) {
+      n = Math.max(0, Math.min(designs[pos].length - 1, n));
+      const focused = document.activeElement;
+      strip.scrollTo({ left: n * strip.clientWidth, behavior: still || calm.matches ? 'instant' : 'smooth' });
+      mark(n);
+      if (focused?.disabled) strip.focus({ preventScroll: true });   // the arrow just went away at the first or last slide
+    }
+    let resting = 0;
+    strip.addEventListener('scroll', () => {
+      clearTimeout(resting);
+      resting = setTimeout(() => { const n = Math.round(strip.scrollLeft / (strip.clientWidth || 1)); if (designs[pos].length > 1 && n !== at && designs[pos][n]) mark(n); }, 60);
+    }, { passive: true });
+    new ResizeObserver(() => { if (designs[pos].length > 1) strip.scrollTo({ left: at * strip.clientWidth, behavior: 'instant' }); }).observe(strip);
+    function show(i, slide = 0) {
+      pos = (i + designs.length) % designs.length;
+      const d = designs[pos], f = d[0], many = d.length > 1;
+      proof.classList.toggle('is-carousel', many);
+      proof.style.setProperty('--ar', String((f.width || 4) / (f.height || 5)));
+      art.src = many ? 'data:,' : f.asset; art.alt = f.alt || project.title;
+      strip.replaceChildren(...(many ? d.map((g) => el('img', { src: g.asset, alt: g.alt || project.title, width: g.width, height: g.height, decoding: 'async', draggable: false })) : []));
+      strip.setAttribute('aria-label', `Carousel, ${d.length} slides`);
+      sdots.replaceChildren(...(many ? d.map(() => el('i')) : []));
+      tag.hidden = !many;
+      if (many) slideTo(slide, true); else { at = 0; big.src = f.asset; big.alt = art.alt; }
       // a design may have its own words; whatever it leaves out is the project's (its description only when the design tells nothing itself)
-      notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
+      notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, carousel: many ? d.length : 0, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
         title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || (f.notes?.length ? '' : project.description), stamp: project.stamp, live: project.live,
         entries: f.notes || project.notes, tools: f.tools || project.tools, remark: f.remarks || project.remarks }));
-      count.textContent = `${pad(pos + 1)} / ${pad(items.length)}`;
-      prev.lastChild.textContent = items[(pos - 1 + items.length) % items.length].title;
-      next.lastChild.textContent = items[(pos + 1) % items.length].title;
-      dots.replaceChildren(...items.map((g, n) => el('li', {}, el('button', { type: 'button', 'aria-label': `${g.title}, ${pad(n + 1)} of ${pad(items.length)}`, 'aria-current': String(n === pos), onclick: () => show(n) }))));
+      count.textContent = `${pad(pos + 1)} / ${pad(designs.length)}`;
+      prev.lastChild.textContent = nameOf(designs[(pos - 1 + designs.length) % designs.length]);
+      next.lastChild.textContent = nameOf(designs[(pos + 1) % designs.length]);
+      dots.replaceChildren(...designs.map((g, n) => el('li', {}, el('button', { type: 'button', 'aria-label': `${nameOf(g)}, ${pad(n + 1)} of ${pad(designs.length)}`, 'aria-current': String(n === pos), onclick: () => show(n) }))));
     }
     label.textContent = project.category === 'story' ? 'Inside the stories' : 'Inside the feed';
     larger.addEventListener('click', () => { setZoom(1); story.hidden = true; zoomView.hidden = false; pan.focus({ preventScroll: true }); });
     pan.addEventListener('click', () => setZoom(zoom === 1 ? 2 : 1));
     prev.addEventListener('click', () => show(pos - 1));
     next.addEventListener('click', () => show(pos + 1));
-    foot.hidden = count.hidden = items.length < 2;
+    foot.hidden = count.hidden = designs.length < 2;
     close.addEventListener('click', () => box.close());
     box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
     box.addEventListener('keydown', (e) => {
       if (!zoomView.hidden || e.altKey || e.ctrlKey || e.metaKey || items.length < 2) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(pos - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); show(pos + 1); }
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      if (designs[pos][at + step]) slideTo(at + step); else show(pos + step);   // through the slides first, then on to the next design
     });
     // Escape steps back from the enlarged view first; a second Escape closes the dialog
     box.addEventListener('cancel', (e) => { if (!zoomView.hidden) { e.preventDefault(); leaveZoom(); } });
     box.addEventListener('close', () => { box.remove(); opener?.focus?.({ preventScroll: true }); });
-    show(Math.max(0, start ? items.findIndex((f) => f.asset === start) : 0));
     host.append(box);
     box.showModal();
+    // drawn once it is open, because a carousel can only be put at a slide when it has a size
+    const first = Math.max(0, start ? designs.findIndex((d) => d.some((f) => f.asset === start)) : 0);
+    show(first, Math.max(0, designs[first].findIndex((f) => f.asset === start)));
     notes.querySelector('.fs-title')?.focus({ preventScroll: true });
   }
 
@@ -207,7 +252,8 @@
     // the browser picks by screen: the small copy, or the full picture where the card needs more pixels (large and retina screens)
     const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(ctx, project) },
       el('span', { class: 'tile-shot', style: `--ar: ${cover.width || 4} / ${cover.height || 3}${cover.bg ? `; --pad: ${cover.bg}` : ''}` }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
-        sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false })),
+        sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false }),
+        project.files.some((f) => f.slides) ? el('span', { class: 'tile-carousel' }, el('span', { text: 'Carousel' })) : ''),
       el('strong', { class: 'tile-name', title: project.title, text: project.title }));
     a.setAttribute('aria-haspopup', 'dialog');
     a.setAttribute('data-peek', '');
