@@ -126,13 +126,18 @@ html.ss-lock { overflow: hidden; }
 /* the words of every detail view are set in Bricolage Grotesque, regular, .8rem on 1.45 */
 .fs-entries p { margin: 0; font: 400 .8rem/1.45 var(--sans); max-width: 46ch; color: rgb(21 19 26 / .86); }
 .fs-desc { margin: 0 0 .5rem; max-width: 46ch; font: 400 .8rem/1.45 var(--sans); }
-/* to the client's own upload of the work: the same button as "Visit live site" */
-.fs-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .9rem; }
-.fs-live { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.3rem; border: 1.5px solid #17161a; border-radius: 99px; background: #17161a; color: #fff; font: 700 .9rem/1 var(--sans); text-decoration: none; }
-.fs-live.is-client { background: none; color: #17161a; }
-.fs-live:hover, .fs-live.is-client:hover { border-color: var(--cobalt); background: var(--cobalt); color: #fff; }
-.fs-live:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
-.fs-live i { font-style: normal; }
+/* to the client's own upload of the work (black, with a red dot on air) and to the client (yellow): small glass capsules, a lit rim inside a soft ring */
+.fs-entries .fs-links { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .5rem; padding: 2px; }
+.fs-links a { --c: 255 190 10; --top: #ffd650; --rim: .7; --ring: .3; position: relative; display: inline-flex; align-items: center; gap: .55rem; min-height: 28px; padding: 0 .6rem 0 .8rem; border-radius: 99px; color: var(--ink); font: 600 .82rem/1 var(--sans); text-decoration: none;
+  background: linear-gradient(var(--top), rgb(var(--c)) 75%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / var(--rim)), inset 0 1px 1px rgb(255 255 255 / var(--rim)), 0 0 0 2px rgb(var(--c) / var(--ring)), 0 8px 14px -8px rgb(var(--c) / .55); transition: box-shadow .2s; }
+.fs-links .is-live { --c: 21 19 26; --top: #48454f; --rim: .28; --ring: .13; color: #fff; }
+.fs-links .is-live svg { color: #ff5a4a; }
+.fs-links a:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / var(--rim)), inset 0 1px 1px rgb(255 255 255 / var(--rim)), 0 0 0 2px rgb(var(--c) / .55), 0 8px 14px -8px rgb(var(--c) / .7); }
+.fs-links a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.fs-links svg { display: block; width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fs-links .on-air { transform-origin: 12px 12px; }
+@media (prefers-reduced-motion: no-preference) { .fs-links .on-air { animation: on-air 2.4s ease-out infinite; } }
+@keyframes on-air { from { transform: scale(.45); opacity: 1; } 70%, to { transform: scale(1.1); opacity: 0; } }
 .fs-entries li.fs-plain { grid-template-columns: minmax(0, 1fr); }
 .fs-entries li.fs-plain h3, .fs-entries li.fs-plain p, .fs-entries li.fs-plain ul { grid-column: 1; }
 .fs-tools { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0 0; padding: 0; }
@@ -173,8 +178,8 @@ html.ss-lock { overflow: hidden; }
   .fs-art { padding: 1.4rem 1.4rem 1rem; border-right: 0; border-bottom: 1.5px solid rgb(21 19 26 / .85); }
   .fs-proof img { max-height: 34dvh; }   /* the artwork keeps its place above; the notes below take the rest and scroll */
   .fs-notes { padding: 1.4rem 1.2rem 1.6rem; }
-  .fs-links { gap: .4rem; }
-  .fs-links .fs-live { gap: .3rem; padding: 0 .85rem; font-size: .85rem; }   /* both buttons on one line, in Indonesian and on a small phone too */
+  .fs-links a { min-height: 30px; }
+  .fs-links a::after { content: ""; position: absolute; inset: -7px -4px; }   /* small to look at, 44px to tap */
   .fs-foot { grid-template-columns: 1fr 1fr; gap: .4rem; padding: .5rem .6rem; }
   .fs-dots { display: none; }
   .fs-zbar { padding: .6rem; }
