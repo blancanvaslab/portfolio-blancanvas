@@ -677,18 +677,23 @@
     const panels = new Map();   // the fields of a picture stay as they were typed while the editor is open
     const forget = (panel) => panel.node.querySelectorAll('.field').forEach((f) => f.forget?.());
     const ALL = '';   // the key of the texts for all pictures
+    /* a story is told in one paragraph, so The Idea, The Challenge and The Solution are for feeds. A story that already has such a text keeps its field; the old sample text is emptied. */
+    const PARTS = [['spark', 'The Idea'], ['mess', 'The Challenge'], ['magic', 'The Solution']];
+    if (story) for (const [k] of PARTS) if (/^Placeholder:/.test(entry[k] || '')) entry[k] = '';
+    const parts = (holder, on) => PARTS.filter(([k]) => !story || (holder[k] || '').trim()).map(([k, t]) => words(holder, k, t, { area: true, on }));
+    const paragraph = (holder, on) => words(holder, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: story ? 'Tampil di bawah judul.' : 'Tampil di bawah judul, sebelum The Idea, The Challenge, dan The Solution.' });
     function panelOf(name) {
       if (name === ALL && !panels.has(ALL)) {
         const on = () => sync();
-        panels.set(ALL, { name, node: el('div', { class: 'stack' }, words(entry, 'spark', 'The Spark', { area: true, on }), words(entry, 'mess', 'The Mess', { area: true, on }), words(entry, 'magic', 'The Magic', { area: true, on }),
-          words(entry, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }), simple('Tools', (entry.tools || []).join(', '), (v) => { entry.tools = v.split(',').map((t) => t.trim()).filter(Boolean); on(); }, { maxlength: '400' }, 'Pisahkan dengan koma.'), words(entry, 'remarks', 'Notes', { area: true, on })) });
+        panels.set(ALL, { name, node: el('div', { class: 'stack' }, story && paragraph(entry, on), parts(entry, on), !story && paragraph(entry, on),
+          simple('Tools', (entry.tools || []).join(', '), (v) => { entry.tools = v.split(',').map((t) => t.trim()).filter(Boolean); on(); }, { maxlength: '400' }, 'Pisahkan dengan koma.'), words(entry, 'remarks', 'Notes', { area: true, on })) });
       }
       if (panels.has(name)) return panels.get(name);
       const d = entry.details[name] || { headline: '', ...(story ? { description: '' } : { spark: '', mess: '', magic: '' }) }, panel = { name };
       // texts of its own exist as soon as one field is filled in, and are gone when all are empty
       const on = () => { if (Object.values(d).some((v) => (typeof v === 'string' ? v.trim() : v?.length))) entry.details[panel.name] = d; else delete entry.details[panel.name]; panel.changed?.(); sync(); };
-      panel.node = el('div', { class: 'stack' }, words(d, 'headline', 'Judul', { max: 160, on }), words(d, 'description', 'Deskripsi satu paragraf', { area: true, on, hint: 'Tampil di bawah judul, sebelum Spark, Mess, dan Magic.' }),
-        simple(`Link ${story ? 'story' : 'postingan'} (opsional)`, entry.links?.[name], (v) => setLink(panel.name, v.trim() && full(v)), { type: 'url', placeholder: story ? 'https://www.instagram.com/stories/…' : 'https://www.instagram.com/p/…', maxlength: '400' }, `Langsung ke ${story ? 'story ini' : 'postingan ini'} di sosmed klien. Jadi tombol "See it live".`), words(d, 'spark', 'The Spark', { area: true, on }), words(d, 'mess', 'The Mess', { area: true, on }), words(d, 'magic', 'The Magic', { area: true, on }),
+      panel.node = el('div', { class: 'stack' }, words(d, 'headline', 'Judul', { max: 160, on }), paragraph(d, on),
+        simple(`Link ${story ? 'story' : 'postingan'} (opsional)`, entry.links?.[name], (v) => setLink(panel.name, v.trim() && full(v)), { type: 'url', placeholder: story ? 'https://www.instagram.com/stories/…' : 'https://www.instagram.com/p/…', maxlength: '400' }, `Langsung ke ${story ? 'story ini' : 'postingan ini'} di sosmed klien. Jadi tombol "See it live".`), parts(d, on),
         simple('Tools khusus', (d.tools || []).join(', '), (v) => { const t = v.split(',').map((x) => x.trim()).filter(Boolean); if (t.length) d.tools = t; else delete d.tools; on(); }, { maxlength: '400' }, 'Kosong: memakai Tools dari Caption Bersama.'), words(d, 'remarks', 'Notes khusus', { area: true, on, hint: 'Kosong: memakai Notes dari Caption Bersama.' }));
       panel.url = panel.node.querySelector('input[type=url]');
       panels.set(name, panel);
@@ -727,7 +732,7 @@
     function sync() {
       const all = units(), left = all.filter((u) => !told(u.names[0])).length, one = story ? 'story' : 'post';
       gallery.querySelectorAll('.cap').forEach((b, i) => { b.textContent = capOf(all[i].names[0]); });
-      const full = [['spark', 'Spark'], ['mess', 'Mess'], ['magic', 'Magic'], ['description', 'Deskripsi'], ['tools', 'Tools'], ['remarks', 'Notes']].filter(([k]) => (Array.isArray(entry[k]) ? entry[k].length : (entry[k] || '').trim())).map(([, t]) => t);
+      const full = [['spark', 'Idea'], ['mess', 'Challenge'], ['magic', 'Solution'], ['description', 'Deskripsi'], ['tools', 'Tools'], ['remarks', 'Notes']].filter(([k]) => (Array.isArray(entry[k]) ? entry[k].length : (entry[k] || '').trim())).map(([, t]) => t);
       const [who, has, open] = ['.who', '.has', 'b'].map((q) => forAll.querySelector(q));
       who.textContent = all.length && !left ? `Semua ${one} sudah punya caption sendiri` : left === all.length ? `Satu caption untuk semua ${one}` : `Dipakai ${left} dari ${all.length} ${one}, yang belum punya caption sendiri`;
       has.textContent = full.length ? `Terisi: ${full.join(', ')}` : 'Belum diisi'; open.textContent = full.length ? 'Edit' : 'Isi';
