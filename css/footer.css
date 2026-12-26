@@ -17,7 +17,7 @@
 .foot-map { grid-area: map; min-width: 0; padding-top: clamp(1.1rem, 2vw, 1.8rem); }
 .foot-title { font-size: clamp(1.1rem, 1.5vw, 1.55rem); color: var(--f-yellow); }
 .foot-ruler { position: relative; margin-top: .9rem; }
-.foot-trail { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.foot-trail { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
 .foot-trail li { min-width: 0; padding: 0; }
 .foot-trail a { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
 /* one stretch of ruler: a tall tick, its number, and fine ticks along the bottom edge */
@@ -25,7 +25,7 @@
   linear-gradient(rgb(255 244 220 / .75) 0 0) left bottom / 1.5px 30px no-repeat,
   repeating-linear-gradient(90deg, rgb(255 244 220 / .42) 0 1px, transparent 1px 10%) left bottom / 100% 8px no-repeat,
   rgb(255 244 220 / .035); transition: background-color .2s, color .2s; }
-.stop-name { display: block; padding: .6rem .5rem .2rem 8px; font-weight: 600; font-size: clamp(.82rem, .92vw, 1.05rem); line-height: 1.25; color: var(--f-cream); text-wrap: balance; transition: color .2s, translate .3s var(--spring); }
+.stop-name { display: block; padding: .6rem 0 .2rem 8px; font-weight: 600; font-size: clamp(.82rem, .92vw, 1.05rem); line-height: 1.25; color: var(--f-cream); text-wrap: balance; transition: color .2s, translate .3s var(--spring); }
 .foot-trail a:hover .stop-num, .foot-trail a:focus-visible .stop-num { background-color: rgb(255 196 20 / .14); color: var(--f-yellow); }
 .foot-trail a:hover .stop-name, .foot-trail a:focus-visible .stop-name { color: var(--f-yellow); translate: 0 3px; }
 /* the pointer's position, marked on the ruler as it is on the homepage artboard */
@@ -62,7 +62,7 @@
 .upup.go .upup-pop img { animation: liftoff .7s ease-in-out .2s infinite alternate; }
 @keyframes liftoff { to { transform: translateY(-5%); } }
 
-/* two shorter rulers when twelve marks would be squeezed */
+/* two shorter rulers when the marks would be squeezed */
 @media (max-width: 1250px), (pointer: coarse) and (max-width: 1500px) {
   .foot-trail { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: .5rem; }
 }

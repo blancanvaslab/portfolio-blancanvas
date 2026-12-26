@@ -79,7 +79,7 @@
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) { .mags::before { height: 46px; background-size: 400px 46px; } }
 
 
-/* ---- Story Time!: one black page, like the footer, with a flat yellow headline ---- */
+/* ---- Designed to Disappear: one black page, like the footer, with a flat yellow headline ---- */
 .mags { --bg: #17161a; padding-bottom: 8rem; gap: 1.6rem; color: #fff4dc; background:
   linear-gradient(180deg, var(--bg), transparent 120px),
   radial-gradient(circle, rgb(255 244 220 / .13) 1.1px, transparent 1.7px) 0 0 / 26px 26px,

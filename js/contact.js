@@ -151,7 +151,6 @@
   channels.filter((c) => isLive(c) && c.name.toLowerCase() === 'linkedin')
     .forEach((c) => $('#cvLinks').append(link(c, c.name, el('i', { text: '↗', 'aria-hidden': 'true' }))));
 
-  channels.filter(isLive).slice(0, 2).forEach((c) => $('#menuContact').append(link(c, `${c.name}: ${c.value}`)));
 
   /* ---------- where we are, and both clocks ---------- */
   // the place under TO is written in index.html ("Blancanvas"); the studio's city stands on the loading screen

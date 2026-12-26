@@ -25,20 +25,6 @@ window.BLAN = {
     custom: ['https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', '#e3f5d0']
   },
 
-  // Preview picture and one-liner for each stop in the menu.
-  menu: {
-    canvas: ['https://img.adhityaalba.com/blancanvas/assets-mascot-jeans.webp', 'Hello, creativity!'],
-    'behind-canvas': ['https://img.adhityaalba.com/blancanvas/assets-scenes-behind.webp', 'The person behind the canvas'],
-    universe: ['https://img.adhityaalba.com/blancanvas/assets-mascot-paint.webp', 'Five worlds in orbit'],
-    posters: ['https://img.adhityaalba.com/blancanvas/assets-work-swipe-1.webp', 'Pick a design, meet the story'],
-    work: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-feed.webp', 'A deck of designs to flip'],
-    mags: ['assets/projects/kedai-rakyat-stories/IGS%2001.webp', 'Instagram Stories in the spotlight'],
-    chapters: ['https://img.adhityaalba.com/blancanvas/assets-work-concept-web.webp', 'Websites, one chapter at a time'],
-    services: ['https://img.adhityaalba.com/blancanvas/assets-work-pack-all.webp', 'Build your project brief'],
-    contact: ['https://img.adhityaalba.com/blancanvas/assets-scenes-call.webp', 'Let’s make something'],
-    journey: ['https://img.adhityaalba.com/blancanvas/assets-scenes-traveler.webp', 'Work experience, card by card']
-  },
-
   // BEHIND THE CANVAS: the note, the profile paragraph (*words* between asterisks are highlighted), name and role. From js/site-data.js, written by the dashboard; js/about.js shows them
   about: window.BLAN_SITE?.about,
 
@@ -55,7 +41,7 @@ window.BLAN = {
       projects: []   // the real feed projects are added here (below)
     },
     mags: {
-      label: 'Story Time!', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/projects/kedai-rakyat-stories/IGS%2001.webp',
+      label: 'Designed to Disappear', kind: 'Instagram Story design', color: '#17161a', thumb: 'assets/projects/kedai-rakyat-stories/IGS%2001.webp',
       // the story spotlight on the home page starts with these pictures, in this order (neighbours differ in colour); every other story follows by itself
       order: ['02', '03', '04', '01', '05'].map((n) => `assets/projects/kedai-rakyat-stories/IGS%20${n}.webp`),
       collections: []   // the real story projects are added here (below)
@@ -136,10 +122,10 @@ window.BLAN = {
     home: '/work',
     pages: {
       // `path` is the address of the page (and of its projects: <path>/<slug>). Adding `look: 'slab'` would draw it as the card-slab archive instead (js/archive.js, css/archive.css)
-      feed: { slug: 'feed', path: '/feed-works', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3, menu: [cdn('work-folder-feed'), 'A feed of ideas'] },
-      instastory: { slug: 'instastory', path: '/story-works', label: 'Instastory Design', group: 'Social Media', headline: 'Stories Worth a Second Tap.', body: 'Explore my Instagram Story designs, from the opening frame to the final call to action.', color: '#ff4b2b', ink: '#fff', cols: 3, menu: [cdn('work-folder-story'), 'Short stories, big energy'] },
-      web: { slug: 'web', path: '/web-works', label: 'Web Design', group: 'Websites', headline: 'Build beyond the screen', body: 'More than just websites. A little world of ideas, brought to life through design.', color: '#2fbf7a', ink: '#15131a', cols: 2, menu: [cdn('work-folder-web'), 'A window into my work'] },
-      all: { slug: 'all', path: '/all-works', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3, menu: [cdn('work-folder-all'), 'Every format, one archive'] }
+      feed: { slug: 'feed', path: '/feed-works', label: 'Feed Design', group: 'Social Media', headline: 'A Feed of Ideas.', body: 'From the first spark to the final post. A collection of ideas, brought into view.', inside: 'Inside the Feed', color: '#ffc414', ink: '#15131a', cols: 3 },
+      instastory: { slug: 'instastory', path: '/story-works', label: 'Instastory Design', group: 'Social Media', headline: 'Stories Worth a Second Tap.', body: 'Explore my Instagram Story designs, from the opening frame to the final call to action.', color: '#ff4b2b', ink: '#fff', cols: 3 },
+      web: { slug: 'web', path: '/web-works', label: 'Web Design', group: 'Websites', headline: 'Build beyond the screen', body: 'More than just websites. A little world of ideas, brought to life through design.', color: '#2fbf7a', ink: '#15131a', cols: 2 },
+      all: { slug: 'all', path: '/all-works', label: 'All Work', group: 'Everything', headline: 'Not so blank anymore.', body: 'Every format, one archive. A little of everything I have been making, collected in one place.', color: '#ff77b7', ink: '#15131a', cols: 3 }
     },
     // the three kinds of project and where each one lives
     categories: { feed: 'feed', story: 'instastory', web: 'web' },

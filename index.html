@@ -148,20 +148,9 @@
     <span class="logo"><span class="wm">blancanvas</span><i aria-hidden="true"></i></span>
     <button class="burger is-open" type="button" data-close><span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span><span>Close</span></button>
   </div>
-  <div class="mrulers" aria-hidden="true">
-    <div class="mruler mruler-x"><i class="mruler-mark"></i></div>
-    <div class="mruler mruler-y"><i class="mruler-mark"></i></div>
-    <i class="mruler-corner"></i>
-    <i class="menu-guide menu-guide-x"></i><i class="menu-guide menu-guide-y"></i>
-    <span class="menu-tag" id="menuTag">x 0 · y 0</span>
-    <div class="menu-select" id="menuSelect"><i></i><i></i><i></i><i></i><span id="menuSelectSize"></span></div>
-  </div>
   <div class="menu-stage">
-    <i class="menu-streak" aria-hidden="true"></i><i class="menu-streak" aria-hidden="true"></i><i class="menu-ring" aria-hidden="true"></i>
-    <p class="menu-title">Pick an artboard</p>
-    <nav class="menu-frames" aria-label="All places"><ol id="menuList"></ol>
+    <nav class="menu-list" aria-label="All places"><ol id="menuList"></ol>
       <div class="menu-lang" role="group" aria-label="Language"><button type="button" data-lang="id" aria-pressed="false">ID</button><span aria-hidden="true">|</span><button type="button" data-lang="en" aria-pressed="true">EN</button></div></nav>
-    <div class="menu-contact" id="menuContact"></div>
     <small class="foot-mark menu-mark">Build with AI, powered by effort, <span class="foot-words">Nothing’s free<svg class="free-ring" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none" focusable="false"><path pathLength="1" d="M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31"/></svg></span>, dude!</small>
   </div>
 </dialog>
@@ -169,7 +158,7 @@
 <main>
 
   <!-- 1 · THE BLANK CANVAS -->
-  <section class="hero" id="canvas" data-name="Home" data-swatch="#fffefb">
+  <section class="hero" id="canvas" data-name="Home">
     <!-- the page is an artboard: rulers follow the pointer, like in a design tool -->
     <div class="rulers" aria-hidden="true">
       <div class="ruler ruler-x"><i class="ruler-mark"></i></div>
@@ -233,7 +222,7 @@
 
   <!-- 2 · MEET BLAN -->
   <!-- 2 · THE DESIGN DECK (a second hand of cards) -->
-  <section class="world creatures" id="work" data-name="The Design Deck" data-swatch="#2845f0">
+  <section class="world creatures" id="work" data-name="Design Deck">
     <header class="world-head">
       <h2 class="display">The Design Deck</h2>
       <p>Different designs, different vibes. <b>Grab a ticket and explore</b></p>
@@ -243,7 +232,7 @@
   </section>
 
   <!-- 4 · SWIPE SOCIETY: three feed projects side by side; click an artwork to unfold its story. js/swipe.js builds the cards from BLAN.worlds.posters -->
-  <section class="world posters" id="posters" data-name="A Few Feed Faves" data-swatch="#fffefb" aria-labelledby="ssTitle">
+  <section class="world posters" id="posters" data-name="Feed Faves" aria-labelledby="ssTitle">
     <div class="ff-wrap">
       <div class="ff-text">
         <header class="world-head ff-head">
@@ -259,7 +248,7 @@
   </section>
 
   <!-- 8 · DESIGNED TO DISAPPEAR.: one Instagram Story (9:16) in the spotlight and the others beside it, drawn by js/worlds.js -->
-  <section class="world mags" id="mags" data-name="Story Time!" data-swatch="#17161a">
+  <section class="world mags" id="mags" data-name="24h Stories">
     <header class="world-head">
       <h2 class="display">Designed to Disappear.</h2>
       <p>Instagram Stories get 24 hours. Here, you can take your time with every frame.</p>
@@ -273,7 +262,7 @@
 
   <!-- WEB CHAPTERS: a pinned scroll. One website per chapter; the colour sweeps across as the chapters change.
        js/chapters.js builds the chapters from BLAN.chapters.projects. -->
-  <section class="chapters-world" id="chapters" data-name="Web Chapters" data-swatch="#f5ecdc" aria-labelledby="wcTitle">
+  <section class="chapters-world" id="chapters" data-name="Websites" aria-labelledby="wcTitle">
     <div class="wc-pin" id="wcPin">
       <div class="wc-stack" id="wcStack"></div>
       <header class="wc-head">
@@ -310,7 +299,7 @@
     </div></div>
   </div></div>
 
-  <section class="meet" id="behind-canvas" data-name="Behind the Canvas" data-swatch="#f71124">
+  <section class="meet" id="behind-canvas" data-name="About Me">
     <div class="meet-stage">
       <i class="meet-halo" aria-hidden="true"></i>
       <button class="home" id="homeArt" type="button" aria-label="Poke the canvas">
@@ -333,7 +322,7 @@
     </div>
   </section>
 
-  <section class="journey" id="journey" data-name="Where I’ve Been" data-swatch="#17161a">
+  <section class="journey" id="journey" data-name="My Journey">
     <header class="journey-head">
       <h2 class="journey-title">Where I’ve Been</h2>
       <p class="journey-intro">The places, people, and projects that shaped my creative journey</p>
@@ -356,7 +345,7 @@
   </section>
 
   <!-- 10 · PRICE LIST -->
-  <section class="pricing" id="services" data-name="Build Your Brief" data-swatch="#2845f0">
+  <section class="pricing" id="services" data-name="Your Brief">
     <header class="price-head">
       <div>
         <h2 class="display">Build Your <em>Brief.</em></h2>
@@ -449,7 +438,7 @@
   <div class="catalog" id="catalog" tabindex="-1"></div>
 
   <!-- 12 · CONTACT US -->
-  <section class="contact" id="contact" data-name="Contact us" data-swatch="#ededed">
+  <section class="contact" id="contact" data-name="Contact us">
     <header class="contact-head">
       <h2 class="contact-title">Let’s Make <em>Something<i>.</i></em></h2>
       <p class="contact-note">Got an idea? <span>Let’s bring it to life</span></p>

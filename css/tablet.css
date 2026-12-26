@@ -5,7 +5,7 @@
   /* navbar and menu */
   .logo { font-size: 1.25rem; }
   .topbar .pill, .burger { min-height: 48px; font-size: 1rem; }
-  .menu-frames { width: min(100%, 720px); margin-inline: auto; }
+  .menu-list { width: min(100%, 720px); margin-inline: auto; }
 
   /* design deck, feeds, story, dialogs */
   .tk-slot { flex-basis: 420px; }
