@@ -87,12 +87,14 @@ Setelah itu setup tertutup. Login berikutnya: username `alfianrhmnsyah`, passwor
 
 | Status | Artinya |
 | --- | --- |
+| Menyimpan perubahan, Menyiapkan rilis | Commit ke `develop`, lalu pull request `develop` → `main` |
 | Butuh konfirmasimu | `develop` berisi commit lain yang akan ikut tayang. Periksa daftarnya dulu |
-| Menunggu checks | `checks` dan `Vercel` sedang berjalan untuk commit itu |
-| Menunggu review | Aturan repo meminta persetujuan di GitHub |
-| Publish gagal | Alasannya ditampilkan. **Coba lagi** melanjutkan commit dan PR yang sama |
-| Merged, menunggu live | Sudah di `main`, deployment berjalan |
-| Live | `blancanvas.id` sudah memakai versi yang memuat perubahan |
+| Sedang diperiksa | `checks` (Pemeriksaan isi website) dan `Vercel` (Menyiapkan website) sedang berjalan untuk commit itu. Check yang tidak wajib tidak ditampilkan |
+| Siap dirilis | Semua check lulus, sebentar lagi di-merge |
+| Menunggu persetujuan | Aturan repo meminta persetujuan di GitHub |
+| Gagal dipublish | Alasannya ditampilkan. **Coba lagi** melanjutkan commit dan PR yang sama |
+| Sebentar lagi tayang | Sudah di `main`, deployment berjalan |
+| Sudah tayang | `blancanvas.id` sudah memakai versi yang memuat perubahan |
 
 Proses maju selama dashboard terbuka. Kalau ditutup, proses berhenti sementara dan lanjut saat dibuka lagi.
 

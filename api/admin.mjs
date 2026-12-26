@@ -114,11 +114,20 @@ export default async function handler(req, res) {
     if (!await auth.signedIn(req, res)) return send(res, 401, { error: 'Sesi berakhir. Silakan masuk lagi.' });
     if (act === 'logout') { await auth.signOut(req, res); return send(res, 200, { ok: true }); }
     if (act === 'upload') return send(res, 200, await drafts.upload(await bytesOf(req, drafts.LIMITS.file), q.get('page') === '1'));
-    if (act === 'shot') {   // two pictures in one answer, the first one's size in a header (only api/shot.mjs has the browser)
-      const { shoot } = await import('../admin/server/shot.mjs'), { home, full, cut } = await shoot((await json(req)).url, drafts.LIMITS);
-      res.setHeader('x-first', String(home.bytes.length));
-      if (cut) res.setHeader('x-cut', '1');
-      return send(res, 200, Buffer.concat([home.bytes, full.bytes]), 'application/octet-stream');
+    if (act === 'warm') { await (await import('../admin/server/shot.mjs')).warm(); return send(res, 200, { ok: true }); }
+    if (act === 'shot') {   // the screens one after another, each as a line of JSON with its number of bytes, then the picture (only api/shot.mjs has the browser)
+      const { shoot } = await import('../admin/server/shot.mjs');
+      const part = (about, bytes) => {
+        if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });
+        res.write(`${JSON.stringify({ ...about, size: bytes?.length || 0 })}\n`);
+        if (bytes) res.write(bytes);
+      };
+      try { part({ done: true, ...await shoot((await json(req)).url, part) }); } catch (e) {
+        if (!res.headersSent) throw e;
+        console.error('shot:', e.message);
+        part({ done: true, cut: true });   // what was sent already is still of use
+      }
+      return res.end();
     }
     if (has(WRITE, act)) return send(res, 200, await WRITE[act](await json(req)));
     return send(res, 404, { error: 'Tidak ditemukan' });

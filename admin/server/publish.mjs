@@ -48,7 +48,7 @@ export async function start(ids, { release = false } = {}) {
     const d = mine[id];
     if (!d || d.shelved) fail('Ada pilihan yang tidak punya perubahan. Muat ulang daftar.', 409);
     const before = drafts.current(now.work, id);
-    if (d.base !== fingerprint(before)) fail(`"${nameOf(d)}" sudah berubah di develop sejak draft ini dibuat. Buka lagi untuk memilih versi yang dipakai.`, 409);
+    if (d.base !== fingerprint(before)) fail(`"${nameOf(d)}" sudah berubah sejak draft ini dibuat. Buka lagi untuk memilih versi yang dipakai.`, 409);
     if (sectionOf(id)) checkSection(sectionOf(id), d.entry); else if (d.action !== 'delete') checkEntry(d.entry);
     lists = put(lists, d);
     return { id, title: nameOf(d), category: sectionOf(id) ? 'site' : d.entry.category, action: before ? d.action : 'new', entry: d.entry, uploads: d.uploads, base: d.base, rev: d.rev };
@@ -89,7 +89,7 @@ const steps = {
       let lists = { projects: before.projects, archived: before.archived, site: before.site };
       for (const item of job.items) {
         const now = drafts.current(before, item.id);
-        if (fingerprint(now) !== item.base) stop('changed', `"${item.title}" berubah di develop saat publish dimulai. Buka lagi, pilih versi yang dipakai, lalu publish lagi.`);
+        if (fingerprint(now) !== item.base) stop('changed', `"${item.title}" berubah saat publish dimulai. Buka lagi, pilih versi yang dipakai, lalu publish lagi.`);
         lists = put(lists, item);
       }
       checkAll(lists, job.items);
@@ -158,7 +158,7 @@ const steps = {
   async checks(job) {
     const pr = await github.pull(job.pr.number);
     if (pr.merged) { job.merge = pr.mergeCommit?.oid; job.state = 'merged'; return true; }
-    if (pr.state !== 'OPEN') stop('closed', 'Pull request ditutup di GitHub sebelum di-merge. Coba lagi untuk membuka yang baru.');
+    if (pr.state !== 'OPEN') stop('closed', 'Rilis ini ditutup di GitHub sebelum selesai. Tekan Coba lagi untuk memulai yang baru.');
     if (pr.headRefOid !== job.head) { job.state = 'confirm'; return true; }   // develop moved on: look at it again
     if (pr.mergeable === 'CONFLICTING') await conflict();
     const [required, found] = await Promise.all([github.requiredChecks(), github.reports(job.head)]);
@@ -170,7 +170,7 @@ const steps = {
       return { name, required: true, state, says: mine.length ? told.says : 'menunggu check ini muncul', url: told.url || '', rerun: told.rerun || null };
     }), ...found.filter((r) => !names.includes(r.name)).map((r) => ({ ...r, required: false }))];
     const wrong = job.checks.filter((c) => c.required && c.state === 'failure');
-    if (wrong.length && !(job.again > Date.now())) stop('checks', `Check gagal: ${wrong.map((c) => c.name).join(', ')}. Situs tidak berubah.`);
+    if (wrong.length && !(job.again > Date.now())) stop('checks', 'Pemeriksaan gagal, jadi website tidak berubah. Alasannya ada di daftar pemeriksaan.');
     if (job.checks.some((c) => c.required && c.state !== 'success')) return false;
     job.state = 'merge';
     return true;
@@ -179,14 +179,14 @@ const steps = {
   async merge(job, saved) {
     const pr = await github.pull(job.pr.number);
     if (pr.merged) { job.merge = pr.mergeCommit?.oid; job.state = 'merged'; return true; }
-    if (pr.state !== 'OPEN') stop('closed', 'Pull request ditutup di GitHub sebelum di-merge. Coba lagi untuk membuka yang baru.');
+    if (pr.state !== 'OPEN') stop('closed', 'Rilis ini ditutup di GitHub sebelum selesai. Tekan Coba lagi untuk memulai yang baru.');
     if (pr.headRefOid !== job.head) { job.state = 'confirm'; return true; }
     job.waits = '';
     if (pr.mergeable === 'CONFLICTING') await conflict();
     if (pr.reviewDecision === 'CHANGES_REQUESTED') { job.waits = 'changes'; return false; }
     if (pr.reviewDecision === 'REVIEW_REQUIRED') { job.waits = 'review'; return false; }
     if (pr.mergeable !== 'MERGEABLE') { job.waits = 'github'; return false; }   // GitHub is still working it out
-    if (pr.mergeStateStatus === 'BEHIND') stop('behind', 'Aturan repo meminta develop memuat isi main terbaru dulu. Tekan Coba lagi untuk memperbaruinya.');
+    if (pr.mergeStateStatus === 'BEHIND') stop('behind', 'Rilis ini perlu disesuaikan dulu dengan isi website terbaru. Tekan Coba lagi untuk memperbaruinya.');
     if (pr.mergeStateStatus === 'BLOCKED') { job.waits = 'blocked'; return false; }
     try {
       job.merge = (await github.mergePull(job.pr.number, job.head, `Merge develop into main (#${job.pr.number})`)).sha;
@@ -215,7 +215,7 @@ const steps = {
       if (equal.every(Boolean)) { job.state = 'live'; job.liveAt = new Date().toISOString(); return false; }
     }
     const wrong = vercel.find((r) => r.state === 'failure');
-    if (wrong && !(job.again > Date.now())) stop('deploy', 'Sudah di-merge, tetapi deployment Vercel gagal. Situs masih memakai versi sebelumnya.', { url: wrong.url });
+    if (wrong && !(job.again > Date.now())) stop('deploy', 'Rilis sudah disetujui, tetapi website gagal diperbarui. Yang tayang masih versi sebelumnya.', { url: wrong.url });
     return false;
   },
 };
@@ -223,7 +223,7 @@ async function conflict() {
   const base = (await github.compare(github.LIVE, github.WORK)).merge_base_commit.sha;
   const [ours, theirs] = await Promise.all([github.compare(base, github.WORK), github.compare(base, github.LIVE)]);
   const names = new Set((ours.files || []).map((f) => f.filename));
-  stop('conflict', 'develop dan main mengubah bagian yang sama, jadi GitHub tidak bisa menggabungkannya sendiri.', { files: (theirs.files || []).map((f) => f.filename).filter((f) => names.has(f)) });
+  stop('conflict', 'Ada bagian yang juga diubah langsung di website, jadi keduanya tidak bisa digabung otomatis.', { files: (theirs.files || []).map((f) => f.filename).filter((f) => names.has(f)) });
 }
 
 /* the commit is on develop: its drafts are done. A draft that was edited after Publish was pressed stays, on top of what is now on develop. */
@@ -261,7 +261,7 @@ async function run(job, saved) {
 }
 export const confirm = (head) => hold(async (job, saved) => {
   if (job.state !== 'confirm' || !job.others) return;
-  if (job.head !== head) fail('Isi develop berubah lagi. Periksa daftar yang terbaru dulu.', 409);
+  if (job.head !== head) fail('Ada perubahan baru lagi. Periksa daftar yang terbaru dulu.', 409);
   job.confirmed = head;
   await saved();
   await run(job, saved);
@@ -281,7 +281,7 @@ export const retry = () => hold(async (job, saved) => {
   await saved();
   await run(job, saved);
 }, { wait: true });
-export const cancel = () => hold(async (job) => { if (['merged', 'live'].includes(job.state)) fail('Sudah di-merge, tidak bisa dihentikan'); job.state = 'stopped'; }, { wait: true });
+export const cancel = () => hold(async (job) => { if (['merged', 'live'].includes(job.state)) fail('Rilis sudah disetujui, tidak bisa dihentikan'); job.state = 'stopped'; }, { wait: true });
 
 /* what the browser gets: never the uploads or the project data */
 export const view = (job) => job && { ...job, items: job.items.map(({ id, title, category, action }) => ({ id, title, category, action })), blobs: undefined, lease: undefined, busy: !!(job.lease && job.lease.until > Date.now()) };

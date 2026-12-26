@@ -54,7 +54,7 @@ const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.o
 
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
   for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
-  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'shot', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'shot', 'warm', 'logout']) assert.equal((await call(act, {})).status, 401, act);
   assert.equal((await call('session')).body.setup, true);
   assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
   assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
