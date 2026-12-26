@@ -109,10 +109,6 @@ window.BLAN_PORTFOLIO = {
         }
       },
       "tr": {
-        "Fresh Deals": "Promo Segar",
-        "I wanted to make the GrabFood offer feel as tempting as the drinks themselves, combining product appeal with a clear promotional message.": "Aku ingin membuat penawaran GrabFood terasa semenggoda minumannya sendiri, memadukan daya tarik produk dengan pesan promosi yang jelas.",
-        "The challenge was highlighting the savings without overshadowing the products or making the design feel like a generic discount advertisement.": "Tantangannya adalah menonjolkan penghematan tanpa menutupi produk atau membuat desain terasa seperti iklan diskon yang generik.",
-        "I combined oversized promotional typography, layered product visuals, and vibrant red tones to create urgency while preserving Fresli’s playful character.": "Aku memadukan tipografi promosi berukuran besar, visual produk berlapis, dan nuansa merah yang cerah untuk menciptakan rasa mendesak sambil menjaga karakter Fresli yang playful.",
         "Connected With People": "Terhubung dengan Sesama",
         "I wanted Fresli to feel like more than a refreshing drink. Something that brings people together and makes everyday moments a little more enjoyable.": "Aku ingin Fresli terasa lebih dari sekadar minuman yang menyegarkan. Sesuatu yang mempertemukan orang dan membuat momen sehari-hari sedikit lebih menyenangkan.",
         "The challenge was balancing genuine human interaction with product visibility, keeping the moment spontaneous without letting the headline or surrounding details steal attention.": "Tantangannya adalah menyeimbangkan interaksi manusia yang tulus dengan visibilitas produk, menjaga momen tetap spontan tanpa membiarkan headline atau detail di sekitarnya mencuri perhatian.",
@@ -149,6 +145,10 @@ window.BLAN_PORTFOLIO = {
         "I wanted to turn product exposure into a playful challenge, giving people a reason to stop scrolling and participate.": "Aku ingin mengubah paparan produk menjadi tantangan yang seru, memberi orang alasan untuk berhenti scroll dan ikut berpartisipasi.",
         "The challenge was making the puzzle instantly understandable without sacrificing product recognition or Fresli’s playful visual identity.": "Tantangannya adalah membuat teka-teki ini langsung dimengerti tanpa mengorbankan pengenalan produk atau identitas visual Fresli yang playful.",
         "I replaced numbers with product visuals, using consistent spacing, bold mathematical symbols, and contrasting colors to create an approachable visual puzzle.": "Aku mengganti angka dengan visual produk, memakai jarak yang konsisten, simbol matematika yang tebal, dan warna kontras untuk menciptakan teka-teki visual yang mudah didekati.",
+        "Fresh Deals": "Promo Segar",
+        "I wanted to make the GrabFood offer feel as tempting as the drinks themselves, combining product appeal with a clear promotional message.": "Aku ingin membuat penawaran GrabFood terasa semenggoda minumannya sendiri, memadukan daya tarik produk dengan pesan promosi yang jelas.",
+        "The challenge was highlighting the savings without overshadowing the products or making the design feel like a generic discount advertisement.": "Tantangannya adalah menonjolkan penghematan tanpa menutupi produk atau membuat desain terasa seperti iklan diskon yang generik.",
+        "I combined oversized promotional typography, layered product visuals, and vibrant red tones to create urgency while preserving Fresli’s playful character.": "Aku memadukan tipografi promosi berukuran besar, visual produk berlapis, dan nuansa merah yang cerah untuk menciptakan rasa mendesak sambil menjaga karakter Fresli yang playful.",
         "Save on Your Sip": "Hemat di Setiap Tegukan",
         "I wanted to make the GoFood promotion feel inviting by connecting an attractive discount with the simple joy of sharing a drink.": "Aku ingin membuat promo GoFood terasa mengundang dengan menghubungkan diskon yang menarik dengan serunya berbagi minuman.",
         "The challenge was balancing a prominent discount message with authentic human interaction, without losing the product as the main attraction.": "Tantangannya adalah menyeimbangkan pesan diskon yang menonjol dengan interaksi manusia yang autentik, tanpa kehilangan produk sebagai daya tarik utama.",
@@ -158,7 +158,6 @@ window.BLAN_PORTFOLIO = {
         "The challenge was giving the discount strong visibility while maintaining balance between the oversized product, promotional copy, and surrounding fruit elements.": "Tantangannya adalah memberi diskon visibilitas yang kuat sambil menjaga keseimbangan antara produk yang besar, teks promosi, dan elemen buah di sekelilingnya.",
         "I used an asymmetrical layout, dimensional discount numbers, and dynamic fruit accents to create a bold promotion with a fresh personality.": "Aku memakai layout asimetris, angka diskon yang berdimensi, dan aksen buah yang dinamis untuk menciptakan promo yang tegas dengan kepribadian yang segar."
       },
-      "live": "https://www.instagram.com/fresli.id",
       "links": {
         "FEED 10 - PROMO GRABFOOD.jpg": "https://www.instagram.com/p/Df841B3i0BC/"
       }
