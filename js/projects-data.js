@@ -1243,9 +1243,11 @@ window.BLAN_PORTFOLIO = {
           ]
         },
         "IGS 05.webp": {
-          "headline": "",
-          "description": "",
-          "tools": []
+          "headline": "See You Tomorrow!",
+          "description": "I wanted a store closure announcement to feel friendly rather than disappointing. Oversized typography, playful text layering, vintage textures, and a simple smiley bring personality to the message, keeping it informative while reflecting the brand’s warm and casual character.",
+          "tools": [
+            "Adobe Photoshop"
+          ]
         }
       },
       "tr": {
