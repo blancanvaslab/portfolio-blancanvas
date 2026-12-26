@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { deflateSync, crc32 } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 import { TOTP, Secret } from 'otpauth';
+import { isPublic } from '../admin/server/shot.mjs';
 import { fakeGitHub } from './helpers/fake-github.mjs';
 import { SITE_FILE, checkSite, parseSite, serializeSite } from '../admin/server/site.mjs';
 import { checkEntry, DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
@@ -53,7 +54,7 @@ const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.o
 
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
   for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
-  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'shot', 'logout']) assert.equal((await call(act, {})).status, 401, act);
   assert.equal((await call('session')).body.setup, true);
   assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
   assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
@@ -468,6 +469,13 @@ test('a link of one picture: https only, only for a picture of the gallery, kept
   assert.deepEqual(checkEntry(entry).links, { 'b.png': 'https://www.instagram.com/p/abc/' });
   assert.deepEqual(checkEntry(entry).details, {});
   for (const links of [{ 'b.png': 'http://www.instagram.com/p/abc/' }, { 'b.png': 'javascript:alert(1)' }, { 'c.png': 'https://www.instagram.com/p/abc/' }, []]) assert.throws(() => checkEntry({ ...entry, links }), /link|data tidak valid/);
+});
+
+test('screenshots: only public web addresses, only from the dashboard itself', async () => {
+  for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '224.0.0.1', '::1', '::', 'fc00::1', 'fe80::1', '::ffff:127.0.0.1', '64:ff9b::7f00:1', '2002:7f00:1::', 'x', '']) assert.equal(isPublic(ip), false, ip);
+  for (const ip of ['8.8.8.8', '172.15.0.1', '2606:4700::1111']) assert.equal(isPublic(ip), true, ip);
+  for (const url of ['', 'bukan link', 'file:///etc/passwd', 'ftp://8.8.8.8', 'javascript:alert(1)', 'http://127.0.0.1', 'http://2130706433', 'http://localhost', 'http://[::1]', 'http://169.254.169.254/latest', 'https://a:b@8.8.8.8', 'https://8.8.8.8:8080']) assert.equal((await call('shot', { url })).status, 400, url);
+  assert.equal((await call('shot', { url: 'https://8.8.8.8' }, { headers: { origin: 'https://evil.example' } })).status, 403);
 });
 
 test('uploads that nothing needs any more are removed, and the published data is valid', async () => {

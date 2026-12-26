@@ -11,6 +11,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `js/site-data.js` | The other content the dashboard edits (today: contact, the jobs of Where I've Been, the services of Build Your Brief, and the profile of Behind The Canvas), strict JSON with the Indonesian of each part in `tr`. Which parts and fields exist, and the dashboard's fonts and colours: `admin/kit.mjs` |
 | `js/content.js` | Builds the catalog and home sections from `js/projects-data.js`, reads the contact details, jobs, services and profile from `js/site-data.js` |
 | `api/admin.mjs`, `admin/` | The owner's dashboard on `admin.blancanvas.id`: sign-in, drafts, preview, publishing through Git. Setup and field guide: `admin/README.md` |
+| `api/shot.mjs`, `admin/server/shot.mjs` | The dashboard's automatic website screenshots, in a function of its own because it carries a browser (`puppeteer-core`, `@sparticuz/chromium`; the installed Chrome on a computer) |
 | `js/core.js`, `js/hero.js`, `js/worlds.js` | Navigation, canvas interactions, and portfolio scenes |
 | `js/catalog.js`, `css/catalog.css` | Portfolio router and the portfolio pages `/feed-works`, `/story-works`, `/web-works`, `/all-works`. Data is `BLAN.catalog` in `js/content.js`; thumbnails live in `assets/catalog/` |
 | `js/archive.js`, `css/archive.css` | Floating navbar of the portfolio pages, and the card-slab archive for a page with `look: 'slab'` (no page uses it today; all four are picture grids with popups, drawn by `js/catalog.js`) |

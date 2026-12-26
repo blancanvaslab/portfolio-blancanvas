@@ -26,7 +26,7 @@ const api = async (name, req, res) => (await import(`../api/${name}.mjs`)).defau
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (path === '/api/admin') return await api('admin', req, res);
+    if (path === '/api/admin' || path === '/api/shot') return await api(path.slice(5), req, res);
     if (path === '/admin' || path === '/admin/') { req.url = '/api/admin'; return await api('admin', req, res); }
     // the old addresses of the portfolio pages move to the new ones (the same redirects as vercel.json)
     for (const [from, to] of [[/^\/feed-design(\/.*)?$/, '/feed-works'], [/^\/work\/feed(\/.*)?$/, '/feed-works'], [/^\/work\/instastory(\/.*)?$/, '/story-works'],
