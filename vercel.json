@@ -163,6 +163,11 @@
     },
     "api/admin.mjs": {
       "includeFiles": "{index.html,js/projects-data.js,js/site-data.js,content/archive.json,admin/ui/**}",
+      "excludeFiles": "node_modules/{@sparticuz,puppeteer-core,@puppeteer,chromium-bidi,devtools-protocol}/**",
+      "maxDuration": 60
+    },
+    "api/shot.mjs": {
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**",
       "maxDuration": 60
     }
   }

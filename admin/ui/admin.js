@@ -17,11 +17,12 @@
   let me = null, data = null, dirty = false, leaveEditor = null;
 
   /* ---------- talking to the server ---------- */
-  async function api(act, body, { raw = false, quiet = false } = {}) {
-    const res = await fetch(`/api/admin?do=${act}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'x-admin': '1', 'content-type': raw ? 'application/octet-stream' : 'application/json' }, body: raw ? body : JSON.stringify(body) })
+  async function api(act, body, { raw = false, quiet = false, at = 'admin', whole = false } = {}) {   // whole: the answer is a file
+    const res = await fetch(`/api/${at}?do=${act}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'x-admin': '1', 'content-type': raw ? 'application/octet-stream' : 'application/json' }, body: raw ? body : JSON.stringify(body) })
       .catch(() => { throw new Error('Tidak bisa terhubung ke server. Periksa koneksi internet.'); });
+    if (res.ok && whole) return res;
     const out = await res.json().catch(() => ({}));
-    if (res.status === 401 && me && !quiet) { await signInAgain(); return api(act, body, { raw }); }   // the session ended: what is on screen stays
+    if (res.status === 401 && me && !quiet) { await signInAgain(); return api(act, body, { raw, at, whole }); }   // the session ended: what is on screen stays
     if (!res.ok) throw Object.assign(new Error(out.error || 'Terjadi kesalahan'), { status: res.status });
     return out;
   }
@@ -229,7 +230,8 @@
   }
   /* line icons for the buttons of a project; each stands next to its word */
   const ICONS = { edit: ['M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.5 19 4 20z', 'M14 6.5l3.5 3.5'], eye: ['M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
-    archive: ['M3 4h18v5H3z', 'M5 9v11h14V9', 'M10 13h4'], pictures: ['M8 3h13v13H8z', 'M16 20H4V8'], back: ['M4 9h10a6 6 0 0 1 0 12H8', 'M8.5 4.5 4 9l4.5 4.5'] };
+    archive: ['M3 4h18v5H3z', 'M5 9v11h14V9', 'M10 13h4'], pictures: ['M8 3h13v13H8z', 'M16 20H4V8'], back: ['M4 9h10a6 6 0 0 1 0 12H8', 'M8.5 4.5 4 9l4.5 4.5'],
+    camera: ['M3 7.5h4L8.8 5h6.4L17 7.5h4V19H3z', 'M12 9.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z'], down: ['M12 4v11', 'M7.5 11 12 15.5 16.5 11', 'M4 20h16'] };
   function icon(name) {
     const make = (tag, props) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(props)) n.setAttribute(k, v); return n; };
     const svg = make('svg', { viewBox: '0 0 24 24', class: 'line', 'aria-hidden': 'true' });
@@ -621,22 +623,44 @@
           } catch (e) { toast(e.message, true); }
         }, 'Upload cover terpisah'))));
     }
+    /* Screenshots made by the server from the address above; they go in as if they were uploaded, and can be saved on the computer in a folder of their own */
+    async function shootSite() {
+      const url = (entry.live || '').trim(), field = basics.querySelector('input[type=url]');
+      if (!url) { toast('Isi dulu Alamat website di atas.', true); field.focus(); return; }
+      if (entry.files.length && !await ask('Ganti gambar yang sekarang?', 'Homepage dan Full page diganti dengan screenshot baru dari website.', 'Ganti')) return;
+      const note = gallery.querySelector('.shot-note');
+      const from = Date.now(), tell = () => { note.textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik`; }, clock = setInterval(tell, 1000);
+      busy++; tell();
+      try {
+        const res = await api('shot', { url }, { at: 'shot', whole: true }), all = await res.arrayBuffer(), first = +res.headers.get('x-first'), type = 'image/webp';
+        await setPicture('homepage', new File([all.slice(0, first)], 'homepage.webp', { type }));
+        await setPicture('full-page', new File([all.slice(first)], 'full-page.webp', { type }));
+        toast(res.headers.get('x-cut') ? 'Screenshot jadi. Halamannya sangat panjang, jadi bagian paling bawah tidak ikut.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
+      } finally { clearInterval(clock); busy--; drawWeb(); }
+    }
+    const folderName = () => `${entry.slug || slugOf(entry.title || '') || 'website'}-screenshot`;
+    async function saveShots() {
+      const files = await Promise.all(entry.files.map(async (f) => { const name = base(f.asset), res = await fetch(view(name)); if (!res.ok) throw new Error('Gambar tidak bisa diambil. Coba lagi.'); return [`${folderName()}/${name}`, new Uint8Array(await res.arrayBuffer())]; }));
+      const a = el('a', { href: URL.createObjectURL(zipOf(files)), download: `${folderName()}.zip` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    async function setPicture(id, file) {
+      const f = await send(file, id !== 'homepage'), n = `${id}.${f.ext}`, asset = `assets/projects/${entry.slug || 'new'}/${n}`, title = id === 'homepage' ? 'Homepage (cover)' : 'Full page';
+      keep(n, f);
+      const next = { id, title, asset, thumb: asset, tw: f.up.w, alt: id === 'homepage' ? `The top of the ${entry.title || 'website'} homepage` : `The whole ${entry.title || 'website'} from top to bottom`, width: f.up.w, height: f.up.h, format: id === 'homepage' ? 'Website · desktop' : 'Website · full page' };
+      entry.files = [...entry.files.filter((x) => x.id !== id), next].sort((a, b) => (a.id === 'homepage' ? -1 : 1) - (b.id === 'homepage' ? -1 : 1));
+    }
     function drawWeb() {
       const slot = (id, title, hint) => {
         const at = entry.files.find((f) => f.id === id), name = at && base(at.asset);
         return el('div', { class: 'slot' }, el('div', { class: 'art web' }, at ? el('img', { src: view(name) || `/${at.asset}`, alt: '' }) : el('span', { text: 'Belum ada gambar' })), el('strong', { text: title }), el('small', { text: at ? `${at.width} × ${at.height}` : hint }),
           el('div', { class: 'row' }, picker(false, async ([file]) => {
             if (!file) return;
-            try {
-              const f = await send(file, id !== 'homepage'), n = `${id}.${f.ext}`, asset = `assets/projects/${entry.slug || 'new'}/${n}`;
-              keep(n, f);
-              const next = { id, title, asset, thumb: asset, tw: f.up.w, alt: id === 'homepage' ? `The top of the ${entry.title || 'website'} homepage` : `The whole ${entry.title || 'website'} from top to bottom`, width: f.up.w, height: f.up.h, format: id === 'homepage' ? 'Website · desktop' : 'Website · full page' };
-              entry.files = [...entry.files.filter((x) => x.id !== id), next].sort((a, b) => (a.id === 'homepage' ? -1 : 1) - (b.id === 'homepage' ? -1 : 1));
-              drawWeb();
-            } catch (e) { toast(e.message, true); }
+            try { await setPicture(id, file); drawWeb(); } catch (e) { toast(e.message, true); }
           }, at ? 'Ganti' : 'Upload'), at && id !== 'homepage' && btn('Hapus', () => { entry.files = entry.files.filter((x) => x.id !== id); touch(); drawWeb(); }, 'quiet')));
       };
-      gallery.replaceChildren(el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
+      const mine = entry.files.length > 0 && entry.files.every((f) => view(base(f.asset)).startsWith('/api/'));   // uploaded here and not published yet: the files can be saved
+      gallery.replaceChildren(el('div', { class: 'shots' }, el('div', { class: 'row' }, btn([icon('camera'), 'Ambil screenshot'], shootSite), mine && btn([icon('down'), 'Download'], saveShots, '', { title: 'Simpan kedua gambar di komputer' })), el('p', { class: 'soft shot-note' })), el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
     }
 
     /* ---- the texts: a list (all pictures together, then every picture), and a popup with the picture beside its fields ---- */
@@ -746,7 +770,7 @@
       if (!await ask(about(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', entry.title), info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
-    const form = el('div', { class: 'editor' }, basics, story ? el('section', { class: 'box' }, el('div', { class: 'order' }, heading('h2', `Galeri ${me.categories.story}`, 'Satu gambar jadi satu story.', howTo()), sortRow), gallery) : box(web ? 'Gambar' : `Galeri ${me.categories[entry.category]}`, '', gallery), text, chapter);
+    const form = el('div', { class: 'editor' }, basics, story ? el('section', { class: 'box' }, el('div', { class: 'order' }, heading('h2', `Galeri ${me.categories.story}`, 'Satu gambar jadi satu story.', howTo()), sortRow), gallery) : (web ? el('section', { class: 'box' }, heading('h2', 'Gambar', 'Ambil screenshot membuka website di kolom "Alamat website", lalu memotret bagian atas (Homepage) dan seluruh halaman (Full page).', 'Download menyimpan kedua gambar sebagai ZIP berisi satu folder. Tombolnya ada selama gambar belum terbit.'), gallery) : box(`Galeri ${me.categories[entry.category]}`, '', gallery)), text, chapter);
     frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), info && el('p', { class: 'marks' }, chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
       form, el('div', { class: 'bar' }, state, el('div', { class: 'row' }, discard, btn('Preview', async () => { if (dirty || !id) await save(true); previewBox(id, entry.category); }), btn('Save Draft', () => save()), btn('Publish', async () => { if (dirty || !id) await save(true); chosen = new Set([id]); go('#/publish'); }, 'main'))));
@@ -796,6 +820,21 @@
     const up = await api(page ? 'upload&page=1' : 'upload', bytes, { raw: true }).catch((e) => { throw new Error(`${file.name}: ${e.message}`); });
     const [stem, ext] = tidy(file.name), kind = ext === 'jpeg' && up.ext === 'jpg' ? 'jpeg' : up.ext;
     return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
+  }
+
+  /* a ZIP of a few files, stored as they are (pictures do not get smaller) */
+  function zipOf(files) {
+    const crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 && 0xEDB88320); } return ~c >>> 0; };
+    const pack = (...pairs) => { const v = new DataView(new ArrayBuffer(pairs.reduce((n, [size]) => n + size, 0))); let at = 0; for (const [size, n] of pairs) { if (size === 2) v.setUint16(at, n, true); else v.setUint32(at, n, true); at += size; } return v.buffer; };
+    const now = new Date(), time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), day = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const body = [], index = []; let at = 0, size = 0;
+    for (const [path, bytes] of files) {
+      const name = new TextEncoder().encode(path), about = [[2, 20], [2, 0x800], [2, 0], [2, time], [2, day], [4, crc(bytes)], [4, bytes.length], [4, bytes.length], [2, name.length], [2, 0]];
+      body.push(pack([4, 0x04034b50], ...about), name, bytes);
+      index.push(pack([4, 0x02014b50], [2, 20], ...about, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]), name);
+      at += 30 + name.length + bytes.length; size += 46 + name.length;
+    }
+    return new Blob([...body, ...index, pack([4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0])], { type: 'application/zip' });
   }
 
   /* ---------- the other parts of the site: the list and the form follow admin/kit.mjs ---------- */

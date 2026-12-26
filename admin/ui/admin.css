@@ -242,6 +242,9 @@ input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid
 .cover-row { display: flex; align-items: center; gap: 1rem; margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .cover-row > div:last-child { display: grid; justify-items: start; gap: .5rem; }
 .cover-row .art { flex: none; width: 84px; }
+.shots { display: grid; gap: .5rem; margin-bottom: 1.1rem; }
+.shots .btn { gap: .5rem; }
+.shot-note:empty { display: none; }
 .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.2rem; }
 .slot { display: grid; gap: .4rem; align-content: start; }
 .colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; }
