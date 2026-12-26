@@ -13,6 +13,8 @@ export const THEME = {
   fonts: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Outfit:wght@400;500;600;700&display=swap',
   vars: {
     paper: '#fffefb', ink: '#15131a', soft: '#625f69', line: '#dddad3', wash: '#f5f3ed', sun: '#ffc414', cobalt: '#2845f0', leaf: '#0d7a45', red: '#c22412',
+    // the label of each project type: ground and words. Green, yellow and red are left to the statuses (published, changed, deleted)
+    'kind-feed': '#eadcff', 'kind-feed-ink': '#5b1fa6', 'kind-story': '#ffdcec', 'kind-story-ink': '#a00f5c', 'kind-web': '#dfe6ff', 'kind-web-ink': '#2038d0',
     head: '"Bricolage Grotesque", "Avenir Next", sans-serif', text: '"Outfit", "Avenir Next", sans-serif'
   }
 };

@@ -97,7 +97,9 @@ main:has(.bar) + .sign { padding-bottom: 7.5rem; }
 .name:hover { text-decoration: underline; }
 .marks { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .3rem; }
 .chip { padding: .15rem .55rem; border-radius: 6px; background: var(--wash); font-size: .82rem; font-weight: 500; white-space: nowrap; }
-.chip.kind { background: #e6eaff; color: var(--cobalt); }
+.chip.kind-feed { background: var(--kind-feed); color: var(--kind-feed-ink); }
+.chip.kind-story { background: var(--kind-story); color: var(--kind-story-ink); }
+.chip.kind-web { background: var(--kind-web); color: var(--kind-web-ink); }
 .chip.published, .job-live { background: #dcf3e6; color: #07552f; }
 .chip.change { background: #fff0c2; color: #5c4300; }
 .chip.clash, .job-failed { background: #ffe1db; color: #8c1605; }
