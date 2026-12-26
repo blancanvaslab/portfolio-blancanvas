@@ -1,5 +1,6 @@
 /* Screenshots of a website for a Web project: the first screen, and the whole page. The site is opened in a real browser and scrolled one screen at a time,
-   as a visitor sees it, so parts that only appear on scroll are there too; the screens are then joined into one tall picture.
+   as a visitor sees it, so parts that only appear on scroll are there too. Every screen is sent as soon as it is there; the dashboard joins them into one tall
+   picture, because a server without a graphics card is slow at that.
    On Vercel the browser comes from @sparticuz/chromium (only in the function api/shot.mjs); on a computer it is the Chrome installed there.
    Everything the browser loads goes through a small proxy that refuses private addresses, so a page cannot reach the server's own network. */
 import { createServer, request } from 'node:http';
@@ -53,6 +54,12 @@ async function proxy() {
   return { port: server.address().port, close: () => { server.close(); for (const s of sockets) s.destroy(); } };
 }
 
+/* on Vercel the browser is unpacked first, which takes some seconds: the dashboard asks for it as soon as a Web project is opened */
+let unpacked;
+export function warm() {
+  if (process.env.VERCEL) unpacked ??= import('@sparticuz/chromium').then(async ({ default: chromium }) => ({ args: chromium.args, executablePath: await chromium.executablePath() })).catch((e) => { unpacked = null; throw e; });
+  return unpacked;
+}
 async function start(port) {
   const { default: puppeteer } = await import('puppeteer-core');
   const flags = [`--proxy-server=http://127.0.0.1:${port}`, '--proxy-bypass-list=<-loopback>', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp', '--hide-scrollbars', '--mute-audio'];
@@ -61,71 +68,57 @@ async function start(port) {
     return puppeteer.launch({ ...own, headless: true, args: flags })
       .catch(() => fail('Google Chrome tidak ditemukan di komputer ini.', 503));
   }
-  const { default: chromium } = await import('@sparticuz/chromium');
-  const executablePath = await chromium.executablePath(), { PATH, LD_LIBRARY_PATH, FONTCONFIG_PATH } = process.env;
-  const args = chromium.args.filter((a) => !/disable-web-security|allow-running-insecure/.test(a));
+  const { args: all, executablePath } = await warm(), { PATH, LD_LIBRARY_PATH, FONTCONFIG_PATH } = process.env;
+  // no graphics card there: drawing the page without pretending to have one is two to three times faster (WebGL still works)
+  const args = [...all.filter((a) => !/disable-web-security|allow-running-insecure|ignore-gpu-blocklist/.test(a)), '--disable-gpu-compositing', '--disable-gpu-rasterization'];
   return puppeteer.launch({ executablePath, headless: 'shell', args: [...args, ...flags], env: { PATH, LD_LIBRARY_PATH, FONTCONFIG_PATH, HOME: tmpdir() } });   // none of the server's secrets
 }
 
-/* Joins the screens in a canvas (a browser repeats the top of a page in a screenshot taller than 8192 pixels) and saves it as WebP:
-   the best quality that stays under the limit, and only when even the lowest one does not fit, fewer pixels. */
-async function join(table, screens, most, late) {   // late: from then on there is no time to try the higher qualities
-  const height = screens.at(-1).y + HIGH;
-  for (let scale = Math.min(SHARP, LONGEST / height), least = 0; ; scale *= Math.min(.95, Math.sqrt(most / least) * .97)) {
-    const size = await table.evaluate(async (list, wide, high, tall, by) => {
-      const c = window.sheet = document.createElement('canvas'), pen = c.getContext('2d', { willReadFrequently: true });
-      c.width = Math.round(wide * by); c.height = Math.round(tall * by); pen.imageSmoothingQuality = 'high';
-      for (const { y, data } of list) { const i = new Image(); i.src = `data:image/jpeg;base64,${data}`; await i.decode(); pen.drawImage(i, 0, Math.round(y * by), c.width, Math.round(high * by)); }
-      return { width: c.width, height: c.height };
-    }, screens, WIDE, HIGH, height, scale);
-    for (const quality of Date.now() > late ? [.72] : [.86, .74]) {
-      const data = await table.evaluate((q) => window.sheet.toDataURL('image/webp', q), quality), bytes = Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
-      if (bytes.length <= most || scale < .5) return { bytes, ...size };
-      least = bytes.length;
-    }
-  }
-}
-
 let busy = false;
-export async function shoot(address, limits) {
+/* send({ y, wide, high, scale }, jpeg) for each screen; the answer says whether the page went on below the last one */
+export async function shoot(address, send) {
   const url = await checkAddress(address);
   if (busy) fail('Masih mengambil screenshot lain. Coba lagi sebentar.', 429);
   busy = true;
-  const end = Date.now() + 30000, gate = await proxy();
+  const end = Date.now() + 40000, gate = await proxy();
   let browser;
   try {
     browser = await start(gate.port);
     const page = await browser.newPage();
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
-    await page.setViewport({ width: WIDE, height: HIGH, deviceScaleFactor: SHARP });
+    const sharp = (deviceScaleFactor) => page.setViewport({ width: WIDE, height: HIGH, deviceScaleFactor });
+    await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);   // the same picture whatever the computer is set to
+    await sharp(1);
     let answer;
     try { answer = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch { fail('Website tidak bisa dibuka. Cek apakah link-nya bisa dibuka di browser kamu.'); }
     if (answer && answer.status() >= 400) fail(answer.status() >= 500 ? `Website ini sedang error (kode ${answer.status()}). Coba lagi setelah website-nya normal.` : `Website menolak dibuka otomatis (kode ${answer.status()}). Ambil screenshot-nya manual, lalu upload.`);
-    await page.waitForNetworkIdle({ idleTime: 700, concurrency: 2, timeout: 8000 }).catch(() => {});
+    await page.waitForNetworkIdle({ idleTime: 700, concurrency: 2, timeout: 4000 }).catch(() => {});
     // a loading screen: press its Skip button if there is one, then wait until nothing covers the page any more; a page that keeps moving is not waited for
-    await sleep(800);
+    await sleep(600);
     await page.evaluate(() => { [...document.querySelectorAll('button, a')].find((x) => /\bskip\b/i.test(x.textContent) && !/content|main|nav|menu/i.test(x.textContent) && x.textContent.trim().length < 30)?.click(); }).catch(() => {});
-    const look = () => page.screenshot({ type: 'jpeg', quality: 20, encoding: 'base64' });
-    for (let before = await look(), from = Date.now(); Date.now() - from < 7000;) {
-      await sleep(500);
-      const now = await look(), still = now === before; before = now;
+    for (const from = Date.now(); Date.now() - from < 7000;) {
+      await sleep(300);
       const covered = await page.evaluate(() => {
         for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) return true; }
         return document.documentElement.scrollHeight <= innerHeight + 2;   // a page that cannot be scrolled yet
       }).catch(() => true);
-      if (still || (!covered && Date.now() - from > 1800)) break;
+      if (!covered && Date.now() - from > 1000) break;
+      if (covered && Date.now() - from > 3000 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) break;   // that is simply how the page is
     }
     // once down the page in quick steps, so lazy pictures start loading and parts that appear on scroll begin to appear
-    await page.evaluate(async (high, most) => {
+    const tall = await page.evaluate(async (high, most) => {
       for (let y = 0; y < Math.min(most, document.documentElement.scrollHeight); y += high) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 70)); }
       window.scrollTo({ top: 0, behavior: 'instant' });
+      return Math.min(most, document.documentElement.scrollHeight);
     }, HIGH, SCREENS * HIGH);
-    const screens = [];
+    const less = Math.max(1, Math.min(SHARP, LONGEST / tall));   // the first screen is the Homepage picture; the others only need the pixels the tall picture can hold
+    let last = null;
+    await sharp(SHARP);
     let cut = true;   // the page went on, but the time or the length was up
     for (let i = 0; i < SCREENS && (!i || Date.now() < end); i++) {
-      const last = screens.at(-1);
+      if (i === 1 && less < SHARP) await sharp(less);
       await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), last ? last.from + HIGH : 0);
-      await sleep(450);
+      await sleep(i ? 320 : 1500);   // the first screen is the cover: its opening animation gets time to finish
       await page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1200)), Promise.all([...document.images].filter((i) => { const b = i.getBoundingClientRect(); return !i.complete && b.bottom > 0 && b.top < innerHeight; }).map((i) => new Promise((r) => { i.onload = i.onerror = r; })))]).then(() => {}));
       const [from, bottom] = await page.evaluate(() => [Math.round(window.scrollY), window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2]);
       if (last && from <= last.from) { cut = false; break; }   // the end of the page
@@ -137,12 +130,11 @@ export async function shoot(address, limits) {
         }
       });
       // a page that grows while it is scrolled jumps further than one screen: the next picture still follows right after the last one
-      screens.push({ from, y: last ? last.y + Math.min(HIGH, from - last.from) : 0, data: await page.screenshot({ type: 'jpeg', quality: 95, encoding: 'base64', optimizeForSpeed: true }) });
+      last = { from, y: last ? last.y + Math.min(HIGH, from - last.from) : 0 };
+      send({ y: last.y, wide: WIDE, high: HIGH, scale: less }, Buffer.from(await page.screenshot({ type: 'jpeg', quality: i ? 90 : 95, optimizeForSpeed: true })));
       if (bottom) { cut = false; break; }
     }
-    await page.close();
-    const table = await browser.newPage(), home = await join(table, screens.slice(0, 1), limits.picture, end + 8000);
-    return { home, full: await join(table, screens, limits.page, end + 8000), cut };
+    return { cut };
   } finally {
     await browser?.close().catch(() => {});
     gate.close();

@@ -174,7 +174,7 @@
   const CHANGE = { new: 'Proyek baru', save: 'Ada perubahan', archive: 'Akan diarsipkan', restore: 'Akan dipulihkan', delete: 'Akan dihapus' };
   const RUNNING = ['commit', 'pr', 'confirm', 'checks', 'merge', 'merged'];
   const running = () => data?.job && RUNNING.includes(data.job.state);
-  const JOB = { commit: 'Mengirim ke develop', pr: 'Menyiapkan pull request', confirm: 'Butuh konfirmasimu', checks: 'Menunggu checks', merge: 'Siap di-merge', merged: 'Merged, menunggu live', live: 'Live', failed: 'Publish gagal', stopped: 'Dihentikan' };
+  const JOB = { commit: 'Menyimpan perubahan', pr: 'Menyiapkan rilis', confirm: 'Butuh konfirmasimu', checks: 'Sedang diperiksa', merge: 'Siap dirilis', merged: 'Sebentar lagi tayang', live: 'Sudah tayang', failed: 'Gagal dipublish', stopped: 'Dihentikan' };
   const go = (hash) => { location.hash = hash; };
   function frame(...kids) {
     const j = data?.job, waiting = data ? [...data.projects, ...data.sections].filter((p) => p.change).length : 0;
@@ -628,14 +628,24 @@
       const url = (entry.live || '').trim(), field = basics.querySelector('input[type=url]');
       if (!url) { toast('Isi dulu Alamat website di atas.', true); field.focus(); return; }
       if (entry.files.length && !await ask('Ganti gambar yang sekarang?', 'Homepage dan Full page diganti dengan screenshot baru dari website.', 'Ganti')) return;
-      const note = gallery.querySelector('.shot-note');
-      const from = Date.now(), tell = () => { note.textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik`; }, clock = setInterval(tell, 1000);
+      const note = () => gallery.querySelector('.shot-note');
+      const from = Date.now(); let count = 0, cut = false;
+      const tell = () => { note().textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik${count ? ` · ${count} layar` : ''}`; }, clock = setInterval(tell, 1000);
       busy++; tell();
       try {
-        const res = await api('shot', { url }, { at: 'shot', whole: true }), all = await res.arrayBuffer(), first = +res.headers.get('x-first'), type = 'image/webp';
-        await setPicture('homepage', new File([all.slice(0, first)], 'homepage.webp', { type }));
-        await setPicture('full-page', new File([all.slice(first)], 'full-page.webp', { type }));
-        toast(res.headers.get('x-cut') ? 'Screenshot jadi. Halamannya sangat panjang, jadi bagian paling bawah tidak ikut.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
+        const screens = [], picture = async (id, list, by, most) => setPicture(id, new File([await joined(list, by, most)], `${id}.webp`, { type: 'image/webp' }));
+        let first;
+        for await (const [about, bytes] of parts(await api('shot', { url }, { at: 'shot', whole: true }))) {
+          if (about.done) { cut = about.cut; break; }
+          screens.push({ ...about, art: await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })) });
+          count = screens.length; tell();
+          if (count === 1) { first = picture('homepage', screens.slice(), screens[0].art.width / screens[0].wide, me.limits.picture).then(() => { drawWeb(); gallery.querySelector('.shots .btn').disabled = true; tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken
+        }
+        if (!count) throw new Error('Screenshot terputus. Coba lagi.');
+        await first;
+        await picture('full-page', screens, screens[0].scale, me.limits.page);
+        for (const x of screens) x.art.close();
+        toast(cut ? 'Screenshot jadi. Halamannya sangat panjang, jadi bagian paling bawah tidak ikut.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
       } finally { clearInterval(clock); busy--; drawWeb(); }
     }
     const folderName = () => `${entry.slug || slugOf(entry.title || '') || 'website'}-screenshot`;
@@ -770,6 +780,7 @@
       if (!await ask(about(info.change === 'new' ? 'Hapus draft' : 'Buang perubahan', entry.title), info.change === 'new' ? 'Teks dan gambar draft ini dihapus permanen dan tidak bisa dikembalikan.' : 'Draft dihapus permanen. Versi yang sudah terbit tidak berubah.', 'Hapus', true)) return;
       await api('discard', { id }); dirty = false; data = null; toast('Draft dihapus'); if (info.change === 'new') go('#/'); else await editView(id);
     }, 'quiet danger-text');
+    if (web) api('warm', {}, { at: 'shot', quiet: true }).catch(() => {});   // the server's browser needs some seconds to get ready
     const form = el('div', { class: 'editor' }, basics, story ? el('section', { class: 'box' }, el('div', { class: 'order' }, heading('h2', `Galeri ${me.categories.story}`, 'Satu gambar jadi satu story.', howTo()), sortRow), gallery) : (web ? el('section', { class: 'box' }, heading('h2', 'Gambar', 'Ambil screenshot membuka website di kolom "Alamat website", lalu memotret bagian atas (Homepage) dan seluruh halaman (Full page).', 'Download menyimpan kedua gambar sebagai ZIP berisi satu folder. Tombolnya ada selama gambar belum terbit.'), gallery) : box(`Galeri ${me.categories[entry.category]}`, '', gallery)), text, chapter);
     frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/', text: '← Projects' }), el('h1', { text: id ? entry.title : `${me.categories[entry.category]} baru` }), info && el('p', { class: 'marks' }, chip(info), el('span', { class: 'soft', text: me.categories[entry.category] })))),
       got.clash && el('div', { class: 'note bad' }, el('p', { text: 'Proyek ini berubah di develop sejak draft dibuat. Pilih versi yang mau dipakai.' }), el('div', { class: 'row' }, btn('Pakai draft-ku', async () => { await api('keep', { id }); toast('Draft-mu akan menggantikan versi di develop'); await refresh(); await editView(id); }), btn('Pakai versi develop', async () => { if (await ask('Pakai versi develop?', 'Draft ini dihapus permanen.', 'Hapus draft', true)) { await api('discard', { id }); await refresh(); await editView(id); } }))),
@@ -789,7 +800,13 @@
       return bytes;
     }
     const art = await createImageBitmap(new Blob([bytes])).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); });
-    const c = el('canvas'), pen = c.getContext('2d'), steps = [.95, .92, .89, .86, .83, .8, .77];
+    try {
+      return await (await squeeze(art.width, art.height, (pen, c) => pen.drawImage(art, 0, 0, c.width, c.height), most, file.name)).arrayBuffer();
+    } finally { art.close(); }
+  }
+  /* a picture drawn in a canvas, saved at the highest quality that stays under the limit; `draw` gets the pen, the canvas and the scale */
+  async function squeeze(width, height, draw, most, name, steps = [.95, .92, .89, .86, .83, .8, .77]) {
+    const c = el('canvas'), pen = c.getContext('2d');
     const write = async (q) => {
       const out = await new Promise((r) => c.toBlob(r, 'image/webp', q));
       if (!out || out.type === 'image/webp') return out;
@@ -799,9 +816,9 @@
     };
     try {
       // 16383 is the longest side WebP allows; far more than 60 million pixels is more than a browser handles well
-      for (let scale = Math.min(1, 16383 / Math.max(art.width, art.height), Math.sqrt(6e7 / (art.width * art.height))), size = 0; scale > .05; scale *= size ? Math.min(.92, Math.sqrt(most / size)) : .7) {   // only when even the lowest quality does not fit does the picture get smaller
-        c.width = Math.round(art.width * scale); c.height = Math.round(art.height * scale);
-        pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, c.width, c.height);
+      for (let scale = Math.min(1, 16383 / Math.max(width, height), Math.sqrt(6e7 / (width * height))), size = 0; scale > .05; scale *= size ? Math.min(.92, Math.sqrt(most / size)) : .7) {   // only when even the lowest quality does not fit does the picture get smaller
+        c.width = Math.round(width * scale); c.height = Math.round(height * scale);
+        pen.imageSmoothingQuality = 'high'; draw(pen, c, scale);
         let best = null; size = 0;
         for (let lo = 0, hi = steps.length - 1; lo <= hi;) {   // the best step that fits, found in three tries
           const mid = (lo + hi) >> 1, out = await write(steps[mid]);
@@ -809,10 +826,10 @@
           size = out.size;
           if (size <= most) { best = out; hi = mid - 1; } else lo = mid + 1;
         }
-        if (best) return await best.arrayBuffer();
+        if (best) return best;
       }
-    } finally { art.close(); c.width = c.height = 0; }
-    throw new Error(`${file.name}: gambar terlalu besar untuk diproses browser.`);
+    } finally { c.width = c.height = 0; }
+    throw new Error(`${name}: gambar terlalu besar untuk diproses browser.`);
   }
   async function send(file, page = false) {
     const original = await file.arrayBuffer(), print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', original))].join();
@@ -822,6 +839,23 @@
     return { stem, ext: kind, was: ext, print, up, saved: bytes === original ? 0 : file.size - bytes.byteLength };
   }
 
+  /* the server's answer while it is still coming in: a line of JSON, then as many bytes as it says */
+  async function* parts(res) {
+    const reader = res.body.getReader(); let rest = new Uint8Array(0);
+    const more = async () => { const { done, value } = await reader.read().catch(() => ({ done: true })); if (done) return false; const all = new Uint8Array(rest.length + value.length); all.set(rest); all.set(value, rest.length); rest = all; return true; };
+    for (;;) {
+      let end; while ((end = rest.indexOf(10)) < 0) if (!await more()) { yield [{ done: true, cut: true }]; return; }
+      const about = JSON.parse(new TextDecoder().decode(rest.subarray(0, end)));
+      while (rest.length < end + 1 + about.size) if (!await more()) { yield [{ done: true, cut: true }]; return; }
+      const bytes = rest.slice(end + 1, end + 1 + about.size); rest = rest.slice(end + 1 + about.size);
+      yield [about, bytes];
+    }
+  }
+  /* screens of a website, one below the other, as one picture */
+  function joined(screens, by, most) {
+    const last = screens.at(-1), wide = last.wide * by, high = (last.y + last.high) * by;
+    return squeeze(Math.round(wide), Math.round(high), (pen, c, scale) => { for (const x of screens) pen.drawImage(x.art, 0, Math.round(x.y * by * scale), c.width, Math.round(x.high * by * scale)); }, most, 'Screenshot', [.86, .8, .74]);
+  }
   /* a ZIP of a few files, stored as they are (pictures do not get smaller) */
   function zipOf(files) {
     const crc = (bytes) => { let c = -1; for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 && 0xEDB88320); } return ~c >>> 0; };
@@ -984,29 +1018,30 @@
     frame(el('div', { class: 'head' }, el('h1', { text: 'Publish' })), !data.publish && el('p', { class: 'note', text: 'Publish belum aktif. Hubungkan GitHub App dulu; langkahnya ada di admin/README.md.' }), data.job && jobCard(data.job),
       el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: p.change === 'delete' ? 'danger-text' : 'soft', text: `${me.categories[p.category] || 'Konten'} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: p.name ? `#/content/${p.name}` : `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek atau konten lalu tekan Save Draft.' }),
         list.length ? el('div', { class: 'row end' }, send) : ''),
-      wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah di develop, belum live' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
+      wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah disimpan, belum tayang' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
     sync();
     if (running()) poll(); else clearTimeout(timer);
   }
-  const ORDER = [['commit', 'Commit ke develop'], ['pr', 'Pull request'], ['checks', 'Checks'], ['merge', 'Merged ke main'], ['live', 'Live di blancanvas.id']];
-  const WAITS = { review: 'Menunggu review: repo mewajibkan persetujuan di GitHub.', changes: 'Reviewer meminta perubahan di GitHub.', blocked: 'Aturan repo menahan merge. Buka pull request untuk melihat syaratnya.', github: 'GitHub sedang memeriksa apakah bisa di-merge.' };
+  const ORDER = [['commit', 'Perubahan disimpan'], ['pr', 'Rilis disiapkan'], ['checks', 'Pemeriksaan'], ['merge', 'Rilis disetujui'], ['live', 'Tayang di blancanvas.id']];
+  const CHECKS = { checks: ['Pemeriksaan isi website', 'Sedang diperiksa'], Vercel: ['Menyiapkan website', 'Sedang diproses'] };   // the required checks in plain words; one that is not listed keeps its own name
+  const WAITS = { review: 'Rilis ini perlu disetujui dulu di GitHub.', changes: 'Pemeriksa meminta perubahan di GitHub.', blocked: 'Rilis ditahan oleh aturan di GitHub. Buka untuk melihat syaratnya.', github: 'Memastikan perubahan ini bisa dirilis.' };
   function jobCard(j) {
     const at = { commit: 0, pr: 1, confirm: 1, checks: 2, merge: 3, merged: 4, live: 5 }[j.state === 'failed' ? j.failedAt : j.state] ?? 0;
     const link = (url, t) => (/^https:\/\//.test(url || '') ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: t }) : t);
     const swap = (r) => { data.job = r.job; return publishView(); };
-    const what = j.items.length ? j.items.map((i) => i.title).join(', ') : 'Rilis isi develop';
-    return el('section', { class: `box job ${j.state}` }, el('div', { class: 'head' }, el('div', {}, el('h2', { text: what }), el('p', { class: 'soft', text: when(j.at) })), el('strong', { class: `chip job-${j.state}`, role: 'status', text: j.state === 'merge' && ['review', 'changes'].includes(j.waits) ? 'Menunggu review' : JOB[j.state] })),
-      j.state !== 'stopped' && el('ol', { class: 'steps' }, ORDER.map(([k, t], i) => el('li', { class: i < at ? 'done' : i === at && j.state === 'failed' ? 'bad' : i === at ? 'now' : '' }, k === 'pr' && j.pr ? link(j.pr.url, `Pull request #${j.pr.number}`) : t))),
-      j.trouble && el('p', { class: 'note bad', text: j.trouble }), j.state === 'merge' && j.waits && el('p', { class: 'note', text: WAITS[j.waits] + (j.said ? ` (${j.said})` : '') }),
-      j.state === 'merged' && el('p', { class: 'soft', text: 'Sudah masuk main. Status berubah menjadi Live setelah deployment selesai dan situs memuat versi ini.' }),
-      j.state === 'confirm' && j.others && el('div', { class: 'note' }, el('h3', { text: `${j.others.total} commit lain di develop akan ikut tayang` }), el('ul', { class: 'commits' }, j.others.commits.map((c) => el('li', {}, link(c.url, c.title), el('small', { class: 'soft', text: `${c.sha} · ${c.author} · ${when(c.at)}` })))),
+    const what = j.items.length ? j.items.map((i) => i.title).join(', ') : 'Rilis perubahan yang sudah disimpan';
+    return el('section', { class: `box job ${j.state}` }, el('div', { class: 'head' }, el('div', {}, el('h2', { text: what }), el('p', { class: 'soft', text: when(j.at) })), el('strong', { class: `chip job-${j.state}`, role: 'status', text: j.state === 'merge' && ['review', 'changes'].includes(j.waits) ? 'Menunggu persetujuan' : JOB[j.state] })),
+      j.state !== 'stopped' && el('ol', { class: 'steps' }, ORDER.map(([k, t], i) => el('li', { class: i < at ? 'done' : i === at && j.state === 'failed' ? 'bad' : i === at ? 'now' : '' }, t))),
+      j.trouble && el('p', { class: 'note bad', text: j.trouble }), j.state === 'merge' && j.waits && el('p', { class: 'note', text: WAITS[j.waits] + (j.said ? ` (${j.said})` : '') }, j.pr && j.waits !== 'github' && [' ', link(j.pr.url, 'Buka di GitHub')]),
+      j.state === 'merged' && el('p', { class: 'soft', text: 'Rilis sudah disetujui. Website sedang diperbarui. Statusnya berubah sendiri begitu sudah tayang.' }),
+      j.state === 'confirm' && j.others && el('div', { class: 'note' }, el('h3', { text: `${j.others.total} perubahan lain akan ikut tayang` }), el('ul', { class: 'commits' }, j.others.commits.map((c) => el('li', {}, link(c.url, c.title), el('small', { class: 'soft', text: `${c.author} · ${when(c.at)}` })))),
         el('details', {}, el('summary', { text: `${j.others.files.length}${j.others.files.length >= 300 ? '+' : ''} file berubah` }), el('ul', { class: 'files' }, j.others.files.map((f) => el('li', { text: `${f.name}${f.shared ? ' (termasuk perubahanmu)' : ''}` })))),
-        el('div', { class: 'row' }, btn('Hentikan', async () => swap(await api('cancel', {}))), btn('Setuju, lanjut merge', async () => swap(await api('confirm', { head: j.head })), 'main'))),
-      j.checks && ['checks', 'merge', 'failed'].includes(j.state) && el('ul', { class: 'checks' }, j.checks.map((c) => el('li', { class: c.state }, el('i', { 'aria-hidden': 'true' }), el('span', {}, link(c.url, c.name), el('small', { class: 'soft', text: `${{ success: 'Lulus', pending: 'Berjalan', failure: 'Gagal' }[c.state]} · ${c.says}${c.required ? '' : ' · tidak wajib'}` }))))),
-      j.state === 'failed' && el('div', { class: 'note bad' }, el('p', { text: j.error.message }), j.error.files?.length && el('ul', { class: 'files' }, j.error.files.map((f) => el('li', { text: f }))), j.error.url && el('p', {}, link(j.error.url, 'Lihat deployment')),
+        el('div', { class: 'row' }, btn('Hentikan', async () => swap(await api('cancel', {}))), btn('Setuju, lanjutkan', async () => swap(await api('confirm', { head: j.head })), 'main'))),
+      j.checks && ['checks', 'merge', 'failed'].includes(j.state) && el('ul', { class: 'checks' }, j.checks.filter((c) => c.required).map((c) => el('li', { class: c.state }, el('i', { 'aria-hidden': 'true' }), el('span', {}, CHECKS[c.name]?.[0] || c.name, el('small', { class: 'soft' }, c.state === 'success' ? 'Selesai' : c.state === 'pending' ? CHECKS[c.name]?.[1] || 'Sedang diperiksa' : ['Gagal', c.says && ` · ${c.says}`, c.url && [' · ', link(c.url, 'Lihat detail')]]))))),
+      j.state === 'failed' && el('div', { class: 'note bad' }, el('p', { text: j.error.message }), j.error.files?.length && el('ul', { class: 'files' }, j.error.files.map((f) => el('li', { text: f }))), j.error.url && el('p', {}, link(j.error.url, 'Lihat detail')),
         el('div', { class: 'row' }, btn('Coba lagi', async () => swap(await api('retry', {})), 'main'), j.pr && link(j.pr.url, 'Buka di GitHub'))),
-      ['checks', 'merge'].includes(j.state) && el('div', { class: 'row end' }, btn('Hentikan', async () => { if (await ask('Hentikan publish?', 'Commit tetap ada di develop dan pull request tetap terbuka, tetapi tidak di-merge otomatis.', 'Hentikan')) swap(await api('cancel', {})); }, 'quiet')),
-      j.state === 'stopped' && el('p', { class: 'soft', text: j.commit ? 'Commit sudah ada di develop. Tekan Lanjutkan rilis kapan pun kamu siap.' : 'Tidak ada yang dikirim.' }));
+      ['checks', 'merge'].includes(j.state) && el('div', { class: 'row end' }, btn('Hentikan', async () => { if (await ask('Hentikan publish?', 'Perubahanmu tetap tersimpan, tetapi belum tayang. Kamu bisa melanjutkannya kapan saja.', 'Hentikan')) swap(await api('cancel', {})); }, 'quiet')),
+      j.state === 'stopped' && el('p', { class: 'soft', text: j.commit ? 'Perubahanmu sudah disimpan. Tekan Lanjutkan rilis kapan pun kamu siap.' : 'Belum ada yang disimpan.' }));
   }
   function poll() {
     clearTimeout(timer);
@@ -1015,7 +1050,7 @@
       if (data.job.state === 'confirm' && data.job.others) { if (location.hash === '#/publish') timer = setTimeout(poll, 15000); return; }   // waiting for the owner
       const before = JSON.stringify(data.job), state = data.job.state;
       try { data.job = (await api('advance', {})).job; } catch (e) { if (e.status !== 409) toast(e.message, true); }
-      if (data.job.state === 'live' && state !== 'live') toast('Live! Perubahan sudah tayang.');
+      if (data.job.state === 'live' && state !== 'live') toast('Perubahan sudah tayang.');
       if (JSON.stringify(data.job) !== before && location.hash === '#/publish') await publishView(); else if (JSON.stringify(data.job) !== before && /^(#\/)?$/.test(location.hash)) await listView();
       poll();
     }, data.job.state === 'commit' || data.job.state === 'pr' ? 300 : 4000);
