@@ -107,7 +107,7 @@
     // the detail views
     'The spark': 'Percikan', 'The mess': 'Kekacauan', 'The magic': 'Keajaiban', 'Tools': 'Alat', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
     'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs', 'See it live': 'Lihat aslinya', 'Visit client': 'Kunjungi klien',
-    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'AUTOMOTIVE AND RUBBER': 'OTOMOTIF DAN KARET', 'ONLINE GAMES': 'GAME ONLINE', 'COFFEE AND BEVERAGE': 'KOPI DAN MINUMAN', 'Automotive and Rubber': 'Otomotif dan Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
+    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'AUTOMOTIVE AND RUBBER': 'OTOMOTIF DAN KARET', 'ONLINE GAMES': 'GAME ONLINE', 'GAMING AND E-SPORT': 'GAME DAN E-SPORT', 'AUTOMOTIVE AND E-COMMERCE': 'OTOMOTIF DAN E-COMMERCE', 'COFFEE AND BEVERAGE': 'KOPI DAN MINUMAN', 'Automotive and Rubber': 'Otomotif dan Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
     'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
     // the portfolio pages
     'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',
@@ -135,6 +135,7 @@
     m = /^(\d+) stories\.$/.exec(key); if (m) return `${m[1]} story.`;
     m = /^(Post|Story) (\d{2})(?: · (slide|frame) (\d+) of (\d+))?$/.exec(key);
     if (m) return `${m[1] === 'Post' ? 'Postingan' : 'Cerita'} ${m[2]}${m[3] ? ` · ${m[3]} ${m[4]} dari ${m[5]}` : ''}`;
+    m = /^Slide (\d+) of (\d+)$/.exec(key); if (m) return `Slide ${m[1]} dari ${m[2]}`;
     m = /^Carousel · (\d+) slides$/.exec(key); if (m) return `Carousel · ${m[1]} slide`;
     m = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(key); if (m && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]}`;
     m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) (\S+)$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} ${m[3]}`;   // the clock of the contact section
