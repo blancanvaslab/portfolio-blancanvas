@@ -5,13 +5,12 @@
   'use strict';
   const D = {
     'Skip to the work': 'Lewati ke karya', 'About': 'Tentang', 'Back': 'Kembali', 'Work': 'Karya', 'Story': 'Cerita', 'Services': 'Layanan', 'Contact': 'Kontak', 'Close': 'Tutup',
-    'Pick an artboard': 'Pilih artboard', 'Home': 'Beranda', 'Hello, creativity!': 'Halo, kreativitas!',
-    'A deck of designs to flip': 'Tumpukan desain, tinggal balik', 'A feed of ideas': 'Feed penuh ide', 'Short stories, big energy': 'Cerita singkat, energi besar',
-    'A window into my work': 'Jendela menuju karyaku', 'All Work': 'Semua Karya', 'Every format, one archive': 'Semua format, satu arsip',
-    'Pick a design, meet the story': 'Pilih desain, temui ceritanya', 'Instagram Stories in the spotlight': 'Instagram Story dalam sorotan', 'View Instastory Design': 'Lihat Desain Instastory',
-    'Websites, one chapter at a time': 'Website, satu bab setiap kali', 'Behind the Canvas': 'Di Balik Kanvas', 'The person behind the canvas': 'Sosok di balik kanvas',
-    'Where I’ve Been': 'Jejak Langkahku', 'Work experience, card by card': 'Pengalaman kerja, kartu demi kartu', 'Build your project brief': 'Susun brief proyekmu',
-    'Contact us': 'Hubungi kami', 'Let’s make something': 'Yuk, bikin sesuatu',
+    'Home': 'Beranda',
+    'All Work': 'Semua Karya', 'Every format, one archive': 'Semua format, satu arsip',
+    'View Instastory Design': 'Lihat Desain Instastory',
+    'Behind the Canvas': 'Di Balik Kanvas',
+    'Where I’ve Been': 'Jejak Langkahku',
+    'Contact us': 'Hubungi kami',
     'Blan is editing': 'Blan sedang mengedit', 'Psst. Wanna peek inside?': 'Psst. Mau intip ke dalam?',
     'Welcome to blancanvas. A little space for design, creativity, and everything in between.': 'Selamat datang di blancanvas. Ruang kecil untuk desain, kreativitas, dan segala hal di antaranya.',
     'Explore My Work': 'Jelajahi Karyaku', '· tap to remix': '· ketuk untuk remix', 'Can you make the logo bigger?': 'Bisa logonya dibesarin?', 'every client, ever': 'setiap klien, sepanjang masa',
@@ -95,7 +94,7 @@
   };
   // the texts of the Design Deck tickets, the hero note, the detail views and the portfolio pages (added to the dictionary above)
   Object.assign(D, {
-    'The Design Deck': 'Dek Desain', 'Feed Design': 'Desain Feed', 'Instastory Design': 'Desain Instastory', 'Web Design': 'Desain Web', 'Story Time!': 'Waktunya Cerita!',
+    'The Design Deck': 'Dek Desain', 'Feed Design': 'Desain Feed', 'Instastory Design': 'Desain Instastory', 'Web Design': 'Desain Web', 'Feed Faves': 'Feed Favorit', '24h Stories': 'Story 24 Jam', 'Design Deck': 'Dek Desain', 'About Me': 'Tentangku', 'My Journey': 'Perjalanan', 'Your Brief': 'Brief-mu',
     'Web Chapters': 'Bab Web', 'Build Your Brief': 'Susun Brief-mu', 'Work Archive': 'Arsip Karya',
     'Websites': 'Situs Web', 'Pixel Perfect': 'Pixel Sempurna', 'blan artboard': 'artboard Blan', 'blan finishing': 'sentuhan akhir Blan', 'blan story mode': 'mode cerita Blan',
     'blan browser time': 'waktu browser Blan', 'blan studio': 'studio Blan',

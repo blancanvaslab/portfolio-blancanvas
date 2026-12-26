@@ -86,85 +86,26 @@
   const scenes = $$('main > section');
   const menu = $('#menu'), menuList = $('#menuList');
   const pad = (n) => String(n).padStart(2, '0');
-  /* the menu's artboard backdrop: rulers with numbers, guides at the pointer, a selection box on the row you point at */
-  const rulerX = $('.mruler-x', menu), rulerY = $('.mruler-y', menu), tag = $('#menuTag'), box = $('#menuSelect'), boxSize = $('#menuSelectSize');
-  let openedAt = 0, frameId = 0, pointer = null;
-  const numbered = (ruler, length, side) => {
-    ruler.querySelectorAll('b').forEach((b) => b.remove());
-    for (let v = 100; v < length; v += 100) { const b = el('b', { text: String(v) }); b.style[side] = `${v}px`; ruler.append(b); }
-  };
-  const measureRulers = () => { numbered(rulerX, rulerX.clientWidth, 'left'); numbered(rulerY, rulerY.clientHeight, 'top'); };
-  new ResizeObserver(() => { if (menu.open) measureRulers(); }).observe(menu);
-  menu.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    pointer = e;
-    if (frameId) return;
-    frameId = requestAnimationFrame(() => {
-      frameId = 0;
-      menu.style.setProperty('--gx', `${pointer.clientX}px`);
-      menu.style.setProperty('--gy', `${pointer.clientY}px`);
-      tag.textContent = `x ${Math.max(0, Math.round(pointer.clientX - 20))} · y ${Math.max(0, Math.round(pointer.clientY - 94))}`;
-      menu.classList.add('tracking');
-    });
-  });
-  menu.addEventListener('pointerleave', () => menu.classList.remove('tracking'));
-  // Wait for the rows to finish sliding in before drawing the box around one of them.
-  function outline(a) {
-    if (!a || !a.matches(':hover, :focus-visible')) { box.classList.remove('on'); return; }
-    const wait = Math.max(0, 1300 - (performance.now() - openedAt));
-    const place = () => {
-      if (!menu.open || !a.matches(':hover, :focus-visible')) return;
-      // The frame straightens as you point at it, so measure it unrotated around its centre.
-      const t = a.querySelector('.frame-tile'), r = t.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      // First appearance: drop it straight onto the frame instead of sliding in from the corner.
-      if (!box.classList.contains('on')) { box.classList.add('snap'); void box.offsetWidth; }
-      Object.assign(box.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
-      boxSize.textContent = `${w} × ${h}`;
-      void box.offsetWidth;
-      box.classList.remove('snap');
-      box.classList.add('on');
-    };
-    if (wait) setTimeout(place, wait); else place();
-  }
-  // one framed thumbnail in the menu: a place on the home page, or one of the catalog pages
-  const frame = ({ href, name, swatch, img, note, fit = false, extra = {} }) => {
-    const a = el('a', { href, ...extra },
-      el('span', { class: 'frame-name' }, el('small'), el('b', { text: name })),
-      el('i', { class: fit || img.includes('/mascot/') || img.includes('/folder-') ? 'frame-tile' : 'frame-tile bleed' }, el('img', { src: img, alt: '', loading: 'lazy', draggable: false }), el('em', { text: note })));
-    a.style.setProperty('--sw', swatch);
-    const show = () => {
-      // The menu's accents take the colour of the place under the pointer.
-      menu.style.setProperty('--accent', /^#1[0-9a-f]1[0-9a-f]/i.test(swatch) ? '#ffc414' : swatch);
-    };
-    a.addEventListener('pointerenter', () => { show(); outline(a); });
-    a.addEventListener('focus', () => { show(); outline(a); });
-    a.addEventListener('pointerleave', () => outline(null));
-    a.addEventListener('blur', () => outline(null));
+  // one entry of the menu (phones and tablets): a place on the home page, or one of the portfolio pages
+  const entry = (href, name, extra = {}) => {
+    const a = el('a', { href, ...extra }, el('small'), el('b', { text: name }));
     a.addEventListener('click', (e) => leaveTo(e, a.hash));
     const li = el('li', {}, a);
     menuList.append(li);
-    return { a, li, show };
+    return { a, li };
   };
-  const menuLinks = scenes.map((s, i) => {
-    const { name, swatch } = s.dataset;
-    const [img, note] = BLAN.menu[s.id];
+  /* The footer lists every section. The menu lists each kind of work once, by its own page (js/catalog.js), so the sections of the home page that
+     introduce those pages are left out; while you are in one of them the menu marks the entry before it, Home. */
+  const INTROS = ['work', 'posters', 'mags', 'chapters'];
+  const menuLinks = [];   // one per section: its entry in the menu
+  scenes.forEach((s, i) => {
+    const { name } = s.dataset;
     const place = s.id === 'canvas' ? '/' : `#${s.id}`;   // the top of the home page is the address itself, never #canvas
-    const f = frame({ href: place, name, swatch, img, note });
+    menuLinks.push(INTROS.includes(s.id) ? menuLinks[i - 1] : entry(place, name));
+    if (s.id === 'canvas') Object.values(BLAN.catalog?.pages || {}).forEach((page) => entry(page.path || `/work/${page.slug}`, page.label, { 'data-catalog': page.slug }));
     $('#footMap').append(el('li', {}, el('a', { href: place },
       el('b', { class: 'stop-num', text: pad(i + 1), 'aria-hidden': 'true' }), el('span', { class: 'stop-name', text: name }))));
-    return f;
   });
-  // The four catalog pages (js/catalog.js) sit right after The Design Deck, whose tickets lead to the same places.
-  const afterDeck = menuLinks[scenes.findIndex((s) => s.id === 'work')];
-  if (BLAN.catalog && afterDeck) {
-    let anchor = afterDeck.li;
-    Object.values(BLAN.catalog.pages).forEach((page) => {
-      const f = frame({ href: page.path || `/work/${page.slug}`, name: page.label, swatch: page.color, img: page.menu[0], note: page.menu[1], fit: true, extra: { 'data-catalog': page.slug } });
-      anchor.after(f.li);
-      anchor = f.li;
-    });
-  }
   // numbers and the order of the slide-in follow what is on screen
   [...menuList.children].forEach((li, n) => { li.querySelector('small').textContent = pad(n + 1); li.style.setProperty('--i', n); });
   // The footer ruler marks where the pointer is, or which section has the keyboard.
@@ -211,14 +152,11 @@
   });
   function openMenu() {
     clearTimeout(leaving); menu.classList.remove('closing');
-    openedAt = performance.now(); box.classList.remove('on');
-    menuLinks.forEach((l, i) => l.a.toggleAttribute('aria-current', i === at));
+    menuList.querySelectorAll('a').forEach((a) => a.toggleAttribute('aria-current', a === menuLinks[at].a));
     menu.showModal();
     // the watermark's loop is drawn again each time the menu opens
     markLine.classList.remove('drawn'); clearTimeout(markTimer); markTimer = setTimeout(() => markLine.classList.add('drawn'), 900);
-    measureRulers();
     menuLinks[at].a.focus({ preventScroll: true });
-    menuLinks[at].show();
   }
   $('#menuBtn').addEventListener('click', openMenu);
   // The menu slides back out before it closes; other pop-ups close at once.

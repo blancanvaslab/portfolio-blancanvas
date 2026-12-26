@@ -234,7 +234,7 @@
   }
 
   // the home page's "A Few Feed Faves" opens a project in this same detail view
-  // the home page ("A Few Feed Faves", "Story Time!") opens a project in this same detail view: by its id or its name, at one picture if the address of that
+  // the home page ("A Few Feed Faves", "Designed to Disappear") opens a project in this same detail view: by its id or its name, at one picture if the address of that
   // picture is given. On the home page the catalog is hidden, so the dialog sits in the body; the page behind is locked and the focus comes back.
   B.openProject = (key, asset = '') => {
     const p = projects.find((x) => x.id === key || x.title === key);

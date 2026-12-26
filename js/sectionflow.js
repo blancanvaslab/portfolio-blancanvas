@@ -2,8 +2,8 @@
      1  TRACE THE JOURNEY      Behind the Canvas  <->  Where I've Been
      2  ASSEMBLE THE BRIEF     Where I've Been    <->  Build Your Brief
      3  OPEN THE INVITATION    Build Your Brief   <->  Let's Make Something.
-     4  UNFOLD INTO THE COLLECTION   A Few Feed Faves  <->  Story Time!        (page order: feed first, stories after)
-     5  SHIFT THE FRAME              Story Time!       <->  Web Chapters
+     4  UNFOLD INTO THE COLLECTION   A Few Feed Faves  <->  Designed to Disappear        (page order: feed first, stories after)
+     5  SHIFT THE FRAME              Designed to Disappear       <->  Web Chapters
      6  MAKE THE MARK                Web Chapters  ->  torn running text  ->  Behind the Canvas
    Every state is a pure function of the scroll position, so nothing plays once and nothing is timed: scrolling back retraces the same
    values, a reload or an anchor jump lands in the right state, and a change of direction half way simply reverses.
@@ -69,7 +69,7 @@
   const add = (el, o) => { if (!el) return; if (o.origin) el.style.transformOrigin = o.origin; items.push({ el, o, last: '', frozen: false, timer: 0 }); };
 
   // 4 · A Few Feed Faves is not handled here: js/swipe.js drives its own pinned stage, its entrance and its exit (the sheets gather into a pile)
-  // 4 and 5 · Story Time!: it settles in from just above its place and a little smaller; towards Web Chapters it slides sideways instead
+  // 4 and 5 · Designed to Disappear: it settles in from just above its place and a little smaller; towards Web Chapters it slides sideways instead
   add(q('#mags .world-head'), { in: ['magsIn', 0, 0.5], y: -16, op: 0.35, out: 'magsOut', ox: -26, oop: 0.7, keepX: true });
   add(q('#mags .story-stage'), { in: ['magsIn', 0.05, 0.8], y: -34, sc: 0.965, op: 0.7, origin: '50% 0', out: 'magsOut', ox: -56, oop: 0.6, keepX: true });
   // 5 · Web Chapters comes forward out of depth (uniform scale only, so every frame keeps its proportions)
@@ -217,7 +217,7 @@
       lead: 1 - clamp((vh * 0.8 - ct) / (vh * 0.6), 0, 1),
       contact: clamp((vh * 0.97 - ct) / (vh * 0.9), 0, 1),
       pHead: clamp((st + vh * 0.30) / (vh * 0.28), 0, 1),            // the feed's heading, as the section's top edge passes the window's top
-      postersOut: clamp((mt - vh * 0.08) / (vh * 0.84), 0, 1),       // 1 until Story Time! rises, 0 once it has taken the page
+      postersOut: clamp((mt - vh * 0.08) / (vh * 0.84), 0, 1),       // 1 until Designed to Disappear rises, 0 once it has taken the page
       magsIn: clamp((vh * 0.97 - mt) / (vh * 0.9), 0, 1),
       magsOut: 1 - clamp((vh * 0.97 - wt) / (vh * 0.9), 0, 1),
       chIn: clamp((vh * 0.97 - wt) / (vh * 0.9), 0, 1),
