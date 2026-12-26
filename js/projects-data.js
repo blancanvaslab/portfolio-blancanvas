@@ -814,7 +814,16 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "The Champions’s Legacy": "Warisan Sang Juara",
+        "I entered PUBG Mobile’s design challenge to explore esports visual storytelling through Bigetron’s championship moment.": "Aku mengikuti tantangan desain PUBG Mobile untuk mengeksplorasi penceritaan visual esports lewat momen juara Bigetron.",
+        "The challenge was arranging five player portraits and a trophy into one powerful composition without losing each player’s presence.": "Tantangannya adalah menata lima potret pemain dan satu trofi dalam satu komposisi yang kuat tanpa menghilangkan kehadiran setiap pemain.",
+        "I transformed the scene into a gladiator-inspired victory monument through layered portraits, dramatic red lighting, and glowing championship typography.": "Aku mengubah adegannya menjadi monumen kemenangan yang terinspirasi dari gladiator lewat potret berlapis, pencahayaan merah dramatis, dan tipografi juara yang menyala.",
+        "The Road to Glory": "Jalan Menuju Kejayaan",
+        "I wanted to capture Bigetron’s journey toward the grand finals, expressing ambition, determination, and anticipation before the decisive stage.": "Aku ingin menangkap perjalanan Bigetron menuju grand final, mengekspresikan ambisi, tekad, dan antisipasi menjelang babak penentuan.",
+        "The challenge was balancing five player portraits with an oversized trophy while conveying anticipation rather than celebrating a completed victory.": "Tantangannya adalah menyeimbangkan lima potret pemain dengan trofi berukuran besar sambil menyampaikan antisipasi, bukan merayakan kemenangan yang sudah diraih.",
+        "I positioned the trophy behind a layered team formation, using glowing typography and intense red tones to build competitive tension.": "Aku menempatkan trofi di belakang formasi tim yang berlapis, memakai tipografi menyala dan nuansa merah pekat untuk membangun ketegangan kompetitif."
+      },
       "type": "challenge",
       "id": "feed-pubg-mobile-design-challenge-pmdc-2025"
     },
@@ -881,7 +890,20 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "Luxury Auction 3.0": "Lelang Mewah 3.0",
+        "I wanted to capture the exclusivity of an in-game luxury auction through an extravagant visual inspired by high-end lifestyles.": "Aku ingin menangkap eksklusivitas lelang mewah di dalam game lewat visual megah yang terinspirasi dari gaya hidup kelas atas.",
+        "The challenge was combining luxury vehicles, floating money, and a vibrant cityscape without overwhelming the main event announcement.": "Tantangannya adalah memadukan kendaraan mewah, uang yang beterbangan, dan lanskap kota yang semarak tanpa menenggelamkan pengumuman utama acaranya.",
+        "I combined chrome typography, vibrant sunset gradients, and layered vehicle imagery to create a cinematic atmosphere of wealth and exclusivity.": "Aku memadukan tipografi krom, gradasi senja yang cerah, dan gambar kendaraan berlapis untuk menciptakan suasana sinematik yang penuh kemewahan dan eksklusivitas.",
+        "Love in the Virtual World": "Cinta di Dunia Virtual",
+        "I wanted to bring Valentine’s warmth into the roleplay community, combining virtual relationships with a playful seasonal promotion.": "Aku ingin membawa hangatnya Valentine ke komunitas roleplay, memadukan hubungan virtual dengan promo musiman yang playful.",
+        "The challenge was balancing romantic aesthetics, character imagery, and discount information without making the composition feel overcrowded.": "Tantangannya adalah menyeimbangkan estetika romantis, gambar karakter, dan informasi diskon tanpa membuat komposisi terasa terlalu penuh.",
+        "I combined glossy pink typography, floating hearts, soft atmospheric effects, and paired characters to create a playful romantic atmosphere.": "Aku memadukan tipografi pink mengilap, hati yang melayang, efek atmosfer yang lembut, dan karakter yang berpasangan untuk menciptakan suasana romantis yang playful.",
+        "Exetizen — Community Identity Frame": "Exetizen — Bingkai Identitas Komunitas",
+        "I wanted to give Exetizen members a recognizable visual identity that expresses their belonging to the Executive Roleplay community.": "Aku ingin memberi anggota Exetizen identitas visual yang mudah dikenali dan mengekspresikan rasa memiliki mereka terhadap komunitas Executive Roleplay.",
+        "The challenge was creating a distinctive frame while leaving enough open space for different character portraits and personal screenshots.": "Tantangannya adalah membuat bingkai yang khas sambil menyisakan ruang kosong yang cukup untuk beragam potret karakter dan screenshot pribadi.",
+        "I placed bold repetitive typography and vibrant pink graphics along the edges, keeping the center open for personalized content.": "Aku menempatkan tipografi tebal yang berulang dan grafis pink cerah di sepanjang tepi, membiarkan bagian tengah tetap terbuka untuk konten personal."
+      },
       "id": "feed-executive-roleplay"
     },
     {
@@ -953,7 +975,16 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "Myths or Facts: Wheel Alignment vs Balancing": "Mitos atau Fakta: Spooring vs Balancing",
+        "I wanted to give drivers a chance to test what they knew about wheel alignment and balancing. A quick quiz felt like a fun way to clear up the confusion.": "Aku ingin memberi pengemudi kesempatan menguji pengetahuan mereka soal spooring dan balancing. Kuis singkat terasa seperti cara seru untuk meluruskan kebingungan itu.",
+        "Both photos showed wheels and workshop equipment, so they looked quite similar at first glance. I had just one slide to show what each service does without crowding the layout.": "Kedua fotonya sama-sama menampilkan roda dan peralatan bengkel, jadi sekilas terlihat cukup mirip. Aku hanya punya satu slide untuk menunjukkan fungsi masing-masing layanan tanpa membuat layout terasa penuh.",
+        "I paired a tilted question card with a puzzled expression on the cover. Then I stacked the workshop photos and added short captions so readers could compare both services instantly.": "Aku memadukan kartu pertanyaan yang miring dengan ekspresi bingung di cover. Lalu aku menyusun foto bengkelnya atas-bawah dan menambahkan keterangan singkat supaya pembaca bisa langsung membandingkan kedua layanan.",
+        "Behind the ABS Warning Light": "Di Balik Lampu Peringatan ABS",
+        "I started with a question I could imagine asking behind the wheel. Is it safe to keep driving? I wanted the carousel to give drivers a clear place to start.": "Aku memulai dari pertanyaan yang bisa kubayangkan muncul saat sedang menyetir. Masih aman untuk lanjut jalan? Aku ingin carousel ini memberi pengemudi titik awal yang jelas.",
+        "The same car appears on every slide. I needed each image to tell a different part of the story while keeping the safety advice easy to spot on a phone.": "Mobil yang sama muncul di setiap slide. Setiap gambar harus menceritakan bagian yang berbeda, sementara saran keselamatannya tetap mudah ditemukan di layar HP.",
+        "I opened with the glowing amber ABS light, then shifted focus to the sensor, the driver, and the mechanic. Bold italics helped readers pick out key instructions as they swiped.": "Aku membukanya dengan lampu ABS kuning yang menyala, lalu mengalihkan fokus ke sensor, pengemudi, dan mekanik. Huruf tebal miring membantu pembaca menangkap instruksi penting saat menggeser slide."
+      },
       "carousels": [
         [
           "SLIDE 01 _ COVER.jpg",
@@ -1466,7 +1497,16 @@ window.BLAN_PORTFOLIO = {
           ]
         }
       },
-      "tr": {},
+      "tr": {
+        "BTR – Crowned Champions": "BTR – Sang Juara Bertakhta",
+        "For the PUBG Mobile design challenge, I explored a cinematic approach to celebrating Bigetron’s championship moment. Inspired by grand arena architecture, I combined layered player portraits, dramatic red lighting, and a central trophy composition to capture the team’s confidence, unity, and triumph.": "Untuk tantangan desain PUBG Mobile, aku mengeksplorasi pendekatan sinematik untuk merayakan momen juara Bigetron. Terinspirasi dari arsitektur arena yang megah, aku memadukan potret pemain berlapis, pencahayaan merah dramatis, dan komposisi trofi di tengah untuk menangkap rasa percaya diri, kekompakan, dan kemenangan tim.",
+        "BTR – Beyond the Finish Line": "BTR – Melampaui Garis Akhir",
+        "For the PUBG Mobile design challenge, I wanted to celebrate the team’s achievement beyond the championship title. Layered player portraits, dramatic architectural elements, and glowing typography create a powerful visual narrative, emphasizing collective effort and competitive spirit through Bigetron’s signature red identity.": "Untuk tantangan desain PUBG Mobile, aku ingin merayakan pencapaian tim lebih dari sekadar gelar juara. Potret pemain berlapis, elemen arsitektur yang dramatis, dan tipografi menyala menciptakan narasi visual yang kuat, menegaskan kerja sama dan semangat bertanding lewat identitas merah khas Bigetron.",
+        "BTR – Strength in Unity": "BTR – Kuat dalam Kebersamaan",
+        "As part of the PUBG Mobile design challenge, I explored a third-place announcement that still carries a sense of pride. I used a dominant foreground portrait, layered team composition, and dramatic red lighting to emphasize unity, determination, and the team's competitive identity.": "Sebagai bagian dari tantangan desain PUBG Mobile, aku mengeksplorasi pengumuman juara ketiga yang tetap membawa rasa bangga. Aku memakai potret dominan di latar depan, komposisi tim berlapis, dan pencahayaan merah dramatis untuk menegaskan kekompakan, tekad, dan identitas kompetitif tim.",
+        "BTR – Road to Glory": "BTR – Jalan Menuju Kejayaan",
+        "For this PUBG Mobile design challenge, I explored a runner-up announcement that highlights the team’s collective presence. A symmetrical player arrangement, textured arena backdrop, and glowing typography create a strong visual hierarchy, keeping the design competitive and consistent with Bigetron’s red identity.": "Untuk tantangan desain PUBG Mobile ini, aku mengeksplorasi pengumuman runner-up yang menonjolkan kehadiran tim secara utuh. Susunan pemain yang simetris, latar arena bertekstur, dan tipografi menyala menciptakan hierarki visual yang kuat, menjaga desain tetap kompetitif dan konsisten dengan identitas merah Bigetron."
+      },
       "type": "challenge",
       "id": "story-pubg-mobile-design-challenge-pmdc-2025"
     }
