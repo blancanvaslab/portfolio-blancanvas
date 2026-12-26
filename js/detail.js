@@ -1,11 +1,11 @@
 /* THE NOTES OF A PROJECT DETAIL VIEW: one component for every detail view ("A Few Feed Faves" on the home page, and the Feed and Instastory
    pages), so they always read in the same order:
-     Industry, Project name, Description (only if written), The spark, The mess, The magic (only if written), Tools (only if listed), Find it online (See it live and Visit client, each only with its address), Notes (only if written).
+     Industry, Project name, Description (only if written), The idea, The challenge, The solution (only if written), Tools (only if listed), Find it online (See it live and Visit client, each only with its address), Notes (only if written).
    A part with nothing in it is left out whole: no heading, no number, no rule, no gap. The numbers follow the parts that are shown.
    Tools, Find it online and Notes are plain labels, without numbers.
 
    Blancanvas.detail.notes({ industry, fallbackKind, title, titleId, description, live, client, entries: [[label, text]], tools: [name], remark, stamp })
-   returns the elements to put into a `.fs-notes` column. Data fields in js/content.js: sector (Industry), notes (the spark / mess / magic),
+   returns the elements to put into a `.fs-notes` column. Data fields in js/content.js: sector (Industry), notes (The idea / The challenge / The solution),
    tools (a list of names), remarks (the Notes text). */
 (() => {
   const B = window.Blancanvas;

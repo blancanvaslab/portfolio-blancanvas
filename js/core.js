@@ -384,7 +384,7 @@
     $('#fileKind').textContent = `${w.kind} · ${place} of ${total}`;
     $('#fileTitle').textContent = p.title;
     $('#fileMood').textContent = p.mood;
-    $('#fileStory').replaceChildren(...[['The spark', p.spark], ['The mess', p.mess], ['The magic', p.magic]]
+    $('#fileStory').replaceChildren(...[['The idea', p.spark], ['The challenge', p.mess], ['The solution', p.magic]]
       .flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })]));
     if (!file.open) file.showModal();
     file.scrollTop = 0;

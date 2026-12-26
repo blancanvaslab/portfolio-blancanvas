@@ -125,7 +125,7 @@ window.BLAN = {
      cover   optional: the file that fronts the folder (the first file by default)
    Add a file to `files` and the folder, its count and the gallery follow. `sample: true` shows a "Concept sample" tag: remove it for real work.
    The counters and file counts are always worked out from this list, never typed in. `year` is left empty until it is known.
-   Detail views also read: `sector` (Industry), `notes` (The spark / The mess / The magic), `tools` (names of the software or tools used; the part is
+   Detail views also read: `sector` (Industry), `notes` (The idea / The challenge / The solution), `tools` (names of the software or tools used; the part is
    left out while the list is empty) and `remarks` (optional free text shown as Notes). A file may carry its own headline, sector, description, notes, tools and remarks. */
 (() => {
   const CDN = 'https://img.adhityaalba.com/blancanvas/';
@@ -165,7 +165,7 @@ window.BLAN = {
        showcase   a feed with a card in "A Few Feed Faves" (four at most)
        tr         the Indonesian version of a text, by its English text (js/i18n.js) */
   const TYPES = { practice: 'Design Practice', challenge: 'Design Challenge', concept: 'Concept Project' };
-  const told = (d) => [['The spark', d.spark], ['The mess', d.mess], ['The magic', d.magic]].filter(([, words]) => words);
+  const told = (d) => [['The idea', d.spark], ['The challenge', d.mess], ['The solution', d.magic]].filter(([, words]) => words);
   const gallery = (r, kind) => {
     // `urls` is only used by the dashboard's preview, for pictures that are not on the site yet
     const at = (name) => r.urls?.[name] || encodeURI(r.folder + name);
