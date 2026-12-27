@@ -1014,15 +1014,31 @@
 
   /* ---------- publish ---------- */
   let chosen = null, timer = 0;
+  /* taking a waiting change back: the request that does it, and what the question says about it. Archive, delete and restore only take the mark off (edited words stay); an edit or a new draft is gone for good */
+  const UNDO = {
+    archive: ['restore', 'Tidak jadi diarsipkan'], delete: ['undelete', 'Tidak jadi dihapus'], restore: ['archive', 'Tetap di arsip'],
+    save: ['discard', 'Hasil edit dihapus permanen, kembali ke versi terakhir yang dipublish'], new: ['discard', 'Draft baru dihapus permanen, termasuk gambarnya']
+  };
+  async function undo(list) {
+    const kinds = Object.keys(UNDO).filter((k) => list.some((p) => p.change === k)), lost = kinds.some((k) => UNDO[k][0] === 'discard');
+    if (!await ask(`Batalkan ${list.length} perubahan?`, kinds.map((k) => el('p', {}, el('b', { text: `${UNDO[k][1]}: ` }), list.filter((p) => p.change === k).map((p) => p.title).join(', '))), 'Ya, batalkan', lost, 'Tidak')) return;
+    try {
+      for (const p of list) await api(UNDO[p.change][0], { id: p.id });
+      await refresh();
+      const left = [...data.projects, ...data.sections].filter((p) => p.change && list.some((x) => x.id === p.id));
+      toast(left.length ? `Dibatalkan. Hasil edit masih tersimpan: ${left.map((p) => p.title).join(', ')}` : `${list.length} perubahan dibatalkan`);
+    } finally { chosen = new Set(); await publishView(); chosen = null; }   // what is left is not ticked by itself
+  }
   async function publishView() {
     await refresh();
     const all = [...data.projects, ...data.sections], list = all.filter((p) => p.change), ready = list.filter((p) => !p.clash), wait = [...all.filter((p) => p.waiting && !p.change), ...data.removed.map((p) => ({ title: `${p.title} (dihapus)` }))];
     const picked = new Set(ready.filter((p) => !chosen || chosen.has(p.id)).map((p) => p.id));
     const send = btn('Publish', async () => { data.job = (await api('publish', { ids: [...picked] })).job; chosen = null; await publishView(); }, 'main');
-    const sync = () => { send.textContent = picked.size ? `Publish ${picked.size} perubahan` : 'Publish'; send.disabled = !picked.size || !data.publish || running(); };
+    const back = btn('Batalkan', () => undo(ready.filter((p) => picked.has(p.id))));
+    const sync = () => { back.disabled = !picked.size || running(); send.textContent = picked.size ? `Publish ${picked.size} perubahan` : 'Publish'; send.disabled = !picked.size || !data.publish || running(); };
     frame(el('div', { class: 'head' }, el('h1', { text: 'Publish' })), !data.publish && el('p', { class: 'note', text: 'Publish belum aktif. Hubungkan GitHub App dulu; langkahnya ada di admin/README.md.' }), data.job && jobCard(data.job),
       el('section', { class: 'box' }, el('h2', { text: 'Perubahan yang belum dipublish' }), list.length ? el('ul', { class: 'changes' }, list.map((p) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', disabled: p.clash, checked: picked.has(p.id), onchange: (e) => { if (e.target.checked) picked.add(p.id); else picked.delete(p.id); sync(); } }), el('span', {}, el('b', { text: p.title }), el('small', { class: p.change === 'delete' ? 'danger-text' : 'soft', text: `${me.categories[p.category] || 'Konten'} · ${CHANGE[p.change]} · ${when(p.at)}` }))), p.clash ? el('a', { href: p.name ? `#/content/${p.name}` : `#/p/${p.id}`, text: 'Pilih versi' }) : btn('Preview', () => previewBox(p.id, p.category), 'quiet')))) : el('p', { class: 'soft', text: 'Tidak ada. Edit proyek atau konten lalu tekan Save Draft.' }),
-        list.length ? el('div', { class: 'row end' }, send) : ''),
+        list.length ? el('div', { class: 'row end' }, back, send) : ''),
       wait.length && !running() ? el('section', { class: 'box' }, el('h2', { text: 'Sudah disimpan, belum tayang' }), el('p', { text: wait.map((p) => p.title).join(', ') }), el('div', { class: 'row end' }, btn('Lanjutkan rilis', async () => { data.job = (await api('publish', { ids: [], release: true })).job; await publishView(); }, '', { disabled: !data.publish }))) : '');
     sync();
     if (running()) poll(); else clearTimeout(timer);
