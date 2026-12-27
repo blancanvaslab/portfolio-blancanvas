@@ -27,7 +27,7 @@
     });
   }
   /* The labels of a gallery whose order is already decided (js/projects-data.js, `posts`): neighbours with the same number are one carousel or sequence. The
-     number in the file name is shown while the gallery still runs in number order; after a manual reorder the posts are numbered by their place.
+     posts are always numbered by their place (01, 02, 03, …): a file name, or a number that skips or is missing in it, is never shown to a visitor.
      `sets` is the owner's own grouping ([[name, name], …], made in the dashboard): then the file names say nothing about it any more. */
   function arrange(names, words = {}, sets = null) {
     const noun = words.post || 'Post', part = words.slide || 'slide', pad = (n) => String(n).padStart(2, '0');
@@ -38,11 +38,10 @@
       const last = groups[groups.length - 1];
       if (last && together(last[0], f)) last.push(f); else groups.push([f]);
     });
-    const inOrder = !sets && groups.every((g, i) => !i || g[0].post > groups[i - 1][0].post || g[0].post === Infinity);
     let index = 0;
     return groups.flatMap((g, k) => g.map((f, n) => {
-      const post = !inOrder ? pad(k + 1) : Number.isFinite(f.post) ? pad(f.post) : null;
-      const label = post ? (g.length > 1 ? `${noun} ${post} · ${part} ${n + 1} of ${g.length}` : `${noun} ${post}`) : f.base;
+      const post = `${noun} ${pad(k + 1)}`;
+      const label = g.length > 1 ? `${post} · ${part} ${n + 1} of ${g.length}` : post;
       return { name: f.name, slide: n + 1, slides: g.length, label, index: index++ };
     }));
   }

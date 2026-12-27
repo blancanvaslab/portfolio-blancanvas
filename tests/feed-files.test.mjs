@@ -32,3 +32,8 @@ test('a grouping made in the dashboard counts, not the numbers in the names', ()
   assert.deepEqual(arrange(list.slice(3), {}, []).map((f) => f.slides), [1, 1], 'taken apart by hand');
   assert.deepEqual(arrange(list.slice(3)).map((f) => f.slides), [2, 2], 'without a grouping the names decide');
 });
+test('a gallery is numbered by place, whatever the file names say', () => {
+  const labels = (list, words) => arrange(list, words).map((f) => f.label);
+  assert.deepEqual(labels(['Champion Highlight 2.webp', 'Grand Final Highlight.webp']), ['Post 01', 'Post 02']);
+  assert.deepEqual(labels(['IGS 01.webp', 'IGS 03.webp', 'IGS 05.webp'], { post: 'Story', slide: 'frame' }), ['Story 01', 'Story 02', 'Story 03']);
+});

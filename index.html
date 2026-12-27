@@ -231,19 +231,14 @@
     <div class="hand-of-cards" id="deckCards"></div>
   </section>
 
-  <!-- 4 · SWIPE SOCIETY: three feed projects side by side; click an artwork to unfold its story. js/swipe.js builds the cards from BLAN.worlds.posters -->
+  <!-- 4 · A FEW FEED FAVES: a contact sheet. All feed posts side by side, pale; the favourites are circled with a marker and come up large. js/swipe.js builds it, with the covers of BLAN.worlds.posters -->
   <section class="world posters" id="posters" data-name="Feed Faves" aria-labelledby="ssTitle">
-    <div class="ff-wrap">
-      <div class="ff-text">
-        <header class="world-head ff-head">
-          <h2 class="display ff-title" id="ssTitle"><span class="ff-sr">A Few Feed Faves</span><span class="ff-letters" aria-hidden="true"></span></h2>
-        </header>
-        <div class="ff-foot">
-          <p class="ff-body">Instagram grids with a little personality in every post.</p>
-          <p class="ff-cta"><span class="ff-cta-t">Pick a grid. Peek inside.</span><svg class="ff-arrow" viewBox="0 0 96 44" aria-hidden="true" focusable="false"><path d="M4 30C24 8 58 6 86 22M72 10l15 13-17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-        </div>
+    <div class="ff-stage" id="ffStage">
+      <div class="ff-words">
+        <h2 class="ff-title" id="ssTitle"><span>The Posts I’d Circle</span> <span class="ff-twice"><span>Twice.</span></span></h2>
+        <p class="ff-body">Instagram grids with a little personality in every post.</p>
+        <a class="story-more ff-more" href="/feed-works">View Feed Design <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="ss-row" id="ssRow"></div>
     </div>
   </section>
 
@@ -545,6 +540,7 @@
 <script src="js/hero.js"></script>
 <script src="js/worlds.js"></script>
 <script src="js/deckdeal.js"></script>
+<script src="js/feed-covers.js"></script>
 <script src="js/swipe.js"></script>
 <script src="js/chapters.js"></script>
 <script src="js/pricing.js"></script>
