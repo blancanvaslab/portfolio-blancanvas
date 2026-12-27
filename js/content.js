@@ -71,7 +71,7 @@ window.BLAN = {
 
   guide: {
     universe: { img: 'wow', lines: ['Fling the planets. They love it.', 'Tap a planet to land there.'] },
-    posters: { img: 'jeans', lines: ['Pick a card. It unfolds into a whole story.', 'Six feeds, six moods. Tap one.'] },
+    posters: { img: 'jeans', lines: ['Here come a few of my favourite feeds.', 'There’s more where these came from.'] },
     work: { img: 'jump', lines: ['Grab a ticket. Every design has a vibe.', 'Shuffle! Nobody likes a fixed order.'] },
     mags: { img: 'sit', lines: ['Round and round they go. Enjoy the view.', 'No 24-hour limit in here.'] },
     chapters: { img: 'think', lines: ['Keep scrolling. Every scroll is a new chapter.', 'Hit Explore Website to step inside one.'],

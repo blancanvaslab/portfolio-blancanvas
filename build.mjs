@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, readdir, rm } from 'node:fs/promises';
 import { statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Script } from 'node:vm';
+import { Script, runInNewContext } from 'node:vm';
 import { searchPages, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
 import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
@@ -97,6 +97,14 @@ for (const entry of publicEntries) {
     filter: (source) => !mediaExtension.test(source) || isLocal(relative(root, source)),
   });
 }
+// The phone copies of the feed covers (tools/feed-covers.mjs): copies of a picture that changed since are left out, so the phone shows the new master.
+const covers = { window: {} };
+runInNewContext(await readFile(join(root, 'js/feed-covers.js'), 'utf8'), covers);
+const fresh = Object.entries(covers.window.BLAN_FEED_COVERS).filter(([master, { bytes, srcset }]) => statSync(join(root, decodeURI(master)), { throwIfNoEntry: false })?.size === bytes
+  && srcset.split(', ').every((one) => statSync(join(root, one.split(' ')[0]), { throwIfNoEntry: false })?.isFile()));
+const sheets = Object.entries(covers.window.BLAN_FEED_SHEETS || {}).filter(([, { file, posts }]) => statSync(join(root, file), { throwIfNoEntry: false })?.isFile()
+  && posts.every(([post, bytes]) => statSync(join(root, decodeURI(post)), { throwIfNoEntry: false })?.size === bytes));
+await writeFile(join(output, 'js/feed-covers.js'), `window.BLAN_FEED_COVERS = ${JSON.stringify(Object.fromEntries(fresh))};\nwindow.BLAN_FEED_SHEETS = ${JSON.stringify(Object.fromEntries(sheets))};\n`);
 // Which commit this site was built from: the dashboard reads it to know when a published change is really live.
 await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null })}\n`);
 // Every search page can be drawn.

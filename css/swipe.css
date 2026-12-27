@@ -1,81 +1,46 @@
 /* ================= A FEW FEED FAVES (the "A Few Feed Faves" section) =================
-   Headline top left, body and invitation bottom left, two columns of feeds on the right that drift in opposite directions (js/swipe.js).
-   The ground is the paper white of "Hello, Creativity!" (--paper). Headline in ink; "Feed Faves" and the invitation in the brand blue (--cobalt), which
-   is 6.5:1 on that white. The headline wears the letters of "Hello, Creativity!". The feeds are 4:5 pictures that fill their cards to the edge: no border, no padding, no frame. */
-.posters { --bg: var(--paper); --ff-accent: var(--cobalt); display: block; overflow: clip; color: var(--ink); isolation: isolate; }
+   A contact sheet: every feed post in one pale wall from edge to edge, the favourites circled with a marker, large and in their own colours. js/swipe.js
+   builds it and gives every part its size and place. The covers are only looked at; a click on a pale post circles it too. */
+.posters { --bg: var(--paper); --ff-accent: var(--cobalt); --ff-marker: var(--tomato); overflow: clip; color: var(--ink); isolation: isolate; }
 .world.posters { min-height: 0; padding: 0; }
-.ff-wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr); width: 100%; max-width: 1680px; margin-inline: auto; height: clamp(810px, calc(135svh - 50px), 1230px); }
+.ff-stage { position: relative; height: 100svh; overflow: clip; user-select: none; -webkit-user-select: none; }        /* js/swipe.js sets the height */
+.ff-wall { position: absolute; inset: 0; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 29l3-9L23 3l6 6-17 17z' fill='%2315131a' stroke='%23fffefb' stroke-width='1.6'/%3E%3Cpath d='M3 29l3-9 6 6z' fill='%23ff4b2b' stroke='%23fffefb' stroke-width='1.6'/%3E%3C/svg%3E") 3 29, pointer; }
+.ff-roll { position: absolute; inset: 0; }
+.ff-post { --veil: .74; position: absolute; transition: transform .45s cubic-bezier(.5, 0, .9, .4), opacity .3s; transition-delay: var(--late, 0s); }
+.ff-post::before, .ff-post::after { content: ""; position: absolute; inset: var(--gap); background: var(--art) var(--spot) 0 / var(--many) 100% no-repeat, #fff; }
+.ff-post::before { background-blend-mode: luminosity; opacity: calc(1 - var(--veil)); }
+.ff-post::after { opacity: 0; transition: opacity .35s; }
+@media (hover: hover) { .ff-post:hover::after { opacity: 1; transition-duration: .08s; } }
+.ff-post.is-mine { z-index: 2; }
+.ff-post.is-mine::after { opacity: 1; }
+.ff-post.is-under { opacity: 0; pointer-events: none; transition: opacity .2s .12s; }                                        /* nothing of the wall shows around a cover */
+.ff-post.is-gone { transform: scale(0); opacity: 0; pointer-events: none; }
 
-/* ---------- the words ---------- */
-.ff-text { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: clamp(5.4rem, 13svh, 7.4rem) 1.2rem clamp(12rem, 27.5svh, 15.5rem) var(--gut); }   /* the bottom is kept clear of Blan's speech bubble in the corner */
-.posters .world-head.ff-head { display: block; padding: 0; margin: 0; }
-.ff-title { margin: 0; color: var(--ink); text-shadow: none; rotate: none; font: 800 clamp(3.4rem, 9.2vw, 10.2rem)/.9 var(--sans); letter-spacing: -.045em; }   /* the same face as "Hello," in the first section */
-.ff-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ff-letters { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }   /* pressing and dragging letters must never select text (as on "Hello,") */
-.ff-letters .ch::selection { background: transparent; }
-.ff-line { display: block; white-space: nowrap; }          /* a line never wraps */
-.ff-line:nth-child(n + 2) { color: var(--ff-accent); }
-.ff-gap { display: inline-block; width: .22em; }
-.ch { color: var(--ink-ch, inherit); }                       /* (the letters themselves are styled in css/hero.css: hop on hover, grab and spring home) */
-/* before the section is first seen the letters wait out of sight; then they drop in one after another, as in the hero */
-.posters:not(.is-in) .ff-letters { visibility: hidden; }
-body.ready .posters .ff-letters .ch { animation: none; }       /* the hero's own entrance rule must not run these at page load */
-body.ready .posters.is-in .ff-letters .ch { animation: ff-letter-in .5s var(--spring) backwards; animation-delay: calc(var(--i) * 28ms); }
-@keyframes ff-letter-in { from { translate: 0 -40vh; rotate: -30deg; opacity: 0; } }
-.ff-body { max-width: 26ch; margin: 0; font: 500 clamp(1.05rem, 1.5vw, 1.4rem)/1.4 var(--sans); color: rgb(23 22 26 / .8); }
-.ff-cta { display: flex; align-items: flex-end; gap: .5rem; margin: 1.3rem 0 0; color: var(--ff-accent); }
-.ff-cta-t { font: 400 clamp(1.6rem, 2.5vw, 2.4rem)/1.05 var(--hand); rotate: -3deg; transform-origin: 0 100%; }
-.ff-arrow { flex: none; width: clamp(64px, 6vw, 96px); height: auto; margin-bottom: .4rem; }
-.ff-btn:focus-visible { outline: 3px solid var(--ff-accent); outline-offset: 4px; }
+.ff-fave { position: absolute; margin: 0; z-index: 3; transform-origin: 50% 50%; transition: transform .75s cubic-bezier(.2, 1.35, .3, 1); }
+.ff-fave.is-small { transform: translate(var(--dx), var(--dy)) scale(.47); }
+.ff-fave.is-nudged { animation: ff-nudge .7s cubic-bezier(.3, .1, .3, 1); }
+@keyframes ff-nudge { 35% { transform: scale(1.035) rotate(var(--lean)); } }
+.ff-fave::before { content: ""; position: absolute; inset: calc(var(--mat) * -1.26) calc(var(--mat) * -1); background: var(--bg); transition: opacity .18s; }                          /* white paper between a cover and its circle */
+.is-small.ff-fave::before { opacity: 0; }
+.ff-img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; transition: opacity .18s; -webkit-user-drag: none; }
+.is-small .ff-img { opacity: 0; }
+.ff-loop { position: absolute; overflow: visible; pointer-events: none; fill: var(--ff-marker); }
+.ff-post .ff-loop { z-index: 1; }
+.ff-loop mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-dasharray: 1; }
 
-/* ---------- the two columns: the left rises, the right falls; each loops by exactly the height of one copy of its list ---------- */
-.ff-cols { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(.9rem, 1.7vw, 1.6rem); padding-right: var(--gut); overflow: hidden; min-width: 0; }
-.ff-col { --set: 800px; --dur: 30s; min-width: 0; }
-.ff-track { --g: clamp(.9rem, 1.7vw, 1.6rem); display: flex; flex-direction: column; gap: var(--g); margin: 0; padding: 0; list-style: none; will-change: transform; }
-.ff-col-up .ff-track { animation: ff-up var(--dur) linear infinite; }
-.ff-col-down .ff-track { animation: ff-down var(--dur) linear infinite; animation-delay: calc(var(--dur) * -.38); }
-@keyframes ff-up { to { transform: translate3d(0, calc(var(--set) * -1), 0); } }
-@keyframes ff-down { from { transform: translate3d(0, calc(var(--set) * -1), 0); } to { transform: translate3d(0, 0, 0); } }
-.posters.is-off .ff-track, .ff-cols:hover .ff-track, .ff-cols:focus-within .ff-track { animation-play-state: paused; }
-
-/* a card is the picture, edge to edge; the name and the arrow appear over it */
-.ff-card { flex: none; list-style: none; }
-.ff-btn { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #ece9e1; cursor: pointer; isolation: isolate;
-  transition: transform .45s var(--ease, cubic-bezier(.2, .9, .25, 1)), box-shadow .45s var(--ease, cubic-bezier(.2, .9, .25, 1)); }
-.ff-img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-.ff-chip { position: absolute; left: .8rem; bottom: .8rem; max-width: calc(100% - 4.4rem); padding: .5rem .95rem; border-radius: 99px; background: rgb(23 22 26 / .88); color: #fff; font: 700 .9rem/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  opacity: 0; translate: 0 8px; transition: opacity .3s ease, translate .35s var(--ease, ease); }
-.ff-go { position: absolute; right: .8rem; bottom: .8rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #fff; color: var(--ink); font: 700 1.05rem/1 var(--sans); box-shadow: 0 6px 14px -6px rgb(23 22 26 / .5); transition: rotate .35s var(--ease, ease), background .25s ease, color .25s ease; }
-@media (hover: hover) {
-  .ff-btn:hover, .ff-btn:focus-visible { transform: scale(1.025); box-shadow: 0 30px 50px -26px rgb(23 22 26 / .55); }
-  .ff-btn:hover .ff-chip, .ff-btn:focus-visible .ff-chip { opacity: 1; translate: 0 0; }
-  .ff-btn:hover .ff-go, .ff-btn:focus-visible .ff-go { rotate: 45deg; background: var(--ff-accent); color: #fff; }
-}
-.ff-btn:focus-visible .ff-chip { opacity: 1; translate: 0 0; }
-.ff-btn:active { transform: scale(.985); }
+.ff-words { position: absolute; z-index: 4; pointer-events: none; }
+.ff-title { margin: 0; font: 800 100px/.9 var(--sans); letter-spacing: -.045em; text-wrap: balance; }
+.ff-title > span { display: block; }
+.ff-title > .ff-twice { position: relative; display: table; margin-top: .24em; }
+.ff-words .ff-body { margin: calc(var(--u) * 34) 0 0; max-width: 19em; font: 550 max(calc(var(--u) * 21), 1.05rem)/1.3 var(--sans); letter-spacing: -.012em; text-wrap: balance; }
+.posters .ff-more { margin-top: calc(var(--u) * 26); pointer-events: auto; border-color: var(--ff-accent); background: var(--ff-accent); color: #fff; white-space: nowrap; }
+.posters .ff-more:hover, .posters .ff-more:focus-visible { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ff-words > * { transition: opacity .5s, translate .8s cubic-bezier(.2, .9, .2, 1); }
+.is-before .ff-words > * { opacity: 0; translate: 0 calc(var(--u) * 46); }
+.ff-words > :nth-child(2) { transition-delay: .08s; } .ff-words > :nth-child(3) { transition-delay: .16s; }
+@media (prefers-reduced-motion: reduce) { .ff-post, .ff-post::after, .ff-fave, .ff-fave::before, .ff-img, .ff-words > * { transition: none; } .ff-fave.is-nudged { animation: none; } }
 
 html.ss-lock { overflow: hidden; }
-
-/* ---------- phones and tablets: the words on top, the two columns below ---------- */
-@media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
-  .ff-wrap { display: block; height: auto; padding-bottom: 1.4rem; }
-  .ff-text { padding: clamp(5rem, 11svh, 5.8rem) var(--gut) 0; gap: 1.2rem; }
-  .ff-title { font-size: clamp(3.2rem, 18.5vw, 7rem); }
-  .ff-body { max-width: 26ch; font-size: 1.05rem; }
-  .ff-cta { margin-top: .9rem; }
-  .ff-cols { height: min(96svh, 820px); margin-top: 1.8rem; padding-inline: var(--gut);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 5.5rem), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 5.5rem), transparent); }   /* the cards fade out at the bottom instead of being cut off by a straight edge */
-}
-
-/* ---------- reduced motion: the first copy of each list, still; the right column a little lower ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .ff-track { animation: none !important; }
-  .ff-clone { display: none; }
-  .ff-col-down { padding-top: 3.2rem; }
-  .ff-btn, .ff-go, .ff-chip { transition: none; }
-  .posters .ff-letters { visibility: visible; }
-  body.ready .posters.is-in .ff-letters .ch { animation: none; }
-}
 
 /* ================= INSIDE THE FEED (the project story for this section) =================
    A warm-cream presentation: a compact header, the artwork on a faint artboard grid with print registration marks, an editorial column of notes,

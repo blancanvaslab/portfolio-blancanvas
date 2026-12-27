@@ -1,128 +1,233 @@
-/* A FEW FEED FAVES (the "A Few Feed Faves" section): two columns of Instagram grids that drift in opposite directions beside a big headline.
-   - The feeds are the covers (4:5 pictures) of the real projects in REAL_FEEDS (js/content.js); they fill their cards to the edge. The left column rises, the right one falls, each on a loop that never jumps: the list is repeated until it is
-     taller than the window, and the loop moves by exactly the height of one copy. Only the first copy can take the keyboard focus; the copies are
-     hidden from assistive technology. A card opens the project's detail view (the one of the portfolio pages).
-   - The drift waits while a card is hovered or focused and while the section is off screen. Reduced motion shows the first copy of each list, still.
-   - The headline uses the letters of "Hello, Creativity!" (same face, same hop, grab and spring, same drop-in the first time it is seen), on three lines. */
+/* A FEW FEED FAVES (the "A Few Feed Faves" section): a contact sheet.
+   - All posts of the feed projects stand side by side in one pale wall (small pictures of js/feed-covers.js, made by tools/feed-covers.mjs). Four of them, the
+     covers of the showcase feeds (js/projects-data.js, "showcase"), are circled with a marker and come up large, in their own colours.
+   - The first time it is seen the wall runs past like a feed under a thumb and stops, the headline takes its place, and the marker goes to work.
+   - Every load of the page deals the wall anew: another pattern for the large covers, each of them in another place than before, other posts around them.
+   - Later the marker goes round one of the favourites again, in turns. A pale post shows its colours under the pointer; a click or tap circles it too, a second
+     one takes that back.
+   - With reduced motion everything is in its place from the start. Without the small pictures (a new project) the wall simply has fewer different posts. */
 (() => {
   const B = window.Blancanvas;
-  const row = document.getElementById('ssRow');
-  const section = document.getElementById('posters');
-  if (!B || !row || !section || !window.BLAN) return;
+  const section = document.getElementById('posters'), stage = document.getElementById('ffStage');
+  if (!B || !section || !stage || !window.BLAN) return;
   const { el, calm, clamp } = B;
   const W = BLAN.worlds.posters;
-  const ring = W.ring || W.projects.map((_, i) => i);
-  const picks = ring.filter((i, k) => W.projects[i] && ring.indexOf(i) === k).slice(0, 4);
-  const N = picks.length;
-  if (!N) return;
-  const pad = (n) => String(n).padStart(2, '0');
-  const fine = matchMedia('(pointer: fine) and (hover: hover)');
+  const ring = W.ring.length ? W.ring : W.projects.map((_, i) => i);
+  const picks = [...new Set(ring)].map((i) => W.projects[i]).filter(Boolean).slice(0, 4);
+  if (!picks.length) return;
+  const PHONE = '(max-width: 600px), (pointer: coarse) and (max-height: 500px)';
+  const upright = matchMedia('(max-width: 700px), (max-aspect-ratio: 1/1)');
+  const words = stage.querySelector('.ff-words'), title = stage.querySelector('.ff-title'), twice = stage.querySelector('.ff-twice');
 
-  /* ---------- the two columns ---------- */
-  const originals = [];                                                    // one button per project: the only ones in the focus order
-  function card(pi, i, clone) {
-    const p = W.projects[pi], sector = p.sector || 'Feed Design';
-    const src = p.card || p.img;
-    const img = el('img', { class: 'ff-img', src, alt: '', loading: i < 2 && !clone ? 'eager' : 'lazy', decoding: 'async', draggable: false, width: 1080, height: 1350 });
-    const btn = el('button', { type: 'button', class: 'ff-btn', 'aria-label': `${p.title}, ${sector} (${i + 1} of ${N}). Open the story` },
-      img,
-      el('span', { class: 'ff-chip', 'aria-hidden': 'true', text: p.title }),
-      el('span', { class: 'ff-go', 'aria-hidden': 'true', text: '↗' }));
-    if (clone) { btn.tabIndex = -1; btn.setAttribute('aria-hidden', 'true'); } else originals[i] = btn;
-    btn.addEventListener('click', () => openStory(pi, originals[i] || btn));
-    return el('li', { class: clone ? 'ff-card ff-clone' : 'ff-card' }, btn);
-  }
-  const cols = [0, 1].map((c) => {
-    const mine = picks.map((pi, i) => ({ pi, i })).filter((x) => x.i % 2 === c);
-    const track = el('ul', { class: 'ff-track', 'aria-label': c ? 'Feed designs, second column' : 'Feed designs, first column' });
-    const first = mine.map((x) => card(x.pi, x.i, false));
-    track.append(...first);
-    return { mine, track, first, box: el('div', { class: `ff-col ${c ? 'ff-col-down' : 'ff-col-up'}` }, track) };
-  });
-  row.classList.add('ff-cols');
-  row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', 'Feed designs');
-  row.replaceChildren(...cols.map((c) => c.box));
+  /* ---------- the plan ----------
+     Lying: the wall is as high as the section and counts its columns from the right edge; the words stand to the left of the favourites. Upright: the words,
+     the wall with `cols` columns, and the way on below it. faves: the patterns, of which every load shows another one;
+     each has the column and row of the upper left post under a cover (a cover is two by two posts large), from top to bottom, the order they are circled in.
+     All plans have the same number of patterns. */
+  const PLANS = {
+    wide: { high: 900, cell: 150, top: 88, rows: 4, clear: 5, of: 10, faves: [
+      [[5, 0], [7, 0], [6, 2], [8, 2]], [[6, 0], [8, 0], [5, 2], [7, 2]], [[5, 0], [8, 0], [5, 2], [7, 2]],
+      [[5, 0], [8, 0], [6, 2], [8, 2]], [[5, 0], [7, 0], [5, 2], [8, 2]], [[6, 0], [8, 0], [5, 2], [8, 2]]], words: [48, 548], letters: 124 },
+    slim: { cols: 4, rows: 6, faves: [
+      [[0, 0], [2, 1], [0, 3], [2, 4]], [[2, 0], [0, 1], [2, 3], [0, 4]], [[0, 0], [2, 1], [2, 3], [0, 4]],
+      [[2, 0], [0, 1], [0, 3], [2, 4]], [[0, 0], [2, 2], [0, 3], [2, 4]], [[2, 0], [0, 2], [2, 3], [0, 4]]], top: 86, letters: .2 },
+    tab: { cols: 6, rows: 5, faves: [
+      [[3, 0], [0, 1], [4, 2], [1, 3]], [[0, 0], [3, 1], [1, 2], [4, 3]], [[1, 0], [4, 0], [0, 2], [3, 3]],
+      [[0, 0], [4, 1], [2, 2], [0, 3]], [[2, 0], [0, 1], [4, 2], [1, 3]], [[1, 0], [4, 1], [0, 2], [3, 3]]], top: 100, letters: .15 },
+  };
+  const FROM = [[-1, 1], [1, -1], [-1, -1], [1, 1]];       // which of the four posts under a cover is the one that gets circled
 
-  // repeat each column's list until it is taller than the window, and measure the height of one copy: the loop moves by exactly that
-  function loops() {
-    const h = row.clientHeight || innerHeight;
-    cols.forEach((c) => {
-      c.track.replaceChildren(...c.first);
-      const one = c.first[0].offsetHeight ? c.track.offsetHeight : 0;
-      const gap = parseFloat(getComputedStyle(c.track).rowGap) || 0;
-      const set = one + gap;
-      if (!set) return;
-      const copies = Math.max(2, Math.ceil(h / set) + 1);
-      for (let k = 1; k < copies; k++) c.track.append(...c.mine.map((x) => card(x.pi, x.i, true)));
-      c.box.style.setProperty('--set', `${set.toFixed(2)}px`);
-      c.box.style.setProperty('--dur', `${(set / 30).toFixed(1)}s`);          // about 30 px a second
+  /* ---------- the deal: another one on every load, and never the last one again ---------- */
+  const LAST = 'blan-feed-wall';
+  let last = {};
+  try { last = JSON.parse(sessionStorage.getItem(LAST)) || {}; } catch { /* no storage: any deal will do */ }
+  const any = (list) => list[Math.floor(Math.random() * list.length)];
+  const pattern = any(PLANS.wide.faves.map((_, k) => k).filter((k) => k !== last.pattern));
+  const orders = (list) => (list.length < 2 ? [list] : list.flatMap((one, k) => orders(list.filter((_, n) => n !== k)).map((rest) => [one, ...rest])));
+  const dealt = orders(picks), moved = dealt.filter((o) => o.every((p, k) => p.id !== last.order?.[k]));
+  picks.splice(0, picks.length, ...any(moved.length ? moved : dealt));
+  const shift = Math.floor(Math.random() * 997);           // where the row of pale posts begins
+  try { sessionStorage.setItem(LAST, JSON.stringify({ pattern, order: picks.map((p) => p.id) })); } catch { /* as above */ }
+
+  /* ---------- the posts ---------- */
+  const live = new Set(BLAN.catalog.projects.flatMap((p) => (p.files || []).map((f) => f.asset)));
+  const sheets = Object.values(window.BLAN_FEED_SHEETS || {}).map((s) => ({ ...s, all: s.posts.map(([post], n) => ({ post, n, of: s.posts.length, file: new URL(s.file, document.baseURI).href })).filter((p) => live.has(p.post)) })).filter((s) => s.all.length);
+  // one post of every project in turn, so neighbours are of different brands
+  const posts = [];
+  for (let n = 0; sheets.some((s) => s.all[n]); n++) sheets.forEach((s) => { if (s.all[n]) posts.push(s.all[n]); });
+  const covers = new Set(picks.flatMap((p) => [p.card, encodeURI(p.card)]));
+  const rest4 = posts.filter((p) => !covers.has(p.post));  // the favourites stand in the wall only once
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  let step = 7; while (rest4.length && gcd(step, rest4.length) > 1) step++;      // goes through all of them before one comes back
+  const picture = (p) => {
+    const small = window.BLAN_FEED_COVERS?.[encodeURI(p.card)] || window.BLAN_FEED_COVERS?.[p.card];
+    const img = el('img', { class: 'ff-img', alt: `${p.title}, ${p.sector || 'Feed Design'}`, width: 1080, height: 1350, decoding: 'async', draggable: false });
+    img.dataset.src = p.card;
+    return el('picture', {}, small ? el('source', { media: PHONE, sizes: '(max-width: 600px) 50vw, 220px', 'data-set': small.srcset }) : '', img);
+  };
+  const faves = picks.map((p, i) => ({ i, box: el('figure', { class: 'ff-fave' }, picture(p)), loop: null }));
+  const roll = el('div', { class: 'ff-roll', 'aria-hidden': 'true' }), wall = el('div', { class: 'ff-wall' }, roll, ...faves.map((f) => f.box));
+  stage.prepend(wall);
+
+  /* ---------- the marker ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  let ids = 0;
+  // a loose line around a box of w by h, drawn as a ribbon that gets thicker and thinner; a mask along its middle lets it appear like ink
+  function marker(w, h, { out, turns = 2, thick, seed = 0, square = 3.6, start = -2.2 }) {
+    const a = w / 2 + out, b = h / 2 + out, fine = 180, N = Math.round(fine * (turns + .14)), mid = [];
+    const wave = (t, k) => Math.sin(t * 1.3 + seed * 2.1 + k) * .5 + Math.sin(t * 2.7 + seed * 1.3 + k * 2) * .3;
+    for (let n = 0; n < N; n++) {
+      const t = start + (n / fine) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), lap = n / (N - 1);
+      const grow = 1 + (lap - .5) * .045 * (seed % 2 ? 1 : -1), loose = out * (out < 0 ? -.3 : square > 6 ? .26 : .5);
+      mid.push([Math.sign(c) * Math.abs(c) ** (2 / square) * a * grow + wave(t, 0) * loose, Math.sign(s) * Math.abs(s) ** (2 / square) * b * grow + wave(t, 4) * loose]);
+    }
+    const left = [], right = [];
+    mid.forEach(([x, y], n) => {
+      const p = mid[Math.max(0, n - 1)], q = mid[Math.min(N - 1, n + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / l, ny = (q[0] - p[0]) / l;
+      const end = Math.min(1, Math.sqrt(n / 14), (N - 1 - n) / 26), k = thick / 2 * end * (1 + wave(n / 25, 7) * .42);      // both ends run out softly
+      left.push([x + nx * k, y + ny * k]); right.unshift([x - nx * k, y - ny * k]);
     });
+    const path = (list) => 'M' + list.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+    const svg = document.createElementNS(NS, 'svg'), id = `ff-ink-${++ids}`, far = Math.abs(out) * 3 + thick;
+    svg.setAttribute('class', 'ff-loop'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', `${-w / 2} ${-h / 2} ${w} ${h}`); svg.style.cssText = 'inset:0;width:100%;height:100%';
+    svg.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse" x="${-w / 2 - far}" y="${-h / 2 - far}" width="${w + far * 2}" height="${h + far * 2}"><path pathLength="1" stroke-width="${thick * 1.9}" d="${path(mid)}"/></mask><path mask="url(#${id})" d="${path([...left, ...right])}Z"/>`;
+    svg.ink = svg.querySelector('mask path');
+    return svg;
   }
-  loops();
-  let rl = 0;
-  const relayout = () => { cancelAnimationFrame(rl); rl = requestAnimationFrame(loops); };
-  if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(row); else addEventListener('resize', relayout);
-  document.fonts?.ready.then(relayout);
-  addEventListener('load', relayout);
+  const draw = (svg, time) => { if (!svg || calm.matches) return; svg.ink.getAnimations().forEach((a) => a.cancel()); svg.ink.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: time, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'backwards' }); };
+  const hide = (svg) => { svg.ink.style.strokeDashoffset = 1; }, show = (svg) => { svg.ink.style.strokeDashoffset = 0; };
 
-  // the drift waits while the section is off screen (and, in the stylesheet, while a card is hovered or focused)
-  let inView = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; section.classList.toggle('is-off', !inView); }, { threshold: 0 }).observe(section);
+  /* ---------- the sizes ---------- */
+  let state = calm.matches ? 'done' : 'before', opened = calm.matches, inked = calm.matches, rolling = false, cell = [0, 0], reach = 0, nearby = false, ringed = null;
+  const mine = new Set();                                  // the posts the visitor circled, by their number
+  const art = (node, p) => { node.style.setProperty('--art', nearby ? `url("${p.file}")` : 'none'); node.style.setProperty('--spot', p.of > 1 ? `${p.n / (p.of - 1) * 100}%` : '0'); node.style.setProperty('--many', `${p.of * 100}%`); };
+  function layout() {
+    const wide = stage.clientWidth;
+    if (!wide) return;                                     // a portfolio page is open: this section is not on the screen
+    const lying = !upright.matches, plan = lying ? PLANS.wide : wide > 600 ? PLANS.tab : PLANS.slim, across = wide / 1440;
+    const u = lying ? Math.max(.6, clamp(innerHeight / plan.high, across * .74, across)) : clamp(wide / 390, 1, 1.5);
+    stage.style.setProperty('--u', `${u}px`);
+    const cw = lying ? plan.cell * u : wide / plan.cols, ch = cw * 1.25, pad = cw * .155;
+    // the words
+    const room = lying ? wide - plan.clear * cw - plan.words[0] * across - 34 * u : wide - (wide > 600 ? 80 : 44);
+    let px = lying ? plan.letters * u : wide * plan.letters;
+    words.style.width = `${room}px`; words.style.left = `${lying ? plan.words[0] * across : wide > 600 ? 40 : 22}px`;
+    for (let k = 0; k < 24; k++) { title.style.fontSize = `${px}px`; if (title.scrollWidth <= room + 1 && title.offsetHeight <= (lying ? 400 * u : 9999)) break; px *= .95; }
+    let first, cols, rows, high;
+    if (lying) {
+      first = plan.top * u; high = Math.max(plan.high * u, first + plan.rows * ch + 62);
+      words.style.top = `${first + Math.max(0, (plan.rows * ch - words.offsetHeight) * .15)}px`;
+      cols = Math.ceil(wide / cw); rows = [-Math.ceil(first / ch), Math.ceil((high - first) / ch)];
+    } else {
+      // the headline above the wall, the rest below it
+      words.style.top = `${plan.top}px`;
+      const body = title.nextElementSibling; body.style.marginTop = '';
+      first = plan.top + title.offsetHeight + 30 * u; cols = plan.cols; rows = [0, plan.rows];
+      body.style.marginTop = `${plan.rows * ch + 52 * u}px`;
+      high = plan.top + words.offsetHeight + 70;
+    }
+    if (lying) title.nextElementSibling.style.marginTop = '';
+    stage.style.height = `${high}px`;
+    wall.style.clipPath = lying ? '' : `inset(${first - 16 * u}px 0 0)`;             // upright the feed runs under the headline, not over it
+    const left = wide - cols * cw;                         // the wall ends flush with the right edge
+    // the wall
+    cell = [cw, ch]; reach = (rows[1] - rows[0]) * ch;
+    const cells = []; let n = 0;
+    const under = new Map(), below = new Map();             // the post that gets circled, and all four posts a large cover stands on
+    faves.forEach((f) => {
+      const [c, r] = plan.faves[pattern][f.i], col = lying ? cols - plan.of + c : c, [sx, sy] = FROM[(f.i + pattern) % 4];
+      f.at = [left + col * cw, first + r * ch]; f.w = cw * 2 - pad * 2; f.h = f.w * 1.25;
+      under.set(`${col + (sx > 0 ? 1 : 0)},${r + (sy > 0 ? 1 : 0)}`, picks[f.i]);
+      for (const x of [0, 1]) for (const y of [0, 1]) below.set(`${col + x},${r + y}`, f);
+      f.box.style.width = `${f.w}px`; f.box.style.height = `${f.h}px`; f.box.style.left = `${f.at[0] + pad}px`; f.box.style.top = `${f.at[1] + ch - f.h / 2}px`;
+      f.box.style.setProperty('--mat', `${pad - Math.max(1.5, cw * .018)}px`); f.box.style.setProperty('--dx', `${sx * cw / 2}px`); f.box.style.setProperty('--dy', `${sy * ch / 2}px`); f.box.style.setProperty('--lean', f.i % 2 ? '1.1deg' : '-1.1deg');
+      f.loop?.remove(); f.loop = marker(f.w, f.h, { out: pad * .98, thick: Math.max(3.4, cw * .036), seed: (f.i + pattern) % 4 + 1, square: 6.4 }); f.box.append(f.loop);
+      if (state !== 'done' && !f.on) hide(f.loop);
+      f.box.classList.toggle('is-small', state !== 'done' && !f.on);
+    });
+    for (let r = rows[0]; r < rows[1]; r++) for (let c = 0; c < cols; c++) {
+      const cover = under.get(`${c},${r}`), p = (cover && posts.find((o) => o.post === cover.card || o.post === encodeURI(cover.card))) || rest4[(n * step + shift) % rest4.length];
+      n++;
+      if (!p) continue;
+      const node = el('div', { class: 'ff-post' });
+      node.style.cssText = `left:${left + c * cw}px;top:${first + r * ch}px;width:${cw + .5}px;height:${ch + .5}px;--gap:${Math.max(1.5, cw * .018)}px;--late:${((c * .045) + (r - rows[0]) * .05).toFixed(2)}s`;
+      node.dataset.n = `${c},${r}`; node.p = p; art(node, p);
+      node.below = below.get(node.dataset.n);
+      if (node.below && (node.below.on || state === 'done')) node.classList.add('is-under');
+      node.clear = lying && c < cols - plan.clear;       // here the words will stand
+      if (node.clear && opened) node.classList.add('is-gone');
+      if (mine.has(node.dataset.n)) circle(node);
+      cells.push(node);
+    }
+    roll.replaceChildren(...cells);
+    ringed?.remove(); ringed = marker(twice.offsetWidth, twice.offsetHeight * .92, { out: px * .17, thick: Math.max(3.4, px * .05), seed: 6, square: 3.3, start: -2.7 });
+    twice.append(ringed); if (!inked) hide(ringed);
+    stage.classList.toggle('is-before', state === 'before');
   }
-  // the first time the section is seen, the headline's letters drop in (the same entrance as "Hello, Creativity!")
-  if (!('IntersectionObserver' in window) || calm.matches) section.classList.add('is-in');
-  else {
-    const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { section.classList.add('is-in'); seen.disconnect(); } }, { threshold: 0.2 });
-    seen.observe(section);
-  }
+  function circle(node) { node.classList.add('is-mine'); node.append(marker(cell[0], cell[1], { out: cell[0] * -.045, thick: Math.max(2.6, cell[0] * .03), square: 6.4, seed: node.dataset.n.length + parseInt(node.dataset.n, 10), turns: 1.1 })); return node.querySelector('.ff-loop'); }
 
-  /* ---------- the headline: the letters of "Hello, Creativity!" ----------
-     The same face (Bricolage Grotesque at 800, tight) and the same letters: they hop on hover (.ch:hover in css/hero.css), take hold when pressed and
-     spring home when let go, change colour each time they are grabbed, and drop in one after another when the section first comes into view. The
-     text is read from the page, so the language switch can translate it; it is set on three lines: everything before the last two words, then
-     each of the last two. */
-  const title = section.querySelector('#ssTitle');
-  const src = title?.querySelector('.ff-sr'), out = title?.querySelector('.ff-letters');
-  const INKS = ['#2845f0', '#ff4b2b', '#15131a', '#17a862'];
-  let heard = 0;
-  function build() {
-    if (!src || !out) return;
-    const words = src.textContent.trim().split(/\s+/).filter(Boolean);
-    const lines = words.length > 2 ? [words.slice(0, -2).join(' '), words[words.length - 2], words[words.length - 1]] : words;
-    let n = 0;
-    out.replaceChildren(...lines.map((text) => el('span', { class: 'ff-line' }, ...[...text].map((c) => {
-      if (c === ' ') return el('span', { class: 'ff-gap', text: ' ' });
-      const s = el('span', { class: 'ch', text: c });
-      s.style.setProperty('--i', String(n++));
-      const note = 220 + heard++ * 28;
-      let start = null;
-      s.addEventListener('pointerdown', (e) => {
-        start = [e.clientX, e.clientY];
-        s.setPointerCapture(e.pointerId);
-        s.classList.add('held');
-        s.style.setProperty('--ink-ch', B.pick(INKS.filter((k) => k !== s.style.getPropertyValue('--ink-ch'))));
-        B.blip?.(note);
-      });
-      s.addEventListener('pointermove', (e) => {
-        if (!start) return;
-        const dx = e.clientX - start[0], dy = e.clientY - start[1];
-        s.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 8}deg)`;
-      });
-      const drop = () => { if (!start) return; start = null; s.classList.remove('held'); s.style.transform = ''; };
-      s.addEventListener('pointerup', drop);
-      s.addEventListener('pointercancel', drop);
-      return s;
-    }))));
+  /* ---------- the motion ---------- */
+  let seen = false, turn = 0, next = 0, over = false;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  async function play() {
+    state = 'running'; rolling = true;
+    // the feed runs past and stops
+    const more = [1, 2].flatMap((k) => [...roll.children].map((c) => { const copy = c.cloneNode(false); copy.style.top = `${parseFloat(c.style.top) - reach * k}px`; return copy; }));
+    roll.append(...more);
+    const run = roll.animate([{ transform: `translateY(${reach * 2}px)` }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.12, .55, .12, 1)' });
+    await wait(820);
+    opened = true;
+    [...roll.children].forEach((c, i) => { if ((more.includes(c) ? roll.children[i % (roll.children.length / 3)] : c).clear) c.classList.add('is-gone'); });
+    await wait(330); stage.classList.remove('is-before');
+    await run.finished.catch(() => {}); more.forEach((c) => c.remove());
+    rolling = false; layoutLater();
+    inked = true; show(ringed); draw(ringed, 800); await wait(560);
+    for (const f of faves) {
+      await inSight(f.box);                                // on a phone the wall is higher than the screen
+      show(f.loop); draw(f.loop, 520);
+      await Promise.all([wait(430), Promise.race([f.box.querySelector('img').decode().catch(() => {}), wait(2500)])]);   // it comes up with its picture, never empty
+      f.on = true; f.box.classList.remove('is-small'); [...roll.children].forEach((c) => { if (c.below === f) c.classList.add('is-under'); }); await wait(230);
+    }
+    await wait(500); state = 'done'; rest();
   }
-  if (title) {
-    build();
-    new MutationObserver(() => build()).observe(src, { childList: true, characterData: true, subtree: true });   // the language switch rewrites this text
-  }
+  const inSight = (node) => new Promise((done) => new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); done(); } }, { threshold: .45 }).observe(node));
+  let late = false;
+  const layoutLater = () => { if (late) { late = false; layout(); } };
+  function again(f) { f.box.classList.remove('is-nudged'); void f.box.offsetWidth; f.box.classList.add('is-nudged'); draw(f.loop, 900); }
+  const rest = () => { clearInterval(turn); if (calm.matches) return; turn = setInterval(() => { if (!seen || over || document.hidden) return; const k = next++ % (faves.length + 1); if (faves[k]) again(faves[k]); else draw(ringed, 900); }, 2800); };
+  faves.forEach((f) => f.box.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || state !== 'done') return; over = true; again(f); }));
+  faves.forEach((f) => f.box.addEventListener('pointerleave', () => { over = false; }));
+  wall.addEventListener('click', (e) => {
+    if (!opened || rolling) return;
+    const f = faves.find((o) => o.box.contains(e.target)), node = e.target.closest('.ff-post');
+    if (f) return f.on || state === 'done' ? again(f) : undefined;
+    if (!node) return;
+    if (mine.delete(node.dataset.n)) { node.classList.remove('is-mine'); node.replaceChildren(); } else { mine.add(node.dataset.n); draw(circle(node), 480); }
+  });
 
-  // the story dialog below used to pause an autoplay; this section has none, but the dialog keeps the two hooks
-  /* ---------- a card opens the project's detail view ----------
-     The same view as on the portfolio pages (js/catalog.js, B.openProject): the cover first, then every post in order, with the project's notes beside it. */
-  function openStory(pi) { B.openProject?.(W.projects[pi].id || W.projects[pi].title); }
+  /* ---------- start ---------- */
+  layout();
+  let sized = '';
+  const fit = () => { const n = `${stage.clientWidth}/${upright.matches ? 0 : innerHeight}`; if (n === sized) return; sized = n; if (rolling) late = true; else layout(); };   // upright, the height does not matter (a phone's address bar comes and goes)
+  new ResizeObserver(fit).observe(stage);
+  addEventListener('resize', fit);
+  calm.addEventListener?.('change', () => { if (calm.matches) { state = 'done'; opened = inked = true; clearInterval(turn); layout(); } else rest(); });
+  const again2 = () => { if (rolling) late = true; else layout(); };
+  document.fonts?.ready.then(again2);
+  new MutationObserver(again2).observe(title, { characterData: true, subtree: true });         // the language switch rewrites these texts
+
+  // the pictures are fetched well before the section is reached, so none of them comes in empty
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect(); nearby = true;
+    [...roll.children].forEach((c) => art(c, c.p));
+    stage.querySelectorAll('source[data-set]').forEach((o) => { o.srcset = o.dataset.set; });
+    stage.querySelectorAll('img[data-src]').forEach((o) => { o.src = o.dataset.src; });
+  }, { rootMargin: '250% 0px' }).observe(stage);
+  new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    seen = e.isIntersecting;
+    if (seen && state === 'before' && e.intersectionRect.height > innerHeight * .35) play();
+  }, { threshold: [0, .1, .2, .3, .4, .5] }).observe(stage);
 })();
