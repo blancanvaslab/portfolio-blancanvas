@@ -81,6 +81,7 @@ Setelah itu setup tertutup. Login berikutnya: username `alfianrhmnsyah`, passwor
 - Dua link opsional di Feed dan Instastory (harus https). **Link sosmed atau website klien** di Informasi proyek berlaku untuk seluruh proyek dan jadi tombol "Visit client". **Link postingan** (Instastory: **Link story**) ada di popup caption tiap gambar, langsung ke postingan itu, dan jadi tombol "See it live" di gambar itu saja. Mengisinya tidak mengubah caption gambar.
 - **Hapus** selalu bertanya dulu. Draft yang belum pernah terbit langsung hilang permanen. Proyek yang sudah terbit ditandai "Akan dihapus" dan baru hilang setelah dipublish; sebelum itu ada **Batal hapus**. File gambarnya tetap ada di repo karena bagian lain situs bisa memakainya.
 - **Archive** proyek yang sudah terbit berlaku setelah dipublish. **Restore** mengembalikannya dengan data dan gambar yang sama.
+- **Batalkan** di halaman Publish membatalkan perubahan yang dicentang, setelah bertanya dulu. Arsip, hapus, dan restore hanya dicabut tandanya; hasil edit dan draft baru dihapus permanen.
 - Beranda butuh minimal satu proyek Feed di "A Few Feed Faves" (paling banyak empat), satu Instastory, dan satu Web di Web Chapters. Publish ditolak kalau aturan ini dilanggar.
 
 ## Status Publish
