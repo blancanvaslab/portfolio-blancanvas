@@ -82,7 +82,8 @@
   .foot-cursor { display: none; }
   .upup { align-self: center; margin-top: 1.2rem; }
   .upup-word { right: calc(100% + 12px); bottom: 28%; font-size: 1.2rem; }
-  .foot-mark { align-self: center; padding-top: 1.2rem; font-size: .82rem; }
+  .foot-mark { align-self: center; padding-top: .8rem; padding-bottom: 8px; font-size: .82rem; line-height: 2.4; }   /* the sentence takes two lines here: room for the loop, so it never crosses the line above */
+  .foot-words { line-height: 1.4; }
 }
 @media (max-width: 340px) {
   .foot-trail { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }

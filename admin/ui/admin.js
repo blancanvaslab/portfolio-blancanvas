@@ -138,7 +138,7 @@
     ring.append(make('path', { pathLength: '1', d: 'M30 9C62 -1 150 0 182 14c20 10 14 33-24 42C118 65 52 62 22 48 -2 36 4 14 44 6c34-6 98-4 130 6 22 7 24 22-4 31' }));
     const words = el('span', {}, 'Nothing’s free', ring);
     seen.disconnect(); seen.observe(words);
-    return el('footer', { class: 'sign' }, 'Build with AI, powered by effort, ', words, ', dude! - ', el('i', { text: 'blancanvas' }));
+    return el('footer', { class: 'sign' }, 'Built on ideas, powered by effort. ', words, ', dude! - ', el('i', { text: 'blancanvas' }));
   }
   const gate = (...kids) => app.replaceChildren(el('main', { class: 'gate' }, el('div', { class: 'card' }, mark(), ...kids), sign()));
   function setupView() {
