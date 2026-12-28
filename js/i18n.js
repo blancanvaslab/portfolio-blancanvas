@@ -65,7 +65,7 @@
     'Blan is on standby': 'Blan siap sedia', 'YOU': 'KAMU', 'Your idea': 'Ideamu', 'FROM': 'DARI', 'TO': 'KE', 'Anywhere': 'Di mana saja', 'Blancanvas': 'Blancanvas', 'Studio in': 'Studio di', 'Studio time ·': 'Jam studio ·', 'Destination time ·': 'Jam tujuan ·',
     'On the line': 'Tersambung', 'Copy address': 'Salin alamat', 'Slide to send': 'Geser untuk kirim',
     'Just a human having fun with': 'Cuma manusia yang lagi asyik main', 'pixels': 'pixel', 'What’s Inside?': 'Apa Isinya?',
-    'Build with AI, powered by effort,': 'Dibangun dengan AI, ditenagai usaha,', 'Nothing’s free': 'Gak ada yang gratis', ', dude!': ', bro!',
+    'Built on ideas, powered by effort.': 'Dibangun dari ide, ditenagai usaha.', 'Nothing’s free': 'Gak ada yang gratis', ', dude!': ', bro!',
     'Up, Up & Away!': 'Terbang ke Atas!', 'Sample design': 'Contoh desain', 'Previous': 'Sebelumnya', 'Next': 'Berikutnya', 'Concept Sample': 'Contoh Konsep', 'Concept sample': 'Contoh konsep',
     'Inside the feed': 'Di dalam feed', 'View larger': 'Lihat lebih besar', 'Back to story': 'Kembali ke story', 'Fit': 'Pas',
     'Hello,': 'Halo,', 'Creativity!': 'Kreativitas!',
