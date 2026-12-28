@@ -70,7 +70,7 @@ export async function overview() {
   const removed = now.live.projects.filter((p) => !ids.has(p.id)).map((p) => ({ id: p.id, title: p.title }));
   const sections = Object.entries(SECTIONS).map(([name, { label, about }]) => {
     const d = drafts[siteId(name)], work = current(now.work, siteId(name));
-    return { id: siteId(name), name, title: label, about, change: d ? 'save' : '', rev: d?.rev || 0, at: d?.at || '', clash: !!d && d.base !== fingerprint(work), waiting: !same(work, current(now.live, siteId(name))) };
+    return { id: siteId(name), name, title: label, about, off: (d?.entry || work)?.shown === false, change: d ? 'save' : '', rev: d?.rev || 0, at: d?.at || '', clash: !!d && d.base !== fingerprint(work), waiting: !same(work, current(now.live, siteId(name))) };
   });
   return { git: now.git, projects: list, removed, sections };
 }

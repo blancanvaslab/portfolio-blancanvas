@@ -8,7 +8,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | --- | --- |
 | `index.html` | Page sections, metadata, and browser script order |
 | `js/projects-data.js` | Every portfolio project (Feed, Instastory, Web): the only public source, strict JSON written by the dashboard. Archived projects are in `content/archive.json` |
-| `js/site-data.js` | The other content the dashboard edits (today: contact, the jobs of Where I've Been, the services of Build Your Brief, and the profile of Behind The Canvas), strict JSON with the Indonesian of each part in `tr`. Which parts and fields exist, and the dashboard's fonts and colours: `admin/kit.mjs` |
+| `js/site-data.js` | The other content the dashboard edits (today: contact, the jobs of Where I've Been, the services of Build Your Brief, and the profile of Behind The Canvas), strict JSON with the Indonesian of each part in `tr`. `"shown": false` in `brief` hides Build Your Brief and its links (`js/core.js`); nothing written means it shows. Which parts and fields exist, and the dashboard's fonts and colours: `admin/kit.mjs` |
 | `js/content.js` | Builds the catalog and home sections from `js/projects-data.js`, reads the contact details, jobs, services and profile from `js/site-data.js` |
 | `api/admin.mjs`, `admin/` | The owner's dashboard on `admin.blancanvas.id`: sign-in, drafts, preview, publishing through Git. Setup and field guide: `admin/README.md` |
 | `api/shot.mjs`, `admin/server/shot.mjs` | The dashboard's automatic website screenshots, in a function of its own because it carries a browser (`puppeteer-core`, `@sparticuz/chromium`; the installed Chrome on a computer) |

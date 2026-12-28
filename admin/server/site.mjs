@@ -41,7 +41,7 @@ const KINDS = {
     const out = v.map((x) => need(f.each)(typeof x === 'string' ? x.trim() : x, at));
     return new Set(out).size === out.length ? out : bad(`${at}: ada yang tertulis dua kali`);
   },
-  flag: () => (v, at) => (typeof v === 'boolean' ? v : bad(`${at}: data tidak valid`)),
+  flag: (f) => (v = f.def, at) => (typeof v === 'boolean' ? v : bad(`${at}: data tidak valid`)),
   pictures: (f) => (v, at) => {
     if (!Array.isArray(v) || v.length !== f.count || !v.every((p) => p)) bad(`${at}: upload ${f.count} gambar`);
     return v.map((p) => (typeof p === 'string' && p.length < 200 && /^assets\/(?:[\w-]+\/)*[\w-][\w .-]*\.(?:webp|jpe?g|png|gif)$/.test(p) && !p.includes('..') ? p : bad(`${at}: gambar tidak dikenal`)));
@@ -57,6 +57,7 @@ function fieldsOf(fields, v, at) {
   const out = {}, given = new Set();   // values that come with a choice
   for (const [k, f] of Object.entries(fields)) {
     out[k] = KINDS[f.type](f)(typeof v[k] === 'string' ? v[k].trim() : v[k], `${at}, ${f.label}`);
+    if (f.type === 'flag' && out[k] === f.def) delete out[k];   // the usual value is not written down
     if (f.type !== 'choice') continue;
     f.options.forEach((o) => Object.keys(o.with || {}).forEach((x) => given.add(x)));
     Object.assign(out, f.options.find((o) => o.value === out[k]).with);

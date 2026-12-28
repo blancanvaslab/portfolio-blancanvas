@@ -49,7 +49,7 @@
   const REST = 0.2, FAR = 0.9; // where the plane waits, and how far counts as sent
 
   const track = $('#send'), pill = $('#sendPill'), label = $('#sendLabel'), ticket = $('#ticket'), copyBtn = $('#copyBtn');
-  let current = 0, drag = null, dragged = false, landing;
+  let current = 0, drag = null, slid = false, landing, nudging;
   const isMail = (c) => c.name === 'Email';
   const waiting = (c) => (isMail(c) ? 'Slide to send' : 'Slide to open');
   const setPlane = (p) => track.style.setProperty('--p', p.toFixed(3));
@@ -66,6 +66,7 @@
     current = i;
     const c = channels[i], live = isLive(c);
     clearTimeout(landing);
+    clearTimeout(nudging);
     tabs.forEach((t, k) => t.setAttribute('aria-pressed', k === i));
     $('#callName').textContent = c.name;
     $('#callValue').textContent = c.value;
@@ -101,7 +102,8 @@
   }
 
   pill.addEventListener('pointerdown', (e) => {
-    dragged = false;
+    clearTimeout(nudging);
+    slid = false;
     if (e.button > 0 || !isLive(channels[current])) return;
     const room = track.clientWidth - pill.offsetWidth * (1 - REST); // distance left to travel, roughly
     drag = { x: e.clientX, room: Math.max(60, room), p: REST, moved: false };
@@ -122,7 +124,7 @@
     drag = null;
     track.classList.remove('dragging');
     if (!moved) return;
-    dragged = true;
+    slid = true;
     const c = channels[current];
     if (e.type === 'pointerup' && p >= FAR) {
       arrive();
@@ -132,14 +134,25 @@
   };
   pill.addEventListener('pointerup', release);
   pill.addEventListener('pointercancel', release);
-  // A tap or the Enter key sends it too: the link opens by itself while the plane flies across.
+  // Only sliding sends it. A click or a tap (detail > 0) just makes the plane roll forward a little and back;
+  // the Enter key and screen readers, which cannot slide, still open the channel.
+  const nudge = () => {
+    if (calm.matches || track.classList.contains('sent')) return;
+    setPlane(REST + 0.1);
+    nudging = setTimeout(() => setPlane(REST), 180);
+  };
   pill.addEventListener('click', (e) => {
-    if (dragged) { dragged = false; e.preventDefault(); return; }
     const c = channels[current];
+    if (e.detail > 0) {
+      e.preventDefault();
+      if (!slid && isLive(c)) nudge();
+      return;
+    }
     if (!isLive(c)) return;
     arrive();
     if (c.private) visit(c);
   });
+  pill.addEventListener('auxclick', (e) => e.preventDefault()); // the middle button would open the link as well
   keyed(pill);
   pill.addEventListener('dragstart', (e) => e.preventDefault());
 

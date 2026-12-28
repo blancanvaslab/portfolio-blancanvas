@@ -882,7 +882,7 @@
     await refresh();
     frame(el('div', { class: 'head' }, el('h1', { text: 'Konten' })), el('ul', { class: 'rows' }, data.sections.map((s) => el('li', { class: 'project part' },
       el('div', { class: 'info' }, el('a', { class: 'name', href: `#/content/${s.name}`, text: s.title }), el('p', { class: 'soft', text: s.about }),
-        (s.change || s.waiting) && el('p', { class: 'marks' }, s.change && el('span', { class: 'chip change', text: CHANGE.save }), s.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), s.waiting && !s.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), s.change && el('small', { class: 'soft', text: when(s.at) }))),
+        (s.off || s.change || s.waiting) && el('p', { class: 'marks' }, s.off && el('span', { class: 'chip', text: 'Disembunyikan' }), s.change && el('span', { class: 'chip change', text: CHANGE.save }), s.clash && el('span', { class: 'chip clash', text: 'Berubah di develop' }), s.waiting && !s.change && el('span', { class: 'chip change', text: 'Di develop, belum live' }), s.change && el('small', { class: 'soft', text: when(s.at) }))),
       el('div', { class: 'row acts' }, el('a', { class: 'btn soft-btn', href: `#/content/${s.name}` }, icon('edit'), 'Edit'), btn([icon('eye'), 'Preview'], () => previewBox(s.id), 'soft-btn'))))));
   }
   async function sectionView(name, opened = []) {   // opened: which folded items were open before a save
@@ -931,6 +931,10 @@
     function field(f, holder, key) {
       if (f.type === 'list') return listOf(f, holder[key]);
       if (f.type === 'pictures') return slots(f, holder, key);
+      if (f.toggle) {
+        holder[key] ??= f.def;
+        return el('div', { class: 'switch-row' }, el('label', { class: 'switch' }, el('input', { type: 'checkbox', role: 'switch', checked: holder[key], onchange: (e) => { holder[key] = e.target.checked; touch(); } }), f.label), f.hint && tip(f.label, f.hint));
+      }
       if (f.type === 'flag') return el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: holder[key], onchange: (e) => { holder[key] = e.target.checked; touch(); } }), f.label);
       if (f.type === 'words') {
         idOf(holder, key);
@@ -1003,7 +1007,7 @@
     const boxes = [];
     for (const [k, f] of Object.entries(fields)) {
       const node = field(f, entry, k);
-      if (f.type === 'list') boxes.push(node); else if (boxes.at(-1)?.matches('.plain')) boxes.at(-1).append(node); else boxes.push(el('section', { class: 'box plain' }, node));
+      if (f.type === 'list') boxes.push(node); else if (f.toggle) boxes.push(el('section', { class: 'box' }, node)); else if (boxes.at(-1)?.matches('.plain')) boxes.at(-1).append(node); else boxes.push(el('section', { class: 'box plain' }, node));
     }
     const drop = (ask1, words, yes) => async () => { if (await ask(ask1, words, yes, true)) { await api('discard', { id }); dirty = false; toast('Draft dihapus'); await sectionView(name); } };
     frame(el('div', { class: 'head' }, el('div', {}, el('a', { class: 'back', href: '#/content', text: '← Konten' }), el('h1', { text: label }))),
