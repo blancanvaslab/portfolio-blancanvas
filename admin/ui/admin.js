@@ -906,10 +906,11 @@
       return en.map((t, i) => [plain(t), ids[i] && ids[i] !== plain(t) ? ids[i] : '']);
     }
     const tidyPeriod = (v) => { const m = /^(\d{1,2})\s*[,./]\s*(\d{2})\s*[-–—]\s*(?:(\d{1,2})\s*[,./]\s*(\d{2})|present)$/i.exec(v.trim()), two = (n) => n.padStart(2, '0'); return m ? `${two(m[1])},${m[2]} - ${m[3] ? `${two(m[3])},${m[4]}` : 'present'}` : v.trim(); };
-    /* a choice between pictures */
+    /* a choice between pictures or icons */
+    const flat = (shape) => { const n = el('i', { class: 'pose-ico', 'aria-hidden': 'true' }); n.innerHTML = `<svg viewBox="0 0 24 24">${shape}</svg>`; return n; };
     function imageChoice(f, holder, key) {
       const id = `pics-${++picsId}`;
-      return el('fieldset', { class: 'field poses' }, el('legend', {}, heading('span', f.label, f.hint)), el('div', { class: 'pose-row' }, f.options.map((o) => el('label', { class: 'pose' }, el('input', { type: 'radio', class: 'sr', name: id, value: o.value, checked: o.value === holder[key], onchange: () => { holder[key] = o.value; touch(); } }), el('img', { src: o.img, alt: '', loading: 'lazy' }), el('span', { text: o.label })))));
+      return el('fieldset', { class: 'field poses' }, el('legend', {}, heading('span', f.label, f.hint)), el('div', { class: 'pose-row' }, f.options.map((o) => el('label', { class: 'pose' }, el('input', { type: 'radio', class: 'sr', name: id, value: o.value, checked: o.value === holder[key], onchange: () => { holder[key] = o.value; touch(); } }), o.svg ? flat(o.svg) : el('img', { src: o.img, alt: '', loading: 'lazy' }), el('span', { text: o.label })))));
     }
     /* a fixed number of pictures, each in its own place; an upload gets a new file name, so a visitor never sees an old copy */
     function slots(f, holder, key) {
@@ -969,7 +970,7 @@
         return el('div', { class: 'field' }, labelled(f.label, line((holder[key] || []).join(', '), (v) => { holder[key] = split(v); }), f.hint),
           el('label', { class: 'idn' }, el('span', { text: `${f.label}, bahasa Indonesia` }), line(tagOf(holder, key), (v) => { tagText.get(holder)[key] = v; }, { lang: 'id', placeholder: 'Urutan sama. Kosong: teks Inggris yang tampil' })));
       }
-      if (f.type === 'choice' && f.options[0].img) return imageChoice(f, holder, key);
+      if (f.type === 'choice' && (f.options[0].img || f.options[0].svg)) return imageChoice(f, holder, key);
       if (f.type === 'choice') return choice(f.label, f.options.map((o) => [o.value, o.label]), holder[key], (v) => { holder[key] = v; touch(); }, f.hint);
       const input = el('input', { type: TYPE[f.type] || 'text', maxlength: String(f.max || 400), value: holder[key] || '', autocapitalize: TYPE[f.type] ? 'none' : null, placeholder: f.type === 'url' ? 'https://' : null, oninput: (e) => { holder[key] = e.target.value; touch(); },
         onchange: (e) => { const v = e.target.value.trim(); if (f.type === 'period') e.target.value = holder[key] = tidyPeriod(v); if (f.type === 'url' && v && !/^[a-z]+:/i.test(v)) e.target.value = holder[key] = `https://${v}`; } });

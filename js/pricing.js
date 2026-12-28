@@ -31,22 +31,9 @@
     service = i; pkg = 0; amount = 1;
     show(true);
   }
-  // flat, chunky icons that take the row's colour; "cut" parts are drawn in the background colour
-  const GLYPHS = ['feed', 'carousel', 'story', 'banner', 'poster', 'card', 'website', 'monthly', 'custom'];   // the names of the icons below, in the same order
-  const ICONS = [
-    '<rect x="6" y="2" width="12" height="20" rx="3.5"/><rect class="cut" x="8.4" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="8.4" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="9.5" y="16.6" width="5" height="1.8" rx=".9"/>',
-    '<rect class="soft" x="1.5" y="6" width="6.5" height="12" rx="2.2"/><rect class="soft" x="16" y="6" width="6.5" height="12" rx="2.2"/><rect x="6.5" y="3" width="11" height="18" rx="3"/><circle class="cut" cx="12" cy="9.5" r="2.4"/><rect class="cut" x="9.3" y="14" width="5.4" height="1.9" rx=".95"/>',
-    '<rect x="6" y="2" width="12" height="20" rx="3.5"/><path class="cut" d="M13.4 5.6 8.6 12.6h3l-.9 5.8 4.8-7h-3z"/>',
-    '<rect x="1.5" y="5" width="21" height="14" rx="3.5"/><circle class="cut" cx="7.4" cy="11.4" r="2.5"/><path class="cut" d="M3.6 16.6c.6-2 2-3 3.8-3s3.2 1 3.8 3z"/><rect class="cut" x="12.6" y="8.6" width="7" height="2.2" rx="1.1"/><rect class="cut" x="12.6" y="12.6" width="4.6" height="2.2" rx="1.1"/>',
-    '<rect x="4" y="2" width="16" height="20" rx="3"/><path class="cut" d="M12 5.6l1.7 3.5 3.6 1.7-3.6 1.7L12 16l-1.7-3.5-3.6-1.7 3.6-1.7z"/><rect class="cut" x="8" y="18" width="8" height="1.8" rx=".9"/>',
-    '<rect class="soft" x="1.5" y="3.5" width="16" height="11" rx="2.8"/><rect x="6.5" y="9" width="16" height="11.5" rx="2.8"/><circle class="cut" cx="11" cy="13.7" r="1.7"/><rect class="cut" x="14.2" y="12.4" width="5.6" height="1.7" rx=".85"/><rect class="cut" x="14.2" y="15.6" width="3.6" height="1.7" rx=".85"/>',
-    '<rect x="1.5" y="3.5" width="21" height="17" rx="3.5"/><circle class="cut" cx="5.6" cy="7.2" r="1.1"/><circle class="cut" cx="9" cy="7.2" r="1.1"/><rect class="cut" x="4" y="10.4" width="16" height="7.4" rx="1.8"/>',
-    '<rect x="2.5" y="4.5" width="19" height="17.5" rx="3.5"/><rect x="6.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><rect x="14.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><path class="cutl" d="m7.6 14.4 3 3 5.8-6.2" stroke-width="2.4"/>',
-    '<path d="M3.5 20.5l1.1-5.2L15.2 4.7a2.2 2.2 0 0 1 3.1 0l1 1a2.2 2.2 0 0 1 0 3.1L8.7 19.4z"/><path class="cutl" d="m6.9 14.1 3 3" stroke-width="1.6"/><path d="M6 1.8l.9 2 2 .9-2 .9L6 7.6l-.9-2-2-.9 2-.9z"/>'
-  ];
   const icon = (i) => {
     const ico = el('span', { class: 'rule-ico', 'aria-hidden': 'true' });
-    ico.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${ICONS[GLYPHS.indexOf(P.services[i].icon)] || ''}</svg>`;
+    ico.innerHTML = `<svg viewBox="0 0 24 24" focusable="false">${BLAN_BRIEF_ICONS[P.services[i].icon] || ''}</svg>`;
     return ico;
   };
   const rules = P.services.map((s, i) => {
@@ -184,34 +171,6 @@
   };
   qtyLess.addEventListener('click', () => bump(-1));
   qtyMore.addEventListener('click', () => bump(1));
-
-  /* ---------- the all-services view ---------- */
-  const table = $('#matrix');
-  table.append(el('caption', { class: 'sr', text: 'All services. Press a button to add one to your brief.' }));
-  table.append(el('thead', {}, el('tr', {},
-    el('th', { scope: 'col', text: 'Service' }),
-    el('th', { scope: 'col' }, el('b', { text: 'What you get' })),
-    el('th', { scope: 'col' }, el('b', { text: 'Add' })))));
-  const tbody = el('tbody');
-  P.services.forEach((s, i) => {
-    const what = el('td', { class: 'what' }, ...(isMonthly(s) ? P.packages.map((p) => el('span', {}, el('b', {}, p.name, ': '), p.line)) : s.deliverables.map((d) => el('span', { text: d }))));
-    what.dataset.tier = 'What you get';
-    const add = el('td', { class: 'add' });
-    add.dataset.tier = 'Add';
-    if (isMonthly(s)) {
-      P.packages.forEach((p, k) => {
-        const b = el('button', { type: 'button', 'aria-label': `Add ${s.name}, ${p.name}` }, el('b', { text: p.name }), el('i', { text: '+', 'aria-hidden': 'true' }));
-        b.addEventListener('click', () => addLine(i, k, 1, b));
-        add.append(b);
-      });
-    } else {
-      const b = el('button', { type: 'button', 'aria-label': `Add ${s.name} to brief` }, el('b', { text: 'Add to Brief' }), el('i', { text: '+', 'aria-hidden': 'true' }));
-      b.addEventListener('click', () => addLine(i, -1, 1, b));
-      add.append(b);
-    }
-    tbody.append(el('tr', {}, el('th', { scope: 'row' }, el('img', { class: 'icon', src: BLAN.briefIcons[s.icon][0], alt: '', loading: 'lazy', style: `--tile: ${BLAN.briefIcons[s.icon][1]}` }), el('span', { text: s.name })), what, add));
-  });
-  table.append(tbody);
 
   /* ---------- the project brief (the slip) ---------- */
   const lines = $('#slipLines'), count = $('#slipCount'), status = $('#slipStatus');

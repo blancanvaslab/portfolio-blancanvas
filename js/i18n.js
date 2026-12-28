@@ -49,8 +49,7 @@
     'next stop?': 'pemberhentian berikutnya?',
     'Build Your': 'Susun', 'Brief.': 'Brief-mu.', 'Pick what you need, build your brief, and': 'Pilih yang kamu butuhkan, susun brief-mu, dan', 'let’s make it happen.': 'yuk wujudkan.',
     'Build a Brief': 'Susun Brief', 'All Services': 'Semua Layanan', 'Choose a service': 'Pilih layanan', 'Package': 'Paket',
-    'Quantity': 'Jumlah', 'Add to Brief': 'Tambah ke Brief', 'All services. Press a button to add one to your brief.': 'Semua layanan. Tekan tombol untuk menambahkannya ke brief.',
-    'Service': 'Layanan', 'What you get': 'Yang kamu dapat', 'Add': 'Tambah',
+    'Quantity': 'Jumlah', 'Add to Brief': 'Tambah ke Brief',
     'your project brief ·': 'brief proyekmu ·', 'Your brief is blank. Add a service to get started!': 'Briefmu masih kosong. Tambahkan layanan untuk memulai!',
     /* the WhatsApp brief (js/pricing.js message) */
     'Hi Blancanvas!': 'Halo Blancanvas!', 'I would like to start a project. Here is my brief:': 'Saya ingin memulai sebuah proyek. Berikut brief saya:',

@@ -14,9 +14,6 @@
 .price-peek img { position: absolute; left: 50%; bottom: calc(-1 * var(--gap) - 3px); z-index: 2; height: calc(100% + var(--gap) + 3px); max-height: 230px; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(0 8px 10px rgb(6 12 60 / .3)); }
 
 .price-body { flex: 1; display: grid; grid-template-columns: clamp(280px, 21.5vw, 330px) minmax(0, 1.45fr) minmax(290px, .92fr); grid-template-areas: "menu offer slip"; align-items: stretch; gap: clamp(.9rem, 1.8vw, 1.8rem); width: 100%; max-width: 1560px; margin: 0 auto; }
-.price-body[data-view="pick"] .matrix-wrap { display: none; }
-.price-body[data-view="all"] { grid-template-areas: "matrix matrix slip"; }
-.price-body[data-view="all"] .menu-card, .price-body[data-view="all"] .service-drop, .price-body[data-view="all"] .offer { display: none; }
 
 /* ---------- services ---------- */
 /* a computer: one dark rounded panel at the left of the offer. Each row is a flat icon and a name; the chosen row is a yellow pill that slides between rows */
@@ -91,25 +88,6 @@
 .add-btn span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-size: 1.5rem; transition: rotate .35s var(--spring); }
 .add-btn:hover { translate: 0 -3px; }
 .add-btn:hover span { rotate: 90deg; }
-
-/* ---------- all prices ---------- */
-.matrix-wrap { grid-area: matrix; min-width: 0; padding: .6rem 1rem 1rem; background: var(--paper); border-radius: 28px; box-shadow: 0 34px 54px -34px rgb(6 12 60 / .75); }
-.matrix { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
-.matrix thead th { padding: .6rem .4rem .7rem; text-align: left; border-bottom: 2px solid var(--blue); vertical-align: bottom; }
-.matrix thead th:first-child { width: 27%; font-size: .85rem; }
-.matrix thead b { display: block; font: 400 1.2rem/1.4 var(--chunk); color: var(--blue); }
-.matrix thead small { display: block; color: var(--soft); font-weight: 600; font-size: .76rem; }
-.matrix tbody tr + tr { border-top: 1.5px solid var(--line); }
-.matrix tbody th { padding: .45rem .4rem .45rem .45rem; text-align: left; }
-.matrix tbody th img { display: inline-block; vertical-align: middle; width: clamp(40px, 6.4svh, 58px); aspect-ratio: 1; object-fit: cover; margin-right: .7rem; border-radius: 12px; box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--c); }
-.matrix tbody th span { vertical-align: middle; font-weight: 800; font-size: .98rem; }
-.matrix td { padding: .25rem; }
-.matrix td button { position: relative; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 62px; padding: .35rem .7rem; color: var(--ink); text-align: left; border: 1.5px solid transparent; border-radius: 14px; background: transparent; transition: background-color .2s, border-color .2s; }
-.matrix td button b { font-weight: 800; font-stretch: 82%; font-size: clamp(1rem, 1.5vw, 1.4rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.matrix td button small { color: var(--soft); font-weight: 600; font-size: .74rem; }
-.matrix td button i { position: absolute; right: 8px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--yellow); font-style: normal; font-weight: 800; opacity: 0; scale: .5; transition: .25s var(--spring); }
-.matrix td button:hover, .matrix td button:focus-visible { background: rgb(255 213 74 / .28); border-color: var(--blue); }
-.matrix td button:hover i, .matrix td button:focus-visible i { opacity: 1; scale: 1; }
 
 /* ---------- order slip ---------- */
 .slip { grid-area: slip; display: flex; flex-direction: column; min-width: 0; }
@@ -189,17 +167,11 @@
   .slip-total { padding-top: .35rem; }
   .slip-total output { font-size: 1.5rem; }
   .send-order, .copy-order, .wa-order { min-height: 40px; }
-  .matrix thead th { padding-block: .25rem .35rem; }
-  .matrix thead small { display: none; }
-  .matrix tbody th img { width: 38px; }
-  .matrix td button { min-height: 50px; }
 }
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1180px), (pointer: coarse) and (max-width: 1500px) {
   .price-body { grid-template-columns: 270px minmax(0, 1.2fr) minmax(270px, 1fr); }
-  .price-body[data-view="all"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "matrix" "slip"; }
-  .price-body[data-view="all"] .slip { width: min(460px, 100%); justify-self: center; }
   .slip-lines { max-height: 34svh; }
   /* the heading wraps here, so Blan moves up beside the title */
   .price-peek { position: absolute; right: 0; top: -.4rem; min-width: 0; width: 140px; height: 120px; }
@@ -207,7 +179,7 @@
 }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .pricing { min-height: 0; padding: 80px 1rem 5.5rem; }
-  .price-body, .price-body[data-view="all"] { grid-template-columns: minmax(0, 1fr); }
+  .price-body { grid-template-columns: minmax(0, 1fr); }
   .price-body { grid-template-areas: "menu" "offer" "slip"; }
   .price-peek { width: 104px; height: 100px; }
   .price-peek img { height: auto; width: 100%; max-width: 100%; }
@@ -222,17 +194,6 @@
   .add-btn { justify-content: space-between; }
   .slip-lines { max-height: none; overflow: visible; }
   .paper { margin-inline: 8px; }
-  /* the table becomes one small card per service */
-  .matrix-wrap { padding: 0; background: none; box-shadow: none; }
-  .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: block; width: auto; height: auto; }
-  .matrix thead { display: none; }
-  .matrix tbody tr { margin-bottom: .8rem; padding: .8rem; background: var(--paper); border-radius: 20px; }
-  .matrix tbody tr + tr { border-top: 0; }
-  .matrix tbody th { padding: 0 0 .5rem; }
-  .matrix td { display: grid; grid-template-columns: 5.2rem 1fr; align-items: center; padding: .15rem 0; }
-  .matrix td::before { content: attr(data-tier); font: 400 .95rem/1.4 var(--chunk); color: var(--blue); }
-  .matrix td button { min-height: 52px; border-color: var(--line); }
-  .matrix td button i { opacity: 1; scale: 1; }
 }
 /* very narrow panes: package sizes stack, the switch stays on one line */
 @media (max-width: 340px) {
@@ -265,18 +226,9 @@
 .send-order:disabled { opacity: .45; cursor: not-allowed; }
 .copy-order { flex: 1; padding: 0 .6rem; }
 .copy-order:disabled { opacity: .45; cursor: not-allowed; }
-.matrix td.what { display: table-cell; font-weight: 550; font-size: .9rem; vertical-align: middle; }
-.matrix td.what span { display: block; line-height: 1.35; }
-.matrix td.what b { font-weight: 800; }
-.matrix td.add { white-space: normal; }
-.matrix td.add button { display: inline-flex; align-items: center; width: auto; min-height: 44px; margin: .15rem .3rem .15rem 0; padding: .3rem 2.3rem .3rem .8rem; border-color: var(--line); }
-.matrix td.add button b { font-size: .95rem; font-stretch: 100%; }
 .brief-note { width: 100%; max-width: 1560px; margin: clamp(1rem, 2.4svh, 1.6rem) auto 0; color: rgb(255 255 255 / .9); font-weight: 600; text-align: center; }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 1500px) {
   .brief-fields { grid-template-columns: 1fr; }
-  .matrix td { grid-template-columns: 6.4rem 1fr; }
-  .matrix td.what { display: grid; }
-  .matrix td.add { white-space: normal; }
 }
 
 /* a notes box under each service in the brief */
@@ -284,9 +236,6 @@
 .slip-lines .line-note { grid-column: 1 / -1; width: 100%; height: 2.1rem; min-height: 2.1rem; max-height: 6rem; margin: 0 0 .25rem; padding: .35rem .6rem; border: 1.5px dashed rgb(16 28 99 / .3); border-radius: 10px; background: rgb(255 213 74 / .14); color: var(--ink); font: 550 .74rem/1.3 inherit; font-family: inherit; font-size: .86rem; font-weight: 550; line-height: 1.3; resize: none; overflow: hidden; }
 .slip-lines .line-note::placeholder { color: var(--soft); }
 .slip-lines .line-note:focus { border-style: solid; border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgb(40 69 240 / .18); background: #fff; }
-
-/* the little picture beside each service in the All Services table */
-.matrix tbody th img.icon { object-fit: contain; padding: 5px; background: var(--tile, #ffe9a8); }
 
 /* a livelier headline: the chunky display face with a hard shadow, and a hand-lettered yellow word */
 .price-head .display { font-family: var(--sans); font-weight: 700; font-stretch: 100%; letter-spacing: -.03em; word-spacing: normal; font-kerning: auto; line-height: .98; font-size: clamp(3.2rem, min(7vw, 11svh), 7.2rem); text-shadow: 4px 4px 0 var(--navy); }

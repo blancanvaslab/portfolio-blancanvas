@@ -17,7 +17,7 @@
      #behind-canvas .about                                                    leaving state only; its parts (title, note, body, id, links) arrive one by one
      #journey title, intro, hint, #slidebar                           arriving state only
      #journey cards                                                   the one timed piece: revealed top-down like a ticket, each time they come back into view
-     #services head parts, #offer, #matrixWrap, #serviceMenu, #slip      arriving state only (nothing of the brief itself ever leaves)
+     #services head parts, #offer, #serviceMenu, #slip      arriving state only (nothing of the brief itself ever leaves)
      #services .brief-note                                            arriving state, then a leaving state (the two are multiplied)
      #contact title words, note, board parts, #send                  arriving state only
    A wrapper that holds a focused text field (or the call to action while it is pressed) is never moved: it keeps its place until the field
@@ -94,7 +94,6 @@
   add(q('#briefIntro', pricing), { in: ['pricing', 0.10, 0.38], y: 22, op: 0 });
   add(q('.price-peek', pricing), { in: ['pricing', 0.12, 0.42], y: 24, op: 0 });
   add(q('#offer', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
-  add(q('#matrixWrap', pricing), { in: ['pricing', 0.22, 0.62], y: 44, op: 0, guard: true });
   add(q('#serviceMenu', pricing), { in: ['pricing', 0.38, 0.74], y: 14, x: -22, op: 0, guard: true });
   add(q('#serviceDrop', pricing), { in: ['pricing', 0.30, 0.66], y: 14, op: 0, guard: true });
   add(q('#slip', pricing), { in: ['pricing', 0.42, 0.80], y: 14, x: 22, op: 0, guard: true });

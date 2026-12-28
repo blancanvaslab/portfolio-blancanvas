@@ -162,7 +162,7 @@
       "includeFiles": "{index.html,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js}"
     },
     "api/admin.mjs": {
-      "includeFiles": "{index.html,js/projects-data.js,js/site-data.js,content/archive.json,admin/ui/**}",
+      "includeFiles": "{index.html,js/brief-icons.js,js/projects-data.js,js/site-data.js,content/archive.json,admin/ui/**}",
       "excludeFiles": "node_modules/{@sparticuz,puppeteer-core,@puppeteer,chromium-bidi,devtools-protocol}/**",
       "maxDuration": 60
     },
