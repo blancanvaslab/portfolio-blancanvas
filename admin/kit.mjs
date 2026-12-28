@@ -6,7 +6,8 @@
                   fields         words (English with its Indonesian version; every sentence a visitor reads; `marks`: words
                                  between two asterisks are highlighted), text (names, the same in both languages), email, phone (with country code), url (https), choice (options; `with` fills in other values of the
                                  same part; `img` shows the options as pictures), period (MM,YY - MM,YY or MM,YY - present), tags (short words with their
-                                 Indonesian version, separated by commas), flag (on or off), pictures (`count` uploads, kept in
+                                 Indonesian version, separated by commas), flag (on or off; `def`: the value when
+                                 nothing is stored, and that value is never written to the file; `toggle` draws it as a switch in a box of its own), pictures (`count` uploads, kept in
                                  `folder`; the same size limit as the projects), list (the `fields` of one item; `item` names it; `fold` lists the fields that
                                  name an item when it is folded). `must`, `max` and `hint` are optional. */
 export const THEME = {
@@ -62,6 +63,7 @@ export const SECTIONS = {
   brief: {
     label: 'Build Your Brief', about: 'Daftar jasa, contoh gambarnya, dan paket bulanan.', at: 'services',
     fields: {
+      shown: { type: 'flag', def: true, toggle: true, label: 'Tampilkan di website', hint: 'Kalau dimatikan, bagian ini hilang dari website, termasuk link Services di atas, di menu, dan di footer. Isinya tetap tersimpan dan bisa dinyalakan lagi kapan saja.' },   // js/core.js takes the section out of the page
       services: { type: 'list', label: 'Jasa', item: 'Jasa', min: 1, max: 20, fold: ['name', 'line'], hint: 'Urutan di sini sama dengan urutan tombol di website.',
         fields: {
           name: { type: 'words', label: 'Nama jasa', must: true, max: 60 },

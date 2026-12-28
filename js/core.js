@@ -83,7 +83,14 @@
     .then(() => $$('.m-blink').forEach((n) => watcher.observe(n)));
 
   /* ---------- navigation: burger menu, quick links ---------- */
-  const scenes = $$('main > section');
+  /* Build Your Brief can be switched off in the dashboard (Konten → Build Your Brief), which writes `"shown": false` in js/site-data.js; nothing written
+     means on. The section stays in the page but hidden, so its own scripts keep working, and no menu lists it. An old link to it goes to Contact. */
+  if (BLAN.brief.shown === false) {
+    $('#services').hidden = true;
+    $('.quick a[href="#services"]').remove();
+    if (location.hash === '#services') location.replace('#contact');
+  }
+  const scenes = $$('main > section:not([hidden])');
   const menu = $('#menu'), menuList = $('#menuList');
   const pad = (n) => String(n).padStart(2, '0');
   // one entry of the menu (phones and tablets): a place on the home page, or one of the portfolio pages
@@ -179,7 +186,7 @@
   const quickBox = $('.quick');
   const idAt = (id) => scenes.findIndex((s) => s.id === id);
   // which sections light which link: Work (the hero down to Web Chapters), About, Services, Contact (the invitation and the footer)
-  const GROUPS = [['canvas', 'work', 'posters', 'mags', 'chapters'], ['behind-canvas', 'journey'], ['services'], ['contact']];
+  const GROUPS = [['canvas', 'work', 'posters', 'mags', 'chapters'], ['behind-canvas', 'journey'], ['services'], ['contact']].filter((g) => g[0] !== 'services' || idAt('services') >= 0);
   const pill = el('span', { class: 'quick-pill', 'aria-hidden': 'true' });
   const mirror = el('span', { class: 'quick-mirror' }, ...quick.map((a) => el('span', { text: a.textContent })));
   pill.append(mirror);

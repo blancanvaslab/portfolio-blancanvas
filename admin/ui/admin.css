@@ -172,6 +172,11 @@ input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid
 .with-id .idn { display: grid !important; }
 .check { display: flex; align-items: flex-start; gap: .6rem; padding: .3rem 0; cursor: pointer; }
 .check input { flex: none; width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; accent-color: var(--ink); }
+/* the switch that takes a part of the site off the website */
+.switch-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.switch { display: flex; align-items: center; gap: .7rem; font-weight: 600; cursor: pointer; }
+.switch input { flex: none; appearance: none; -webkit-appearance: none; width: 2.9rem; height: 1.7rem; margin: 0; padding: 0; border: 0; border-radius: 99px; background: radial-gradient(circle at center, #fff 0 .62rem, transparent .66rem) -.6rem 0 / 100% 100% no-repeat #8d8892; cursor: pointer; transition: background-position .18s, background-color .18s; }
+.switch input:checked { background-color: var(--leaf); background-position: .6rem 0; }
 .box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.2rem; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .bar { position: fixed; inset: auto 0 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .7rem max(1rem, calc((100vw - 1040px) / 2)); border-top: 1px solid var(--line); background: var(--paper); }
 

@@ -437,6 +437,11 @@ test('jobs: periods, poses, skills and their Indonesian; published without touch
   const now = parseSite(gh.text(SITE_FILE)); assert.deepEqual(now.experience, { jobs, tr: { ...E.tr, Sketching: 'Membuat sketsa' } }); assert.deepEqual(now.contact, contact);
 });
 
+test('a part can be switched off: the site file says so only while it is off, and its content stays', () => {
+  const off = checkSite({ ...SITE, brief: { ...SITE.brief, shown: false } }).brief, on = checkSite({ ...SITE, brief: { ...SITE.brief, shown: true } }).brief;
+  assert.equal(off.shown, false); assert.deepEqual(off.services, SITE.brief.services); assert.ok(!('shown' in on)); assert.deepEqual(on, checkSite(SITE).brief);
+  assert.throws(() => checkSite({ ...SITE, brief: { ...SITE.brief, shown: 'no' } }));
+});
 test('services: their pictures are uploaded, shown in the preview and published with the data', async () => {
   const id = 'site.brief', E = SITE.brief, V = E.services[0], open = await ok('section&name=brief');
   assert.deepEqual(open.entry, E); assert.equal(Object.keys(open.pictures).length, 3);
