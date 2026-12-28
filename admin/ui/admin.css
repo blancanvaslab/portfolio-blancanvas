@@ -129,6 +129,13 @@ input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid
 .pose-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .5rem; }
 .pose { display: grid; gap: .3rem; align-content: start; justify-items: center; padding: .6rem .4rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .82rem; font-weight: 500; line-height: 1.25; text-align: center; cursor: pointer; }
 .pose img { height: 128px; width: 100%; object-fit: contain; }
+.pose:has(.pose-ico) { --cut: #fff; padding: .9rem .4rem .7rem; }
+.pose-ico { width: 38px; height: 38px; }
+.pose-ico svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.pose-ico .cut { fill: var(--cut); }
+.pose-ico .cutl { fill: none; stroke: var(--cut); stroke-linecap: round; stroke-linejoin: round; }
+.pose-ico .soft { opacity: .55; }
+.pose:has(.pose-ico):has(:checked) { --cut: var(--sun); }
 .pose:has(:checked) { border-color: var(--ink); background: var(--sun); box-shadow: inset 0 0 0 1px var(--ink); }
 .field-name { font-weight: 600; }
 .field-one, .idn { gap: .35rem; }

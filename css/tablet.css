@@ -26,7 +26,7 @@
 
   /* build your brief: one readable column */
   .price-head, .price-body, .brief-note { max-width: 700px; margin-inline: auto; }
-  .price-body, .price-body[data-view="all"] { width: 100%; }
+  .price-body { width: 100%; }
   .sd-trigger { min-height: 60px; font-size: 1.15rem; }
   .sd-list li { min-height: 52px; font-size: 1.05rem; }
   .service-drop.up .sd-panel { bottom: 68px; }

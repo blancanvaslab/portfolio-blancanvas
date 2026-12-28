@@ -1,0 +1,14 @@
+/* THE ICONS OF BUILD YOUR BRIEF: flat, chunky, drawn on 24 x 24. js/pricing.js puts them on the buttons of the services and the dashboard shows the same
+   ones to choose from (admin/kit.mjs reads this file too, hence globalThis). They take the colour of the text; "cut" parts are drawn in the background
+   colour, "soft" parts are lighter. A new icon is a line here and a name in admin/kit.mjs. */
+globalThis.BLAN_BRIEF_ICONS = {
+  feed: '<rect x="6" y="2" width="12" height="20" rx="3.5"/><rect class="cut" x="8.4" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="5.6" width="3.3" height="3.3" rx="1"/><rect class="cut" x="8.4" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="12.3" y="9.7" width="3.3" height="3.3" rx="1"/><rect class="cut" x="9.5" y="16.6" width="5" height="1.8" rx=".9"/>',
+  carousel: '<rect class="soft" x="1.5" y="6" width="6.5" height="12" rx="2.2"/><rect class="soft" x="16" y="6" width="6.5" height="12" rx="2.2"/><rect x="6.5" y="3" width="11" height="18" rx="3"/><circle class="cut" cx="12" cy="9.5" r="2.4"/><rect class="cut" x="9.3" y="14" width="5.4" height="1.9" rx=".95"/>',
+  story: '<rect x="6" y="2" width="12" height="20" rx="3.5"/><path class="cut" d="M13.4 5.6 8.6 12.6h3l-.9 5.8 4.8-7h-3z"/>',
+  banner: '<rect x="1.5" y="5" width="21" height="14" rx="3.5"/><circle class="cut" cx="7.4" cy="11.4" r="2.5"/><path class="cut" d="M3.6 16.6c.6-2 2-3 3.8-3s3.2 1 3.8 3z"/><rect class="cut" x="12.6" y="8.6" width="7" height="2.2" rx="1.1"/><rect class="cut" x="12.6" y="12.6" width="4.6" height="2.2" rx="1.1"/>',
+  poster: '<rect x="4" y="2" width="16" height="20" rx="3"/><path class="cut" d="M12 5.6l1.7 3.5 3.6 1.7-3.6 1.7L12 16l-1.7-3.5-3.6-1.7 3.6-1.7z"/><rect class="cut" x="8" y="18" width="8" height="1.8" rx=".9"/>',
+  card: '<rect class="soft" x="1.5" y="3.5" width="16" height="11" rx="2.8"/><rect x="6.5" y="9" width="16" height="11.5" rx="2.8"/><circle class="cut" cx="11" cy="13.7" r="1.7"/><rect class="cut" x="14.2" y="12.4" width="5.6" height="1.7" rx=".85"/><rect class="cut" x="14.2" y="15.6" width="3.6" height="1.7" rx=".85"/>',
+  website: '<rect x="1.5" y="3.5" width="21" height="17" rx="3.5"/><circle class="cut" cx="5.6" cy="7.2" r="1.1"/><circle class="cut" cx="9" cy="7.2" r="1.1"/><rect class="cut" x="4" y="10.4" width="16" height="7.4" rx="1.8"/>',
+  monthly: '<rect x="2.5" y="4.5" width="19" height="17.5" rx="3.5"/><rect x="6.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><rect x="14.6" y="1.5" width="2.8" height="5.4" rx="1.4"/><path class="cutl" d="m7.6 14.4 3 3 5.8-6.2" stroke-width="2.4"/>',
+  custom: '<path d="M3.5 20.5l1.1-5.2L15.2 4.7a2.2 2.2 0 0 1 3.1 0l1 1a2.2 2.2 0 0 1 0 3.1L8.7 19.4z"/><path class="cutl" d="m6.9 14.1 3 3" stroke-width="1.6"/><path d="M6 1.8l.9 2 2 .9-2 .9L6 7.6l-.9-2-2-.9 2-.9z"/>'
+};

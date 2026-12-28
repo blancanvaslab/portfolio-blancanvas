@@ -20,8 +20,6 @@ const localMedia = new Set([
   'assets/favicon.png', 'favicon.ico',
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
   ...['cuthief', 'pigogo', 'slownobi', 'chickenrekt'].map((name) => `assets/chapters/${name}.webp`),
-  // "Build Your Brief": the Website Design icon
-  'assets/services/website.webp',
   // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
   ...['blan-380', 'blan-560', 'blan-680', 'blink-380', 'blink-560', 'blink-680', 'invite-418', 'invite-616', 'invite-747', 'door-640'].map((name) => `assets/hero/${name}.webp`),
 ]);

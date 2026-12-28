@@ -5,11 +5,13 @@
                   label, about   how the dashboard names it       at   the part of the home page its preview opens (an id in index.html)
                   fields         words (English with its Indonesian version; every sentence a visitor reads; `marks`: words
                                  between two asterisks are highlighted), text (names, the same in both languages), email, phone (with country code), url (https), choice (options; `with` fills in other values of the
-                                 same part; `img` shows the options as pictures), period (MM,YY - MM,YY or MM,YY - present), tags (short words with their
+                                 same part; `img` shows the options as pictures, `svg` as icons), period (MM,YY - MM,YY or MM,YY - present), tags (short words with their
                                  Indonesian version, separated by commas), flag (on or off; `def`: the value when
                                  nothing is stored, and that value is never written to the file; `toggle` draws it as a switch in a box of its own), pictures (`count` uploads, kept in
                                  `folder`; the same size limit as the projects), list (the `fields` of one item; `item` names it; `fold` lists the fields that
                                  name an item when it is folded). `must`, `max` and `hint` are optional. */
+import '../js/brief-icons.js';
+
 export const THEME = {
   fonts: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Outfit:wght@400;500;600;700&display=swap',
   vars: {
@@ -22,7 +24,7 @@ export const THEME = {
 
 const pose = (value, label) => ({ value, label, img: `/assets/roles/${value}.webp` });   // the same pictures as js/journey.js; a new pose is a file there and a line below
 
-const service = (value, label, file) => ({ value, label, img: file || `https://img.adhityaalba.com/blancanvas/assets-services-${{ feed: 's1', carousel: 's2', story: 's3', banner: 's4', poster: 's5', card: 's7', monthly: 's8', custom: 's9' }[value]}.webp` });   // the names of BLAN.briefIcons in js/content.js
+const service = (value, label) => ({ value, label, svg: BLAN_BRIEF_ICONS[value] });   // the icons on the buttons of the site
 
 export const SECTIONS = {
   contact: {
@@ -68,7 +70,7 @@ export const SECTIONS = {
         fields: {
           name: { type: 'words', label: 'Nama jasa', must: true, max: 60 },
           line: { type: 'words', label: 'Kalimat singkat', must: true, max: 200, area: true },
-          icon: { type: 'choice', label: 'Ikon', options: [service('feed', 'Feed'), service('carousel', 'Carousel'), service('story', 'Story'), service('banner', 'Banner'), service('poster', 'Poster'), service('card', 'Kartu nama'), service('website', 'Website', '/assets/services/website.webp'), service('monthly', 'Kalender'), service('custom', 'Pensil')] },
+          icon: { type: 'choice', label: 'Ikon', options: [service('feed', 'Feed'), service('carousel', 'Carousel'), service('story', 'Story'), service('banner', 'Banner'), service('poster', 'Poster'), service('card', 'Kartu nama'), service('website', 'Website'), service('monthly', 'Kalender'), service('custom', 'Pensil')] },
           deliverables: { type: 'tags', label: 'Yang didapat', max: 10, each: 80, hint: 'Pisahkan dengan koma. Tidak dipakai kalau jasa ini memakai pilihan paket.' },
           packages: { type: 'flag', label: 'Pakai pilihan paket bulanan (diatur di bagian Paket bulanan)' },
           imgs: { type: 'pictures', label: 'Contoh gambar', count: 3, folder: 'assets/services/brief/', slots: ['Depan', 'Kanan', 'Kiri'], hint: 'Di atas 1 MB dikompres otomatis.' },

@@ -14,16 +14,8 @@ window.BLAN = {
      prices here on purpose: they are agreed privately in chat. Of a service, `deliverables` is what the visitor gets (a service with `packages: true`
      offers the packages instead), `imgs` the pictures that fan out on the card: the first starts in front, the second at its right, the third at its
      left. `look`: feed (4:5), story (9:16) or mix (each picture keeps its own format). `concept: true` shows the "Concept Sample" tag: the pictures
-     are made-up examples. `icon` is a name below. The first pictures were made by tools/brief-cards.mjs. */
+     are made-up examples. `icon` is a name in js/brief-icons.js. The first pictures were made by tools/brief-cards.mjs. */
   brief: window.BLAN_SITE?.brief,
-  // the little picture of a service in the All Services table and the colour behind it; js/pricing.js draws the icon of its button. The same names are in admin/kit.mjs
-  briefIcons: {
-    feed: ['https://img.adhityaalba.com/blancanvas/assets-services-s1.webp', '#ffe9a8'], carousel: ['https://img.adhityaalba.com/blancanvas/assets-services-s2.webp', '#cfe3ff'],
-    story: ['https://img.adhityaalba.com/blancanvas/assets-services-s3.webp', '#ffd9cf'], banner: ['https://img.adhityaalba.com/blancanvas/assets-services-s4.webp', '#d6f5e3'],
-    poster: ['https://img.adhityaalba.com/blancanvas/assets-services-s5.webp', '#fff1b8'], card: ['https://img.adhityaalba.com/blancanvas/assets-services-s7.webp', '#d9e6ff'],
-    website: ['assets/services/website.webp', '#d6e6ff'], monthly: ['https://img.adhityaalba.com/blancanvas/assets-services-s8.webp', '#ffe9a8'],
-    custom: ['https://img.adhityaalba.com/blancanvas/assets-services-s9.webp', '#e3f5d0']
-  },
 
   // BEHIND THE CANVAS: the note, the profile paragraph (*words* between asterisks are highlighted), name and role. From js/site-data.js, written by the dashboard; js/about.js shows them
   about: window.BLAN_SITE?.about,
