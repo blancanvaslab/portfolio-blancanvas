@@ -635,7 +635,7 @@
       try {
         const screens = [], picture = async (id, list, by, most) => setPicture(id, new File([await joined(list, by, most)], `${id}.webp`, { type: 'image/webp' }));
         let first;
-        for await (const [about, bytes] of parts(await api('shot', { url }, { at: 'shot', whole: true }))) {
+        for await (const [about, bytes] of incoming(await api('shot', { url }, { at: 'shot', whole: true }))) {
           if (about.done) { cut = about.cut; break; }
           screens.push({ ...about, art: await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })) });
           count = screens.length; tell();
@@ -845,7 +845,7 @@
   }
 
   /* the server's answer while it is still coming in: a line of JSON, then as many bytes as it says */
-  async function* parts(res) {
+  async function* incoming(res) {
     const reader = res.body.getReader(); let rest = new Uint8Array(0);
     const more = async () => { const { done, value } = await reader.read().catch(() => ({ done: true })); if (done) return false; const all = new Uint8Array(rest.length + value.length); all.set(rest); all.set(value, rest.length); rest = all; return true; };
     for (;;) {
