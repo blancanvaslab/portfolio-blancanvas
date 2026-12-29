@@ -241,6 +241,7 @@ html.is-web .arc-id b { color: #fff; }
 .fsc .fsc-pan img { --z: 1; flex: none; margin: auto; height: calc(min(100cqh - 28px, (100cqw - 28px) / var(--r, 1)) * var(--z)); width: auto; max-width: none; }
 .fsc .fsc-pan:focus-visible { outline: 3px solid #17161a; outline-offset: -3px; }
 .fsc button:focus-visible { outline-color: #17161a; }
+.fsc .fs-title:focus-visible { outline: none; box-shadow: none; }   /* only the script puts the focus on it, when the popup opens */
 /* a cover of another shape, shown whole on its own edge colour */
 .tile-feed .tile-shot[style*="--pad"] { background: var(--pad); }
 .tile-feed .tile-shot[style*="--pad"] img { object-fit: contain; }

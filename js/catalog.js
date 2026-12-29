@@ -5,6 +5,8 @@
    A page with `look: 'slab'` in BLAN.catalog is drawn by js/archive.js; the others keep the folder views below.
    The home page, the Design Deck and the menu stay where they are. The sections of the home page are hidden while a catalog page is open (html.is-catalog),
    and "Let's Make Something" and the footer are the very same elements, so they are never copied.
+   A project has one address, /feed-works/<slug> for example, on every page it is listed on. Its card changes the address and opens the popup over the page that
+   is there (history.state.over names that page); Close and Back return to it, Forward opens the popup again. The posts inside a project have no address of their own.
    History: every view is a real address, so a direct link, a refresh and Back / Forward all work. The scroll position of each entry is kept in history.state.
    Loading (js/transition.js), the same for a link, a button, a card and Back / Forward: entering a category, or the home page, from
    outside it shows the wordmark screen; moving about inside a category only shows a thin bar. A jump to a place on the same page, a
@@ -22,9 +24,9 @@
 
   /* ---------- addresses ---------- */
   const pagePath = (page) => page.path || `/work/${page.slug}`;
-  const slugIn = (page, p) => (page.slug === 'all' && p.allSlug) || p.slug;   // allSlug: js/content.js
-  const projectPath = (page, p) => `${pagePath(page)}/${slugIn(page, p)}`;
-  const filePath = (page, p, f) => `${projectPath(page, p)}/${f.id}`;   // only for the archive's own file links
+  const slugIn = (page, p) => (page.slug === 'all' && p.allSlug) || p.slug;   // how a project was named under /all-works (allSlug: js/content.js); that address moves to its own
+  const projectPath = (p) => `${pagePath(pageOf(p))}/${p.slug}`;
+  const filePath = (page, p, f) => `${projectPath(p)}/${f.id}`;   // only for the archive's own file links
   // the four pages and their projects, and the addresses they had before (they are still understood and move to the new ones)
   const isWork = (path) => /^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(path);
   const OLD_ROOTS = [['/feed-design', 'feed']];
@@ -45,9 +47,10 @@
     if (!m[2]) return { view: 'catalog', page };
     const project = projectsOf(page).find((p) => slugIn(page, p) === m[2]);
     if (!project) return { redirect: pagePath(page) };
+    if (page !== pageOf(project) || (m[3] && page.look !== 'slab')) return { redirect: projectPath(project) };
     if (!m[3]) return { view: 'folder', page, project };
     const file = project.files.find((f) => f.id === m[3]);
-    if (!file) return { redirect: projectPath(page, project) };
+    if (!file) return { redirect: projectPath(project) };
     return { view: 'file', page, project, file };
   }
 
@@ -256,7 +259,7 @@
   function tile(project, ctx, i) {
     const cover = project.files.find((f) => f.id === project.cover) || project.files[0];
     // the browser picks by screen: the small copy, or the full picture where the card needs more pixels (large and retina screens)
-    const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(ctx, project) },
+    const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(project) },
       el('span', { class: 'tile-shot', style: `--ar: ${cover.width || 4} / ${cover.height || 3}${cover.bg ? `; --pad: ${cover.bg}` : ''}` }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
         sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false }),
         project.files.some((f) => f.slides) ? el('span', { class: 'tile-carousel' }, el('span', { text: 'Carousel' })) : ''),
@@ -266,7 +269,7 @@
     a.addEventListener('click', (e) => {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();   // the router leaves a handled click alone
-      if (project.category === 'web') peek(project); else detail(project);
+      openCard(project, ctx);
     });
     return a;
   }
@@ -298,6 +301,7 @@
   // each catalog entry gets a key, so the position it was left at is known again after Back or Forward
   const left = new Map();
   const newKey = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  let backing = false;                     // going back was asked for and the browser has not answered yet
   let drawnKey;                            // the history entry whose page is on screen
   let here = pageAt(location.pathname);    // the page of the last navigation
   const skip = document.querySelector('.skip');
@@ -309,6 +313,65 @@
     .map((q) => { const n = document.head.querySelector(q); return n && { n, key: n.tagName === 'LINK' ? 'href' : 'content' }; });
   const homeMeta = window.BLANCANVAS_HOME_META?.slice(1) || metas.map((m) => m && m.n.getAttribute(m.key));
   const describe = (values) => metas.forEach((m, i) => { if (m) m.n.setAttribute(m.key, values[i]); });
+
+  // the title and the details of a page, or of the project that is open on it
+  function headOf(page, project) {
+    document.title = project ? `${project.title} · ${page.label} · Blancanvas` : `${page.label} · Blancanvas`;
+    const canonicalPage = project ? pageOf(project) : page;
+    const rawAbout = project ? (project.description || page.body) : page.body;
+    const placeholder = /\bPlaceholder:\s*write\b/i;
+    const hasPlaceholder = project && (placeholder.test(rawAbout) ||
+      (!project.description && (project.notes || []).some((note) => placeholder.test(note[1] || ''))));
+    const about = hasPlaceholder
+      ? `${project.title} in the Blancanvas ${canonicalPage.label} portfolio.` : rawAbout;
+    const address = SITE + (project ? projectPath(project) : pagePath(page));
+    describe([address, address, document.title, about, about]);
+  }
+
+  /* ---------- the popup of the project in the address ---------- */
+  let drawn = null;                        // the catalog page on screen
+  let popup = null;                        // the popup that belongs to the address; null as soon as the router itself closes it
+  // the page an address wants on screen: a project opened from its card stays on the page of that card
+  const under = (r) => (r.project && stateAt().over && resolve(stateAt().over).page) || r.page;
+  function present(project, page) {
+    (project.category === 'web' ? peek : detail)(project);
+    const box = popup = root.querySelector('dialog[open]');
+    box?.addEventListener('close', () => {
+      if (drawn === page) root.querySelector(`a.tile[href="${projectPath(project)}"]`)?.focus({ preventScroll: true });   // the card of this project, however it was opened
+      if (popup !== box) return;           // Back, or a move to another page
+      popup = null;
+      // opened by its own address: closing it leaves the visitor on the page itself, with the address of the page
+      const stay = () => { const { over, ...state } = stateAt(); history.replaceState(state, '', here = pagePath(page)); headOf(page); };
+      const { over, card, k } = stateAt();
+      if (!over) { stay(); return; }
+      // opened from its card: back to that entry. A website in the popup may have added entries of its own, so the entry is named where the browser can do that.
+      backing = true;
+      if (card && window.navigation?.traverseTo) { const t = navigation.traverseTo(card); t.committed.catch(() => {}); t.finished.catch(() => {}); } else history.back();
+      setTimeout(() => { if (backing && stateAt().k === k) { backing = false; stay(); } }, 800);   // it only went back inside that website
+    });
+  }
+  function openCard(project, page) {
+    if (backing || popup) return;          // one popup at a time; the one before may still be on its way out
+    const k = stateAt().k || newKey(), y = Math.round(scrollY);
+    left.set(k, y);
+    history.replaceState({ ...stateAt(), k, y }, '');
+    drawnKey = newKey();
+    history.pushState({ y, k: drawnKey, over: pagePath(page), card: window.navigation?.currentEntry?.key }, '', here = projectPath(project));
+    headOf(pageOf(project), project);
+    present(project, page);
+  }
+  // Back and Forward between a page and a project opened on it: only the popup comes and goes, the page stays as it is
+  function turn() {
+    const r = isWork(location.pathname) ? resolve(location.pathname) : {};
+    if (!drawn || !r.page || drawn !== under(r) || html.classList.contains('is-slab')) return false;
+    here = pageAt(location.pathname); drawnKey = stateAt().k;
+    const box = popup; popup = null; box?.close();
+    headOf(r.page, r.project);
+    if (r.project) { present(r.project, drawn); return true; }
+    const y = left.get(drawnKey) ?? stateAt().y;
+    if (y !== undefined && Math.abs(scrollY - y) > 2) jump(y);
+    return true;
+  }
 
   const settle = () => {
     window.lenis?.resize();
@@ -325,8 +388,9 @@
     const entering = !html.classList.contains('is-catalog');
     // the address of one project (also one opened in a new tab) shows its page with the project's popup on top, the same as a click on its card
     const opens = r.project && !(r.page.look === 'slab' && B.archive) ? r.project : null;
-    const opened = r;
-    if (opens) r = { view: 'catalog', page: r.page };
+    const own = r.page;
+    if (opens) r = { view: 'catalog', page: under(r) };
+    drawn = r.page;
     root.querySelector('dialog[open]')?.close();   // an open "View larger" must let go of the page before it is replaced
     const slab = r.page.look === 'slab' && B.archive;
     html.classList.add('is-catalog');
@@ -335,7 +399,7 @@
     html.classList.toggle('is-web', web);
     restoration('manual');
     if (skip) { skip.setAttribute('href', '#catalog'); skip.textContent = 'Skip to the work'; }
-    const paths = { page: pagePath(r.page), project: (p) => projectPath(r.page, p), file: (p, f) => filePath(r.page, p, f) };
+    const paths = { page: pagePath(r.page), project: (p) => projectPath(p), file: (p, f) => filePath(r.page, p, f) };
     const built = slab ? B.archive.view(r, projectsOf(r.page), paths)
       : catalogView(r.page);
     if (slab || web) B.archive.nav(r, paths); else B.archive?.nav(null);
@@ -343,16 +407,7 @@
     if (popped || first || covered) built.view.classList.add('no-anim');   // it is already in place when it comes into view
     root.replaceChildren(built.view);
     root.dataset.view = r.view;
-    document.title = opens ? `${opens.title} · ${r.page.label} · Blancanvas` : `${r.page.label} · Blancanvas`;
-    const canonicalPage = opens ? pageOf(opens) : r.page;
-    const rawAbout = opens ? (opens.description || r.page.body) : r.page.body;
-    const placeholder = /\bPlaceholder:\s*write\b/i;
-    const hasPlaceholder = opens && (placeholder.test(rawAbout) ||
-      (!opens.description && (opens.notes || []).some((note) => placeholder.test(note[1] || ''))));
-    const about = hasPlaceholder
-      ? `${opens.title} in the Blancanvas ${canonicalPage.label} portfolio.` : rawAbout;
-    const address = SITE + (opens ? projectPath(canonicalPage, opens) : pagePath(r.page));
-    describe([address, address, document.title, about, about]);
+    headOf(own, opens);
     if (built.count) roll(built.count, popped || first || covered);
     if (entering) settle(); else window.lenis?.resize();
     jump(y);
@@ -365,22 +420,13 @@
     return () => {
       if (Math.abs(scrollY - at) > 2) { window.lenis?.resize(); jump(at); }   // pictures may have made the page taller since
       (back || built.view.querySelector('h1'))?.focus({ preventScroll: true });
-      if (opens) {
-        (opens.category === 'web' ? peek : detail)(opens);
-        const box = root.querySelector('dialog[open]');
-        // closing it leaves the visitor on the page itself, with the address of the page
-        box?.addEventListener('close', () => {
-          if (!`${location.pathname.replace(/\/+$/, '')}/`.startsWith(`${projectPath(opened.page, opens)}/`)) return;   // still the address of this project (or of one of its files)
-          history.replaceState(history.state, '', pagePath(opened.page));
-          document.title = `${opened.page.label} · Blancanvas`;
-          describe([SITE + pagePath(opened.page), SITE + pagePath(opened.page), document.title, opened.page.body, opened.page.body]);
-        });
-      }
+      if (opens && resolve(location.pathname).project === opens) present(opens, r.page);
     };
   }
 
   function leave(url, y) {
     if (!html.classList.contains('is-catalog')) return null;
+    drawn = null;
     root.querySelector('dialog[open]')?.close();
     html.classList.remove('is-catalog', 'is-slab', 'is-web');
     B.archive?.nav(null);
@@ -408,6 +454,7 @@
   // moves to the page the address now names, with the loading that fits: from one category to another, or inside one
   function move(to, options) {
     here = to;
+    popup = null;
     if (!B.pageload) { arrive(options)?.(); return; }
     B.pageload.light(() => arrive(options));
   }
@@ -429,13 +476,13 @@
   }
   B.go = go;
 
-  let backing = false;                       // a Back link was used and the browser has not answered yet
   addEventListener('popstate', () => {
     backing = false;
     const to = pageAt(location.pathname);
     if (to === here) return;                 // a place on the same page: the browser handles it
     restoration('manual');                   // or the browser would scroll the page being left before it is covered
     if (!pending() && drawnKey) left.set(drawnKey, Math.round(scrollY));   // the page has not moved yet: this is where it was left
+    if (turn()) return;
     move(to, () => ({ y: left.get(stateAt().k) ?? stateAt().y, popped: true, focus: stateAt().f || '' }));
   });
   // a refresh comes back to the same place (a browser may ignore history writes while the page is closing, so this is kept in sessionStorage)
@@ -486,7 +533,7 @@
   /* ---------- the menu: the four pages are listed there (js/core.js builds them); the page you are on is marked ---------- */
   function markMenu() {
     if (!menu) return;
-    const here = html.classList.contains('is-catalog') ? (resolve(location.pathname).page || {}).slug : null;
+    const here = html.classList.contains('is-catalog') ? drawn?.slug : null;
     menu.querySelectorAll('a[data-catalog]').forEach((a) => a.toggleAttribute('data-here', a.dataset.catalog === here));
   }
   document.getElementById('menuBtn')?.addEventListener('click', () => {

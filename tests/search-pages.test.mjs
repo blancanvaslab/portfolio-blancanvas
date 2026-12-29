@@ -49,6 +49,22 @@ test('placeholder notes are excluded from metadata without changing visible text
   assert.ok(rendered.includes('Placeholder: write the brief here.'));
 });
 
+test('a project has one address, and only published ones are found', async () => {
+  const feed = (slug) => ({ slug, category: 'feed', title: slug, description: 'Example', files: [{ id: 'post-01', title: 'Post 01' }] });
+  const pages = await searchPages([feed('fresli-juice'), feed('other')]);
+  assert.match(pages.get('/feed-works/fresli-juice').title, /^fresli-juice · /);
+  for (const path of ['/feed-works/fresli-juice', '/feed-works/fresli-juice/post-01', '/all-works/fresli-juice']) assert.equal(pages.get(path).canonical, '/feed-works/fresli-juice');
+  for (const page of ['/feed-works', '/all-works']) assert.deepEqual(pages.get(page).links.map((l) => l[0]), ['/feed-works/fresli-juice', '/feed-works/other']);
+  assert.equal(searchSitemap(pages).match(/fresli-juice/g).length, 1);
+  assert.equal((await searchPages([feed('other')])).has('/feed-works/fresli-juice'), false);   // archived or removed: not in the published list
+  const { rewrites, trailingSlash } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.equal(trailingSlash, false);
+  const mixed = await searchPages([feed('same'), { ...feed('same'), id: 'w', category: 'web', allSlug: 'w' }]);
+  assert.deepEqual(mixed.get('/all-works').links.map((l) => l[0]), ['/feed-works/same', '/web-works/same']);
+  assert.equal(mixed.get('/all-works/w').canonical, '/web-works/same');
+  assert.ok(rewrites.filter((r) => /^\/\w+-works/.test(r.source)).every((r) => r.destination.startsWith('/api/search')));   // every address is checked, so an unknown one is a 404
+});
+
 test('unknown and non-read routes are rejected', async () => {
   const invoke = async (method, url) => {
     let status;
