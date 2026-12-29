@@ -1088,23 +1088,37 @@
   let indexed = null, indexTimer = 0, indexDraw = null, indexShow = 'todo';   // indexed: what the server last said (admin/server/indexing/run.mjs)
   const ENGINES = [['google', 'GSC', 'Sudah masuk indeks Google?'], ['aeo', 'AEO', 'Teksnya cukup jadi jawaban?'], ['geo', 'GEO', 'AI paham ini karya siapa?'], ['bing', 'Bing', 'Alamatnya sudah dikirim?']];
   const SAYS = { google: { ok: 'terindeks', wait: 'belum terindeks', failed: 'gagal', off: 'belum tersambung' }, aeo: { ok: 'teksnya cukup', lack: 'teksnya masih kurang', failed: 'gagal' }, geo: { ok: 'datanya lengkap', lack: 'belum punya data untuk AI', failed: 'gagal' },
-    bing: { ok: 'terkirim', same: 'tidak berubah, tidak perlu dikirim lagi', local: 'tidak dikirim dari localhost', failed: 'gagal' } };
+    bing: { ok: 'terkirim', same: 'sudah terkirim, tidak berubah', local: 'tidak dikirim dari localhost', failed: 'gagal' } };
   const RUN = { running: 'Sedang berjalan', done: 'Selesai', failed: 'Berhenti karena error', stopped: 'Dihentikan' };
   const BY = { hand: 'Index manual', again: 'Coba lagi', publish: 'Otomatis setelah publish' };
   const away = (url, text, cls = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null, text });
   const failedAt = (p) => ENGINES.filter(([k]) => p[k]?.state === 'failed'), needs = (p) => ENGINES.some(([k]) => ['failed', 'wait', 'lack'].includes(p[k]?.state));
   const indexStart = async (urls) => { indexed = await api('indexing-start', urls ? { urls } : {}); indexDraw?.(); indexPoll(); };
 
-  /* the bar of one engine: how many of this run's pages are done, and how they came out */
-  function engineBar([key, name, about], run, pages) {
-    const mine = run.urls.map((u) => pages.get(u)), done = run.step === 'start' ? [] : key === 'bing' ? (run.state === 'done' ? mine : []) : mine.filter((p, i) => p && !run.left.includes(run.urls[i]));
+  /* how the whole site stands, page by page as last looked at: a run for a few pages changes only those pages in it */
+  function engineBar([key, name, about], pages, total) {
     const count = {};
-    for (const p of done) if (p?.[key]) count[p[key].state] = (count[p[key].state] || 0) + 1;
-    const total = run.urls.length, part = Object.keys(SAYS[key]).filter((k) => count[k]), off = key === 'google' && !indexed.connected;
-    const words = off ? 'Belum tersambung' : part.length ? part.map((k) => `${count[k]} ${SAYS[key][k]}`).join(' · ') : run.state === 'running' ? 'Menunggu giliran' : 'Belum dicek';
-    return el('li', {}, el('div', { class: 'eng-head' }, el('b', { text: name }), !off && total > 0 && el('span', { text: `${done.length}/${total}` })),
+    for (const p of pages) if (p[key]) count[p[key].state] = (count[p[key].state] || 0) + 1;
+    const part = Object.keys(SAYS[key]).filter((k) => count[k]), off = key === 'google' && !indexed.connected, none = total - part.reduce((n, k) => n + count[k], 0);
+    const words = off ? 'Belum tersambung' : [...part.map((k) => `${count[k]} ${SAYS[key][k]}`), ...(none ? [`${none} belum dicek`] : [])].join(' · ');
+    return el('li', {}, el('div', { class: 'eng-head' }, el('b', { text: name }), !off && el('span', { text: `${(count.ok || 0) + (count.same || 0)}/${total}` })),
       el('div', { class: 'meter', 'aria-hidden': 'true' }, !off && part.map((k) => { const i = el('i', { class: `is-${k}` }); i.style.width = `${count[k] / total * 100}%`; return i; })),
       el('small', { class: 'soft', text: words }), el('small', { class: 'soft eng-about', text: about }));
+  }
+  function siteCard() {
+    const { pages, run } = indexed, total = new Set([...pages.map((p) => p.url), ...(run?.urls || [])]).size, times = pages.map((p) => p.at).filter(Boolean).sort(), [first, last] = [when(times[0]), when(times.at(-1))];
+    return pages.length > 0 && el('section', { class: 'box job indexing whole' }, el('div', {}, el('h2', { text: `Semua halaman · ${total}` }), el('p', { class: 'soft', text: first === last ? `Dicek ${last}` : `Hasil cek terakhir tiap halaman, dari ${first} sampai ${last}` })),
+      el('ul', { class: 'engines' }, ENGINES.map((e) => engineBar(e, pages, total))));
+  }
+  /* the pages of the last run by name; a run past every page needs no names */
+  function runNames(run, pages) {
+    if (run.by === 'hand' || !run.urls.length) return null;
+    const line = (u) => {
+      const p = pages.get(u), waits = run.state !== 'done' && run.left.includes(u), open = p ? ENGINES.filter(([k]) => ['failed', 'wait', 'lack'].includes(p[k]?.state)) : [];
+      const state = waits || !p ? 'off' : failedAt(p).length ? 'failed' : open.length ? 'wait' : 'ok';
+      return el('li', { class: `is-${state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: p?.title || u.replace(/^https:\/\/[^/]+/, '') }), ` · ${state === 'off' ? (run.state === 'running' ? 'menunggu giliran' : 'belum dicek') : open.length ? open.map(([k, n]) => `${n} ${SAYS[k][p[k].state]}`).join(', ') : 'beres'}`));
+    };
+    return el('ul', { class: 'said' }, run.urls.map(line));
   }
   function runCard() {
     const { run, sitemap, waiting } = indexed, pages = new Map(indexed.pages.map((p) => [p.url, p]));
@@ -1112,19 +1126,20 @@
     const total = run.urls.length, through = total - run.left.length, next = run.left[0], live = run.state === 'running';
     const now = run.step === 'start' ? 'Membaca daftar halaman dan mengirim sitemap' : run.step === 'send' ? 'Mengirim halaman yang berubah ke Bing' : `Sedang dicek: ${pages.get(next)?.title || next.replace(/^https:\/\/[^/]+/, '')}`;
     const MAP = { ok: 'Sitemap terkirim ke Google', local: 'Sitemap tidak dikirim dari localhost', failed: `Sitemap gagal dikirim: ${sitemap?.text}` };
-    return el('section', { class: 'box job indexing' }, el('div', { class: 'head' }, el('div', {}, el('h2', { text: BY[run.by] + (total ? ` · ${total} halaman` : '') }), el('p', { class: 'soft', text: when(run.doneAt || run.at) })), el('strong', { class: `chip run-${run.state}`, text: RUN[run.state] })),
+    return el('section', { class: 'box job indexing' }, el('div', { class: 'head' }, el('div', {}, el('p', { class: 'soft', text: live ? 'Proses sekarang' : 'Proses terakhir' }), el('h2', { text: BY[run.by] + (total ? ` · ${total} halaman` : '') }), el('p', { class: 'soft', text: when(run.doneAt || run.at) })), el('strong', { class: `chip run-${run.state}`, text: RUN[run.state] })),
       live && el('div', { class: 'going' }, el('p', {}, el('b', { text: now }), total > 0 && el('span', { text: `${through} dari ${total} halaman` })), el('progress', { max: total || 1, value: total ? through : null, 'aria-label': 'Kemajuan indexing' })),
       run.state === 'failed' && el('p', { class: 'note bad', text: run.error }),
-      total > 0 && el('ul', { class: 'engines' }, ENGINES.map((e) => engineBar(e, run, pages))),
+      runNames(run, pages),
       sitemap && MAP[sitemap.state] && el('p', { class: sitemap.state === 'failed' ? 'note bad' : 'soft', text: MAP[sitemap.state] }),
       run.gone.length > 0 && el('p', { class: 'soft', text: `${run.gone.length} halaman sudah tidak ada di website: ${run.gone.map((u) => u.replace(/^https:\/\/[^/]+/, '')).join(', ')}` }),
       waiting > 0 && el('p', { class: 'soft', text: `${waiting} halaman dari publish terbaru menunggu giliran` }),
       live && el('div', { class: 'row end' }, btn('Hentikan', async () => { indexed = await api('indexing-stop', {}); indexDraw?.(); }, 'quiet')));
   }
+  const inRun = (p) => { const { run } = indexed; return !!run && run.by !== 'hand' && run.step !== 'start' && run.urls.includes(p.url) && !run.left.includes(p.url); };
   function pageRow(p, busy) {
     const line = ([k, name]) => { const r = p[k]; return r && el('li', { class: `is-${r.state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), r.text || (SAYS[k][r.state] || '').replace(/^./, (c) => c.toUpperCase()), k === 'google' && r.crawled && el('small', { class: 'soft', text: ` · dibaca ${when(r.crawled)}` }))); };
     const bad = failedAt(p);
-    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line))),
+    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), inRun(p) && el('span', { class: 'chip run-done', text: 'Baru dicek' }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line)), p.at && el('p', { class: 'soft looked', text: `Dicek ${when(p.at)}` })),
       el('div', { class: 'row acts' }, btn('Coba lagi', () => indexStart([p.url]), 'soft-btn', { disabled: busy, 'aria-label': `Coba lagi ${p.title}` }), p.google?.link && away(p.google.link, 'Buka di GSC', 'btn soft-btn')));
   }
   async function indexingView() {
@@ -1137,22 +1152,23 @@
     frame(el('div', { class: 'head' }, el('div', {}, el('h1', { text: 'Indexing' }), el('p', { class: 'soft', text: 'Satu tombol untuk semua halaman: GSC, AEO, GEO, dan Bing.' })), all),
       !indexed.connected && el('p', { class: 'note', text: 'Google Search Console belum tersambung, jadi status indeks Google belum bisa dibaca. Langkahnya ada di admin/README.md. Tombol "Buka di GSC" tetap bisa dipakai.' }),
       said, card, el('details', { class: 'legend' }, el('summary', { text: 'Arti warna' }), el('ul', { class: 'said' }, [
-        ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
-        ['off', 'Abu-abu', 'tidak ada yang dikerjakan: belum tersambung, tidak dikirim dari localhost, atau tidak berubah sejak kiriman terakhir.'], ['failed', 'Merah', 'gagal. Alasan dan link halamannya ada di tab Gagal.']
+        ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim, juga kalau tidak berubah sejak itu.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
+        ['off', 'Abu-abu', 'tidak ada yang dikerjakan: belum tersambung, belum dicek, atau tidak dikirim dari localhost.'], ['failed', 'Merah', 'gagal. Alasan dan link halamannya ada di tab Gagal.']
       ].map(([k, name, text]) => el('li', { class: `is-${k}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), text))))), box, el('p', { class: 'soft fine', text: 'Google tidak mengizinkan dashboard meminta indeks untuk halaman biasa. Untuk halaman yang belum terindeks, tekan "Buka di GSC" lalu "Request indexing". Keputusan akhirnya tetap di Google, Bing, dan layanan AI. AEO dan GEO di sini mengukur kesiapan halaman, bukan apakah AI sudah menyebutnya.' }));
     indexDraw = () => {
       if (!card.isConnected) return;
       const busy = indexed.run?.state === 'running', todo = indexed.pages.filter(needs), bad = indexed.pages.filter((p) => failedAt(p).length), groups = [['todo', 'Belum beres', todo], ['bad', 'Gagal', bad], ['all', 'Semua', indexed.pages]];
       all.disabled = busy; again.hidden = !bad.length; again.disabled = busy; box.hidden = !indexed.pages.length;
       said.textContent = indexed.run ? `Indexing: ${RUN[indexed.run.state]}` : '';
-      card.replaceChildren(runCard());
-      const key = JSON.stringify([indexShow, busy, indexed.pages]);
+      card.replaceChildren(...[siteCard(), runCard()].filter(Boolean));
+      const key = JSON.stringify([indexShow, busy, indexed.pages, indexed.run?.id, indexed.run?.left]);
       if (key === last) return;   // the list stays as it is, with the focus where it was
       last = key;
       const focus = tabs.contains(document.activeElement) ? indexShow : '';
       tabs.replaceChildren(...groups.map(([k, t, of]) => el('button', { type: 'button', 'data-k': k, 'aria-pressed': String(indexShow === k), text: `${t} (${of.length})`, onclick: () => { indexShow = k; indexDraw(); } })));
       if (focus) tabs.querySelector(`[data-k="${focus}"]`).focus();
-      const shown = groups.find(([k]) => k === indexShow)[2];
+      // what a publish just changed comes first; a page tried again by hand keeps its place under the pointer
+      const found = groups.find(([k]) => k === indexShow)[2], first = (p) => indexed.run?.by === 'publish' && inRun(p), at = (p) => indexed.run.urls.indexOf(p.url), shown = [...found.filter(first).sort((a, b) => at(a) - at(b)), ...found.filter((p) => !first(p))];
       list.replaceChildren(...(shown.length ? shown.map((p) => pageRow(p, busy)) : [el('li', { class: 'empty' }, el('p', { text: indexShow === 'bad' ? 'Tidak ada yang gagal.' : 'Semua halaman beres.' }))]));
     };
     indexDraw();

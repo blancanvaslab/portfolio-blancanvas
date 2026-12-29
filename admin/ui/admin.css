@@ -332,6 +332,12 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .run-failed { background: #ffe1db; color: #8c1605; }
 .indexing { margin-bottom: 1.6rem; }
 .indexing .note { margin: 0; }
+/* the whole site stands out from the last run below it: ink ground, and brighter state colours to stay readable on it */
+.whole { border-color: var(--ink); background: var(--ink); color: #fff; }
+.whole .soft { color: #cbc8d1; }
+.whole .meter { background: #3b3843; }
+.whole .is-ok, .whole .is-same { --is: #35c27a; }
+.whole .is-failed { --is: #ff6b57; }
 .going { display: grid; gap: .5rem; }
 .going p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; overflow-wrap: anywhere; }
 .going progress { width: 100%; height: 12px; border: 0; border-radius: 6px; background: var(--wash); overflow: hidden; accent-color: var(--sun); appearance: none; }
@@ -345,10 +351,10 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .engines .eng-about { order: -1; }
 .engines .eng-head { order: -2; }
 .meter { display: flex; height: 8px; border-radius: 4px; background: var(--wash); overflow: hidden; }
-.is-ok { --is: var(--leaf); }
+.is-ok, .is-same { --is: var(--leaf); }
 .is-wait, .is-lack { --is: var(--sun); }
 .is-failed { --is: var(--red); }
-.is-same, .is-local, .is-off { --is: #a9a5a0; }
+.is-local, .is-off { --is: #a9a5a0; }
 .meter i { background: var(--is); }
 .list-tools { align-items: center; justify-content: space-between; }
 .page-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
@@ -359,6 +365,7 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .said li { display: flex; gap: .6rem; }
 .said b { font-weight: 600; }
 .said i { flex: none; width: .6rem; height: .6rem; margin-top: .42rem; border-radius: 50%; background: var(--is); }
+.looked { margin-top: .5rem; font-size: .84rem; }
 .legend { margin: -.4rem 0 1.6rem; }
 .legend summary { width: max-content; padding: .3rem 0; font-weight: 500; cursor: pointer; }
 .fine { margin-top: 1.4rem; font-size: .9rem; }

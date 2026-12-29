@@ -79,6 +79,8 @@ Halaman **Indexing** bekerja dengan dua cara: otomatis untuk halaman yang beruba
 | GEO | Mengecek apakah robot AI boleh masuk dan apakah data terstruktur menjelaskan pembuat, layanan, atau karyanya |
 | Bing | Mengirim alamat yang baru, berubah, atau dihapus lewat IndexNow. Yang tidak berubah dilewati, sesuai aturan IndexNow |
 
+Kotak **Semua halaman** selalu menghitung seluruh situs dari hasil cek terakhir tiap halaman. Kotak **Proses terakhir** di bawahnya menyebut halaman apa saja yang baru diproses, dan tiap baris punya jam ceknya sendiri.
+
 Prosesnya maju selama dashboard terbuka, dan dilanjutkan saat dashboard dibuka lagi. Dari localhost, sitemap dan IndexNow tidak pernah dikirim.
 
 ## Akun owner
