@@ -76,6 +76,14 @@ test('a project has one address, and only published ones are found', async () =>
   assert.ok(rewrites.filter((r) => /^\/\w+-works/.test(r.source)).every((r) => r.destination.startsWith('/api/search')));   // every address is checked, so an unknown one is a 404
 });
 
+test('the sitemap tells when a page changed, and nothing when that is not known', async () => {
+  const pages = await searchPages(), xml = searchSitemap(pages, { '/': '2026-12-29T08:59:44Z', '/feed-works': 'kemarin' });
+  assert.ok(xml.includes(`<loc>${site}/</loc><lastmod>2026-12-29T08:59:44.000Z</lastmod>`));
+  assert.equal(xml.match(/<lastmod>/g).length, 1);
+  const { pageDates } = await import('../search-pages.mjs'), dates = await pageDates(), real = searchSitemap(pages, dates);
+  assert.equal(real.match(/<lastmod>/g).length, real.match(/<loc>/g).length, 'every page has a date');
+});
+
 test('unknown and non-read routes are rejected', async () => {
   const invoke = async (method, url) => {
     let status;

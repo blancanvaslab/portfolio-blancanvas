@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { searchPages, renderSearchPage, searchSitemap } from '../search-pages.mjs';
+import { pageDates, searchPages, renderSearchPage, searchSitemap } from '../search-pages.mjs';
 
 export default async function handler(req, res) {
   if (req.method && !['GET', 'HEAD'].includes(req.method)) {
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     if (!sitemap && !record) {
       res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); res.end('Not found'); return;
     }
-    const body = sitemap ? searchSitemap(pages)
+    const body = sitemap ? searchSitemap(pages, await pageDates())
       : renderSearchPage(await readFile(new URL('../index.html', import.meta.url), 'utf8'), record);
     res.writeHead(200, {
       'content-type': sitemap ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8',

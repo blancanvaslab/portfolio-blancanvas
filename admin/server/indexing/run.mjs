@@ -10,6 +10,7 @@ import { randomBytes } from 'node:crypto';
 import * as store from '../store.mjs';
 import * as google from './google.mjs';
 import { tell } from './indexnow.mjs';
+import { fixOf } from './fixes.mjs';
 import { addresses, changedAddresses, doors, look } from './pages.mjs';
 
 const FILE = 'indexing', ATONCE = 4;
@@ -97,7 +98,8 @@ export async function advance() {
   });
 }
 
-/* what the browser gets */
+/* what the browser gets; a failure comes with what to do about it, each advice once a page */
+const fixes = (p) => [...new Set(['google', 'aeo', 'geo', 'bing'].filter((k) => p[k]?.state === 'failed').map((k) => fixOf(k, p[k].text)).filter(Boolean))];
 export const view = (s) => ({ connected: google.connected(), sitemap: s?.sitemap || null, waiting: s?.queue?.length || 0,
   run: s?.run ? { ...s.run, doors: undefined, only: undefined, lease: undefined, busy: s.run.lease?.until > Date.now() } : null,
-  pages: Object.entries(s?.pages || {}).map(([url, { title, google: g, aeo, geo, bing, at }]) => ({ url, title: title || url, google: g, aeo, geo, bing: bing || null, at })) });
+  pages: Object.entries(s?.pages || {}).map(([url, p]) => ({ url, title: p.title || url, google: p.google, aeo: p.aeo, geo: p.geo, bing: p.bing || null, at: p.at, fixes: fixes(p) })) });

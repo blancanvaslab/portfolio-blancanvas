@@ -1,5 +1,6 @@
 /* PUBLISH: takes the chosen drafts through Git to the live site, one safe step at a time.
-     commit   one commit on develop with only the chosen projects (js/projects-data.js, content/archive.json and their pictures) and parts of the site (js/site-data.js)
+     commit   one commit on develop with only the chosen projects (js/projects-data.js, content/archive.json and their pictures) and parts of the site (js/site-data.js),
+              and the date of every page it changes (content/updated.json, for the sitemap)
      pr       the open pull request develop -> main is used again, or one is opened
      confirm  when develop carries other changes too, the owner sees them and agrees first (for exactly that commit)
      checks   every required check must have passed on exactly that commit
@@ -12,6 +13,7 @@ import { randomBytes } from 'node:crypto';
 import * as drafts from './drafts.mjs';
 import * as github from './github.mjs';
 import * as store from './store.mjs';
+import { DATES_FILE, datesAfter, parseDates, serializeDates } from './indexing/dates.mjs';
 import { afterPublish } from './indexing/run.mjs';
 import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, applyChange, checkEntry, checkPortfolio, fingerprint, picturesOf, serialize, serializeArchive } from './portfolio.mjs';
 
@@ -97,6 +99,8 @@ const steps = {
       const tree = [{ path: DATA_FILE, mode: '100644', type: 'blob', content: serialize({ version: 1, projects: lists.projects }) }];
       if (fingerprint(lists.archived) !== fingerprint(before.archived)) tree.push({ path: ARCHIVE_FILE, mode: '100644', type: 'blob', content: serializeArchive({ version: 1, projects: lists.archived }) });
       if (fingerprint(lists.site) !== fingerprint(before.site)) tree.push({ path: SITE_FILE, mode: '100644', type: 'blob', content: serializeSite(lists.site) });
+      const dates = parseDates(await github.fileAt(DATES_FILE, parent)), dated = datesAfter(dates, before, lists, job.at);
+      if (serializeDates(dated) !== serializeDates(dates)) tree.push({ path: DATES_FILE, mode: '100644', type: 'blob', content: serializeDates(dated) });
       const started = Date.now();
       for (const item of job.items) for (const path of pathsOf(item)) {
         const up = item.uploads[path.split('/').pop()];
@@ -143,7 +147,7 @@ const steps = {
 
   async confirm(job) {
     const tip = await github.head(github.WORK), all = await github.compare(github.LIVE, tip);
-    const own = new Set(job.items.flatMap((i) => [DATA_FILE, ARCHIVE_FILE, SITE_FILE, ...pathsOf(i)]));
+    const own = new Set(job.items.flatMap((i) => [DATA_FILE, ARCHIVE_FILE, SITE_FILE, DATES_FILE, ...pathsOf(i)]));
     const others = all.commits.filter((c) => c.sha !== job.commit);
     job.head = tip;
     if (others.length && job.confirmed !== tip) {

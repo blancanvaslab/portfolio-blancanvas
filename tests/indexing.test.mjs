@@ -62,7 +62,7 @@ test('a failure names the page and the reason, and only the pages not in order a
   web.pages['/feed-works/a'] = page('/feed-works/a', `${LONG} baru`, WORK); web.lost = ['/feed-works/b']; web.now = 429;
   await run.start();
   let v = await finish();
-  assert.match(of(v, '/feed-works/b').aeo.text, /HTTP 404/); assert.equal(of(v, '/feed-works/b').bing.state, 'failed');
+  assert.match(of(v, '/feed-works/b').aeo.text, /HTTP 404/); assert.equal(of(v, '/feed-works/b').fixes.filter((f) => /Projects apakah/.test(f)).length, 1); assert.deepEqual(of(v, '/').fixes, []); assert.equal(of(v, '/feed-works/b').bing.state, 'failed');
   assert.equal(of(v, '/feed-works/a').bing.state, 'failed'); assert.match(of(v, '/feed-works/a').bing.text, /Terlalu banyak/);
   web.lost = []; web.now = 200; web.sent = []; web.asked = 0; web.maps = 0; web.quota = true;
   await run.recheck();
@@ -116,6 +116,27 @@ test('stopping, an unreadable sitemap, and two tabs at once', async () => {
   await Promise.all([run.advance(), run.advance()]);
   assert.equal(web.maps, 1);
   assert.equal((await finish()).run.state, 'done');
+});
+
+test('every failure comes with what to do about it', async () => {
+  const { fixOf } = await import('../admin/server/indexing/fixes.mjs');
+  const { readFile } = await import('node:fs/promises');
+  const [pages, google, now, job] = await Promise.all(['pages', 'google', 'indexnow', 'run'].map((f) => readFile(new URL(`../admin/server/indexing/${f}.mjs`, import.meta.url), 'utf8')));
+  const texts = [...`${google}${now}`.matchAll(/(?:refuse\(|\? |: |\['failed', )(['`])([A-Z][^'`]{12,})\1/g), ...pages.matchAll(/(?:broken\(|\? |: |text: )(['`])((?:Halaman|Alamat|Diblokir)[^'`]*)/g), ...job.matchAll(/(['`])(T(?:erjadi kesalahan|idak dikirim)[^'`]*)/g)].map((m) => m[2].replace('${res.status}', '404')).filter((t) => !/^Bearer/.test(t));
+  assert.ok(texts.length > 25, `${texts.length} reasons found`);
+  const none = 'x', own = fixOf('aeo', none);
+  for (const t of texts) assert.ok(fixOf('google', t) !== fixOf('google', none), `no advice for: ${t}`);
+  assert.match(own, /developer/);
+  assert.match(fixOf('aeo', 'Halaman tidak bisa dibuka (HTTP 404)'), /Projects/); assert.match(fixOf('aeo', 'Halaman tidak bisa dibuka (HTTP 503)'), /beberapa menit/);
+  assert.match(fixOf('google', 'Google tidak menemukan halaman ini (404)'), /Request indexing/); assert.match(fixOf('geo', 'Diblokir untuk GPTBot'), /kode website/);
+});
+
+test('dates: only the changed pages move, and a page that is gone loses its date', async () => {
+  const { datesAfter } = await import('../admin/server/indexing/dates.mjs');
+  const p = (slug, title = slug) => ({ id: `feed-${slug}`, category: 'feed', slug, title }), site = {}, old = '2026-01-01T00:00:00Z', at = '2026-02-02T00:00:00Z';
+  const dates = { '/': old, '/feed-works': old, '/web-works': old, '/feed-works/a': old, '/feed-works/b': old, '/feed-works/c': old };
+  assert.deepEqual(datesAfter(dates, { projects: [p('a'), p('b'), p('c')], site }, { projects: [p('a', 'baru'), p('c')], site }, at), { '/': old, '/web-works': old, '/feed-works': at, '/all-works': at, '/feed-works/a': at, '/feed-works/c': old });
+  assert.deepEqual(datesAfter(dates, { projects: [p('a'), p('b'), p('c')], site }, { projects: [p('c'), p('b'), p('a')], site }, at), dates);
 });
 
 test('robots.txt: a robot follows its own group, and the longest rule wins', () => {
