@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
-import { searchRobots } from '../search-pages.mjs';
+import { renderHome, searchRobots } from '../search-pages.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
@@ -48,7 +48,7 @@ createServer(async (req, res) => {
     const file = normalize(join(root, path));
     // Stay inside the project and never serve dot folders.
     if (!file.startsWith(root + sep) || /^\/(admin|api|node_modules|content)\/|recovery-codes|\.pem$/.test(path) || path.split('/').some((p) => p.startsWith('.'))) throw new Error('blocked');
-    const body = await readFile(file);
+    const body = path === '/index.html' ? await renderHome(await readFile(file, 'utf8')) : await readFile(file);
     res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {

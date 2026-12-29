@@ -3,7 +3,7 @@ import { statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script, runInNewContext } from 'node:vm';
-import { searchPages, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
+import { searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
 import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
 import { SITE_FILE, allPictures, checkSite, parseSite } from './admin/server/site.mjs';
@@ -106,7 +106,8 @@ const sheets = Object.entries(covers.window.BLAN_FEED_SHEETS || {}).filter(([, {
 await writeFile(join(output, 'js/feed-covers.js'), `window.BLAN_FEED_COVERS = ${JSON.stringify(Object.fromEntries(fresh))};\nwindow.BLAN_FEED_SHEETS = ${JSON.stringify(Object.fromEntries(sheets))};\n`);
 // Which commit this site was built from: the dashboard reads it to know when a published change is really live.
 await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null })}\n`);
-// Every search page can be drawn.
+// The home page tells who made the site; the search pages are drawn on request (api/search.mjs), here only to see that every one can be.
+await writeFile(join(output, 'index.html'), await renderHome(html));
 const pages = await searchPages();
 for (const record of pages.values()) renderSearchPage(html, record);
 searchSitemap(pages);

@@ -28,7 +28,7 @@ export const THEME = {
 export const INDEXING = {
   site: 'https://www.blancanvas.id', property: 'https://www.blancanvas.id/', indexNow: '1b4161af13dd5c647be859087cbbd8ef',
   pages: { feed: '/feed-works', story: '/story-works', web: '/web-works', all: '/all-works' },
-  own: /<div class="cat-view"><header[^>]*>([\s\S]*?)<\/header>/, suffix: ' · Blancanvas'
+  own: /<div class="cat-view">([\s\S]*?)<ul>/, suffix: ' · Blancanvas'
 };
 
 const pose = (value, label) => ({ value, label, img: `/assets/roles/${value}.webp` });   // the same pictures as js/journey.js; a new pose is a file there and a line below

@@ -10,6 +10,9 @@ html.is-catalog main > section, html.is-catalog .torn-wrap, html.is-catalog .bud
 .cat-view h1:focus { outline: none; box-shadow: none; }
 .catalog :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 4px; box-shadow: none; }
 .cat-view { max-width: 1480px; margin-inline: auto; animation: cat-in .5s cubic-bezier(.2, .9, .25, 1) both; }
+/* the words a page is sent with (search-pages.mjs): js/catalog.js replaces them at once, so they only come into view where it never arrives */
+.cat-sent { animation: cat-sent .3s 4s both; }
+@keyframes cat-sent { from { visibility: hidden; opacity: 0; } }
 .cat-view.no-anim, .cat-view.no-anim * { animation: none !important; }
 @keyframes cat-in { from { opacity: 0; translate: 0 14px; } }
 

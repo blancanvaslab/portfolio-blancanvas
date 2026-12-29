@@ -318,12 +318,10 @@
   function headOf(page, project) {
     document.title = project ? `${project.title} · ${page.label} · Blancanvas` : `${page.label} · Blancanvas`;
     const canonicalPage = project ? pageOf(project) : page;
-    const rawAbout = project ? (project.description || page.body) : page.body;
-    const placeholder = /\bPlaceholder:\s*write\b/i;
-    const hasPlaceholder = project && (placeholder.test(rawAbout) ||
-      (!project.description && (project.notes || []).some((note) => placeholder.test(note[1] || ''))));
-    const about = hasPlaceholder
-      ? `${project.title} in the Blancanvas ${canonicalPage.label} portfolio.` : rawAbout;
+    // the same description as the page is sent with (projectSummary in search-pages.mjs)
+    const written = (text) => text && !/^\s*Placeholder:/i.test(text);
+    const about = !project ? page.body : [project.description].find(written) || (project.notes || []).map((note) => note[1]).filter(written).join(' ')
+      || `${project.title} in the Blancanvas ${canonicalPage.label} portfolio.`;
     const address = SITE + (project ? projectPath(project) : pagePath(page));
     describe([address, address, document.title, about, about]);
   }
