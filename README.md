@@ -103,12 +103,12 @@ Shareable animations are in `assets/gif/`.
 ## Hosted images and animations
 
 Public media URLs use `https://img.adhityaalba.com/blancanvas/`. HTML images,
-social metadata, preloads, CSS backgrounds/cursors and JavaScript image sources
+preloads, CSS backgrounds/cursors and JavaScript image sources
 use that host, except the nine loading-screen visuals in `assets/loader/`:
 `lockers.webp`, `cabinet.webp`, `runner.png`, `pencil.webp`, `tube.webp`,
 `cap.webp`, `plane.webp`, `pad.webp` and `bolt.webp`. These nine assets are
 loaded locally by the screen, preloads and progress tracker. The poses of the job cards
-(`assets/roles/`) are local too. The other 29 images
+(`assets/roles/`) and the picture of a shared link (`assets/share.jpg`) are local too. The other 29 images
 preloaded by the loader remain on the CDN. Fonts and sample HTML sites remain local.
 Original artwork remains in `assets/`, `art-source/` and `Karakter/`; media files
 are excluded from `dist/` except those nine explicitly allowed loader assets.

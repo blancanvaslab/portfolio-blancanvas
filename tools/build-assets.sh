@@ -144,8 +144,7 @@ while [ "$i" -lt 16 ]; do
 done
 magick -loop 0 -delay 7 "$TMP"/fly-*.png -resize 480x -layers Optimize assets/gif/blan-fly.gif
 
-# 6. Favicon and social card.
+# 6. Favicon. The picture of a shared link is assets/share.jpg (source: art-source/share-journey.jpg).
 magick assets/mascot/jeans.webp -crop 560x560+200+0 +repage -resize 180x180 assets/favicon.png
-magick assets/story/story-4.webp -resize 1200x630^ -gravity center -extent 1200x630 -quality 84 assets/social.jpg
 
 echo "assets rebuilt"
