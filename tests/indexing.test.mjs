@@ -97,10 +97,10 @@ test('after a publish: the changed pages, the removed one too, also when a run i
   await run.start(); await run.advance();
   await run.afterPublish(before, before);
   await run.afterPublish(before, next);
-  assert.equal(run.view(await run.status()).waiting, 4);
+  assert.equal(run.view(await run.status()).waiting, 8);
   let v = await finish();
   assert.equal(v.run.by, 'publish'); assert.equal(v.waiting, 0);
-  assert.deepEqual(v.run.urls, [`${SITE}/feed-works/a`, `${SITE}/feed-works`]);
+  assert.deepEqual(v.run.urls, [`${SITE}/feed-works/a`, `${SITE}/feed-works`]);   // the Indonesian ones are not on this small site
   assert.ok(web.sent.at(-1).includes(`${SITE}/feed-works/b`)); assert.equal(of(v, '/feed-works/b'), undefined);
 });
 
@@ -135,7 +135,7 @@ test('dates: only the changed pages move, and a page that is gone loses its date
   const { datesAfter } = await import('../admin/server/indexing/dates.mjs');
   const p = (slug, title = slug) => ({ id: `feed-${slug}`, category: 'feed', slug, title }), site = {}, old = '2026-01-01T00:00:00Z', at = '2026-02-02T00:00:00Z';
   const dates = { '/': old, '/feed-works': old, '/web-works': old, '/feed-works/a': old, '/feed-works/b': old, '/feed-works/c': old };
-  assert.deepEqual(datesAfter(dates, { projects: [p('a'), p('b'), p('c')], site }, { projects: [p('a', 'baru'), p('c')], site }, at), { '/': old, '/web-works': old, '/feed-works': at, '/all-works': at, '/feed-works/a': at, '/feed-works/c': old });
+  assert.deepEqual(datesAfter(dates, { projects: [p('a'), p('b'), p('c')], site }, { projects: [p('a', 'baru'), p('c')], site }, at), { '/': old, '/web-works': old, '/feed-works/c': old, ...Object.fromEntries(['/feed-works', '/all-works', '/feed-works/a'].flatMap((x) => [[x, at], [`/id${x}`, at]])) });
   assert.deepEqual(datesAfter(dates, { projects: [p('a'), p('b'), p('c')], site }, { projects: [p('c'), p('b'), p('a')], site }, at), dates);
 });
 

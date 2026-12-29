@@ -38,9 +38,11 @@
     bolt: 'assets/loader/bolt.webp', pad: 'assets/loader/pad.webp'
   };
   const make = (tag, parent) => parent.appendChild(document.createElement(tag));
+  const inId = /^\/id(\/|$)/.test(location.pathname), ID = { Work: 'Karya', About: 'Tentang', Story: 'Cerita', Price: 'Harga', Contact: 'Kontak' };   // the dictionary (js/lang.js) comes later
   const levels = [
     ['Work', 'pencil', 0.16], ['About', 'cap', 0.34], ['Story', 'plane', 0.52], ['Price', 'bolt', 0.7], ['Contact', 'pad', 0.88]
-  ].map(([name, art, at]) => {
+  ].map(([en, art, at]) => {
+    const name = inId ? ID[en] : en;
     const item = make('li', byId('loot'));
     make('img', item).src = loaderArt[art];
     item.firstChild.alt = '';

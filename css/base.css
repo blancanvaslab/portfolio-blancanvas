@@ -133,3 +133,5 @@ html { -webkit-tap-highlight-color: transparent; }
 /* line icons that stand in for arrow characters (see js/core.js) */
 .gl { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -.14em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .round .gl, .slide-btn .gl { width: 1.15em; height: 1.15em; vertical-align: middle; }
+/* /id: the scripts build the page in English and js/i18n.js translates it at the end; nobody sees the step between (the home page has its loading screen) */
+html.is-id.is-catalog .catalog, html.is-id .topbar { visibility: hidden; }

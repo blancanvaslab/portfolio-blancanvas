@@ -34,6 +34,30 @@ test('metadata escapes content and preserves home restoration', async () => {
   assert.ok(!page.includes('<title><Test>'));
 });
 
+test('every page has an English and an Indonesian address, each in one language and naming the other', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), pages = await searchPages(), xml = searchSitemap(pages);
+  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].slice(site.length)), en = urls.filter((u) => !/^\/id(\/|$)/.test(u));
+  assert.deepEqual(urls.filter((u) => !en.includes(u)).sort(), en.map((u) => (u === '/' ? '/id' : `/id${u}`)).sort());
+  const draw = async (path) => (['/', '/id'].includes(path) ? renderHome(html, path === '/id' ? 'id' : 'en') : renderSearchPage(html, pages.get(path)));
+  for (const path of en) for (const [at, lang] of [[path, 'en'], [path === '/' ? '/id' : `/id${path}`, 'id']]) {
+    const page = await draw(at), of = (l) => page.match(new RegExp(`hreflang="${l}" href="([^"]*)"`))[1].slice(site.length);
+    assert.match(page, new RegExp(`<html lang="${lang}"`)); assert.ok(page.includes(`<link rel="canonical" href="${site}${at}">`), at);
+    assert.deepEqual([of('en'), of('id'), of('x-default')], [path, path === '/' ? '/id' : `/id${path}`, path]);
+    assert.ok(!page.includes('undefined'), at);
+  }
+  for (const [path, title, own] of [['/feed-works', 'Instagram Feed Design', 'A Feed of Ideas.'], ['/id/feed-works', 'Jasa Desain Feed Instagram', 'Feed Penuh Ide.'], ['/id/web-works', 'Jasa Pembuatan Website', 'Website yang punya cerita']]) {
+    const page = await draw(path);
+    assert.ok(page.includes(`<title>${title} · Blancanvas</title>`)); assert.ok(page.includes(`cf-title">${own}</h1>`));
+    assert.equal(/href="\/feed-works\//.test(page), path === '/feed-works', 'links stay in the language');
+  }
+  const home = await draw('/id'), meta = JSON.parse(home.match(/BLANCANVAS_HOME_META=(\[.*?\]);<\/script>/)[1]);
+  assert.ok(home.includes('<title>Blancanvas — Portofolio Desain Grafis &amp; Web</title>'));
+  assert.equal(meta[0], 'Blancanvas — Graphic & Web Design Portfolio');   // set as text, so without &amp;
+  // the English words go along, for the scripts of the page (js/lang.js)
+  const sent = JSON.parse(home.match(/BLANCANVAS_SENT=(\[.*?\]);<\/script>/)[1]);
+  assert.ok(sent.length > 20 && sent.every(([id, was]) => id && was));
+});
+
 test('sample text is never sent', async () => {
   const pages = await searchPages([{
     slug: 'example', category: 'feed', title: 'Example', description: '',
@@ -66,14 +90,14 @@ test('a project has one address, and only published ones are found', async () =>
   assert.match(pages.get('/feed-works/fresli-juice').title, /^fresli-juice · /);
   for (const path of ['/feed-works/fresli-juice', '/feed-works/fresli-juice/post-01', '/all-works/fresli-juice']) assert.equal(pages.get(path).canonical, '/feed-works/fresli-juice');
   for (const page of ['/feed-works', '/all-works']) assert.deepEqual(pages.get(page).links.map((l) => l[0]), ['/feed-works/fresli-juice', '/feed-works/other']);
-  assert.equal(searchSitemap(pages).match(/fresli-juice/g).length, 1);
+  assert.equal(searchSitemap(pages).match(/fresli-juice/g).length, 2);   // English and Indonesian
   assert.equal((await searchPages([feed('other')])).has('/feed-works/fresli-juice'), false);   // archived or removed: not in the published list
   const { rewrites, trailingSlash } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(trailingSlash, false);
   const mixed = await searchPages([feed('same'), { ...feed('same'), id: 'w', category: 'web', allSlug: 'w' }]);
   assert.deepEqual(mixed.get('/all-works').links.map((l) => l[0]), ['/feed-works/same', '/web-works/same']);
   assert.equal(mixed.get('/all-works/w').canonical, '/web-works/same');
-  assert.ok(rewrites.filter((r) => /^\/\w+-works/.test(r.source)).every((r) => r.destination.startsWith('/api/search')));   // every address is checked, so an unknown one is a 404
+  assert.ok(rewrites.filter((r) => /^\/(id|\w+-works)/.test(r.source)).every((r) => r.destination.startsWith('/api/search')));   // every address is checked, so an unknown one is a 404
 });
 
 test('the sitemap tells when a page changed, and nothing when that is not known', async () => {
@@ -91,5 +115,7 @@ test('unknown and non-read routes are rejected', async () => {
     return status;
   };
   assert.equal(await invoke('GET', '/api/search?path=/admin'), 404);
+  assert.equal(await invoke('GET', '/api/search?path=/id/admin'), 404);
+  assert.equal(await invoke('GET', '/api/search?path=/id'), 200);
   assert.equal(await invoke('POST', '/api/search?kind=sitemap'), 405);
 });

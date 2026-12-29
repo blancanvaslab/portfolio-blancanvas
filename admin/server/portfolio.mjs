@@ -88,6 +88,15 @@ export function checkEntry(v, { draft = false } = {}) {
   return entry;
 }
 
+/* The texts of a project that have no Indonesian version yet, by the names the dashboard gives them: said before publishing, never a reason to refuse.
+   The name of the project is left out (it is the name of a client). A text that is the same in both languages counts as done once it is filled in twice. */
+const SAID = { headline: 'Judul', description: 'Deskripsi', spark: 'The Idea', mess: 'The Challenge', magic: 'The Solution', remarks: 'Notes' };
+export function withoutId(entry) {
+  const tr = entry.tr || {}, plain = (t) => t.replace(/\s+/g, ' ').trim();
+  const lacking = (o) => Object.keys(SAID).filter((k) => typeof o[k] === 'string' && plain(o[k]) && !(Object.hasOwn(tr, plain(o[k])) && tr[plain(o[k])].trim())).map((k) => SAID[k]);
+  return [['', entry], ...Object.entries(entry.details || {}).sort(([a], [b]) => entry.posts.indexOf(a) - entry.posts.indexOf(b))].map(([file, o]) => ({ file, fields: lacking(o) })).filter((x) => x.fields.length);
+}
+
 /* An address belongs to one category: a client's Feed, Instastory and Web projects may share the same slug (/feed-works/x, /story-works/x, /web-works/x). */
 export const addressOf = (p) => `${p.category}/${p.slug}`;
 export const taken = (p) => `Alamat "${p.slug}" sudah dipakai proyek ${CATEGORIES[p.category]} lain`;

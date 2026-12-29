@@ -95,7 +95,7 @@
     if (!target) return;
     e.preventDefault();
     glide(() => target.getBoundingClientRect().top + lenis.scroll, true);
-    history.pushState(null, '', hash);
+    history.pushState(null, '', location.pathname + hash);
   });
 
   /* ---------- gentle reveals: a heading eases up into place the first time it comes into view (the headings of A Few Feed Faves, Designed to Disappear, Behind the Canvas, Where I've Been, Build Your Brief and Let's Make Something. belong to js/sectionflow.js) ---------- */

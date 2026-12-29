@@ -9,7 +9,7 @@ import * as github from './github.mjs';
 import * as store from './store.mjs';
 import { SECTIONS } from '../kit.mjs';
 import { SITE_FILE, allPictures, checkSection, parseSite, sectionOf, siteId, sitePictures } from './site.mjs';
-import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, addressOf, checkEntry, fileNameOk, fingerprint, parse, parseArchive, picturesOf, slugOk, taken } from './portfolio.mjs';
+import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, addressOf, checkEntry, fileNameOk, fingerprint, parse, parseArchive, picturesOf, slugOk, taken, withoutId } from './portfolio.mjs';
 
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const here = (path) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -63,6 +63,7 @@ export async function overview() {
       status: d?.shelved ? 'archived' : !work ? 'draft' : archived ? 'archived' : live ? 'published' : 'draft',
       change: d && !d.shelved ? (!work ? 'new' : archived && d.action === 'archive' ? 'save' : d.action) : '', rev: d?.rev || 0, at: d?.at || '', shelved: !!d?.shelved,
       clash: !!d && !!work && d.base !== fingerprint(work),
+      noId: d && !d.shelved && !['delete', 'archive'].includes(d.action) ? withoutId(p) : [],   // texts without an Indonesian version
       waiting: !!work && (archived ? !!live : !same(work, live)),   // on develop already, not on the site yet
       count: p.category === 'web' ? p.files.length : p.posts.length, thumb: up ? uploadUrl(up.key) : front ? address(pathOf(p, front)) : '' };
   });

@@ -253,7 +253,7 @@
     if (brandName || due) {
       out.push('');
       if (brandName) out.push(`*${T('Brand / Business')}* : ${brandName}`);
-      if (due) out.push(`*${T('Preferred deadline')}* : ${when(due)}`);
+      if (due) out.push(`*${T('Preferred deadline')}* : ${T(when(due))}`);
     }
     out.push(...gap, `*📦 ${T('Selected services')}:*`);
     order.forEach((l, i) => {
