@@ -53,8 +53,8 @@ async function turn(until, n = 12) { let j; for (let i = 0; i < n; i++) { j = (a
 const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.others);
 
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
-  for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
-  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'upload', 'shot', 'warm', 'logout']) assert.equal((await call(act, {})).status, 401, act);
+  for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'indexing', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
+  for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'indexing-start', 'indexing-advance', 'indexing-stop', 'upload', 'shot', 'warm', 'logout']) assert.equal((await call(act, {})).status, 401, act);
   assert.equal((await call('session')).body.setup, true);
   assert.equal((await call('setup-start', { token: 'salah', password: PASSWORD })).status, 401);
   assert.equal((await call('setup-start', { token: TOKEN, password: 'pendek' })).status, 400);
@@ -228,6 +228,8 @@ test('publish: only the chosen project, one commit, checks first, Merged is not 
   gh.site = head; assert.equal((await turn(is('live'), 2)).state, 'merged', 'the site still answers with the old version');
   assert.equal((await item('feed-uji-feed')).status, 'published');
   gh.site = j.merge; assert.equal((await turn(is('live'))).state, 'live');
+  const { run } = await store.load('indexing');
+  assert.equal(run.by, 'publish'); assert.ok(run.only.includes('https://www.blancanvas.id/feed-works/uji-feed') && !run.only.some((u) => u.includes('uji-web')), 'only what was published goes to Indexing');
   assert.equal(gh.pulls.length, 1); assert.equal((await item('feed-uji-feed')).change, '');
 });
 

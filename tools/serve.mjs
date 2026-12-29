@@ -17,7 +17,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 process.chdir(root);
 try {
   for (const line of readFileSync(join(root, '.env.local'), 'utf8').split('\n')) {
-    const m = line.match(/^((?:ADMIN|BLOB|GITHUB|LIVE)_\w+)=(.*)$/);
+    const m = line.match(/^((?:ADMIN|BLOB|GITHUB|GOOGLE|LIVE)_\w+)=(.*)$/);
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2];
   }
 } catch { /* not set up: the site works as usual, only the dashboard asks for its settings (node tools/admin-env.mjs) */ }

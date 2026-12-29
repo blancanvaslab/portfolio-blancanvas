@@ -58,6 +58,28 @@ Perubahan file `.github/workflows/` tidak bisa di-merge lewat dashboard karena A
 
 Setelah variabel terisi, lakukan **Redeploy** production supaya terbaca.
 
+### 5. Google Search Console, untuk halaman Indexing (opsional)
+
+Tanpa langkah ini, Indexing tetap mengecek AEO dan GEO dan mengirim ke Bing. Status indeks Google dan kiriman sitemap perlu izin sekali:
+
+1. [Google Cloud Console](https://console.cloud.google.com): pilih atau buat project, lalu aktifkan **Google Search Console API**.
+2. **IAM & Admin → Service Accounts → Create service account**, nama bebas, tanpa role. Buka akunnya, **Keys → Add key → Create new key → JSON**. Sebuah file terunduh.
+3. [Search Console](https://search.google.com/search-console), properti `https://www.blancanvas.id/`: **Settings → Users and permissions → Add user**. Isi alamat email akun tadi (berakhiran `gserviceaccount.com`) dengan izin **Full**.
+4. Vercel: tambahkan `GOOGLE_SERVICE_ACCOUNT` (Production, Sensitive) berisi seluruh isi file JSON, lalu Redeploy. Hapus file JSON dari komputer. Kunci ini tidak boleh masuk repo.
+
+## Indexing
+
+Halaman **Indexing** bekerja dengan dua cara: otomatis untuk halaman yang berubah begitu sebuah publish tayang, dan lewat tombol **Index Manual** untuk semua halaman di sitemap. Kodenya di `admin/server/indexing/`.
+
+| Bagian | Yang dilakukan |
+| --- | --- |
+| GSC | Mengirim sitemap dan membaca status indeks tiap halaman. Google tidak menyediakan cara meminta indeks halaman biasa dari luar; untuk itu ada tombol **Buka di GSC**, lalu tekan **Request indexing** |
+| AEO | Mengecek apakah halaman punya deskripsi dan teks sendiri (patokan dashboard: 40 kata), tanpa tulisan Placeholder |
+| GEO | Mengecek apakah robot AI boleh masuk dan apakah data terstruktur menjelaskan pembuat, layanan, atau karyanya |
+| Bing | Mengirim alamat yang baru, berubah, atau dihapus lewat IndexNow. Yang tidak berubah dilewati, sesuai aturan IndexNow |
+
+Prosesnya maju selama dashboard terbuka, dan dilanjutkan saat dashboard dibuka lagi. Dari localhost, sitemap dan IndexNow tidak pernah dikirim.
+
 ## Akun owner
 
 1. Buka `https://admin.blancanvas.id`. Isi kode setup (`ADMIN_SETUP_TOKEN`) dan password baru, minimal 12 karakter.

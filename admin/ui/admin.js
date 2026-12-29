@@ -185,8 +185,9 @@
     app.replaceChildren(el('header', { class: 'top', onkeydown: (e) => { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { shut(true); menu.focus(); } } }, el('a', { href: '#/', class: 'home' }, mark()), menu, el('div', { class: 'links', id: 'links' },
       el('nav', { 'aria-label': 'Utama' }, el('a', { href: '#/', 'aria-current': /^#\/(p\/|new\/|$)/.test(location.hash || '#/') ? 'page' : null, text: 'Projects' }),
         Object.keys(me.sections).length > 0 && el('a', { href: '#/content', 'aria-current': /^#\/content/.test(location.hash) ? 'page' : null, text: 'Konten' }),
-        el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', news())),
-      btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); location.replace('/admin'); }, 'quiet'))), el('main', {}, ...kids), sign());
+        el('a', { href: '#/publish', 'aria-current': location.hash === '#/publish' ? 'page' : null }, 'Publish', news()),
+        el('a', { href: '#/indexing', 'aria-current': location.hash === '#/indexing' ? 'page' : null, text: 'Indexing' })),
+      btn('Keluar', async () => { if (!await (dirty ? ask('Keluar tanpa menyimpan?', 'Perubahan di editor belum disimpan dan akan hilang.', 'Keluar', true, 'Tidak') : ask('Yakin mau keluar?', 'Untuk masuk lagi, kamu perlu password dan kode authenticator.', 'Keluar', true, 'Tidak'))) return; await api('logout', {}); dirty = false; clearTimeout(timer); clearTimeout(indexTimer); location.replace('/admin'); }, 'quiet'))), el('main', {}, ...kids), sign());
   }
   const refresh = async () => { data = await api('list'); return data; };
 
@@ -1060,6 +1061,7 @@
       j.state !== 'stopped' && el('ol', { class: 'steps' }, ORDER.map(([k, t], i) => el('li', { class: i < at ? 'done' : i === at && j.state === 'failed' ? 'bad' : i === at ? 'now' : '' }, t))),
       j.trouble && el('p', { class: 'note bad', text: j.trouble }), j.state === 'merge' && j.waits && el('p', { class: 'note', text: WAITS[j.waits] + (j.said ? ` (${j.said})` : '') }, j.pr && j.waits !== 'github' && [' ', link(j.pr.url, 'Buka di GitHub')]),
       j.state === 'merged' && el('p', { class: 'soft', text: 'Rilis sudah disetujui. Website sedang diperbarui. Statusnya berubah sendiri begitu sudah tayang.' }),
+      j.state === 'live' && j.indexing && el('p', { class: 'soft' }, 'Halaman yang berubah masuk ke Indexing otomatis. ', el('a', { href: '#/indexing', text: 'Lihat statusnya' })),
       j.state === 'confirm' && j.others && el('div', { class: 'note' }, el('h3', { text: `${j.others.total} perubahan lain akan ikut tayang` }), el('ul', { class: 'commits' }, j.others.commits.map((c) => el('li', {}, link(c.url, c.title), el('small', { class: 'soft', text: `${c.author} · ${when(c.at)}` })))),
         el('details', {}, el('summary', { text: `${j.others.files.length}${j.others.files.length >= 300 ? '+' : ''} file berubah` }), el('ul', { class: 'files' }, j.others.files.map((f) => el('li', { text: `${f.name}${f.shared ? ' (termasuk perubahanmu)' : ''}` })))),
         el('div', { class: 'row' }, btn('Hentikan', async () => swap(await api('cancel', {}))), btn('Setuju, lanjutkan', async () => swap(await api('confirm', { head: j.head })), 'main'))),
@@ -1076,10 +1078,93 @@
       if (data.job.state === 'confirm' && data.job.others) { if (location.hash === '#/publish') timer = setTimeout(poll, 15000); return; }   // waiting for the owner
       const before = JSON.stringify(data.job), state = data.job.state;
       try { data.job = (await api('advance', {})).job; } catch (e) { if (e.status !== 409) toast(e.message, true); }
-      if (data.job.state === 'live' && state !== 'live') toast('Perubahan sudah tayang.');
+      if (data.job.state === 'live' && state !== 'live') { toast('Perubahan sudah tayang.'); if (data.job.indexing) { indexed = await api('indexing'); indexPoll(); } }
       if (JSON.stringify(data.job) !== before && location.hash === '#/publish') await publishView(); else if (JSON.stringify(data.job) !== before && /^(#\/)?$/.test(location.hash)) await listView();
       poll();
     }, data.job.state === 'commit' || data.job.state === 'pr' ? 300 : 4000);
+  }
+
+  /* ---------- indexing ---------- */
+  let indexed = null, indexTimer = 0, indexDraw = null, indexShow = 'todo';   // indexed: what the server last said (admin/server/indexing/run.mjs)
+  const ENGINES = [['google', 'GSC', 'Sudah masuk indeks Google?'], ['aeo', 'AEO', 'Teksnya cukup jadi jawaban?'], ['geo', 'GEO', 'AI paham ini karya siapa?'], ['bing', 'Bing', 'Alamatnya sudah dikirim?']];
+  const SAYS = { google: { ok: 'terindeks', wait: 'belum terindeks', failed: 'gagal', off: 'belum tersambung' }, aeo: { ok: 'teksnya cukup', lack: 'teksnya masih kurang', failed: 'gagal' }, geo: { ok: 'datanya lengkap', lack: 'belum punya data untuk AI', failed: 'gagal' },
+    bing: { ok: 'terkirim', same: 'tidak berubah, tidak perlu dikirim lagi', local: 'tidak dikirim dari localhost', failed: 'gagal' } };
+  const RUN = { running: 'Sedang berjalan', done: 'Selesai', failed: 'Berhenti karena error', stopped: 'Dihentikan' };
+  const BY = { hand: 'Index manual', again: 'Coba lagi', publish: 'Otomatis setelah publish' };
+  const away = (url, text, cls = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null, text });
+  const failedAt = (p) => ENGINES.filter(([k]) => p[k]?.state === 'failed'), needs = (p) => ENGINES.some(([k]) => ['failed', 'wait', 'lack'].includes(p[k]?.state));
+  const indexStart = async (urls) => { indexed = await api('indexing-start', urls ? { urls } : {}); indexDraw?.(); indexPoll(); };
+
+  /* the bar of one engine: how many of this run's pages are done, and how they came out */
+  function engineBar([key, name, about], run, pages) {
+    const mine = run.urls.map((u) => pages.get(u)), done = run.step === 'start' ? [] : key === 'bing' ? (run.state === 'done' ? mine : []) : mine.filter((p, i) => p && !run.left.includes(run.urls[i]));
+    const count = {};
+    for (const p of done) if (p?.[key]) count[p[key].state] = (count[p[key].state] || 0) + 1;
+    const total = run.urls.length, part = Object.keys(SAYS[key]).filter((k) => count[k]), off = key === 'google' && !indexed.connected;
+    const words = off ? 'Belum tersambung' : part.length ? part.map((k) => `${count[k]} ${SAYS[key][k]}`).join(' · ') : run.state === 'running' ? 'Menunggu giliran' : 'Belum dicek';
+    return el('li', {}, el('div', { class: 'eng-head' }, el('b', { text: name }), !off && total > 0 && el('span', { text: `${done.length}/${total}` })),
+      el('div', { class: 'meter', 'aria-hidden': 'true' }, !off && part.map((k) => { const i = el('i', { class: `is-${k}` }); i.style.width = `${count[k] / total * 100}%`; return i; })),
+      el('small', { class: 'soft', text: words }), el('small', { class: 'soft eng-about', text: about }));
+  }
+  function runCard() {
+    const { run, sitemap, waiting } = indexed, pages = new Map(indexed.pages.map((p) => [p.url, p]));
+    if (!run) return el('section', { class: 'box' }, el('h2', { text: 'Belum pernah dijalankan' }), el('p', { class: 'soft', text: 'Tekan Index Manual untuk memproses semua halaman. Setelah itu, setiap proyek yang dipublish masuk ke sini otomatis.' }));
+    const total = run.urls.length, through = total - run.left.length, next = run.left[0], live = run.state === 'running';
+    const now = run.step === 'start' ? 'Membaca daftar halaman dan mengirim sitemap' : run.step === 'send' ? 'Mengirim halaman yang berubah ke Bing' : `Sedang dicek: ${pages.get(next)?.title || next.replace(/^https:\/\/[^/]+/, '')}`;
+    const MAP = { ok: 'Sitemap terkirim ke Google', local: 'Sitemap tidak dikirim dari localhost', failed: `Sitemap gagal dikirim: ${sitemap?.text}` };
+    return el('section', { class: 'box job indexing' }, el('div', { class: 'head' }, el('div', {}, el('h2', { text: BY[run.by] + (total ? ` · ${total} halaman` : '') }), el('p', { class: 'soft', text: when(run.doneAt || run.at) })), el('strong', { class: `chip run-${run.state}`, text: RUN[run.state] })),
+      live && el('div', { class: 'going' }, el('p', {}, el('b', { text: now }), total > 0 && el('span', { text: `${through} dari ${total} halaman` })), el('progress', { max: total || 1, value: total ? through : null, 'aria-label': 'Kemajuan indexing' })),
+      run.state === 'failed' && el('p', { class: 'note bad', text: run.error }),
+      total > 0 && el('ul', { class: 'engines' }, ENGINES.map((e) => engineBar(e, run, pages))),
+      sitemap && MAP[sitemap.state] && el('p', { class: sitemap.state === 'failed' ? 'note bad' : 'soft', text: MAP[sitemap.state] }),
+      run.gone.length > 0 && el('p', { class: 'soft', text: `${run.gone.length} halaman sudah tidak ada di website: ${run.gone.map((u) => u.replace(/^https:\/\/[^/]+/, '')).join(', ')}` }),
+      waiting > 0 && el('p', { class: 'soft', text: `${waiting} halaman dari publish terbaru menunggu giliran` }),
+      live && el('div', { class: 'row end' }, btn('Hentikan', async () => { indexed = await api('indexing-stop', {}); indexDraw?.(); }, 'quiet')));
+  }
+  function pageRow(p, busy) {
+    const line = ([k, name]) => { const r = p[k]; return r && el('li', { class: `is-${r.state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), r.text || (SAYS[k][r.state] || '').replace(/^./, (c) => c.toUpperCase()), k === 'google' && r.crawled && el('small', { class: 'soft', text: ` · dibaca ${when(r.crawled)}` }))); };
+    const bad = failedAt(p);
+    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line))),
+      el('div', { class: 'row acts' }, btn('Coba lagi', () => indexStart([p.url]), 'soft-btn', { disabled: busy, 'aria-label': `Coba lagi ${p.title}` }), p.google?.link && away(p.google.link, 'Buka di GSC', 'btn soft-btn')));
+  }
+  async function indexingView() {
+    if (!indexed) frame(el('p', { class: 'boot', text: 'Memuat indexing…' }));
+    indexed = await api('indexing');
+    const all = btn('Index Manual', () => indexStart(), 'main'), card = el('div', {}), list = el('ul', { class: 'rows' }), again = btn('Coba lagi semua yang gagal', () => indexStart(indexed.pages.filter((p) => failedAt(p).length).map((p) => p.url)));
+    const tabs = el('div', { class: 'seg', role: 'group', 'aria-label': 'Halaman yang ditampilkan' }), box = el('section', {}, el('div', { class: 'tools list-tools' }, tabs, again), list);
+    const said = el('p', { class: 'sr', role: 'status' });
+    let last = '';
+    frame(el('div', { class: 'head' }, el('div', {}, el('h1', { text: 'Indexing' }), el('p', { class: 'soft', text: 'Satu tombol untuk semua halaman: GSC, AEO, GEO, dan Bing.' })), all),
+      !indexed.connected && el('p', { class: 'note', text: 'Google Search Console belum tersambung, jadi status indeks Google belum bisa dibaca. Langkahnya ada di admin/README.md. Tombol "Buka di GSC" tetap bisa dipakai.' }),
+      said, card, el('details', { class: 'legend' }, el('summary', { text: 'Arti warna' }), el('ul', { class: 'said' }, [
+        ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
+        ['off', 'Abu-abu', 'tidak ada yang dikerjakan: belum tersambung, tidak dikirim dari localhost, atau tidak berubah sejak kiriman terakhir.'], ['failed', 'Merah', 'gagal. Alasan dan link halamannya ada di tab Gagal.']
+      ].map(([k, name, text]) => el('li', { class: `is-${k}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), text))))), box, el('p', { class: 'soft fine', text: 'Google tidak mengizinkan dashboard meminta indeks untuk halaman biasa. Untuk halaman yang belum terindeks, tekan "Buka di GSC" lalu "Request indexing". Keputusan akhirnya tetap di Google, Bing, dan layanan AI. AEO dan GEO di sini mengukur kesiapan halaman, bukan apakah AI sudah menyebutnya.' }));
+    indexDraw = () => {
+      if (!card.isConnected) return;
+      const busy = indexed.run?.state === 'running', todo = indexed.pages.filter(needs), bad = indexed.pages.filter((p) => failedAt(p).length), groups = [['todo', 'Belum beres', todo], ['bad', 'Gagal', bad], ['all', 'Semua', indexed.pages]];
+      all.disabled = busy; again.hidden = !bad.length; again.disabled = busy; box.hidden = !indexed.pages.length;
+      said.textContent = indexed.run ? `Indexing: ${RUN[indexed.run.state]}` : '';
+      card.replaceChildren(runCard());
+      const key = JSON.stringify([indexShow, busy, indexed.pages]);
+      if (key === last) return;   // the list stays as it is, with the focus where it was
+      last = key;
+      const focus = tabs.contains(document.activeElement) ? indexShow : '';
+      tabs.replaceChildren(...groups.map(([k, t, of]) => el('button', { type: 'button', 'data-k': k, 'aria-pressed': String(indexShow === k), text: `${t} (${of.length})`, onclick: () => { indexShow = k; indexDraw(); } })));
+      if (focus) tabs.querySelector(`[data-k="${focus}"]`).focus();
+      const shown = groups.find(([k]) => k === indexShow)[2];
+      list.replaceChildren(...(shown.length ? shown.map((p) => pageRow(p, busy)) : [el('li', { class: 'empty' }, el('p', { text: indexShow === 'bad' ? 'Tidak ada yang gagal.' : 'Semua halaman beres.' }))]));
+    };
+    indexDraw();
+  }
+  function indexPoll() {
+    clearTimeout(indexTimer);
+    if (indexed?.run?.state !== 'running') return;
+    indexTimer = setTimeout(async () => {
+      let wait = 250;
+      try { const id = indexed?.run?.id; indexed = await api('indexing-advance', {}); if (indexed.run?.busy) wait = 2500; if (indexed.run?.id === id && indexed.run.state === 'done') toast('Indexing selesai.'); indexDraw?.(); } catch (e) { wait = 8000; if (e.status !== 409) toast(e.message, true); }
+      if (indexed.run?.state === 'running') { clearTimeout(indexTimer); indexTimer = setTimeout(indexPoll, wait); }
+    }, 50);
   }
 
   /* ---------- where to go ---------- */
@@ -1099,10 +1184,13 @@
       if ((m = hash.match(/^#\/p\/([a-z0-9-]+)$/))) await editView(m[1]);
       else if ((m = hash.match(/^#\/new\/([a-z]+)$/)) && me.categories[m[1]]) await editView('', m[1]);
       else if (hash === '#/publish') await publishView();
+      else if (hash === '#/indexing') await indexingView();
       else if (hash === '#/content') await contentView();
       else if ((m = hash.match(/^#\/content\/([a-z]+)$/)) && me.sections[m[1]]) await sectionView(m[1]);
       else await listView();
       if (running()) poll();
+      if (!indexed && hash !== '#/indexing') indexed = await api('indexing').catch(() => null);   // a run that was left halfway goes on, whatever page is open
+      indexPoll();
     } catch (e) { frame(el('div', { class: 'empty' }, el('p', { text: e.message }), btn('Coba lagi', () => route()), el('a', { href: '#/', text: 'Kembali ke Projects' }))); }
   }
   addEventListener('hashchange', route);

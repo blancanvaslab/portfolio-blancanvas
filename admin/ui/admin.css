@@ -326,6 +326,43 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .commits { display: grid; gap: .5rem; max-height: 18rem; overflow: auto; }
 .files { max-height: 14rem; overflow: auto; font-size: .9rem; overflow-wrap: anywhere; }
 
+/* indexing: one bar per engine, then every page with what each engine says about it */
+.run-running { background: #fff0c2; color: #5c4300; }
+.run-done { background: #dcf3e6; color: #07552f; }
+.run-failed { background: #ffe1db; color: #8c1605; }
+.indexing { margin-bottom: 1.6rem; }
+.indexing .note { margin: 0; }
+.going { display: grid; gap: .5rem; }
+.going p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; overflow-wrap: anywhere; }
+.going progress { width: 100%; height: 12px; border: 0; border-radius: 6px; background: var(--wash); overflow: hidden; accent-color: var(--sun); appearance: none; }
+.going progress::-webkit-progress-bar { background: var(--wash); }
+.going progress::-webkit-progress-value { background: var(--sun); }
+.going progress::-moz-progress-bar { background: var(--sun); }
+.engines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+.engines li { display: grid; gap: .3rem; align-content: start; }
+.eng-head { display: flex; align-items: baseline; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.eng-about { font-size: .8rem; }
+.engines .eng-about { order: -1; }
+.engines .eng-head { order: -2; }
+.meter { display: flex; height: 8px; border-radius: 4px; background: var(--wash); overflow: hidden; }
+.is-ok { --is: var(--leaf); }
+.is-wait, .is-lack { --is: var(--sun); }
+.is-failed { --is: var(--red); }
+.is-same, .is-local, .is-off { --is: #a9a5a0; }
+.meter i { background: var(--is); }
+.list-tools { align-items: center; justify-content: space-between; }
+.page-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.page-row .marks { margin: 0; }
+.page-row .name:hover { text-decoration: none; }
+.page-link { font-size: .9rem; overflow-wrap: anywhere; }
+.said { display: grid; gap: .25rem; margin-top: .6rem; font-size: .92rem; }
+.said li { display: flex; gap: .6rem; }
+.said b { font-weight: 600; }
+.said i { flex: none; width: .6rem; height: .6rem; margin-top: .42rem; border-radius: 50%; background: var(--is); }
+.legend { margin: -.4rem 0 1.6rem; }
+.legend summary { width: max-content; padding: .3rem 0; font-weight: 500; cursor: pointer; }
+.fine { margin-top: 1.4rem; font-size: .9rem; }
+
 .gate { display: grid; grid-template-rows: 1fr auto; place-items: center; min-height: 100dvh; padding: 1rem; background: var(--sun); max-width: none; }
 .gate .sign { padding: 2.5rem .5rem 1rem; color: var(--ink); }
 .gate .sign span { color: #9c1a0b; }   /* the same red, deeper: readable on yellow */
@@ -391,6 +428,8 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
   .own footer .row { padding-inline: 1rem; }
   .own footer .row .btn { flex: 0 0 52px; }
   .own footer > .btn { margin-right: 1rem; }
+  .engines { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-row { grid-template-columns: 1fr; gap: .8rem; }
   .steps { grid-template-columns: 1fr; }
   .steps li { padding: .2rem 0 .2rem .8rem; border-top: 0; border-left: 4px solid var(--line); }
   .bar .row { width: 100%; }
