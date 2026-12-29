@@ -5,13 +5,14 @@
      checks   every required check must have passed on exactly that commit
      review   waits when the repository asks for a review or blocks the merge
      merge    GitHub merges that exact commit, or refuses; branch protection always applies
-     merged   the site is being deployed;  live: the site answers with a commit that contains the merge
+     merged   the site is being deployed;  live: the site answers with a commit that contains the merge, and the changed pages go to Indexing (indexing/run.mjs)
    The state is kept in the private storage, so closing the browser loses nothing: the dashboard asks for the next step whenever it is open.
    A step that runs twice does no harm: the commit carries the publish's id and is looked for before another one is made. */
 import { randomBytes } from 'node:crypto';
 import * as drafts from './drafts.mjs';
 import * as github from './github.mjs';
 import * as store from './store.mjs';
+import { afterPublish } from './indexing/run.mjs';
 import { ARCHIVE_FILE, CATEGORIES, DATA_FILE, applyChange, checkEntry, checkPortfolio, fingerprint, picturesOf, serialize, serializeArchive } from './portfolio.mjs';
 
 import { SECTIONS } from '../kit.mjs';
@@ -204,7 +205,7 @@ const steps = {
     const site = await fetch(`${SITE}/version.json?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const on = /^[0-9a-f]{40}$/.test(site?.commit || '') ? site.commit : null;
     if (on && (on === job.merge || ['ahead', 'identical'].includes((await github.compare(job.merge, on).catch(() => null))?.status))) {
-      job.state = 'live'; job.liveAt = new Date().toISOString(); return false;
+      return live(job);
     }
     const vercel = (await github.reports(job.merge)).filter((r) => r.name === 'Vercel');
     if (!on && vercel.some((r) => r.state === 'success')) {   // the site does not say which commit it is: Vercel is done, and the data it serves is the merged data
@@ -212,13 +213,22 @@ const steps = {
         const [served, merged] = await Promise.all([fetch(`${SITE}/${file}?t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.text() : null)).catch(() => null), github.fileAt(file, job.merge)]);
         return served !== null && served === merged;
       }));
-      if (equal.every(Boolean)) { job.state = 'live'; job.liveAt = new Date().toISOString(); return false; }
+      if (equal.every(Boolean)) { return live(job); }
     }
     const wrong = vercel.find((r) => r.state === 'failure');
     if (wrong && !(job.again > Date.now())) stop('deploy', 'Rilis sudah disetujui, tetapi website gagal diperbarui. Yang tayang masih versi sebelumnya.', { url: wrong.url });
     return false;
   },
 };
+async function live(job) {
+  job.state = 'live'; job.liveAt = new Date().toISOString();
+  try {   // the site is live whatever happens here
+    const [first] = (await github.commit(job.merge)).parents;   // what was live before this release
+    await afterPublish(await drafts.listsAt(first?.sha || first), await drafts.listsAt(job.merge));
+    job.indexing = true;
+  } catch (e) { console.error('publish: indexing', e.message); }
+  return false;
+}
 async function conflict() {
   const base = (await github.compare(github.LIVE, github.WORK)).merge_base_commit.sha;
   const [ours, theirs] = await Promise.all([github.compare(base, github.WORK), github.compare(base, github.LIVE)]);

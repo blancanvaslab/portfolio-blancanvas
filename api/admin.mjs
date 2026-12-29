@@ -3,6 +3,7 @@
 import { readFile } from 'node:fs/promises';
 import * as auth from '../admin/server/auth.mjs';
 import * as drafts from '../admin/server/drafts.mjs';
+import * as indexing from '../admin/server/indexing/run.mjs';
 import * as publish from '../admin/server/publish.mjs';
 import * as store from '../admin/server/store.mjs';
 import { preview } from '../admin/server/preview.mjs';
@@ -54,6 +55,7 @@ const READ = {
   async list() { const [o, job] = await Promise.all([drafts.overview(), publish.status()]); return { ...o, job: publish.view(job), publish: publish.allowed() }; },
   project: (q) => drafts.open(q.get('id')),
   section: (q) => drafts.openSection(q.get('name')),
+  async indexing() { return indexing.view(await indexing.status()); },
   async job() { return { job: publish.view(await publish.status()) }; },
 };
 /* changes (POST): signed in only */
@@ -70,6 +72,9 @@ const WRITE = {
   advance: async () => ({ job: publish.view(await publish.advance()) }),
   confirm: async (b) => ({ job: publish.view(await publish.confirm(b.head)) }),
   retry: async () => ({ job: publish.view(await publish.retry()) }),
+  'indexing-start': async (b) => indexing.view(await indexing.start(b.urls)),
+  'indexing-advance': async () => indexing.view(await indexing.advance()),
+  'indexing-stop': async () => indexing.view(await indexing.stop()),
   cancel: async () => ({ job: publish.view(await publish.cancel()) }),
 };
 /* the page and the styles of the dashboard, with the fonts and colours of the kit */

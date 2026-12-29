@@ -1,5 +1,8 @@
 /* THE KIT: what belongs to this client and not to the dashboard itself. For another client, change this file and leave the code alone.
      THEME      the fonts and colours of the dashboard (admin.css uses only the names)
+     INDEXING   what the Indexing page works with (admin/server/indexing/): the address of the site, its property in Search Console exactly as it is called
+                there, the IndexNow key (public by design: it is also the name of a file in the root of the site), the page of each category, the part of a
+                page that is its own (without the frame every page shares) and the end of every page title
      SECTIONS   the parts of the site, besides the projects, that the owner can edit. Each one is a key of js/site-data.js; the form, the checks,
                 the preview and the publishing steps all follow this list.
                   label, about   how the dashboard names it       at   the part of the home page its preview opens (an id in index.html)
@@ -20,6 +23,12 @@ export const THEME = {
     'kind-feed': '#eadcff', 'kind-feed-ink': '#5b1fa6', 'kind-story': '#ffdcec', 'kind-story-ink': '#a00f5c', 'kind-web': '#dfe6ff', 'kind-web-ink': '#2038d0',
     head: '"Bricolage Grotesque", "Avenir Next", sans-serif', text: '"Outfit", "Avenir Next", sans-serif'
   }
+};
+
+export const INDEXING = {
+  site: 'https://www.blancanvas.id', property: 'https://www.blancanvas.id/', indexNow: '1b4161af13dd5c647be859087cbbd8ef',
+  pages: { feed: '/feed-works', story: '/story-works', web: '/web-works', all: '/all-works' },
+  own: /<div class="cat-view"><header[^>]*>([\s\S]*?)<\/header>/, suffix: ' · Blancanvas'
 };
 
 const pose = (value, label) => ({ value, label, img: `/assets/roles/${value}.webp` });   // the same pictures as js/journey.js; a new pose is a file there and a line below
