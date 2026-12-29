@@ -199,6 +199,24 @@ async function scenes({ from, to }, time) {
   return picks.sort((a, b) => a - b).map((i) => at[i]);
 }
 
+/* Runs in the page before anything else. Without a graphics card a 3D background can take a second for every frame, and nothing else gets a turn. When the frames are
+   that slow, 3D is only drawn now and then, and once more right before a picture is taken (__shot3d); the rest of the page goes on as usual. */
+function spare() {
+  let draw = true, drew = false, slow = false, last = 0, next = 0, force = false, late = 0;
+  const tick = (now) => {
+    const took = now - last; last = now;
+    if (drew) { late = took > 90 ? late + 1 : 0; if (late > 2) slow = true; if (slow) next = now + Math.min(4000, took * 5); }
+    drew = false; draw = !slow || force || now >= next; force = false;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  for (const kind of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) for (const name of ['clear', 'drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'blitFramebuffer']) {
+    const real = kind?.prototype[name];
+    if (real) kind.prototype[name] = function (...a) { if (!draw) return; drew = true; return real.apply(this, a); };
+  }
+  Object.defineProperty(window, '__shot3d', { value: async () => { if (!slow) return; force = true; for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r)); } });
+}
+
 let busy = false;
 /* send({ y, wide, high, scale }, jpeg) for each piece, after the first screen on its own ({ cover: true }); the answer says whether the page went on below the last one */
 export async function shoot(address, send) {
@@ -207,12 +225,14 @@ export async function shoot(address, send) {
   busy = true;
   const end = Date.now() + 48000, gate = await proxy();
   let browser;
+  const stop = setTimeout(() => browser?.close().catch(() => {}), 54000);   // the server itself stops at 60 seconds, without a word: what is there by now is what there is
   try {
     browser = await start(gate.port);
     const page = await browser.newPage();
     page.on('dialog', (d) => d.dismiss().catch(() => {}));
     const sharp = (deviceScaleFactor) => page.setViewport({ width: WIDE, height: HIGH, deviceScaleFactor });
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);   // the same picture whatever the computer is set to
+    await page.evaluateOnNewDocument(spare);
     await sharp(1);
     let answer;
     try { answer = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch { fail('Website tidak bisa dibuka. Cek apakah link-nya bisa dibuka di browser kamu.'); }
@@ -254,7 +274,7 @@ export async function shoot(address, send) {
         return Promise.race([new Promise((r) => setTimeout(r, 1200)), Promise.all([...pictures, ...moves])]).then(() => {});
       });
     };
-    const take = (quality, clip) => page.screenshot({ type: 'jpeg', quality, optimizeForSpeed: true, ...(clip && { clip, captureBeyondViewport: false }) }).then((b) => Buffer.from(b));
+    const take = async (quality, clip) => { await page.evaluate(() => window.__shot3d?.()).catch(() => {}); return page.screenshot({ type: 'jpeg', quality, optimizeForSpeed: true, ...(clip && { clip, captureBeyondViewport: false }) }).then((b) => Buffer.from(b)); };
     await sharp(SHARP);
     await settle(0, 1500);   // the cover: its opening animation gets time to finish
     send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95));
@@ -304,7 +324,11 @@ export async function shoot(address, send) {
       y += high;
     }
     return { cut };
+  } catch (e) {
+    if (Date.now() < end + 5500 || e.status) throw e;
+    return { cut: true };
   } finally {
+    clearTimeout(stop);
     await browser?.close().catch(() => {});
     gate.close();
     busy = false;

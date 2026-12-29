@@ -641,11 +641,11 @@
           if (!about.cover) { screens.push(piece); count = screens.length; tell(); }
           else { first = picture('homepage', [piece], piece.art.width / piece.wide, me.limits.picture).then(() => { drawWeb(); gallery.querySelector('.shots .btn').disabled = true; tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken
         }
-        if (!count) throw new Error('Screenshot terputus. Coba lagi.');
         await first;
+        if (!count) throw new Error(first ? 'Website ini terlalu berat, jadi baru Homepage yang jadi. Coba lagi, atau upload Full page manual.' : 'Screenshot terputus. Coba lagi.');
         await picture('full-page', screens, screens[0].scale, me.limits.page);
         for (const x of screens) x.art.close();
-        toast(cut ? 'Screenshot jadi. Halamannya sangat panjang, jadi bagian paling bawah tidak ikut.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
+        toast(cut ? 'Screenshot jadi, tapi bagian paling bawah tidak ikut karena halamannya sangat panjang atau berat.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
       } finally { clearInterval(clock); busy--; drawWeb(); }
     }
     const folderName = () => `${entry.slug || slugOf(entry.title || '') || 'website'}-screenshot`;

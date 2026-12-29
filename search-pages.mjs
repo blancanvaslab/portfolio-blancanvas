@@ -29,7 +29,8 @@ export async function searchPages(given = null) {
     const base = pagePath(page);
     const members = page.slug === 'all' ? projects : projects.filter((p) => pages[categories[p.category]] === page);
     const slugIn = (p) => (page.slug === 'all' && p.allSlug) || p.slug;   // two categories may share a slug (js/content.js)
-    const links = members.map((p) => [`${base}/${slugIn(p)}`, p.title]);
+    // a project has one address on every page (js/catalog.js)
+    const links = members.map((p) => [`${pagePath(pages[categories[p.category]])}/${p.slug}`, p.title]);
     add(base, base, `${page.label} · Blancanvas`, page.body, links, page.headline);
     for (const project of members) {
       valid(project.slug);
