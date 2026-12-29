@@ -1,6 +1,6 @@
-/* Screenshots of a website for a Web project: the first screen, and the whole page. The site is opened in a real browser and scrolled one screen at a time,
-   as a visitor sees it, so parts that only appear on scroll are there too. Every screen is sent as soon as it is there; the dashboard joins them into one tall
-   picture, because a server without a graphics card is slow at that.
+/* Screenshots of a website for a Web project: the first screen, and the whole page. The site is opened in a real browser and gone
+   through section by section, as a visitor sees it, so parts that only appear on scroll are there too (see plan() and scenes()). Every piece is sent as soon as it
+   is there; the dashboard joins them into one tall picture, because a server without a graphics card is slow at that.
    On Vercel the browser comes from @sparticuz/chromium (only in the function api/shot.mjs); on a computer it is the Chrome installed there.
    Everything the browser loads goes through a small proxy that refuses private addresses, so a page cannot reach the server's own network. */
 import { createServer, request } from 'node:http';
@@ -8,7 +8,7 @@ import { lookup } from 'node:dns/promises';
 import { BlockList, connect, isIP } from 'node:net';
 import { tmpdir } from 'node:os';
 
-const WIDE = 1280, HIGH = 800, SHARP = 2, SCREENS = 15, LONGEST = 16000;   // a WebP is at most 16383 pixels long
+const WIDE = 1280, HIGH = 800, SHARP = 2, SCREENS = 20, LONGEST = 16000;   // a WebP is at most 16383 pixels long
 const fail = (message, status = 422) => { throw Object.assign(new Error(message), { status }); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -74,13 +74,138 @@ async function start(port) {
   return puppeteer.launch({ executablePath, headless: 'shell', args: [...args, ...flags], env: { PATH, LD_LIBRARY_PATH, FONTCONFIG_PATH, HOME: tmpdir() } });   // none of the server's secrets
 }
 
+/* Runs in the page, at the top of it: how the page is built, from top to bottom. A run is a part where something fills the screen and stays there while its contents
+   change (position: sticky, or a pin of GSAP); the rest is cut where one section ends and the next begins. All numbers are pixels from the top of the page. */
+function plan() {
+  const H = innerHeight, W = innerWidth, tall = document.documentElement.scrollHeight;
+  const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, high: r.height, wide: r.width }; };
+  const runs = [];
+  for (const e of document.querySelectorAll('body *')) {
+    const pinned = e.parentElement.classList.contains('pin-spacer');
+    if (!pinned && getComputedStyle(e).position !== 'sticky') continue;
+    const b = box(e), p = box(e.parentElement);
+    if (b.wide < W * .9 || b.high < H * .6 || b.high > H * 1.05 || p.bottom - b.bottom < H * .25) continue;
+    if ([...e.parentElement.children].some((x) => x !== e && box(x).bottom > b.bottom + H * .25 && box(x).wide > W * .3 && x.innerText?.trim())) continue;   // something scrolls past it: an ordinary part of the page
+    const at = pinned ? 0 : parseFloat(getComputedStyle(e).top) || 0, run = { from: Math.max(0, b.top - at), to: p.bottom - b.high - at, top: Math.max(0, b.top), bottom: p.bottom, at, high: b.high };
+    e.parentElement.setAttribute('data-shot-run', '');
+    const last = runs.at(-1);
+    if (last && run.from < last.to + H * .5) Object.assign(last, { to: Math.max(last.to, run.to), bottom: Math.max(last.bottom, run.bottom), high: Math.max(last.high, run.high) }); else runs.push(run);
+  }
+  // a page that is one fixed screen, with nothing but room to scroll behind it, is one run
+  const words = (e) => e.innerText?.trim().length || 0, screen = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && box(e).wide >= W * .95 && box(e).high >= H * .95 && !e.parentElement.closest('[data-shot-run]'));
+  if (!runs.length && tall > H * 1.25 && screen.length && screen.reduce((sum, e) => sum + words(e), 0) > words(document.body) * .7) { document.body.setAttribute('data-shot-run', ''); return [{ run: { from: 0, to: tall - H, top: 0, bottom: tall, at: 0, high: H } }]; }
+  // cards that stop and pile up are shown one below the other
+  for (const e of document.querySelectorAll('body *')) if (getComputedStyle(e).position === 'sticky' && !e.closest('[data-shot-run]') && box(e).high >= H * .25) { e.style.setProperty('position', 'relative', 'important'); e.style.setProperty('inset', 'auto', 'important'); }
+  const cuts = new Set([0, tall]);
+  const split = (e, depth) => {
+    const big = [...e.children].filter((x) => { const b = box(x); return b.high >= H * .2 && b.wide >= W * .9 && !['fixed', 'absolute'].includes(getComputedStyle(x).position); });
+    for (const x of big) {
+      const b = box(x);
+      if (big.length > 1 || b.high < box(e).high * .8) { cuts.add(Math.round(b.top)); cuts.add(Math.round(b.bottom)); }
+      if (b.high > H * 1.3 && depth < 6 && !x.hasAttribute('data-shot-run')) split(x, depth + 1);
+    }
+  };
+  split(document.body, 0);
+  const flow = (from, to) => {
+    const edges = [from, ...[...cuts].filter((y) => y > from + 40 && y < to - 40).sort((a, b) => a - b), to], out = [];
+    for (let i = 1; i < edges.length; i++) if (edges[i] - edges[i - 1] > 1) out.push({ top: edges[i - 1], bottom: edges[i] });
+    for (let i = 0; i < out.length && out.length > 1;) {   // a strip, such as the space between two cards, is shared by its neighbours
+      const { top, bottom } = out[i], up = out[i - 1], down = out[i + 1], half = up && down ? Math.round((top + bottom) / 2) : up ? bottom : top;
+      if (bottom - top >= H * .25) { i++; continue; }
+      if (up) up.bottom = half; if (down) down.top = half;
+      out.splice(i, 1);
+    }
+    return out;
+  };
+  const parts = []; let y = 0;
+  for (const r of runs) { if (r.top > y + 1) parts.push(...flow(y, r.top)); parts.push({ run: r }); y = Math.max(y, r.bottom); }
+  if (y < tall - 1) parts.push(...flow(y, tall));
+  return parts;
+}
+/* Runs in the page: the places to stop in a run, as few as possible, so that every text and picture in it is seen once at its best and nothing is caught halfway.
+   It goes through the run in small steps, notes how much of each text and picture can be seen (faded, cut off or behind something counts as not seen),
+   and then picks the steps that add the most, the stillest one first. */
+async function scenes({ from, to }, time) {
+  const H = innerHeight, W = innerWidth, wait = (ms) => new Promise((r) => setTimeout(r, ms)), jump = (top) => window.scrollTo({ top, behavior: 'instant' });
+  const rule = document.createElement('style'); rule.textContent = '[data-shot-run] * { pointer-events: auto !important; }'; document.head.append(rule);   // so elementsFromPoint sees everything
+  const roots = [...document.querySelectorAll('[data-shot-run]')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom + scrollY > from && b.top + scrollY < to + H; });
+  const things = () => {   // looked up again at every step: many sites replace their texts while scrolling
+    const list = [];
+    for (const root of roots) for (const e of root.querySelectorAll('*')) {
+      const picture = /^(img|video|canvas|svg|picture)$/i.test(e.tagName);
+      if (picture ? !e.parentElement.closest('svg') : !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) list.push({ e, picture });
+    }
+    return list.length > 260 ? list.filter((_, i) => i % Math.ceil(list.length / 260) === 0) : list;
+  };
+  const solid = (e) => { const s = getComputedStyle(e), c = s.backgroundColor.match(/[\d.]+/g) || []; return s.opacity > .9 && ((c.length === 3 || +c[3] > .9) || e.tagName === 'VIDEO'); };
+  const fade = (e, known) => { if (!e || e === document.body) return 1; if (known.has(e)) return known.get(e); const s = getComputedStyle(e), v = s.visibility === 'hidden' || s.display === 'none' ? 0 : s.opacity * fade(e.parentElement, known); known.set(e, v); return v; };
+  const look = () => {
+    const known = new Map(), opaque = new Map(), range = document.createRange(), found = new Map();
+    for (const { e, picture } of things()) {
+      const seen = fade(e, known); if (seen < .05) continue;
+      if (picture) range.selectNode(e); else range.selectNodeContents(e);
+      const r = range.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || (picture && r.width * r.height < 6000)) continue;
+      const big = r.width > W || r.height > H, x0 = big ? Math.max(0, r.left) : r.left, x1 = big ? Math.min(W, r.right) : r.right, y0 = big ? Math.max(0, r.top) : r.top, y1 = big ? Math.min(H, r.bottom) : r.bottom;
+      let hits = 0; const spots = [[.5, .5], [.08, .5], [.92, .5], [.5, .12], [.5, .88]];
+      for (const [a, b] of spots) {
+        const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * b; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        for (const o of document.elementsFromPoint(x, y)) {
+          if (o === e || e.contains(o) || o.contains(e)) { hits++; break; }
+          if (!opaque.has(o)) opaque.set(o, solid(o) && fade(o, known) > .9);
+          if (opaque.get(o)) break;
+        }
+      }
+      if (!hits) continue;
+      const name = (picture ? `${e.tagName} ${(e.currentSrc || '').split('/').pop() || e.getAttribute('class')}` : e.textContent).replace(/[\d\s:.,%]+/g, ' ').trim();   // a running clock, a counter or the frames of an animation stay the same thing
+      const size = r.width * r.height / (W * H), now = { seen: seen * hits / spots.length, x: r.left + r.width / 2, y: r.top + r.height / 2, weight: picture ? 4 + 60 * Math.min(.5, size) : name ? 4 + Math.min(40, name.length) : 1 };
+      if (now.seen > (found.get(name)?.seen || 0)) found.set(name, now);
+    }
+    return found;
+  };
+  const at = [], seen = [], start = Date.now();
+  jump(from); await wait(250);
+  for (let y = from; ;) {
+    jump(Math.round(y));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await wait(20);
+    at.push(Math.round(y)); seen.push(look());
+    if (y >= to) break;
+    const spent = Date.now() - start, more = Math.max(4, (time - spent) / (spent / at.length));   // how many steps there is still time for
+    y = Math.min(to, y + Math.max(H * .12, (to - y) / more));
+  }
+  rule.remove();
+  const n = at.length, best = new Map(), weight = new Map(), keys = seen;
+  keys.forEach((m) => m.forEach((v, k) => { best.set(k, Math.max(best.get(k) || 0, v.seen)); weight.set(k, Math.max(weight.get(k) || 0, v.weight)); }));
+  for (const [k, v] of best) if (v < .4) best.delete(k);
+  const move = keys.map((m, i) => {   // how much is going on at each step
+    let sum = 0;
+    for (const o of [keys[i - 1], keys[i + 1]]) if (o) for (const k of new Set([...m.keys(), ...o.keys()])) { const a = m.get(k), b = o.get(k); sum += (a && b ? Math.min(1, Math.hypot(a.x - b.x, a.y - b.y) / 120) + Math.abs(a.seen - b.seen) : (a || b).seen) * (weight.get(k) || 0); }
+    return sum / (keys[i - 1] && keys[i + 1] ? 2 : 1);
+  });
+  const all = [...best.keys()].reduce((sum, k) => sum + weight.get(k), 0) || 1, calm = (i) => 1 / (1 + 3 * move[i] / all);
+  const good = keys.map((m) => new Set([...m].filter(([k, v]) => best.has(k) && v.seen >= best.get(k) * .88).map(([k]) => k)));
+  const left = new Set(best.keys()), picks = [], most = Math.ceil((to - from) / H) + 2;
+  while (picks.length < most) {
+    let top = 0, pick = -1;
+    for (let i = 0; i < n; i++) { let gain = 0; for (const k of good[i]) if (left.has(k)) gain += weight.get(k); if (picks.length && gain < Math.max(8, all * .02)) continue; const score = gain * calm(i); if (score > top) { top = score; pick = i; } }
+    if (pick < 0) break;
+    const fresh = [...good[pick]].filter((k) => left.has(k)), same = (i) => i >= 0 && i < n && fresh.every((k) => good[i].has(k));
+    let a = pick, b = pick; while (same(a - 1)) a--; while (same(b + 1)) b++;
+    for (let i = a; i <= b; i++) if (move[i] < move[pick] * .98 || (move[i] <= move[pick] * 1.02 && Math.abs(i - (a + b) / 2) < Math.abs(pick - (a + b) / 2))) pick = i;
+    picks.push(pick); for (const k of good[pick]) left.delete(k); for (const k of fresh) left.delete(k);
+  }
+  // what the other stops show nearly as well does not need a stop of its own
+  const own = (p) => [...good[p]].reduce((sum, k) => sum + (picks.some((o) => o !== p && keys[o].get(k)?.seen >= best.get(k) * .6) ? 0 : weight.get(k)), 0);
+  for (const p of [...picks].reverse()) if (picks.length > 1 && own(p) < Math.max(8, all * .02)) picks.splice(picks.indexOf(p), 1);
+  return picks.sort((a, b) => a - b).map((i) => at[i]);
+}
+
 let busy = false;
-/* send({ y, wide, high, scale }, jpeg) for each screen; the answer says whether the page went on below the last one */
+/* send({ y, wide, high, scale }, jpeg) for each piece, after the first screen on its own ({ cover: true }); the answer says whether the page went on below the last one */
 export async function shoot(address, send) {
   const url = await checkAddress(address);
   if (busy) fail('Masih mengambil screenshot lain. Coba lagi sebentar.', 429);
   busy = true;
-  const end = Date.now() + 40000, gate = await proxy();
+  const end = Date.now() + 48000, gate = await proxy();
   let browser;
   try {
     browser = await start(gate.port);
@@ -96,32 +221,67 @@ export async function shoot(address, send) {
     // a loading screen: press its Skip button if there is one, then wait until nothing covers the page any more; a page that keeps moving is not waited for
     await sleep(600);
     await page.evaluate(() => { [...document.querySelectorAll('button, a')].find((x) => /\bskip\b/i.test(x.textContent) && !/content|main|nav|menu/i.test(x.textContent) && x.textContent.trim().length < 30)?.click(); }).catch(() => {});
-    for (const from = Date.now(); Date.now() - from < 7000;) {
+    const uncovered = async (most) => { for (const from = Date.now(); Date.now() - from < most;) {
       await sleep(300);
       const covered = await page.evaluate(() => {
         for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) return true; }
         return document.documentElement.scrollHeight <= innerHeight + 2;   // a page that cannot be scrolled yet
       }).catch(() => true);
-      if (!covered && Date.now() - from > 1000) break;
-      if (covered && Date.now() - from > 3000 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) break;   // that is simply how the page is
-    }
+      if (!covered && Date.now() - from > 1000) return true;
+      if (covered && Date.now() - from > 3000 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) return false;   // that is simply how the page is
+    } return false; };
+    // an opening screen that stays until its one button is pressed ("Enter", "Start"); a question about cookies, age or terms is never answered
+    if (!await uncovered(7000) && await page.evaluate(() => {
+      let layer = null;
+      for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) layer = e; }
+      const buttons = layer ? [...layer.querySelectorAll('button, a, [role=button]')].filter((x) => x.getBoundingClientRect().width > 0) : [];
+      if (document.documentElement.scrollHeight <= innerHeight * 1.5 || buttons.length !== 1 || layer.querySelector('input') || /cookie|accept|agree|consent|terms|privacy|years|age\b|setuju|umur|usia|syarat/i.test(layer.innerText) || buttons[0].href && new URL(buttons[0].href).origin !== location.origin) return false;
+      buttons[0].click(); return true;
+    }).catch(() => false)) await uncovered(5000);
     // once down the page in quick steps, so lazy pictures start loading and parts that appear on scroll begin to appear
-    const tall = await page.evaluate(async (high, most) => {
+    await page.evaluate(async (high, most) => {
       for (let y = 0; y < Math.min(most, document.documentElement.scrollHeight); y += high) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 70)); }
       window.scrollTo({ top: 0, behavior: 'instant' });
-      return Math.min(most, document.documentElement.scrollHeight);
-    }, HIGH, SCREENS * HIGH);
-    const less = Math.max(1, Math.min(SHARP, LONGEST / tall));   // the first screen is the Homepage picture; the others only need the pixels the tall picture can hold
-    let last = null;
+    }, HIGH, 30 * HIGH);
+    // stand still at a place until its pictures are loaded and its opening animations have ended
+    const settle = async (top, least) => {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await sleep(least);
+      await page.evaluate(() => {
+        const inside = (e) => { const b = e?.getBoundingClientRect?.(); return b && b.bottom > 0 && b.top < innerHeight; };
+        const pictures = [...document.images].filter((i) => !i.complete && inside(i)).map((i) => new Promise((r) => { i.onload = i.onerror = r; }));
+        const moves = document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline && a.effect?.getComputedTiming().endTime < 5000 && inside(a.effect.target)).map((a) => a.finished.catch(() => {}));
+        return Promise.race([new Promise((r) => setTimeout(r, 1200)), Promise.all([...pictures, ...moves])]).then(() => {});
+      });
+    };
+    const take = (quality, clip) => page.screenshot({ type: 'jpeg', quality, optimizeForSpeed: true, ...(clip && { clip, captureBeyondViewport: false }) }).then((b) => Buffer.from(b));
     await sharp(SHARP);
-    let cut = true;   // the page went on, but the time or the length was up
-    for (let i = 0; i < SCREENS && (!i || Date.now() < end); i++) {
-      if (i === 1 && less < SHARP) await sharp(less);
-      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), last ? last.from + HIGH : 0);
-      await sleep(i ? 320 : 1500);   // the first screen is the cover: its opening animation gets time to finish
-      await page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1200)), Promise.all([...document.images].filter((i) => { const b = i.getBoundingClientRect(); return !i.complete && b.bottom > 0 && b.top < innerHeight; }).map((i) => new Promise((r) => { i.onload = i.onerror = r; })))]).then(() => {}));
-      const [from, bottom] = await page.evaluate(() => [Math.round(window.scrollY), window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2]);
-      if (last && from <= last.from) { cut = false; break; }   // the end of the page
+    await settle(0, 1500);   // the cover: its opening animation gets time to finish
+    send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95));
+    await sharp(1);
+    const parts = await page.evaluate(plan), long = parts.reduce((sum, p) => sum + (p.run ? p.run.to - p.run.from : 0), 0);
+    const pieces = [];   // where to stand, and which strip of the screen to take there
+    for (const p of parts) {
+      if (p.run) {
+        const stops = await page.evaluate(scenes, p.run, 1000 + 8000 * (p.run.to - p.run.from) / long), { from, to, at: top, high } = p.run;
+        pieces.push(...(stops.length ? stops.map((at) => ({ at, top, high })) : [{ at: Math.round((from + to) / 2), top, high, bare: true }]));   // no text or picture in it: maybe a drawing, maybe only a change of colour
+        continue;
+      }
+      const high = p.bottom - p.top;
+      if (high > HIGH && high < HIGH * 1.7) { for (let y = p.top; y < p.bottom - 1; y += HIGH) pieces.push({ at: Math.round(p.top + (high - HIGH) / 2), y, high: Math.min(HIGH, p.bottom - y), shift: true }); continue; }   // stands still for the whole section, so what moves with the scrolling fits together
+      for (let y = p.top; y < p.bottom - 1; y += HIGH) {
+        const left = Math.min(HIGH, p.bottom - y), at = Math.max(0, Math.round(y - (HIGH - left) * (high > HIGH ? 1 : .5)));   // a section lower than the screen stands in the middle of it
+        pieces.push({ at, y, high: left });
+      }
+    }
+    let total = 0, cut = false;   // cut: the page went on, but the time or the length was up
+    const kept = pieces.filter((p) => { if (cut || total + p.high > SCREENS * HIGH) { cut = true; return false; } total += p.high; return true; });
+    const less = Math.max(1, Math.min(SHARP, LONGEST / total));   // only the pixels the tall picture can hold
+    await sharp(less);
+    let y = 0;
+    for (const [i, p] of kept.entries()) {
+      if (i && Date.now() > end) { cut = true; break; }
+      await settle(p.at, i ? 400 : 600);
       // bars and buttons that stay in place are shown once; something fixed that fills the screen is part of the design
       if (i) await page.evaluate(() => {
         for (const e of document.querySelectorAll('body *')) {
@@ -129,10 +289,19 @@ export async function shoot(address, send) {
           if (r.height < innerHeight * .6 && (s.position === 'fixed' || (s.position === 'sticky' && r.top <= 24 && r.height < innerHeight * .25))) e.style.setProperty('visibility', 'hidden', 'important');
         }
       });
-      // a page that grows while it is scrolled jumps further than one screen: the next picture still follows right after the last one
-      last = { from, y: last ? last.y + Math.min(HIGH, from - last.from) : 0 };
-      send({ y: last.y, wide: WIDE, high: HIGH, scale: less }, Buffer.from(await page.screenshot({ type: 'jpeg', quality: i ? 90 : 95, optimizeForSpeed: true })));
-      if (bottom) { cut = false; break; }
+      const from = await page.evaluate(async (y, shift, flow) => {
+        const body = document.body.style, by = shift ? Math.round(y - scrollY) : 0;
+        body.translate = by ? `0 ${-by}px` : '';
+        // what moves without end, such as a running line of text, stands still while neighbouring pieces are taken
+        for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations === Infinity) { if (flow && a.playState === 'running') { a.pause(); a.shot = true; } else if (!flow && a.shot) { a.play(); a.shot = false; } }
+        if (by) await new Promise((r) => setTimeout(r, 350));
+        return { scroll: scrollY, by };
+      }, p.y, !!p.shift, p.y !== undefined), top = Math.max(0, Math.round(p.y === undefined ? p.top : p.y - from.scroll - from.by)), high = Math.min(Math.round(p.high), HIGH - top);
+      if (high < 4) continue;
+      const picture = await take(90, { x: 0, y: from.scroll + top, width: WIDE, height: high });
+      if (p.bare && picture.length < WIDE * high * less * less * .03) continue;   // an empty screen
+      send({ y, wide: WIDE, high, scale: less }, picture);
+      y += high;
     }
     return { cut };
   } finally {
