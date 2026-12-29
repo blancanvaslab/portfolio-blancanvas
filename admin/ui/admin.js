@@ -1099,6 +1099,8 @@
   const RUN = { running: 'Sedang berjalan', done: 'Selesai', failed: 'Berhenti karena error', stopped: 'Dihentikan' };
   const BY = { hand: 'Index manual', again: 'Refresh status', publish: 'Otomatis setelah publish', daily: 'Otomatis harian' };
   const away = (url, text, cls = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null, text });
+  /* the name of a page; an Indonesian page (its name ends in " (ID)", admin/server/indexing/pages.mjs) starts with an ID mark */
+  const pageName = (name) => (name.endsWith(' (ID)') ? [el('span', { class: 'in-id', title: 'Versi bahasa Indonesia', text: 'ID' }), ' ', name.slice(0, -5)] : [name]);
   const failedAt = (p) => ENGINES.filter(([k]) => p[k]?.state === 'failed'), needs = (p) => ENGINES.some(([k]) => ['failed', 'wait', 'lack'].includes(p[k]?.state));
   const indexStart = async (what) => { indexed = await api(`indexing-${what}`, {}); indexDraw?.(); indexPoll(); };
   /* once a day the pages not in order yet are looked at again; the server knows whether it is time */
@@ -1135,7 +1137,7 @@
     const line = (u) => {
       const p = pages.get(u), waits = run.state !== 'done' && run.left.includes(u), open = p ? ENGINES.filter(([k]) => ['failed', 'wait', 'lack'].includes(p[k]?.state)) : [];
       const state = waits || !p ? 'off' : failedAt(p).length ? 'failed' : open.length ? 'wait' : 'ok';
-      return el('li', { class: `is-${state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: p?.title || u.replace(/^https:\/\/[^/]+/, '') }), ` · ${state === 'off' ? (run.state === 'running' ? 'menunggu giliran' : 'belum dicek') : open.length ? open.map(([k, n]) => `${n} ${SAYS[k][p[k].state]}`).join(', ') : 'beres'}`));
+      return el('li', { class: `is-${state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', {}, pageName(p?.title || u.replace(/^https:\/\/[^/]+/, ''))), ` · ${state === 'off' ? (run.state === 'running' ? 'menunggu giliran' : 'belum dicek') : open.length ? open.map(([k, n]) => `${n} ${SAYS[k][p[k].state]}`).join(', ') : 'beres'}`));
     };
     return el('ul', { class: 'said' }, run.urls.map(line));
   }
@@ -1143,10 +1145,10 @@
     const { run, sitemap, waiting } = indexed, pages = new Map(indexed.pages.map((p) => [p.url, p]));
     if (!run) return el('section', { class: 'box' }, el('h2', { text: 'Belum pernah dijalankan' }), el('p', { class: 'soft', text: 'Tekan Index Manual untuk memproses semua halaman. Setelah itu, setiap proyek yang dipublish masuk ke sini otomatis.' }));
     const total = run.urls.length, through = total - run.left.length, next = run.left[0], live = run.state === 'running';
-    const now = run.step === 'start' ? 'Membaca daftar halaman dan mengirim sitemap' : run.step === 'send' ? 'Mengirim halaman yang berubah ke Bing' : `Sedang dicek: ${pages.get(next)?.title || next.replace(/^https:\/\/[^/]+/, '')}`;
+    const now = run.step === 'start' ? 'Membaca daftar halaman dan mengirim sitemap' : run.step === 'send' ? 'Mengirim halaman yang berubah ke Bing' : ['Sedang dicek: ', pageName(pages.get(next)?.title || next.replace(/^https:\/\/[^/]+/, ''))];
     const MAP = { ok: 'Sitemap terkirim ke Google', local: 'Sitemap tidak dikirim dari localhost', failed: `Sitemap gagal dikirim: ${sitemap?.text}` };
     return el('section', { class: 'box job indexing' }, el('div', { class: 'head' }, el('div', {}, el('p', { class: 'soft', text: live ? 'Proses sekarang' : 'Proses terakhir' }), el('h2', { text: BY[run.by] + (total ? ` · ${total} halaman` : '') }), el('p', { class: 'soft', text: when(run.doneAt || run.at) })), el('strong', { class: `chip run-${run.state}`, text: RUN[run.state] })),
-      live && el('div', { class: 'going' }, el('p', {}, el('b', { text: now }), total > 0 && el('span', { text: `${through} dari ${total} halaman` })), el('progress', { max: total || 1, value: total ? through : null, 'aria-label': 'Kemajuan indexing' })),
+      live && el('div', { class: 'going' }, el('p', {}, el('b', {}, now), total > 0 && el('span', { text: `${through} dari ${total} halaman` })), el('progress', { max: total || 1, value: total ? through : null, 'aria-label': 'Kemajuan indexing' })),
       run.state === 'failed' && el('p', { class: 'note bad', text: run.error }),
       runNames(run, pages),
       sitemap && MAP[sitemap.state] && (sitemap.state === 'failed' || ['hand', 'publish'].includes(run.by)) && el('p', { class: sitemap.state === 'failed' ? 'note bad' : 'soft', text: MAP[sitemap.state] }),
@@ -1158,7 +1160,7 @@
   function pageRow(p) {
     const line = ([k, name]) => { const r = p[k]; return r && el('li', { class: `is-${r.state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), r.text || (SAYS[k][r.state] || '').replace(/^./, (c) => c.toUpperCase()), k === 'google' && r.crawled && el('small', { class: 'soft', text: ` · dibaca ${when(r.crawled)}` }))); };
     const bad = failedAt(p);
-    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), inRun(p) && el('span', { class: 'chip run-done', text: 'Baru dicek' }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line)), p.fixes.map((text) => el('p', { class: 'fix' }, el('b', { text: 'Cara memperbaiki: ' }), text)), p.at && el('p', { class: 'soft looked', text: `Dicek ${when(p.at)}` })),
+    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name' }, pageName(p.title)), inRun(p) && el('span', { class: 'chip run-done', text: 'Baru dicek' }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line)), p.fixes.map((text) => el('p', { class: 'fix' }, el('b', { text: 'Cara memperbaiki: ' }), text)), p.at && el('p', { class: 'soft looked', text: `Dicek ${when(p.at)}` })),
       el('div', { class: 'row acts' }, p.google?.link && away(p.google.link, 'Buka di GSC', 'btn soft-btn')));
   }
   async function indexingView() {
