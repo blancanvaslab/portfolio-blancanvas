@@ -65,6 +65,7 @@ Tanpa langkah ini, Indexing tetap mengecek AEO dan GEO dan mengirim ke Bing. Sta
 1. [Google Cloud Console](https://console.cloud.google.com): pilih atau buat project, lalu aktifkan **Google Search Console API**.
 2. **IAM & Admin → Service Accounts → Create service account**, nama bebas, tanpa role. Buka akunnya, **Keys → Add key → Create new key → JSON**. Sebuah file terunduh.
 3. [Search Console](https://search.google.com/search-console), properti `https://www.blancanvas.id/`: **Settings → Users and permissions → Add user**. Isi alamat email akun tadi (berakhiran `gserviceaccount.com`) dengan izin **Full**.
+   Kalau muncul **email not found** (masalah di Google untuk akun layanan baru sejak April 2026), akunnya diverifikasi lewat situs: aktifkan **Site Verification API**, minta token metode FILE dengan kunci akun itu, taruh filenya di root dan di `publicEntries` (`build.mjs`), rilis, lalu panggil `siteVerification.webResource.insert` dan `sites.add`. Akunnya menjadi Owner. Blancanvas memakai cara ini: `google905f9bb73b58b372.html` jangan dihapus.
 4. Vercel: tambahkan `GOOGLE_SERVICE_ACCOUNT` (Production, Sensitive) berisi seluruh isi file JSON, lalu Redeploy. Hapus file JSON dari komputer. Kunci ini tidak boleh masuk repo.
 
 ## Indexing
