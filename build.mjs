@@ -3,7 +3,7 @@ import { statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script, runInNewContext } from 'node:vm';
-import { searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
+import { pageDates, searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
 import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
 import { SITE_FILE, allPictures, checkSite, parseSite } from './admin/server/site.mjs';
@@ -110,6 +110,8 @@ await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: proces
 await writeFile(join(output, 'index.html'), await renderHome(html));
 const pages = await searchPages();
 for (const record of pages.values()) renderSearchPage(html, record);
-searchSitemap(pages);
+const dates = await pageDates();
+for (const [path, at] of Object.entries(dates)) if (Number.isNaN(Date.parse(at)) || Date.parse(at) > Date.now() + 864e5) throw new Error(`content/updated.json: ${path} has no real date`);
+searchSitemap(pages, dates);
 await writeFile(join(output, 'robots.txt'), searchRobots);
 console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);

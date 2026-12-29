@@ -325,6 +325,8 @@ test('delete: a draft goes at once, a published project only after Publish, and 
   assert.match(gh.log('develop')[0], /^Portfolio: Hapus /); assert.equal(await item(id), undefined); assert.deepEqual((await ok('list')).removed.map((x) => x.id), [id]);
   assert.equal(parse(gh.text(DATA_FILE)).projects.length, n, 'the site keeps it until the merge');
   gh.pass(); const j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
+  const dates = JSON.parse(gh.text('content/updated.json')), moved = Object.keys(dates).filter((p) => dates[p] === j.at).sort();   // the sitemap's dates come in the same commit
+  assert.deepEqual(moved, ['/all-works', { feed: '/feed-works', story: '/story-works', web: '/web-works' }[p.entry.category]]); assert.ok(!Object.keys(dates).some((x) => x.endsWith(`/${p.entry.slug}`)));
   assert.equal(parse(gh.text(DATA_FILE)).projects.length, n - 1); assert.ok(!gh.text('content/archive.json').includes(id)); assert.ok(gh.bytes(`${p.entry.folder}${name}`));
   assert.deepEqual((await ok('list')).removed, []);
   // the last ones a section needs cannot be deleted
@@ -420,7 +422,7 @@ test('contact: draft, preview, checks, publish, clash; the projects are left alo
   await save({ ...next, location: 'Solo' }); gh.push('develop', 'Edit langsung', { [SITE_FILE]: serializeSite({ ...SITE, contact: { ...next, timeLabel: 'WITA', location: 'Kudus', tr: {} } }) });
   assert.equal((await part()).clash, true); assert.equal((await call('publish', { ids: [id] })).status, 409);
   await ok('keep', { id }); const before = gh.text(DATA_FILE, 'develop'); await ok('publish', { ids: [id] }); j = await turn(is('confirm')); await ok('confirm', { head: j.head }); gh.pass(); j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
-  assert.equal(parseSite(gh.text(SITE_FILE)).contact.location, 'Solo'); assert.equal(gh.text(DATA_FILE), before);
+  assert.equal(parseSite(gh.text(SITE_FILE)).contact.location, 'Solo'); assert.equal(gh.text(DATA_FILE), before); assert.ok(JSON.parse(gh.text('content/updated.json'))['/'], 'the home page has its date');
   await save({ ...next, location: 'Batal' }); await ok('discard', { id }); assert.equal((await ok('section&name=contact')).entry.location, 'Solo');
 });
 

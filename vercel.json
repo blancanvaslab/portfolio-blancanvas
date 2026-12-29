@@ -144,7 +144,7 @@
   ],
   "functions": {
     "api/search.mjs": {
-      "includeFiles": "{index.html,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js}"
+      "includeFiles": "{index.html,content/updated.json,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js}"
     },
     "api/sites.mjs": {
       "includeFiles": "js/projects-data.js",

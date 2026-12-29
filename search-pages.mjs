@@ -121,9 +121,12 @@ export function renderSearchPage(html, record) {
       () => `<div class="catalog" id="catalog" tabindex="-1">${fallback}</div>`);
 }
 
-export function searchSitemap(records) {
+// when each page last changed (content/updated.json, written with every publish); a page without a date simply has none
+export const pageDates = async () => JSON.parse(await readFile(new URL('./content/updated.json', import.meta.url), 'utf8').catch(() => '{}'));
+export function searchSitemap(records, dates = {}) {
+  const changed = (path) => (Number.isNaN(Date.parse(dates[path])) ? '' : `<lastmod>${new Date(dates[path]).toISOString()}</lastmod>`);
   const urls = ['/', ...Array.from(records.values()).filter((r) => r.path === r.canonical).map((r) => r.path)];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${escapeHtml(site + path)}</loc></url>`).join('\n')}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((path) => `  <url><loc>${escapeHtml(site + path)}</loc>${changed(path)}</url>`).join('\n')}\n</urlset>\n`;
 }
 
 export const searchRobots = `User-agent: *\n\nSitemap: ${site}/sitemap.xml\n`;
