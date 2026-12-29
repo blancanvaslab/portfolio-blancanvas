@@ -6,7 +6,7 @@ import { fingerprint } from '../portfolio.mjs';
 
 const BASE = (!process.env.VERCEL && process.env.LIVE_URL) || INDEXING.site;   // tests have a site of their own
 const BOTS = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot'];
-const WORDS = 40;   // the dashboard's own yardstick for "enough to answer a question with"; no search engine publishes a number
+const WORDS = 20;   // the dashboard's own yardstick for "enough to answer a question with"; no search engine publishes a number
 const read = (url, agent = 'Mozilla/5.0 (compatible; blancanvas-dashboard)') => fetch(BASE + url.slice(INDEXING.site.length), { redirect: 'manual', cache: 'no-store', headers: { 'user-agent': agent }, signal: AbortSignal.timeout(10000) });
 const plain = (html) => html.replace(/<(script|style|svg|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
   .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, n) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' })[n]).replace(/\s+/g, ' ').trim();

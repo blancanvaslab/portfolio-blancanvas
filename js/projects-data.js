@@ -13,8 +13,8 @@ window.BLAN_PORTFOLIO = {
       "showcase": true,
       "folder": "assets/projects/fresli-juice/",
       "cover": "FEED 01 - Connected With People.jpg",
-      "spark": "Placeholder: write the brief or goal of this project here.",
-      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "spark": "",
+      "mess": "",
       "magic": "",
       "tools": [
         "Adobe Photoshop"
@@ -171,8 +171,8 @@ window.BLAN_PORTFOLIO = {
       "showcase": true,
       "folder": "assets/projects/pt-indra-mulya/",
       "cover": "FEED 01.webp",
-      "spark": "Placeholder: write the brief or goal of this project here.",
-      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "spark": "",
+      "mess": "",
       "magic": "",
       "tools": [
         "Adobe Photoshop"
@@ -436,8 +436,8 @@ window.BLAN_PORTFOLIO = {
       "showcase": false,
       "folder": "assets/projects/kedai-rakyat-sumber-berkat/",
       "cover": "FEED 01.webp",
-      "spark": "Placeholder: write the brief or goal of this project here.",
-      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "spark": "",
+      "mess": "",
       "magic": "",
       "tools": [
         "Adobe Photoshop"
@@ -536,8 +536,8 @@ window.BLAN_PORTFOLIO = {
       "showcase": false,
       "folder": "assets/projects/mandailing-estate-coffee/",
       "cover": "FEED 01.webp",
-      "spark": "Placeholder: write the brief or goal of this project here.",
-      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "spark": "",
+      "mess": "",
       "magic": "",
       "tools": [
         "Adobe Photoshop"
@@ -1302,8 +1302,8 @@ window.BLAN_PORTFOLIO = {
       "color": "#0b5d33",
       "ink": "#ffffff",
       "accent": "#f58220",
-      "spark": "Placeholder: write the brief or goal of this project here.",
-      "mess": "Placeholder: write the design challenge and how it was handled here.",
+      "spark": "",
+      "mess": "",
       "magic": "",
       "tools": [],
       "remarks": "",

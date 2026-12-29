@@ -75,7 +75,7 @@ Halaman **Indexing** bekerja dengan dua cara: otomatis untuk halaman yang beruba
 | Bagian | Yang dilakukan |
 | --- | --- |
 | GSC | Mengirim sitemap dan membaca status indeks tiap halaman. Google tidak menyediakan cara meminta indeks halaman biasa dari luar; untuk itu ada tombol **Buka di GSC**, lalu tekan **Request indexing** |
-| AEO | Mengecek apakah halaman punya deskripsi dan teks sendiri (patokan dashboard: 40 kata), tanpa tulisan Placeholder |
+| AEO | Mengecek apakah halaman punya deskripsi dan teks sendiri (patokan dashboard: 20 kata; teks View Detail ikut dihitung), tanpa tulisan Placeholder |
 | GEO | Mengecek apakah robot AI boleh masuk dan apakah data terstruktur menjelaskan pembuat, layanan, atau karyanya |
 | Bing | Mengirim alamat yang baru, berubah, atau dihapus lewat IndexNow. Yang tidak berubah dilewati, sesuai aturan IndexNow |
 

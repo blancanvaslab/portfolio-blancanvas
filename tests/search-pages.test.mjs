@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { searchPages, renderSearchPage, searchSitemap, searchRobots, site } from '../search-pages.mjs';
+import { searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots, site } from '../search-pages.mjs';
 import handler from '../api/search.mjs';
 
 test('canonical routes are unique and sitemap excludes aliases', async () => {
@@ -34,19 +34,30 @@ test('metadata escapes content and preserves home restoration', async () => {
   assert.ok(!page.includes('<title><Test>'));
 });
 
-test('placeholder notes are excluded from metadata without changing visible text', async () => {
+test('sample text is never sent', async () => {
   const pages = await searchPages([{
     slug: 'example', category: 'feed', title: 'Example', description: '',
     notes: [['Brief', 'Placeholder: write the brief here.']], files: []
   }]);
   const record = pages.get('/feed-works/example');
-  assert.match(record.description, /Placeholder:/);
-  assert.equal(record.searchDescription, 'Example in the Blancanvas Feed Design portfolio.');
+  assert.equal(record.description, 'Example in the Blancanvas Feed Design portfolio.');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const rendered = renderSearchPage(html, record);
-  const head = rendered.split('</head>')[0];
-  assert.ok(!head.includes('Placeholder:'));
-  assert.ok(rendered.includes('Placeholder: write the brief here.'));
+  assert.ok(!rendered.includes('Placeholder:'));
+});
+
+test('a page is sent with the words of its designs and says who made it', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const data = (page) => JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const pages = await searchPages([{ slug: 'a', category: 'feed', title: 'A </script>', description: '', sector: 'Coffee', tools: ['Figma'], cover: 'post-01',
+    files: [{ id: 'post-01', title: 'Post 01', headline: 'Two cups', asset: 'assets/projects/a/FEED%2001.jpg', notes: [['The idea', 'Coffee for <two>.'], ['The challenge', 'Placeholder: write']] }] }]);
+  const page = renderSearchPage(html, pages.get('/feed-works/a'));
+  assert.ok(page.includes('<h2>Two cups</h2><p>Coffee for &lt;two&gt;.</p></section>'));
+  assert.ok(page.includes('Industry: Coffee. Made with Figma.'));
+  const graph = data(page), person = graph.find((x) => x['@type'] === 'Person'), work = graph.find((x) => x['@type'] === 'CreativeWork');
+  assert.equal(work.name, 'A </script>'); assert.equal(work.creator['@id'], person['@id']); assert.equal(work.image, `${site}/assets/projects/a/FEED%2001.jpg`);
+  assert.deepEqual(data(renderSearchPage(html, pages.get('/feed-works'))).at(-1).hasPart.map((w) => w.url), [`${site}/feed-works/a`]);
+  assert.ok(data(await renderHome(html)).some((x) => x['@type'] === 'Person' && x.sameAs.length));
 });
 
 test('a project has one address, and only published ones are found', async () => {
