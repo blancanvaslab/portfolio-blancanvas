@@ -81,6 +81,8 @@ Halaman **Indexing** bekerja dengan dua cara: otomatis untuk halaman yang beruba
 
 Kotak **Semua halaman** selalu menghitung seluruh situs dari hasil cek terakhir tiap halaman. Kotak **Proses terakhir** di bawahnya menyebut halaman apa saja yang baru diproses, dan tiap baris punya jam ceknya sendiri.
 
+**Refresh Status** hanya mengecek ulang halaman yang belum beres, misalnya untuk tahu apakah Google sudah mengindeksnya. Pengecekan yang sama berjalan otomatis sekali sehari selama ada dashboard yang terbuka.
+
 Prosesnya maju selama dashboard terbuka, dan dilanjutkan saat dashboard dibuka lagi. Dari localhost, sitemap dan IndexNow tidak pernah dikirim.
 
 ## Akun owner
