@@ -630,16 +630,16 @@
       if (entry.files.length && !await ask('Ganti gambar yang sekarang?', 'Homepage dan Full page diganti dengan screenshot baru dari website.', 'Ganti')) return;
       const note = () => gallery.querySelector('.shot-note');
       const from = Date.now(); let count = 0, cut = false;
-      const tell = () => { note().textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik${count ? ` · ${count} layar` : ''}`; }, clock = setInterval(tell, 1000);
+      const tell = () => { note().textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik${count ? ` · ${count} bagian` : ''}`; }, clock = setInterval(tell, 1000);
       busy++; tell();
       try {
         const screens = [], picture = async (id, list, by, most) => setPicture(id, new File([await joined(list, by, most)], `${id}.webp`, { type: 'image/webp' }));
         let first;
         for await (const [about, bytes] of incoming(await api('shot', { url }, { at: 'shot', whole: true }))) {
           if (about.done) { cut = about.cut; break; }
-          screens.push({ ...about, art: await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })) });
-          count = screens.length; tell();
-          if (count === 1) { first = picture('homepage', screens.slice(), screens[0].art.width / screens[0].wide, me.limits.picture).then(() => { drawWeb(); gallery.querySelector('.shots .btn').disabled = true; tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken
+          const piece = { ...about, art: await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })) };
+          if (!about.cover) { screens.push(piece); count = screens.length; tell(); }
+          else { first = picture('homepage', [piece], piece.art.width / piece.wide, me.limits.picture).then(() => { drawWeb(); gallery.querySelector('.shots .btn').disabled = true; tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken
         }
         if (!count) throw new Error('Screenshot terputus. Coba lagi.');
         await first;
@@ -859,7 +859,7 @@
   /* screens of a website, one below the other, as one picture */
   function joined(screens, by, most) {
     const last = screens.at(-1), wide = last.wide * by, high = (last.y + last.high) * by;
-    return squeeze(Math.round(wide), Math.round(high), (pen, c, scale) => { for (const x of screens) pen.drawImage(x.art, 0, Math.round(x.y * by * scale), c.width, Math.round(x.high * by * scale)); }, most, 'Screenshot', [.86, .8, .74]);
+    return squeeze(Math.round(wide), Math.round(high), (pen, c, scale) => { for (const x of screens) pen.drawImage(x.art, 0, Math.round(x.y * by * scale), c.width, Math.round((x.y + x.high) * by * scale) - Math.round(x.y * by * scale)); }, most, 'Screenshot', [.86, .8, .74]);
   }
   /* a ZIP of a few files, stored as they are (pictures do not get smaller) */
   function zipOf(files) {
