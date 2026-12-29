@@ -17,6 +17,16 @@
   /* "compact" = the phone experience, on phones and tablets (any orientation, with or without a trackpad). Keep it identical to the
      media query in the CSS files and in js/loader.js. A computer with a mouse stays on the desktop layout unless its window is phone-narrow. */
   window.BLAN.compact = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1500px)');
+  /* Is a website of the portfolio off right now? The answer (api/sites.mjs) is fetched once the page is there, so it is ready before a preview is opened.
+     tell(off) is called once the answer is known. Without one after 3 seconds the website is taken to be online; if it then turns out to be off, tell(true) follows. */
+  let sites = null;
+  const askSites = () => (sites ||= fetch('/api/sites').then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => new Set(x.off)).catch(() => { sites = null; return new Set(); }));
+  window.BLAN.siteOff = (url, tell) => {
+    let told = false;
+    const wait = setTimeout(() => { told = true; tell(false); }, 3000);
+    askSites().then((off) => { clearTimeout(wait); if (off.has(url)) tell(true); else if (!told) tell(false); });
+  };
+  if (!window.BLAN.compact.matches) addEventListener('load', () => setTimeout(askSites, 1200), { once: true });   // phones and tablets always show the picture
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 

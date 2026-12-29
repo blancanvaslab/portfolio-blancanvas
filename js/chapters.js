@@ -457,7 +457,13 @@
     shot.scrollTop = 0;
     clearTimeout(frameTimer);
     if (shotMode) { frame.src = 'about:blank'; shotImg.src = p.shot || p.thumb || ''; }
-    else frameTimer = setTimeout(() => { frame.src = p.url; }, calm.matches ? 0 : 350);
+    else frameTimer = setTimeout(() => {
+      const show = (off) => {
+        if (!previewing || data[current] !== p) return;
+        if (off) { view.dataset.mode = 'shot'; frame.src = 'about:blank'; shotImg.src = p.shot || p.thumb; load.classList.add('go'); } else frame.src = p.url;   // a website that is off shows its picture
+      };
+      if (isLocal(p.url) || !(p.shot || p.thumb)) show(false); else window.BLAN.siteOff(p.url, show);
+    }, calm.matches ? 0 : 350);
     html.classList.add('wc-locked');
     section.classList.add('is-previewing');
     preview.classList.add('open');

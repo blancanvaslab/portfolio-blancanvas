@@ -91,13 +91,20 @@
     // the live site runs in the same sandbox as the previews in Web Chapters
     // on a phone or tablet the live site cannot be shown well in a frame (it paints in a corner and will not scroll by touch), so the popup shows the whole-page
     // picture in a scroll area instead; "Visit live site" still opens the real thing
-    const stage = web && project.live && !(window.BLAN?.compact?.matches)
-      ? el('div', { class: 'peek-stage' },
-        el('span', { class: 'peek-wait', 'aria-hidden': 'true', text: 'Loading' }),
-        el('iframe', { class: 'peek-frame', title: `${project.title} website`, sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer', src: project.live }))
-      : el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '', ...(web && project.bg ? { style: `background:${project.bg}` } : {}) },
+    // the same picture takes the place of a website that is off (or refuses to be shown in a frame) at this moment
+    const live = web && project.live && !(window.BLAN?.compact?.matches);
+    const pictures = () => el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '', ...(web && project.bg ? { style: `background:${project.bg}` } : {}) },
         ...(web ? [picture(full)] : project.files.map(picture)),
         project.notes ? el('dl', { class: 'peek-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '');
+    const frame = live && el('iframe', { class: 'peek-frame', title: `${project.title} website`, sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
+    const stage = live ? el('div', { class: 'peek-stage' }, el('span', { class: 'peek-wait', 'aria-hidden': 'true', text: 'Loading' }), frame) : pictures();
+    if (live) BLAN.siteOff(project.live, (off) => {
+      if (!stage.isConnected) return;
+      if (!off || !full) { frame.src = project.live; return; }
+      const shown = pictures(), here = document.activeElement === frame;
+      stage.replaceWith(shown);
+      if (here) shown.focus({ preventScroll: true });
+    });
     const box = el('dialog', { class: `peek peek-${project.category}`, 'aria-label': project.title },
       el('div', { class: 'peek-head' }, el('b', { text: project.title }), close),
       stage,
