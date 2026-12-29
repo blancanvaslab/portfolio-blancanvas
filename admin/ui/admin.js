@@ -1088,7 +1088,7 @@
   let indexed = null, indexTimer = 0, indexDraw = null, indexShow = 'todo';   // indexed: what the server last said (admin/server/indexing/run.mjs)
   const ENGINES = [['google', 'GSC', 'Sudah masuk indeks Google?'], ['aeo', 'AEO', 'Teksnya cukup jadi jawaban?'], ['geo', 'GEO', 'AI paham ini karya siapa?'], ['bing', 'Bing', 'Alamatnya sudah dikirim?']];
   const SAYS = { google: { ok: 'terindeks', wait: 'belum terindeks', failed: 'gagal', off: 'belum tersambung' }, aeo: { ok: 'teksnya cukup', lack: 'teksnya masih kurang', failed: 'gagal' }, geo: { ok: 'datanya lengkap', lack: 'belum punya data untuk AI', failed: 'gagal' },
-    bing: { ok: 'terkirim', same: 'sudah terkirim, tidak berubah', local: 'tidak dikirim dari localhost', failed: 'gagal' } };
+    bing: { ok: 'terkirim', same: 'terkirim', local: 'tidak dikirim dari localhost', failed: 'gagal' } };
   const RUN = { running: 'Sedang berjalan', done: 'Selesai', failed: 'Berhenti karena error', stopped: 'Dihentikan' };
   const BY = { hand: 'Index manual', again: 'Refresh status', publish: 'Otomatis setelah publish', daily: 'Otomatis harian' };
   const away = (url, text, cls = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', class: cls || null, text });
@@ -1110,10 +1110,10 @@
   /* how the whole site stands, page by page as last looked at: a run for a few pages changes only those pages in it */
   function engineBar([key, name, about], pages, total) {
     const count = {};
-    for (const p of pages) if (p[key]) count[p[key].state] = (count[p[key].state] || 0) + 1;
+    for (const p of pages) if (p[key]) { const k = p[key].state === 'same' ? 'ok' : p[key].state; count[k] = (count[k] || 0) + 1; }   // sent now or before: sent
     const part = Object.keys(SAYS[key]).filter((k) => count[k]), off = key === 'google' && !indexed.connected, none = total - part.reduce((n, k) => n + count[k], 0);
     const words = off ? 'Belum tersambung' : [...part.map((k) => `${count[k]} ${SAYS[key][k]}`), ...(none ? [`${none} belum dicek`] : [])].join(' · ');
-    return el('li', {}, el('div', { class: 'eng-head' }, el('b', { text: name }), !off && el('span', { text: `${(count.ok || 0) + (count.same || 0)}/${total}` })),
+    return el('li', {}, el('div', { class: 'eng-head' }, el('b', { text: name }), !off && el('span', { text: `${count.ok || 0}/${total}` })),
       el('div', { class: 'meter', 'aria-hidden': 'true' }, !off && part.map((k) => { const i = el('i', { class: `is-${k}` }); i.style.width = `${count[k] / total * 100}%`; return i; })),
       el('small', { class: 'soft', text: words }), el('small', { class: 'soft eng-about', text: about }));
   }
@@ -1164,7 +1164,7 @@
     frame(el('div', { class: 'head' }, el('div', {}, el('h1', { text: 'Indexing' }), el('p', { class: 'soft', text: 'Status setiap halaman di GSC, AEO, GEO, dan Bing.' })), el('div', { class: 'row' }, again, all)),
       !indexed.connected && el('p', { class: 'note', text: 'Google Search Console belum tersambung, jadi status indeks Google belum bisa dibaca. Langkahnya ada di admin/README.md. Tombol "Buka di GSC" tetap bisa dipakai.' }),
       said, card, el('details', { class: 'legend' }, el('summary', { text: 'Arti warna' }), el('ul', { class: 'said' }, [
-        ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim, juga kalau tidak berubah sejak itu.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
+        ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
         ['off', 'Abu-abu', 'tidak ada yang dikerjakan: belum tersambung, belum dicek, atau tidak dikirim dari localhost.'], ['failed', 'Merah', 'gagal. Alasan dan link halamannya ada di tab Gagal.']
       ].map(([k, name, text]) => el('li', { class: `is-${k}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), text))))), box, el('p', { class: 'soft fine', text: 'Refresh Status mengecek ulang halaman yang belum beres. Ini juga berjalan otomatis sekali sehari selama dashboard dibuka. Index Manual mengecek semua halaman. Google tidak mengizinkan dashboard meminta indeks untuk halaman biasa. Untuk halaman yang belum terindeks, tekan "Buka di GSC" lalu "Request indexing". Keputusan akhirnya tetap di Google, Bing, dan layanan AI. AEO dan GEO di sini mengukur kesiapan halaman, bukan apakah AI sudah menyebutnya.' }));
     indexDraw = () => {
