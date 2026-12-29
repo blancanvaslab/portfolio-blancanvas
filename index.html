@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <base href="/">
-  <script>(function (p, c) { if (/^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(p)) c.add('is-catalog', 'is-web'); })(location.pathname, document.documentElement.classList);</script>
+  <script>(function (p, c) { if (/^(\/id)?\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(p)) c.add('is-catalog', 'is-web'); if (/^\/id(\/|$)/.test(p)) { c.add('is-id'); addEventListener('load', function () { c.remove('is-id'); }); } })(location.pathname, document.documentElement.classList);</script>
   <script>(function (h) { var to = { designdeck: 'work', blan: 'behind-canvas', pricing: 'services' }[h.slice(1)]; if (to) location.replace('#' + to); })(location.hash);   /* the old section addresses (#designdeck, #blan, #pricing) go to the new ones */</script>
   <script>(function () { var clean = function () { if (location.hash === '#canvas') history.replaceState(history.state, '', location.pathname + location.search); }; clean(); addEventListener('hashchange', clean); })();   /* the top of the home page has no fragment: /#canvas is shown as / (no reload, no new history entry) */</script>
   <!-- A refresh starts from the very top of the same page (the path and the query stay, a hash is kept but not scrolled to). It runs here, before anything is
@@ -24,14 +24,17 @@
     scrollTo(0, 0);
   })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Blancanvas — Not So Blank Canvas</title>
-  <meta name="description" content="Blank canvas. Endless possibilities. Blancanvas is a creative graphic design playground: paint it, poke it, flip it, and make something of your own.">
+  <title>Blancanvas — Graphic &amp; Web Design Portfolio</title>
+  <meta name="description" content="Instagram feed, Instagram Story, and website design by Blancanvas. Based in Madiun &amp; Semarang, Indonesia, and open to projects from anywhere.">
   <link rel="canonical" href="https://www.blancanvas.id/">
+  <link rel="alternate" hreflang="en" href="https://www.blancanvas.id/">
+  <link rel="alternate" hreflang="id" href="https://www.blancanvas.id/id">
+  <link rel="alternate" hreflang="x-default" href="https://www.blancanvas.id/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.blancanvas.id/#website","url":"https://www.blancanvas.id/","name":"Blancanvas"}</script>
   <meta property="og:url" content="https://www.blancanvas.id/">
   <meta property="og:site_name" content="Blancanvas">
-  <meta property="og:title" content="Blancanvas — Blank canvas. Endless possibilities.">
-  <meta property="og:description" content="Not just a portfolio. A playground for creativity.">
+  <meta property="og:title" content="Blancanvas — Graphic &amp; Web Design Portfolio">
+  <meta property="og:description" content="Instagram feed, Instagram Story, and website design by Blancanvas. Based in Madiun &amp; Semarang, Indonesia, and open to projects from anywhere.">
   <meta property="og:image" content="https://img.adhityaalba.com/blancanvas/assets-social.jpg.webp">
   <meta name="theme-color" content="#fffefb">
   <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico">
@@ -534,6 +537,7 @@
 <script src="js/projects-data.js"></script>
 <script src="js/site-data.js"></script>
 <script src="js/content.js"></script>
+<script src="js/lang.js"></script>
 <script src="js/core.js"></script>
 <script src="js/detail.js"></script>
 <script src="js/hero.js"></script>

@@ -1,148 +1,11 @@
-/* Language switch (ID | EN). English is the default on every load; the choice lasts only while the page stays open and is not stored.
-   Text is swapped in place, on the nodes already on the page, so nothing reloads: the scroll position, the brief and every form field stay as they are.
-   The dictionary maps the exact English text of a node to Indonesian. Names, brands and anything not listed stay as written. */
+/* Language switch (ID | EN). The address says the language: English at /…, Indonesian at /id/… (js/lang.js). Pressing the switch changes the address too.
+   Text is swapped in place, on the nodes already on the page, so nothing reloads: the scroll position, the brief and every form field stay as they are. */
 (function () {
   'use strict';
-  const D = {
-    'Skip to the work': 'Lewati ke karya', 'About': 'Tentang', 'Back': 'Kembali', 'Work': 'Karya', 'Story': 'Cerita', 'Services': 'Layanan', 'Contact': 'Kontak', 'Close': 'Tutup',
-    'Home': 'Beranda',
-    'All Work': 'Semua Karya', 'Every format, one archive': 'Semua format, satu arsip',
-    'View Instastory Design': 'Lihat Desain Instastory', 'View Feed Design': 'Lihat Desain Feed',
-    'Behind the Canvas': 'Di Balik Kanvas',
-    'Where I’ve Been': 'Jejak Langkahku',
-    'Contact us': 'Hubungi kami',
-    'Blan is editing': 'Blan sedang mengedit', 'Psst. Wanna peek inside?': 'Psst. Mau intip ke dalam?',
-    'Welcome to blancanvas. A little space for design, creativity, and everything in between.': 'Selamat datang di blancanvas. Ruang kecil untuk desain, kreativitas, dan segala hal di antaranya.',
-    'Explore My Work': 'Jelajahi Karyaku', '· tap to remix': '· ketuk untuk remix', 'Can you make the logo bigger?': 'Bisa logonya dibesarin?', 'every client, ever': 'setiap klien, sepanjang masa',
-    'Different designs, different vibes.': 'Desain berbeda, nuansa berbeda.', 'Grab a ticket and explore': 'Ambil tiket dan jelajahi', 'Shuffle the tickets': 'Acak tiketnya',
-    'Most Loved': 'Paling Disukai', 'Social Media': 'Media Sosial', 'A little creativity in every scroll.': 'Sedikit kreativitas di setiap scroll.',
-    'Design count': 'Jumlah desain', 'Projects': 'Proyek', 'View Details': 'Lihat Detail', 'Quick Hit': 'Singkat & Kena', 'Small screens, big impressions.': 'Layar kecil, kesan besar.',
-    'Digital spaces with a little more personality.': 'Ruang digital dengan kepribadian lebih.', 'Full Set': 'Satu Set Penuh', 'Everything': 'Semuanya',
-    'A little bit of everything I’ve created.': 'Sedikit dari semua yang pernah kubuat.', 'Fresh feeds, served with personality.': 'Feed segar, disajikan dengan kepribadian.',
-    'Pick a design. Meet the story.': 'Pilih desain. Temui ceritanya.', 'Feed design · Concept sample': 'Desain feed · Contoh konsep',
-    'Sample feed: a cosy coffee brand where twelve posts still feel like one voice.': 'Contoh feed: brand kopi yang nyaman, dua belas postingan terasa satu suara.',
-    'Open the story': 'Buka ceritanya',
-    'Concept sample: a live-music night that has to feel like velvet before anyone hears a note.': 'Contoh konsep: malam musik live yang harus terasa selembut beludru sebelum satu nada pun terdengar.',
-    'Sample feed: a streetwear drop that reads as a poster wall.': 'Contoh feed: rilis streetwear yang terbaca seperti dinding poster.',
-    'Concept sample: a neighbourhood bakery that sells the first batch of the morning.': 'Contoh konsep: toko roti lingkungan yang menjual adonan pertama pagi hari.',
-    'Sample feed: a skincare brand that feels like a slow breath.': 'Contoh feed: brand skincare yang terasa seperti napas pelan.',
-    'Sample feed: a travel brand that wants you to pack tonight.': 'Contoh feed: brand travel yang bikin kamu ingin packing malam ini.',
-    'Designed to Disappear.': 'Dirancang untuk Menghilang.', 'Instagram Stories get 24 hours. Here, you can take your time with every frame.': 'Instagram Story hanya punya 24 jam. Di sini, kamu bisa menikmati setiap frame tanpa terburu-buru.', 
-    'Electric launch · Automotive': 'Peluncuran listrik · Otomotif',
-    'Automotive': 'Otomotif', 'Electric launch': 'Peluncuran listrik', '4 stories': '4 cerita', 'Sample': 'Contoh',
-    'Character website': 'Website karakter',
-    'Too cute to suspect: a pocket-sized pirate, a heist-style intro, a comic-panel origin story and a perfectly normal day told by the clock.': 'Terlalu imut untuk dicurigai: bajak laut seukuran saku, intro ala pencurian, kisah asal-usul dalam panel komik, dan hari yang sangat normal diceritakan lewat jam.',
-    'Fresh cut, pink attitude. A chill pig with a legendary bowl cut: a barber-chair intro, a three-chapter haircut story and a day on a clock.': 'Potongan segar, gaya pink. Babi santai dengan potongan mangkuk legendaris: intro kursi barber, cerita potong rambut tiga bab, dan satu hari di atas jam.',
-    'The slowest ninja alive, somehow always first. A loader at ninja pace, a forest speed ranking and a whole day in one slow turn.': 'Ninja paling lambat di dunia, entah kenapa selalu pertama. Loader ala ninja, peringkat kecepatan hutan, dan sehari penuh dalam satu putaran lambat.',
-    'Explore Website': 'Jelajahi Website', 'Different ideas, different websites.': 'Ide berbeda, website berbeda.', 'Open live site': 'Buka situs asli',
-    'Back to Showcase': 'Kembali ke Showcase', 'Next Section ↓': 'Bagian Berikutnya ↓',
-    'Good things start with a blank canvas': 'Hal baik dimulai dari kanvas kosong', 'Behind every pixel, there’s a person': 'Di balik setiap pixel, ada seorang manusia',
-    'Name': 'Nama', 'Role': 'Peran', 'Let’s collaborate': 'Ayo berkolaborasi',
-    'The places, people, and projects that shaped my creative journey': 'Tempat, orang, dan proyek yang membentuk perjalanan kreatifku',
-    'slide to the left, tap a card to flip it': 'geser ke kiri, ketuk kartu untuk membaliknya',
-    'Build beyond the screen': 'Berkarya melampaui layar',
-    'More than just websites. A little world of ideas, brought to life through design.': 'Lebih dari sekadar website. Dunia kecil penuh ide, dihidupkan lewat desain.',
-    'Slept through the alarm, showed up anyway: a very tired chicken in a torn hoodie, a split-screen morning of big plans, a daily routine and the Rekt Squad group chat.': 'Kesiangan, tapi tetap datang: ayam yang sangat lelah dengan hoodie robek, pagi penuh rencana besar di layar terbelah, rutinitas harian, dan grup chat Rekt Squad.',
-    'A little coin at the bottom of an old wishing well, already plotting the comeback climb. A story website with a deep-well intro, tumbling coins and a playful hero.': 'Koin kecil di dasar sumur harapan tua, sudah menyusun rencana untuk naik lagi. Website bercerita dengan intro sumur yang dalam, koin berjatuhan, dan hero yang ceria.',
-    'A Few Feed Faves': 'Beberapa Feed Favorit', 'The Posts I’d Circle': 'Karya yang Kulingkari', 'Twice.': 'Dua Kali.', 'Instagram grids with a little personality in every post.': 'Grid Instagram dengan sedikit kepribadian di setiap postingan.',
-    'About This Role': 'Tentang Peran Ini',
-    'next stop?': 'pemberhentian berikutnya?',
-    'Build Your': 'Susun', 'Brief.': 'Brief-mu.', 'Pick what you need, build your brief, and': 'Pilih yang kamu butuhkan, susun brief-mu, dan', 'let’s make it happen.': 'yuk wujudkan.',
-    'Build a Brief': 'Susun Brief', 'All Services': 'Semua Layanan', 'Choose a service': 'Pilih layanan', 'Package': 'Paket',
-    'Quantity': 'Jumlah', 'Add to Brief': 'Tambah ke Brief',
-    'your project brief ·': 'brief proyekmu ·', 'Your brief is blank. Add a service to get started!': 'Briefmu masih kosong. Tambahkan layanan untuk memulai!',
-    /* the WhatsApp brief (js/pricing.js message) */
-    'Hi Blancanvas!': 'Halo Blancanvas!', 'I would like to start a project. Here is my brief:': 'Saya ingin memulai sebuah proyek. Berikut brief saya:',
-    'Brand / Business': 'Brand / Bisnis', 'Preferred deadline': 'Tenggat yang diinginkan', 'Selected services': 'Layanan yang dipilih', 'Pack Include': 'Isi Paket',
-    'Notes': 'Catatan', 'Additional requirements': 'Kebutuhan tambahan', 'Looking forward to hearing from you. Thank you!': 'Saya tunggu kabar baiknya. Terima kasih!',
-    'month': 'bulan', 'months': 'bulan',
-    'Brand / Business Name': 'Nama Brand / Bisnis', 'optional': 'opsional', 'Preferred Deadline': 'Tenggat yang Diinginkan', 'Pick a date': 'Pilih tanggal',
-    'Additional Requirements': 'Kebutuhan Tambahan', 'Selected Services': 'Layanan Terpilih', 'Send via WhatsApp': 'Kirim lewat WhatsApp', 'Copy Brief': 'Salin Brief',
-    'Every project is unique. Pricing is discussed privately.': 'Setiap proyek unik. Harga dibahas secara pribadi.',
-    'May': 'Mei', 'Aug': 'Agu', 'Oct': 'Okt', 'Dec': 'Des', 'MO': 'SN', 'TU': 'SL', 'WE': 'RB', 'TH': 'KM', 'FR': 'JM', 'SA': 'SB', 'SU': 'MG',
-    'Confirm': 'Konfirmasi', 'Cancel': 'Batal', 'Clear': 'Hapus',
-    'Let’s': 'Yuk', 'Make': 'Bikin', 'Something': 'Sesuatu', 'Got an idea?': 'Punya ide?', 'Let’s bring it to life': 'Ayo wujudkan',
-    'Blan is on standby': 'Blan siap sedia', 'YOU': 'KAMU', 'Your idea': 'Ideamu', 'FROM': 'DARI', 'TO': 'KE', 'Anywhere': 'Di mana saja', 'Blancanvas': 'Blancanvas', 'Studio in': 'Studio di', 'Studio time ·': 'Jam studio ·', 'Destination time ·': 'Jam tujuan ·',
-    'On the line': 'Tersambung', 'Copy address': 'Salin alamat', 'Slide to send': 'Geser untuk kirim',
-    'Just a human having fun with': 'Cuma manusia yang lagi asyik main', 'pixels': 'pixel', 'What’s Inside?': 'Apa Isinya?',
-    'Built on ideas, powered by effort.': 'Dibangun dari ide, ditenagai usaha.', 'Nothing’s free': 'Gak ada yang gratis', ', dude!': ', bro!',
-    'Up, Up & Away!': 'Terbang ke Atas!', 'Sample design': 'Contoh desain', 'Previous': 'Sebelumnya', 'Next': 'Berikutnya', 'Concept Sample': 'Contoh Konsep', 'Concept sample': 'Contoh konsep',
-    'Inside the feed': 'Di dalam feed', 'View larger': 'Lihat lebih besar', 'Back to story': 'Kembali ke story', 'Fit': 'Pas',
-    'Hello,': 'Halo,', 'Creativity!': 'Kreativitas!',
-    'Here come a few of my favourite feeds.': 'Ini dia beberapa feed favoritku.',
-    'There’s more where these came from.': 'Masih banyak lagi di koleksinya.',
-    'Grab a ticket. Every design has a vibe.': 'Ambil tiket. Setiap desain punya vibe-nya.',
-    'Shuffle! Nobody likes a fixed order.': 'Acak! Nggak ada yang suka urutan kaku.',
-    'Round and round they go. Enjoy the view.': 'Berputar terus. Nikmati saja pemandangannya.',
-    'No 24-hour limit in here.': 'Di sini tidak ada batas 24 jam.',
-    'Keep scrolling. Every scroll is a new chapter.': 'Terus scroll. Tiap scroll, satu bab baru.',
-    'Hit Explore Website to step inside one.': 'Tekan Jelajahi Website untuk masuk ke dalamnya.', 'Tap the arrows for the next website.': 'Ketuk panah untuk website berikutnya.',
-    'This is the human behind the pixels.': 'Ini manusia di balik pixel-pixelnya.',
-    'Like what you see? Let’s collaborate.': 'Suka yang kamu lihat? Yuk berkolaborasi.',
-    'Slide along. Tap a card to flip it.': 'Geser terus. Ketuk kartu untuk membaliknya.',
-    'Every stop taught me something new.': 'Setiap pemberhentian mengajariku hal baru.',
-    'Pick what you need. I’ll do the math.': 'Pilih yang kamu butuh. Sisanya biar aku yang hitung.',
-    'Add a service and your brief fills itself in.': 'Tambah layanan, brief-mu terisi sendiri.',
-    'Got an idea? Slide to send it my way.': 'Punya ide? Geser untuk mengirimnya ke aku.',
-    'Pick the channel you like best.': 'Pilih kanal yang paling nyaman buatmu.',
-    'Make it pop!': 'Bikin lebih nendang!', 'also every client': 'klien lain juga', 'Pop. Got it. Totally clear.': 'Nendang. Oke. Jelas banget.',
-    'Love it. Just one tiny change…': 'Suka banget. Cuma ganti sedikit aja…', 'famous last words': 'kata-kata terakhir yang terkenal', 'Tiny. Sure. Of course.': 'Sedikit. Iya. Tentu saja.',
-    'I’ll know it when I see it.': 'Nanti juga ketahuan kalau sudah kelihatan.', 'a client, Friday, 5pm': 'klien, Jumat, jam 5 sore', 'Deep breaths, Blan.': 'Tarik napas, Blan.',
-    'Yes. I’ve heard that one.': 'Iya. Sudah sering dengar yang itu.',
-    'Add a service first.': 'Tambahkan layanan dulu.', 'Brief copied. Paste it into any chat.': 'Brief tersalin. Tempel di chat mana saja.', 'Copied!': 'Tersalin!'
-  };
-  // the texts of the Design Deck tickets, the hero note, the detail views and the portfolio pages (added to the dictionary above)
-  Object.assign(D, {
-    'The Design Deck': 'Dek Desain', 'Feed Design': 'Desain Feed', 'Instastory Design': 'Desain Instastory', 'Web Design': 'Desain Web', 'Feed Faves': 'Feed Favorit', '24h Stories': 'Story 24 Jam', 'Design Deck': 'Dek Desain', 'About Me': 'Tentangku', 'My Journey': 'Perjalanan', 'Your Brief': 'Brief-mu',
-    'Web Chapters': 'Bab Web', 'Build Your Brief': 'Susun Brief-mu', 'Work Archive': 'Arsip Karya',
-    'Websites': 'Situs Web', 'Pixel Perfect': 'Pixel Sempurna', 'blan artboard': 'artboard Blan', 'blan finishing': 'sentuhan akhir Blan', 'blan story mode': 'mode cerita Blan',
-    'blan browser time': 'waktu browser Blan', 'blan studio': 'studio Blan',
-    // the sticky note of the hero, and what Blan says back
-    'The canvas was blank for about five minutes.': 'Kanvasnya kosong sekitar lima menit.', 'Blan, allegedly': 'Blan, katanya', 'Then I found the colour swatches.': 'Lalu aku menemukan palet warnanya.',
-    'I shuffled the deck. Now I want to open everything.': 'Aku mengocok dek-nya. Sekarang aku ingin membuka semuanya.', 'Blan, easily distracted': 'Blan, gampang teralihkan', 'Go on. Pick a ticket.': 'Ayo. Pilih satu tiket.',
-    'I said one more scroll. That was three grids ago.': 'Katanya scroll sekali lagi. Itu sudah tiga grid yang lalu.', 'Blan, still scrolling': 'Blan, masih scroll', 'Pick a grid. You’re already here.': 'Pilih satu grid. Kamu sudah di sini.',
-    'This one’s a page-turner. Literally.': 'Yang ini bikin betah membalik halaman. Secara harfiah.', 'Blan, in story mode': 'Blan, mode cerita', 'Go ahead. Flip a page.': 'Silakan. Balik satu halaman.',
-    // the detail views
-    'The idea': 'Ide', 'The challenge': 'Tantangan', 'The solution': 'Solusi', 'Tools': 'Alat', 'Find it online': 'Temukan online', 'Notes': 'Catatan', 'Inside the feed': 'Di dalam feed', 'Inside the stories': 'Di dalam cerita',
-    'Cover': 'Sampul', 'Loading': 'Memuat', 'Visit live site': 'Kunjungi situs', 'See it live': 'Lihat aslinya', 'Visit client': 'Kunjungi klien',
-    'Food and Beverage': 'Makanan dan Minuman', 'FOOD AND BEVERAGE': 'MAKANAN DAN MINUMAN', 'AUTOMOTIVE AND RUBBER': 'OTOMOTIF DAN KARET', 'ONLINE GAMES': 'GAME ONLINE', 'GAMING AND E-SPORT': 'GAME DAN E-SPORT', 'AUTOMOTIVE AND E-COMMERCE': 'OTOMOTIF DAN E-COMMERCE', 'COFFEE AND BEVERAGE': 'KOPI DAN MINUMAN', 'Automotive and Rubber': 'Otomotif dan Karet', 'Online Games': 'Game Online', 'Coffee and Beverage': 'Kopi dan Minuman',
-    'Automotive': 'Otomotif', 'Food & Beverage': 'Makanan & Minuman', 'Commercial': 'Komersial',
-    // the portfolio pages
-    'A Feed of Ideas.': 'Feed Penuh Ide.', 'From the first spark to the final post. A collection of ideas, brought into view.': 'Dari percikan pertama sampai postingan terakhir. Kumpulan ide, dihadirkan ke hadapanmu.',
-    'Stories Worth a Second Tap.': 'Story yang Layak Diketuk Dua Kali.', 'Explore my Instagram Story designs, from the opening frame to the final call to action.': 'Jelajahi desain Instagram Story-ku, dari frame pembuka sampai ajakan bertindak terakhir.',
-    'Not so blank anymore.': 'Sudah tidak sekosong dulu.', 'Every format, one archive. A little of everything I have been making, collected in one place.': 'Semua format, satu arsip. Sedikit dari semua yang kubuat, terkumpul di satu tempat.',
-    'Reset Brief': 'Atur ulang brief', 'PRESENT': 'SEKARANG', 'Design Practice': 'Latihan Desain', 'Design Challenge': 'Tantangan Desain', 'Concept Project': 'Proyek Konsep', 'Until': 'Hingga'
-  });
-  (window.BLAN_PORTFOLIO?.projects || []).forEach((p) => Object.assign(D, p.tr));   // the names and words of the projects (js/projects-data.js)
-  // and of the other parts of the site (js/site-data.js). A part with its own section is translated only there: the same words elsewhere keep theirs
-  const SITE = window.BLAN_SITE || {}, PLACES = { experience: '#journey', brief: '#services', about: '#behind-canvas' };
-  for (const [name, part] of Object.entries(SITE)) if (!PLACES[name]) Object.assign(D, part.tr);
-  const HERE = Object.entries(PLACES).map(([name, place]) => [place, SITE[name]?.tr || {}]);
-  const own = (key, node) => { const found = HERE.find(([place, tr]) => Object.hasOwn(tr, key) && node.parentElement?.closest(place)); return found ? found[1][key] : ''; };
-  const DAYS = { Mon: 'Sen', Tue: 'Sel', Wed: 'Rab', Thu: 'Kam', Fri: 'Jum', Sat: 'Sab', Sun: 'Min' };
-  const PLACEHOLDERS = { 'Notes: size, theme, text…': 'Catatan: ukuran, tema, teks…' };
-  const MONTHS = { May: 'Mei', Aug: 'Agu', Oct: 'Okt', Dec: 'Des' };
-  const norm = (t) => t.replace(/\s+/g, ' ').trim();
-  const toId = (key) => {
-    if (D[key]) return D[key];
-    let m = /^(\d+) yrs?(?: (\d+) mos?)?$/.exec(key); if (m) return `${m[1]} thn${m[2] ? ` ${m[2]} bln` : ''}`;
-    m = /^(\d+) months?$/.exec(key); if (m) return `${m[1]} bulan`;
-    m = /^(.+) package · (\d+) months?$/.exec(key); if (m) return `Paket ${SITE.brief?.tr?.[m[1]] || m[1]} · ${m[2]} bulan`;   // a line of the brief
-    m = /^(\d+) mos$/.exec(key); if (m) return `${m[1]} bln`;
-    m = /^(\d+) mo$/.exec(key); if (m) return `${m[1]} bln`;
-    m = /^(\d+) stories\.$/.exec(key); if (m) return `${m[1]} story.`;
-    m = /^(Post|Story) (\d{2})(?: · (slide|frame) (\d+) of (\d+))?$/.exec(key);
-    if (m) return `${m[1] === 'Post' ? 'Postingan' : 'Cerita'} ${m[2]}${m[3] ? ` · ${m[3]} ${m[4]} dari ${m[5]}` : ''}`;
-    m = /^Slide (\d+) of (\d+)$/.exec(key); if (m) return `Slide ${m[1]} dari ${m[2]}`;
-    m = /^Carousel · (\d+) slides$/.exec(key); if (m) return `Carousel · ${m[1]} slide`;
-    m = /^(\d{2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(key); if (m && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]}`;
-    m = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d{1,2}:\d{2} [AP]M) (\S+)$/.exec(key); if (m) return `${DAYS[m[1]]} ${m[2]} ${m[3]}`;   // the clock of the contact section
-    return '';
-  };
-
+  const { t, toId, own, norm, label, PLACEHOLDERS } = BLAN.words, { bare, full } = BLAN.address;
   const root = document.documentElement;
-  let lang = 'en';
-  try { localStorage.removeItem('blan-lang'); } catch (e) { /* ignore: a language saved by an older version is dropped so every visit starts in English */ }
+  let lang = BLAN.lang;
+  try { localStorage.removeItem('blan-lang'); } catch (e) { /* ignore: a language saved by an older version is dropped so the address alone decides */ }
   const original = new WeakMap();   // text node -> its English text, while it is shown in Indonesian
   const wrote = new WeakMap();      // text node -> the Indonesian text we put there
 
@@ -178,14 +41,31 @@
     if (lang === 'id' && PLACEHOLDERS[v]) { phOriginal.set(e, v); e.setAttribute('placeholder', PLACEHOLDERS[v]); }
     else if (lang !== 'id' && phOriginal.has(e)) { e.setAttribute('placeholder', phOriginal.get(e)); phOriginal.delete(e); }
   };
+  // the labels nobody sees: for screen readers and picture search
+  const NAMES = ['aria-label', 'alt', 'title'], named = new WeakMap();   // element -> { attribute: [English, Indonesian] }
+  const relabel = (e, k) => {
+    const v = e.getAttribute(k), was = named.get(e)?.[k];
+    if (!v || v === was?.[1] || e.closest('[data-own]')) return;
+    const id = label(v);
+    if (!id) return;
+    named.set(e, { ...named.get(e), [k]: [v, id] }); e.setAttribute(k, id);
+  };
+  const labels = (from) => { if (from.nodeType === 1) for (const e of [from, ...from.querySelectorAll('[aria-label], [alt], [title]')]) for (const k of NAMES) {
+    if (lang === 'id') relabel(e, k); else { const was = named.get(e)?.[k]; if (was && e.getAttribute(k) === was[1]) e.setAttribute(k, was[0]); }
+  } };
+  // links to the site's own pages lead to the same language
+  const isPage = (path) => /^\/($|[?#]|(feed|story|web|all)-works(\/|$))/.test(bare(path));
+  const links = (from) => (from.nodeType === 1 ? [...(from.matches('a[href^="/"]') ? [from] : []), ...from.querySelectorAll('a[href^="/"]')] : [])
+    .forEach((a) => { const at = a.getAttribute('href'); if (isPage(at) && full(at) !== at) a.setAttribute('href', full(at)); });
   const observer = new MutationObserver((list) => {
     if (lang !== 'id') return;
     for (const m of list) {
-      if (m.type === 'characterData') { if (!skip(m.target)) translate(m.target); }
-      else m.addedNodes.forEach((a) => { if (a.nodeType === 3) { if (!skip(a)) translate(a); } else if (a.nodeType === 1) { walk(a, translate); holders(a).forEach(phSet); } });
+      if (m.type === 'attributes') relabel(m.target, m.attributeName);
+      else if (m.type === 'characterData') { if (!skip(m.target)) translate(m.target); }
+      else m.addedNodes.forEach((a) => { if (a.nodeType === 3) { if (!skip(a)) translate(a); } else if (a.nodeType === 1) { walk(a, translate); holders(a).forEach(phSet); labels(a); links(a); } });
     }
   });
-  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: NAMES });
 
   function paint() {
     root.lang = lang;
@@ -194,10 +74,13 @@
   }
   function set(next) {
     if (next === lang) return;
-    lang = next;
+    BLAN.lang = lang = next;
     observer.takeRecords();
     walk(document.body, lang === 'id' ? translate : restore);
     holders(document.body).forEach(phSet);
+    labels(document.body);
+    links(document.body);
+    if (isPage(location.pathname)) history.replaceState(history.state, '', full(location.pathname) + location.search + location.hash);
     paint();
     dispatchEvent(new Event('blancanvas:lang'));
   }
@@ -205,9 +88,10 @@
     const b = e.target.closest && e.target.closest('[data-lang]');
     if (b) set(b.dataset.lang);
   });
-  if (lang === 'id') { walk(document.body, translate); holders(document.body).forEach(phSet); }
+  if (lang === 'id') { walk(document.body, translate); holders(document.body).forEach(phSet); labels(document.body); links(document.body); }
   paint();
+  root.classList.remove('is-id');   // css/base.css: until here the page was still in English underneath
   window.Blancanvas = window.Blancanvas || {};
-  window.Blancanvas.lang = { get: () => lang, set, t: (text, part) => (lang === 'id' ? SITE[part]?.tr?.[norm(text)] || toId(norm(text)) || text : text) };
+  window.Blancanvas.lang = { get: () => lang, set, t: (text, part) => (lang === 'id' ? t(text, part) : text) };
   if (lang === 'id') dispatchEvent(new Event('blancanvas:lang'));   // scripts that built their own text (the headline letters) follow a saved choice too
 })();

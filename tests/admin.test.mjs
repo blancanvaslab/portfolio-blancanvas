@@ -52,6 +52,13 @@ const item = async (id) => (await ok('list')).projects.find((p) => p.id === id);
 async function turn(until, n = 12) { let j; for (let i = 0; i < n; i++) { j = (await ok('advance', {})).job; if (until(j)) return j; } return j; }
 const is = (...s) => (j) => s.includes(j.state) && (j.state !== 'confirm' || j.others);
 
+test('texts without an Indonesian version are named, picture by picture; the name of the project is not', async () => {
+  const { withoutId } = await import('../admin/server/portfolio.mjs');
+  const entry = { title: 'Klien', description: 'All  of it', remarks: '', posts: ['b.png', 'a.png'], details: { 'a.png': { headline: 'Matcha Whisp', spark: 'One' }, 'b.png': { headline: 'Two', magic: ' ' } }, tr: { 'All of it': 'Semuanya', 'Matcha Whisp': 'Matcha Whisp', Two: ' ' } };
+  assert.deepEqual(withoutId(entry), [{ file: 'b.png', fields: ['Judul'] }, { file: 'a.png', fields: ['The Idea'] }]);
+  assert.deepEqual(withoutId({ title: 'Web', description: 'Hi', files: [] }), [{ file: '', fields: ['Deskripsi'] }]);
+});
+
 test('nothing is open before the owner exists, and the setup asks for its own code', async () => {
   for (const act of ['list', 'project&id=feed-circle-phones', 'section&name=contact', 'job', 'indexing', 'image&key=x', 'preview&id=feed-circle-phones', 'preview&id=site.contact']) assert.equal((await call(act)).status, 401, act);
   for (const act of ['save', 'save-section', 'archive', 'restore', 'delete', 'undelete', 'discard', 'keep', 'publish', 'advance', 'confirm', 'retry', 'cancel', 'indexing-start', 'indexing-advance', 'indexing-stop', 'upload', 'shot', 'warm', 'logout']) assert.equal((await call(act, {})).status, 401, act);
@@ -326,7 +333,7 @@ test('delete: a draft goes at once, a published project only after Publish, and 
   assert.equal(parse(gh.text(DATA_FILE)).projects.length, n, 'the site keeps it until the merge');
   gh.pass(); const j = await turn(is('merged')); gh.site = j.merge; await turn(is('live'));
   const dates = JSON.parse(gh.text('content/updated.json')), moved = Object.keys(dates).filter((p) => dates[p] === j.at).sort();   // the sitemap's dates come in the same commit
-  assert.deepEqual(moved, ['/all-works', { feed: '/feed-works', story: '/story-works', web: '/web-works' }[p.entry.category]]); assert.ok(!Object.keys(dates).some((x) => x.endsWith(`/${p.entry.slug}`)));
+  const lists = ['/all-works', { feed: '/feed-works', story: '/story-works', web: '/web-works' }[p.entry.category]]; assert.deepEqual(moved, [...lists, ...lists.map((x) => `/id${x}`)].sort()); assert.ok(!Object.keys(dates).some((x) => x.endsWith(`/${p.entry.slug}`)));
   assert.equal(parse(gh.text(DATA_FILE)).projects.length, n - 1); assert.ok(!gh.text('content/archive.json').includes(id)); assert.ok(gh.bytes(`${p.entry.folder}${name}`));
   assert.deepEqual((await ok('list')).removed, []);
   // the last ones a section needs cannot be deleted

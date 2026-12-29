@@ -35,11 +35,11 @@ createServer(async (req, res) => {
       if (hit) { res.writeHead(308, { location: encodeURI(to + (hit[1] || '').replace(/\/+$/, '')) }); res.end(); return; }
     }
     if (/^\/work(\/|$)/.test(path)) { res.writeHead(308, { location: '/all-works' }); res.end(); return; }
-    if (/^\/(feed-works|story-works|web-works|all-works)\/(.*\/)?$/.test(path)) { res.writeHead(308, { location: encodeURI(path.replace(/\/+$/, '')) }); res.end(); return; }   // "trailingSlash": false in vercel.json
+    if (/^(\/id)?\/(id|feed-works|story-works|web-works|all-works)\/(.*\/)?$/.test(path) && path.endsWith('/')) { res.writeHead(308, { location: encodeURI(path.replace(/\/+$/, '')) }); res.end(); return; }   // "trailingSlash": false in vercel.json
     if (path === '/robots.txt') {
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); res.end(searchRobots); return;
     }
-    if (path === '/sitemap.xml' || /^\/(feed-works|story-works|web-works|all-works)(\/|$)/.test(path)) {
+    if (path === '/sitemap.xml' || /^\/(id|feed-works|story-works|web-works|all-works)(\/|$)/.test(path)) {
       req.url = '/api/search?' + new URLSearchParams(path === '/sitemap.xml' ? { kind: 'sitemap' } : { path });
       return await api('search', req, res);
     }

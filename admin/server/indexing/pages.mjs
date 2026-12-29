@@ -33,6 +33,9 @@ export function shutOut(robots, bot, path) {
   const [first] = rules.filter(fits).sort((a, b) => b.at.length - a.at.length || a.no - b.no);
   return !!first?.no;
 }
+/* every address with the one of its Indonesian version: a change is a change of both */
+export const bothOf = (paths) => [...paths].flatMap((path) => (INDEXING.id ? [path, INDEXING.id + (path === '/' ? '' : path)] : [path]));
+
 /* asked once per run: robots.txt, and whether the site turns a robot away by its name */
 export async function doors() {
   const robots = await read(`${INDEXING.site}/robots.txt`).then((r) => (r.ok ? r.text() : ''), () => '');
@@ -53,7 +56,7 @@ export async function look(url, { robots, turned }) {
   const html = await res.text(), path = url.slice(INDEXING.site.length), one = (pattern) => plain(html.match(pattern)?.[1] || '');
   const name = one(/<title>([\s\S]*?)<\/title>/i), about = one(/<meta name="description" content="([^"]*)"/i), canonical = one(/<link rel="canonical" href="([^"]*)"/i);
   const part = html.match(INDEXING.own), block = part?.[1], links = part ? html.slice(part.index, html.indexOf('</ul>', part.index)) : '', own = plain(block ?? html.replace(/^[\s\S]*?<body[^>]*>/i, '')), words = own.split(' ').filter(Boolean).length;
-  const page = { title: path === '/' ? 'Beranda' : name.replace(INDEXING.suffix, '') || path, print: createHash('sha256').update(JSON.stringify([name, about, own, links])).digest('hex').slice(0, 24) };
+  const inId = !!INDEXING.id && `${path}/`.startsWith(`${INDEXING.id}/`), page = { title: (path === '/' || path === INDEXING.id ? 'Beranda' : name.replace(INDEXING.suffix, '') || path) + (inId ? ' (ID)' : ''), print: createHash('sha256').update(JSON.stringify([name, about, own, links])).digest('hex').slice(0, 24) };
   if (/noindex/i.test(`${res.headers.get('x-robots-tag') || ''} ${one(/<meta name="robots" content="([^"]*)"/i)}`)) return { ...page, ...broken('Halaman ini menolak diindeks (noindex)') };
   if (canonical && canonical !== url) return { ...page, ...broken(`Alamat utamanya menunjuk ke halaman lain: ${canonical}`) };
   const kinds = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].flatMap((m) => { try { return typesIn(JSON.parse(m[1])); } catch { return []; } });
@@ -73,5 +76,5 @@ export function changedAddresses(before, after) {
   }
   if (lists.size) lists.add(INDEXING.pages.all);
   if (fingerprint(before.site) !== fingerprint(after.site)) lists.add('/');
-  return [...found, ...lists].map((path) => INDEXING.site + path);
+  return bothOf([...found, ...lists]).map((path) => INDEXING.site + path);
 }

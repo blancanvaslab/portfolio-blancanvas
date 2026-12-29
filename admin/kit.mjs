@@ -1,7 +1,7 @@
 /* THE KIT: what belongs to this client and not to the dashboard itself. For another client, change this file and leave the code alone.
      THEME      the fonts and colours of the dashboard (admin.css uses only the names)
      INDEXING   what the Indexing page works with (admin/server/indexing/): the address of the site, its property in Search Console exactly as it is called
-                there, the IndexNow key (public by design: it is also the name of a file in the root of the site), the page of each category, the part of a
+                there, the IndexNow key (public by design: it is also the name of a file in the root of the site), the page of each category, where the Indonesian version is, the part of a
                 page that is its own (without the frame every page shares) and the end of every page title
      SECTIONS   the parts of the site, besides the projects, that the owner can edit. Each one is a key of js/site-data.js; the form, the checks,
                 the preview and the publishing steps all follow this list.
@@ -27,7 +27,7 @@ export const THEME = {
 
 export const INDEXING = {
   site: 'https://www.blancanvas.id', property: 'https://www.blancanvas.id/', indexNow: '1b4161af13dd5c647be859087cbbd8ef',
-  pages: { feed: '/feed-works', story: '/story-works', web: '/web-works', all: '/all-works' },
+  pages: { feed: '/feed-works', story: '/story-works', web: '/web-works', all: '/all-works' }, id: '/id',   // `id`: in front of the address of the Indonesian version of a page; '' for a site in one language
   own: /<div class="cat-view">([\s\S]*?)<ul>/, suffix: ' · Blancanvas'
 };
 

@@ -23,27 +23,28 @@
   const pageOf = (p) => pages[C.categories[p.category]];
 
   /* ---------- addresses ---------- */
-  const pagePath = (page) => page.path || `/work/${page.slug}`;
+  const { bare, full } = BLAN.address;   // every address is drawn in the language on screen, and read without it (js/lang.js)
+  const pagePath = (page) => full(page.path || `/work/${page.slug}`);
   const slugIn = (page, p) => (page.slug === 'all' && p.allSlug) || p.slug;   // how a project was named under /all-works (allSlug: js/content.js); that address moves to its own
   const projectPath = (p) => `${pagePath(pageOf(p))}/${p.slug}`;
   const filePath = (page, p, f) => `${projectPath(p)}/${f.id}`;   // only for the archive's own file links
   // the four pages and their projects, and the addresses they had before (they are still understood and move to the new ones)
-  const isWork = (path) => /^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(path);
+  const isWork = (path) => /^\/(feed-works|story-works|web-works|all-works|work|feed-design)(\/|$)/.test(bare(path));
   const OLD_ROOTS = [['/feed-design', 'feed']];
   const projectsOf = (page) => (page.slug === 'all' ? projects : projects.filter((p) => pages[C.categories[p.category]] === page));
 
   function resolve(path) {
-    const clean = path.replace(/\/+$/, '');
+    const clean = bare(path).replace(/\/+$/, '');
     const gone = OLD_ROOTS.find(([root]) => clean === root || clean.startsWith(`${root}/`));
     if (gone) return { redirect: pagePath(pages[gone[1]]) + clean.slice(gone[0].length) };
     // a page is read by its own address (/feed-works) as if it were /work/<slug>, which is how the lines below are written
     const own = Object.values(pages).find((p) => p.path && (clean === p.path || clean.startsWith(`${p.path}/`)));
     const m = (own ? `/work/${own.slug}${clean.slice(own.path.length)}` : clean).match(/^\/work(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/);
-    if (!m) return { redirect: own ? own.path : pagePath(pages.all) };
+    if (!m) return { redirect: pagePath(own || pages.all) };
     const page = pages[m[1] || 'all'];
     if (!page) return { redirect: pagePath(pages.all) };
     if (!m[1]) return { redirect: pagePath(page) };
-    if (page.path && !own) return { redirect: page.path + clean.slice(`/work/${page.slug}`.length) };   // an old address: same project, same file
+    if (page.path && !own) return { redirect: pagePath(page) + clean.slice(`/work/${page.slug}`.length) };   // an old address: same project, same file
     if (!m[2]) return { view: 'catalog', page };
     const project = projectsOf(page).find((p) => slugIn(page, p) === m[2]);
     if (!project) return { redirect: pagePath(page) };
@@ -56,8 +57,8 @@
 
   // one name per page, so a slash, an old address or index.html is never mistaken for a move to somewhere else
   const pageAt = (path) => {
-    if (!isWork(path)) return path === '/index.html' ? '/' : path;
-    return resolve(path).redirect || path.replace(/\/+$/, '');
+    if (!isWork(path)) return /^\/(index\.html)?$/.test(bare(path)) ? full('/') : path;
+    return resolve(path).redirect || full(path).replace(/\/+$/, '');
   };
 
   // what a page belongs to: one of the four archives, or the home page
@@ -314,16 +315,27 @@
   const homeMeta = window.BLANCANVAS_HOME_META?.slice(1) || metas.map((m) => m && m.n.getAttribute(m.key));
   const describe = (values) => metas.forEach((m, i) => { if (m) m.n.setAttribute(m.key, values[i]); });
 
+  const t = (text) => (BLAN.lang === 'id' ? BLAN.words.t(text) : text);
+  const alternates = [...document.head.querySelectorAll('link[rel="alternate"][hreflang]')];
+  const languages = (path) => alternates.forEach((n) => { n.href = SITE + full(path, n.hreflang === 'id' ? 'id' : 'en'); });
+  function headOfHome() {
+    const [title, about] = C.homeId, address = SITE + full('/');
+    document.title = BLAN.lang === 'id' ? title : HOME_TITLE;
+    describe(BLAN.lang === 'id' ? [address, address, title, about, about] : homeMeta);
+    languages('/');
+  }
   // the title and the details of a page, or of the project that is open on it
   function headOf(page, project) {
-    document.title = project ? `${project.title} · ${page.label} · Blancanvas` : `${page.label} · Blancanvas`;
+    const [name, words] = page.search?.[BLAN.lang] || [t(page.label), t(page.body)];
+    document.title = project ? `${t(project.title)} · ${t(page.label)} · Blancanvas` : `${name} · Blancanvas`;
     const canonicalPage = project ? pageOf(project) : page;
     // the same description as the page is sent with (projectSummary in search-pages.mjs)
     const written = (text) => text && !/^\s*Placeholder:/i.test(text);
-    const about = !project ? page.body : [project.description].find(written) || (project.notes || []).map((note) => note[1]).filter(written).join(' ')
-      || `${project.title} in the Blancanvas ${canonicalPage.label} portfolio.`;
+    const about = !project ? words : t([project.description].find(written)) || (project.notes || []).map((note) => note[1]).filter(written).map(t).join(' ')
+      || (BLAN.lang === 'id' ? `${t(project.title)}, karya ${t(canonicalPage.label)} dari Blancanvas.` : `${project.title} in the Blancanvas ${canonicalPage.label} portfolio.`);
     const address = SITE + (project ? projectPath(project) : pagePath(page));
     describe([address, address, document.title, about, about]);
+    languages(project ? projectPath(project) : pagePath(page));
   }
 
   /* ---------- the popup of the project in the address ---------- */
@@ -411,7 +423,7 @@
     jump(y);
     if (first && y > 0) addEventListener('load', () => { if (Math.abs(scrollY - y) > 2) jump(y); }, { once: true });
     // coming back: the card that was opened gets the focus again; otherwise the heading does
-    const back = focus && [...built.view.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === focus);
+    const back = focus && (focus = full(focus)) && [...built.view.querySelectorAll('a[href]')].find((a) => a.getAttribute('href') === focus);
     if (back && !popped && y === 0) { back.scrollIntoView({ block: 'center', behavior: 'instant' }); window.lenis?.resize(); jump(scrollY); }
     markMenu();
     const at = back && !popped && y === 0 ? Math.round(scrollY) : y;
@@ -429,8 +441,7 @@
     html.classList.remove('is-catalog', 'is-slab', 'is-web');
     B.archive?.nav(null);
     restoration('auto');
-    document.title = HOME_TITLE;
-    describe(homeMeta);
+    headOfHome();
     if (skip && skipHome) { skip.setAttribute('href', skipHome.href); skip.textContent = skipHome.text; }
     root.replaceChildren();
     delete root.dataset.view;
@@ -459,7 +470,7 @@
   const pending = () => !!B.pageload?.pending();
 
   function go(path, { replace = false, from = '', focus = '' } = {}) {
-    const url = new URL(path, location.origin);
+    const url = new URL(full(path), location.origin);
     const to = pageAt(url.pathname);
     if (to === here) return;                 // already there (or on the way): nothing to load
     restoration('manual');   // set before pushState: the entry being left must not be restored by the browser either
@@ -476,6 +487,9 @@
 
   addEventListener('popstate', () => {
     backing = false;
+    // an entry of before the language was changed: the visitor keeps the language on screen
+    const at = pageAt(location.pathname);
+    if ((isWork(location.pathname) || at === full('/')) && full(location.pathname) !== location.pathname) history.replaceState(history.state, '', full(location.pathname) + location.search + location.hash);
     const to = pageAt(location.pathname);
     if (to === here) return;                 // a place on the same page: the browser handles it
     restoration('manual');                   // or the browser would scroll the page being left before it is covered
@@ -513,13 +527,13 @@
     }
     let url;
     try { url = new URL(a.href, location.href); } catch { return; }
-    const home = pageAt(url.pathname) === '/' && html.classList.contains('is-catalog');   // from a catalog page back to the home page
+    const home = pageAt(url.pathname) === full('/') && html.classList.contains('is-catalog');   // from a catalog page back to the home page
     if (url.origin !== location.origin || !(isWork(url.pathname) || home)) return;
     e.preventDefault(); e.stopPropagation();
     closeMenu();
     // "Back" links return through the history when the page before was the one they name, so the scroll position comes back with it
     const back = a.dataset.back;
-    if (back && stateAt().prev === back) { if (!backing) { backing = true; history.back(); } return; }
+    if (back && stateAt().prev && full(stateAt().prev) === full(back)) { if (!backing) { backing = true; history.back(); } return; }
     go(url.pathname + url.hash, { replace: a.dataset.step === 'replace', from: root.contains(a) ? a.getAttribute('href') : '', focus: a.dataset.focus });
   }, true);
 
@@ -539,6 +553,13 @@
     menu.querySelectorAll('a[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
     const here = menu.querySelector('a[data-here]');
     if (here) { here.setAttribute('aria-current', 'page'); here.focus({ preventScroll: true }); }
+  });
+
+  // the other language: the same page under its other address (js/i18n.js has changed the address bar)
+  addEventListener('blancanvas:lang', () => {
+    here = pageAt(location.pathname);
+    const r = isWork(location.pathname) ? resolve(location.pathname) : null;
+    if (r?.page) headOf(r.page, r.project); else if (here === full('/')) headOfHome();
   });
 
   /* ---------- first load: a direct link, a refresh ---------- */

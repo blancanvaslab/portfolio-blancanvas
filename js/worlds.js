@@ -70,7 +70,7 @@
     const page = BLAN.catalog.pages[{ feed: 'feed', story: 'instastory', web: 'web', all: 'all' }[p.category] || 'all'];
     const target = page.path || `/work/${page.slug}`;
     more.setAttribute('aria-label', `${p.button}: ${p.to}`);
-    more.addEventListener('click', () => (B.go ? B.go(target) : location.assign(target)));
+    more.addEventListener('click', () => (B.go ? B.go(target) : location.assign(BLAN.address.full(target))));
     const t = el('article', { class: 'tkt', 'aria-label': `${p.from}: ${p.to}` },
       el('div', { class: 'tk-paper' },
         el('div', { class: 'tk-top' },

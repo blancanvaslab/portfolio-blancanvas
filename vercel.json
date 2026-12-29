@@ -94,6 +94,14 @@
       "destination": "/api/search?kind=sitemap"
     },
     {
+      "source": "/id",
+      "destination": "/api/search?path=/id"
+    },
+    {
+      "source": "/id/:path*",
+      "destination": "/api/search?path=/id/:path*"
+    },
+    {
       "source": "/feed-works/:project/:file",
       "destination": "/api/search?path=/feed-works/:project/:file"
     },
@@ -144,7 +152,7 @@
   ],
   "functions": {
     "api/search.mjs": {
-      "includeFiles": "{index.html,content/updated.json,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js}"
+      "includeFiles": "{index.html,content/updated.json,js/feed-files.js,js/projects-data.js,js/site-data.js,js/content.js,js/lang.js}"
     },
     "api/sites.mjs": {
       "includeFiles": "js/projects-data.js",
