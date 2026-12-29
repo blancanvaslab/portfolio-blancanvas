@@ -366,6 +366,7 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .page-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
 .page-row .marks { margin: 0; }
 .page-row .name:hover { text-decoration: none; }
+.in-id { display: inline-block; padding: .22em .5em; border-radius: 5px; background: var(--cobalt); color: #fff; font-size: .72em; font-weight: 700; line-height: 1.2; vertical-align: .12em; }
 .page-link { font-size: .9rem; overflow-wrap: anywhere; }
 .said { display: grid; gap: .25rem; margin-top: .6rem; font-size: .92rem; }
 .said li { display: flex; gap: .6rem; }
