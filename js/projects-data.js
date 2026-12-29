@@ -1193,6 +1193,105 @@ window.BLAN_PORTFOLIO = {
       "tr": {}
     },
     {
+      "category": "web",
+      "slug": "sounora",
+      "title": "Sounora",
+      "live": "https://sounora.pro/",
+      "description": "I wanted people to play with sound from the very first scroll. I turned voices into interactive rings, pitch into a draggable sphere, and noise reduction into a little sweeping gesture.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-sounora/homepage.webp",
+          "thumb": "assets/projects/web-sounora/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Sounora homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-sounora/full-page.webp",
+          "thumb": "assets/projects/web-sounora/full-page.webp",
+          "tw": 2560,
+          "alt": "The whole Sounora from top to bottom",
+          "width": 2560,
+          "height": 12876,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {},
+      "id": "web-sounora"
+    },
+    {
+      "category": "web",
+      "slug": "thitcho",
+      "title": "Thitcho",
+      "live": "https://thitcho.xyz/",
+      "description": "I built the whole website around one little dog and his favorite shirt. Every patch tells a story, laundry day becomes a ride, and you even get to be the moth that keeps him sewing.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-thitcho/homepage.webp",
+          "thumb": "assets/projects/web-thitcho/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Thitcho homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-thitcho/full-page.webp",
+          "thumb": "assets/projects/web-thitcho/full-page.webp",
+          "tw": 2560,
+          "alt": "The whole Thitcho from top to bottom",
+          "width": 2560,
+          "height": 16000,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {},
+      "id": "web-thitcho"
+    },
+    {
+      "category": "web",
+      "slug": "cubecast",
+      "title": "Cubecast",
+      "live": "https://cubecast.pro/",
+      "description": "I took the cube and made it the foundation of the entire experience, from stacking floor prices into visual comparisons to letting people shuffle patterns and mint a little piece of their own.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-cubecast/homepage.webp",
+          "thumb": "assets/projects/web-cubecast/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Cubecast homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-cubecast/full-page.webp",
+          "thumb": "assets/projects/web-cubecast/full-page.webp",
+          "tw": 2560,
+          "alt": "The whole Cubecast from top to bottom",
+          "width": 2560,
+          "height": 11310,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {},
+      "id": "web-cubecast"
+    },
+    {
       "id": "story-kedai-rakyat-stories",
       "category": "story",
       "slug": "kedai-rakyat-stories",
