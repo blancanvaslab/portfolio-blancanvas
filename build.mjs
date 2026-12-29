@@ -18,7 +18,7 @@ const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?(assets\/[^"'`\n]*\.(?
 const localMedia = new Set([
   ...['lockers', 'cabinet', 'pencil', 'tube', 'cap', 'plane', 'pad', 'bolt'].map((name) => `assets/loader/${name}.webp`),
   'assets/loader/runner.png',
-  'assets/favicon.png', 'favicon.ico',
+  'assets/favicon.png', 'favicon.ico', 'assets/share.jpg',   // share.jpg: the picture of a shared link (og:image)
   // the pictures of the four real sites in Web Chapters (made by tools/shot-sites.mjs)
   ...['cuthief', 'pigogo', 'slownobi', 'chickenrekt'].map((name) => `assets/chapters/${name}.webp`),
   // hero: smaller copies of Blan, his blink and the door view, picked by srcset (the full-size originals stay on the CDN)
