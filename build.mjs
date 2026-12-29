@@ -11,7 +11,8 @@ import { SITE_FILE, allPictures, checkSite, parseSite } from './admin/server/sit
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = join(root, 'dist');
 const publicEntries = ['index.html', 'assets', 'css', 'js', 'favicon.ico',
-  '1b4161af13dd5c647be859087cbbd8ef.txt', 'google450767374bb841eb.html'];
+  '1b4161af13dd5c647be859087cbbd8ef.txt', 'google450767374bb841eb.html',
+  'google905f9bb73b58b372.html'];   // the second one belongs to the dashboard's own Google account (admin/README.md): without it Indexing loses Search Console
 const mediaExtension = /\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v)$/i;
 const localMediaReference = /(?:["'`(])(?:\.\.\/|\.\/|\/)?(assets\/[^"'`\n]*\.(?:avif|gif|ico|jpe?g|png|svg|webp|mp4|webm|mov|m4v))(?:[?#][^"'`\n]*)?(?:["'`)])/gi;
 const localMedia = new Set([
