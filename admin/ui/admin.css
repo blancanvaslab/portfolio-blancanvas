@@ -365,10 +365,12 @@ dialog::backdrop { background: rgb(21 19 26 / .55); }
 .said li { display: flex; gap: .6rem; }
 .said b { font-weight: 600; }
 .said i { flex: none; width: .6rem; height: .6rem; margin-top: .42rem; border-radius: 50%; background: var(--is); }
+.fix { margin-top: .6rem; padding: .6rem .8rem; border-radius: 8px; background: #ffe1db; color: #8c1605; font-size: .92rem; }
 .looked { margin-top: .5rem; font-size: .84rem; }
 .legend { margin: -.4rem 0 1.6rem; }
+.legend .said + .said { margin-top: 1rem; }
+.tip { margin-bottom: 1rem; font-size: .92rem; }
 .legend summary { width: max-content; padding: .3rem 0; font-weight: 500; cursor: pointer; }
-.fine { margin-top: 1.4rem; font-size: .9rem; }
 
 .gate { display: grid; grid-template-rows: 1fr auto; place-items: center; min-height: 100dvh; padding: 1rem; background: var(--sun); max-width: none; }
 .gate .sign { padding: 2.5rem .5rem 1rem; color: var(--ink); }

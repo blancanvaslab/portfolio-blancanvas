@@ -1151,25 +1151,30 @@
   function pageRow(p) {
     const line = ([k, name]) => { const r = p[k]; return r && el('li', { class: `is-${r.state}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), r.text || (SAYS[k][r.state] || '').replace(/^./, (c) => c.toUpperCase()), k === 'google' && r.crawled && el('small', { class: 'soft', text: ` · dibaca ${when(r.crawled)}` }))); };
     const bad = failedAt(p);
-    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), inRun(p) && el('span', { class: 'chip run-done', text: 'Baru dicek' }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line)), p.at && el('p', { class: 'soft looked', text: `Dicek ${when(p.at)}` })),
+    return el('li', { class: 'page-row' }, el('div', { class: 'info' }, el('p', { class: 'marks' }, el('b', { class: 'name', text: p.title }), inRun(p) && el('span', { class: 'chip run-done', text: 'Baru dicek' }), bad.length > 0 && el('span', { class: 'chip clash', text: `Gagal: ${bad.map(([, n]) => n).join(', ')}` })), away(p.url, p.url.replace(/^https:\/\/(www\.)?/, ''), 'soft page-link'), el('ul', { class: 'said' }, ENGINES.map(line)), p.fixes.map((text) => el('p', { class: 'fix' }, el('b', { text: 'Cara memperbaiki: ' }), text)), p.at && el('p', { class: 'soft looked', text: `Dicek ${when(p.at)}` })),
       el('div', { class: 'row acts' }, p.google?.link && away(p.google.link, 'Buka di GSC', 'btn soft-btn')));
   }
   async function indexingView() {
     if (!indexed) frame(el('p', { class: 'boot', text: 'Memuat indexing…' }));
     indexed = await api('indexing');
     const all = btn('Index Manual', () => indexStart('start'), 'main'), card = el('div', {}), list = el('ul', { class: 'rows' }), again = btn('Refresh Status', () => indexStart('recheck'));
-    const tabs = el('div', { class: 'seg', role: 'group', 'aria-label': 'Halaman yang ditampilkan' }), box = el('section', {}, el('div', { class: 'tools list-tools' }, tabs), list);
+    const tabs = el('div', { class: 'seg', role: 'group', 'aria-label': 'Halaman yang ditampilkan' }), tip = el('p', { class: 'soft tip' }), box = el('section', {}, el('div', { class: 'tools list-tools' }, tabs), tip, list);
     const said = el('p', { class: 'sr', role: 'status' });
     let last = '';
     frame(el('div', { class: 'head' }, el('div', {}, el('h1', { text: 'Indexing' }), el('p', { class: 'soft', text: 'Status setiap halaman di GSC, AEO, GEO, dan Bing.' })), el('div', { class: 'row' }, again, all)),
       !indexed.connected && el('p', { class: 'note', text: 'Google Search Console belum tersambung, jadi status indeks Google belum bisa dibaca. Langkahnya ada di admin/README.md. Tombol "Buka di GSC" tetap bisa dipakai.' }),
-      said, card, el('details', { class: 'legend' }, el('summary', { text: 'Arti warna' }), el('ul', { class: 'said' }, [
+      said, card, el('details', { class: 'legend' }, el('summary', { text: 'Panduan dan arti warna' }), el('ul', { class: 'said' }, [
         ['ok', 'Hijau', 'beres. Di GSC artinya sudah terindeks, di Bing artinya alamatnya sudah terkirim.'], ['lack', 'Kuning', 'halamannya bisa dibuka, tetapi belum terindeks Google (GSC), teksnya kurang (AEO), atau datanya belum ada (GEO).'],
         ['off', 'Abu-abu', 'tidak ada yang dikerjakan: belum tersambung, belum dicek, atau tidak dikirim dari localhost.'], ['failed', 'Merah', 'gagal. Alasan dan link halamannya ada di tab Gagal.']
-      ].map(([k, name, text]) => el('li', { class: `is-${k}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), text))))), box, el('p', { class: 'soft fine', text: 'Refresh Status mengecek ulang halaman yang belum beres. Ini juga berjalan otomatis sekali sehari selama dashboard dibuka. Index Manual mengecek semua halaman. Google tidak mengizinkan dashboard meminta indeks untuk halaman biasa. Untuk halaman yang belum terindeks, tekan "Buka di GSC" lalu "Request indexing". Keputusan akhirnya tetap di Google, Bing, dan layanan AI. AEO dan GEO di sini mengukur kesiapan halaman, bukan apakah AI sudah menyebutnya.' }));
+      ].map(([k, name, text]) => el('li', { class: `is-${k}` }, el('i', { 'aria-hidden': 'true' }), el('span', {}, el('b', { text: `${name}: ` }), text)))),
+        el('ul', { class: 'said' }, [
+          ['Refresh Status', 'mengecek ulang halaman yang belum beres atau gagal. Berjalan otomatis sekali sehari saat dashboard dibuka.'], ['Index Manual', 'mengecek semua halaman.'],
+          ['AEO dan GEO', 'mengukur kesiapan halaman, bukan apakah AI sudah menyebutnya.']
+        ].map(([name, text]) => el('li', {}, el('span', {}, el('b', { text: `${name}: ` }), text))))), box);
     indexDraw = () => {
       if (!card.isConnected) return;
-      const busy = indexed.run?.state === 'running', todo = indexed.pages.filter(needs), bad = indexed.pages.filter((p) => failedAt(p).length), groups = [['todo', 'Belum beres', todo], ['bad', 'Gagal', bad], ['all', 'Semua', indexed.pages]];
+      const busy = indexed.run?.state === 'running', todo = indexed.pages.filter(needs), bad = todo.filter((p) => failedAt(p).length),
+        groups = [['todo', 'Belum beres', todo.filter((p) => !failedAt(p).length)], ['bad', 'Gagal', bad], ['done', 'Beres', indexed.pages.filter((p) => !needs(p))]];   // every page is in one of them
       all.disabled = busy; again.hidden = !indexed.pages.length; again.disabled = busy || !todo.length; again.textContent = todo.length ? `Refresh Status (${todo.length})` : 'Refresh Status'; box.hidden = !indexed.pages.length;
       said.textContent = indexed.run ? `Indexing: ${RUN[indexed.run.state]}` : '';
       card.replaceChildren(...[siteCard(), runCard()].filter(Boolean));
@@ -1181,7 +1186,9 @@
       if (focus) tabs.querySelector(`[data-k="${focus}"]`).focus();
       // what a publish just changed comes first
       const found = groups.find(([k]) => k === indexShow)[2], first = (p) => indexed.run?.by === 'publish' && inRun(p), at = (p) => indexed.run.urls.indexOf(p.url), shown = [...found.filter(first).sort((a, b) => at(a) - at(b)), ...found.filter((p) => !first(p))];
-      list.replaceChildren(...(shown.length ? shown.map((p) => pageRow(p)) : [el('li', { class: 'empty' }, el('p', { text: indexShow === 'bad' ? 'Tidak ada yang gagal.' : 'Semua halaman beres.' }))]));
+      tip.textContent = `${indexed.sitemap?.state === 'ok' ? 'Google sudah menerima daftar halaman ini, jadi kamu tinggal menunggu. ' : ''}Kalau mau minta didahulukan, tekan "Buka di GSC", lalu "Request indexing".`;
+      tip.hidden = indexShow !== 'todo' || !shown.some((p) => p.google?.state === 'wait');
+      list.replaceChildren(...(shown.length ? shown.map((p) => pageRow(p)) : [el('li', { class: 'empty' }, el('p', { text: { todo: 'Tidak ada yang belum beres.', bad: 'Tidak ada yang gagal.', done: 'Belum ada halaman yang beres.' }[indexShow] }))]));
     };
     indexDraw();
   }
