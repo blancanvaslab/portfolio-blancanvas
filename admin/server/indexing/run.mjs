@@ -1,4 +1,5 @@
-/* INDEXING: one run goes past a list of pages, by hand (every page, or the ones to try again) or by itself after a publish (the pages it changed).
+/* INDEXING: one run goes past a list of pages, by hand (every page, or the ones not in order yet), by itself after a publish (the pages it changed),
+   and once a day while a dashboard is open (the ones not in order yet).
      start   the live sitemap is read and handed in at Search Console
      pages   a few pages at a time: their status at Google, and how ready they are for answers (AEO) and for AI (GEO)
      send    the new, changed and removed addresses go to IndexNow
@@ -20,16 +21,22 @@ const fresh = (by, only = null) => ({ id: randomBytes(6).toString('hex'), at: no
 
 export const status = () => store.load(FILE);
 
-/* only: the addresses to go past; without them, every page */
-export async function start(only) {
-  if (only !== undefined && (!Array.isArray(only) || !only.length || only.length > 500)) fail('Pilih halaman yang mau dicek');
-  return store.update(FILE, (s) => {
-    const all = { pages: {}, queue: [], ...s };
-    if (running(all)) fail('Indexing masih berjalan. Tunggu sampai selesai atau hentikan dulu.', 409);
-    if (only?.some((u) => !Object.hasOwn(all.pages, u))) fail('Ada halaman yang tidak dikenal. Muat ulang daftar.', 409);
-    return { ...all, run: fresh(only ? 'again' : 'hand', only ? [...new Set(only)] : null) };
-  });
-}
+/* past every page */
+export const start = () => store.update(FILE, (s) => {
+  const all = { pages: {}, queue: [], ...s };
+  if (running(all)) fail('Indexing masih berjalan. Tunggu sampai selesai atau hentikan dulu.', 409);
+  return { ...all, run: fresh('hand') };
+});
+/* only past the pages that are not in order yet, to hear whether that has changed: Google never tells by itself.
+   daily: asked by every open dashboard, and done once a day at most, also when that run fails */
+const DAY = 864e5, open = (p) => ['google', 'aeo', 'geo', 'bing'].some((k) => ['failed', 'wait', 'lack'].includes(p[k]?.state)), old = (at) => !(Date.now() - Date.parse(at) < DAY);
+export const recheck = (daily = false) => store.update(FILE, (s) => {
+  const urls = Object.keys(s?.pages || {}).filter((u) => open(s.pages[u]));
+  if (daily && (running(s) || !urls.some((u) => old(s.pages[u].at)) || (s.run?.by === 'daily' && !old(s.run.at)))) return undefined;
+  if (running(s)) fail('Indexing masih berjalan. Tunggu sampai selesai atau hentikan dulu.', 409);
+  if (!urls.length) fail('Semua halaman sudah beres.', 409);
+  return { queue: [], ...s, run: fresh(daily ? 'daily' : 'again', urls) };
+});
 /* called when a publish is live; it waits its turn when a run is busy */
 export async function afterPublish(before, after) {
   const urls = changedAddresses(before, after);
@@ -44,7 +51,7 @@ const steps = {
     run.gone = (run.only || Object.keys(s.pages)).filter((u) => !on.has(u));   // taken off the site: the engines hear that too
     run.left = [...run.urls];
     run.doors = await doors();
-    if (run.by !== 'again' || s.sitemap?.state !== 'ok') s.sitemap = { ...await google.handInSitemap().catch(trouble), at: now() };
+    if (['hand', 'publish'].includes(run.by) || s.sitemap?.state !== 'ok') s.sitemap = { ...await google.handInSitemap().catch(trouble), at: now() };
     run.step = 'pages';
   },
   async pages(s) {

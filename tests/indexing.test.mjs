@@ -1,5 +1,5 @@
 /* Indexing from start to end, with stand-ins for the site, Google and IndexNow. Nothing here reaches the internet. */
-import test, { after } from 'node:test';
+import test, { after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { generateKeyPairSync } from 'node:crypto';
@@ -58,19 +58,37 @@ test('with the key: the sitemap is handed in, each status is told apart, and unc
   assert.equal(web.sent.length, 0); assert.equal(of(v, '/').bing.state, 'same');
 });
 
-test('a failure names the page and the reason, and only that page is tried again', async () => {
+test('a failure names the page and the reason, and only the pages not in order are looked at again', async () => {
   web.pages['/feed-works/a'] = page('/feed-works/a', `${LONG} baru`, WORK); web.lost = ['/feed-works/b']; web.now = 429;
   await run.start();
   let v = await finish();
   assert.match(of(v, '/feed-works/b').aeo.text, /HTTP 404/); assert.equal(of(v, '/feed-works/b').bing.state, 'failed');
   assert.equal(of(v, '/feed-works/a').bing.state, 'failed'); assert.match(of(v, '/feed-works/a').bing.text, /Terlalu banyak/);
-  web.lost = []; web.now = 200; web.sent = []; web.asked = 0; web.quota = true;
-  await assert.rejects(run.start(['https://lain.id/']), { status: 409 });
-  await run.start([`${SITE}/feed-works/a`]);
+  web.lost = []; web.now = 200; web.sent = []; web.asked = 0; web.maps = 0; web.quota = true;
+  await run.recheck();
+  await assert.rejects(run.recheck(), { status: 409 });
   v = await finish();
-  assert.deepEqual(web.sent, [[`${SITE}/feed-works/a`]]); assert.equal(web.asked, 1);
+  assert.deepEqual(web.sent.map((l) => [...l].sort()), [[`${SITE}/feed-works/a`, `${SITE}/feed-works/b`]]); assert.equal(web.maps, 0);
+  assert.ok(!v.run.urls.includes(`${SITE}/`)); assert.equal(web.asked, v.run.urls.length);
   assert.equal(of(v, '/feed-works/a').bing.state, 'ok'); assert.match(of(v, '/feed-works/a').google.text, /Kuota/);
   web.quota = false;
+});
+
+test('once a day by itself: not sooner, not twice, and a page that got indexed leaves the list', async () => {
+  const id = run.view(await run.recheck(true)).run.id;
+  assert.notEqual(run.view(await run.status()).run.state, 'running');   // everything was looked at just now
+  mock.timers.enable({ apis: ['Date'], now: Date.now() + 25 * 36e5 });
+  try {
+    web.states['/feed-works/a'] = { verdict: 'PASS', coverageState: 'Submitted and indexed' };
+    const s = run.view(await run.recheck(true));
+    assert.notEqual(s.run.id, id); assert.equal(s.run.by, 'daily');
+    assert.equal(run.view(await run.recheck(true)).run.id, s.run.id);
+    const v = await finish();
+    assert.equal(of(v, '/feed-works/a').google.state, 'ok');
+    assert.equal(run.view(await run.recheck(true)).run.id, s.run.id);
+  } finally { mock.timers.reset(); }
+  await run.recheck();
+  assert.ok(!(await finish()).run.urls.includes(`${SITE}/feed-works/a`));
 });
 
 test('after a publish: the changed pages, the removed one too, also when a run is busy', async () => {
