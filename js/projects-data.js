@@ -289,7 +289,7 @@ window.BLAN_PORTFOLIO = {
       "category": "feed",
       "slug": "circle-phones",
       "title": "Circle Phones",
-      "sector": "Re-commerce",
+      "sector": "RE-COMMERCE",
       "showcase": false,
       "folder": "assets/projects/circle-phones/",
       "cover": "FEED 01.jpg",
