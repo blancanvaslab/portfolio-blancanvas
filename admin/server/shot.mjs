@@ -218,12 +218,13 @@ function spare() {
 }
 
 let busy = false;
-/* send({ y, wide, high, scale }, jpeg) for each piece, after the first screen on its own ({ cover: true }); the answer says whether the page went on below the last one */
-export async function shoot(address, send) {
+/* send({ y, wide, high, scale }, jpeg) for each piece, after the first screen on its own ({ cover: true }, sent once more at the end when a loading screen was on it);
+   the answer says whether the page went on below the last one. With { cover: true } only the first screen is taken, at several moments one after another, so the owner can pick. */
+export async function shoot(address, send, { cover = false } = {}) {
   const url = await checkAddress(address);
   if (busy) fail('Masih mengambil screenshot lain. Coba lagi sebentar.', 429);
   busy = true;
-  const end = Date.now() + 48000, gate = await proxy();
+  const end = Date.now() + (cover ? 32000 : 48000), gate = await proxy();
   let browser;
   const stop = setTimeout(() => browser?.close().catch(() => {}), 54000);   // the server itself stops at 60 seconds, without a word: what is there by now is what there is
   try {
@@ -234,6 +235,7 @@ export async function shoot(address, send) {
     await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);   // the same picture whatever the computer is set to
     await page.evaluateOnNewDocument(spare);
     await sharp(1);
+    const take = async (quality, clip) => { await page.evaluate(() => window.__shot3d?.()).catch(() => {}); return page.screenshot({ type: 'jpeg', quality, optimizeForSpeed: true, ...(clip && { clip, captureBeyondViewport: false }) }).then((b) => Buffer.from(b)); };
     let answer;
     try { answer = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch { fail('Website tidak bisa dibuka. Cek apakah link-nya bisa dibuka di browser kamu.'); }
     if (answer && answer.status() >= 400) fail(answer.status() >= 500 ? `Website ini sedang error (kode ${answer.status()}). Coba lagi setelah website-nya normal.` : `Website menolak dibuka otomatis (kode ${answer.status()}). Ambil screenshot-nya manual, lalu upload.`);
@@ -241,23 +243,35 @@ export async function shoot(address, send) {
     // a loading screen: press its Skip button if there is one, then wait until nothing covers the page any more; a page that keeps moving is not waited for
     await sleep(600);
     await page.evaluate(() => { [...document.querySelectorAll('button, a')].find((x) => /\bskip\b/i.test(x.textContent) && !/content|main|nav|menu/i.test(x.textContent) && x.textContent.trim().length < 30)?.click(); }).catch(() => {});
-    const uncovered = async (most) => { for (const from = Date.now(); Date.now() - from < most;) {
+    const uncovered = async (most) => { let words = '', changed = Date.now(); for (const from = Date.now(); Date.now() - from < most;) {
       await sleep(300);
+      const now = await page.evaluate(() => document.body.innerText.slice(0, 5000)).catch(() => '');
+      if (now !== words) { words = now; changed = Date.now(); }   // a loading screen that counts is still busy, also when no animation is running
       const covered = await page.evaluate(() => {
         for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) return true; }
         return document.documentElement.scrollHeight <= innerHeight + 2;   // a page that cannot be scrolled yet
       }).catch(() => true);
       if (!covered && Date.now() - from > 1000) return true;
-      if (covered && Date.now() - from > 3000 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) return false;   // that is simply how the page is
+      if (covered && Date.now() - from > 3000 && Date.now() - changed > 1500 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) return false;   // that is simply how the page is
     } return false; };
     // an opening screen that stays until its one button is pressed ("Enter", "Start"); a question about cookies, age or terms is never answered
-    if (!await uncovered(7000) && await page.evaluate(() => {
+    const enter = () => page.evaluate(() => {
       let layer = null;
       for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) layer = e; }
       const buttons = layer ? [...layer.querySelectorAll('button, a, [role=button]')].filter((x) => x.getBoundingClientRect().width > 0) : [];
       if (document.documentElement.scrollHeight <= innerHeight * 1.5 || buttons.length !== 1 || layer.querySelector('input') || /cookie|accept|agree|consent|terms|privacy|years|age\b|setuju|umur|usia|syarat/i.test(layer.innerText) || buttons[0].href && new URL(buttons[0].href).origin !== location.origin) return false;
       buttons[0].click(); return true;
-    }).catch(() => false)) await uncovered(5000);
+    }).catch(() => false);
+    if (cover) {
+      await sharp(SHARP);
+      let open = false, pressed = false;
+      for (let n = 0, calm = 0; n < 12 && calm < 4 && Date.now() < end; n++) {   // while the loading screen is there, and a few moments after it has gone
+        if (send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95)) === false) break;   // nobody is waiting for it any more
+        if (open) { calm++; await sleep(1500); } else { open = await uncovered(2200); if (!open && n >= 2 && !pressed) pressed = await enter(); }
+      }
+      return { cut: false };
+    }
+    if (!await uncovered(10000) && await enter()) await uncovered(5000);
     // once down the page in quick steps, so lazy pictures start loading and parts that appear on scroll begin to appear
     await page.evaluate(async (high, most) => {
       for (let y = 0; y < Math.min(most, document.documentElement.scrollHeight); y += high) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 70)); }
@@ -274,10 +288,20 @@ export async function shoot(address, send) {
         return Promise.race([new Promise((r) => setTimeout(r, 1200)), Promise.all([...pictures, ...moves])]).then(() => {});
       });
     };
-    const take = async (quality, clip) => { await page.evaluate(() => window.__shot3d?.()).catch(() => {}); return page.screenshot({ type: 'jpeg', quality, optimizeForSpeed: true, ...(clip && { clip, captureBeyondViewport: false }) }).then((b) => Buffer.from(b)); };
     await sharp(SHARP);
     await settle(0, 1500);   // the cover: its opening animation gets time to finish
-    send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95));
+    // what the cover shows, at 20 places: with `again` the answer is whether most of that is no longer there, as when it was a loading screen
+    const shown = (again) => page.evaluate((again) => {
+      const rule = document.createElement('style'); rule.textContent = '* { pointer-events: auto !important; }'; document.head.append(rule);
+      const spots = []; for (let i = 0; i < 20; i++) spots.push(document.elementsFromPoint(innerWidth * (i % 5 + .5) / 5, innerHeight * (Math.floor(i / 5) + .5) / 4));
+      rule.remove();
+      if (!again) { window.__shotTop = spots.map((all) => all[0]); return false; }
+      const faded = (e) => { for (let v = 1; e; e = e.parentElement) { v *= getComputedStyle(e).opacity; if (v < .1) return true; } return false; };
+      return spots.filter((all, i) => window.__shotTop[i] && (!all.includes(window.__shotTop[i]) || faded(window.__shotTop[i]))).length > 14;
+    }, again).catch(() => false);
+    const front = async () => send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95));
+    await shown(false);
+    await front();
     await sharp(1);
     const parts = await page.evaluate(plan), long = parts.reduce((sum, p) => sum + (p.run ? p.run.to - p.run.from : 0), 0);
     const pieces = [];   // where to stand, and which strip of the screen to take there
@@ -306,7 +330,7 @@ export async function shoot(address, send) {
       if (i) await page.evaluate(() => {
         for (const e of document.querySelectorAll('body *')) {
           const s = getComputedStyle(e), r = e.getBoundingClientRect();
-          if (r.height < innerHeight * .6 && (s.position === 'fixed' || (s.position === 'sticky' && r.top <= 24 && r.height < innerHeight * .25))) e.style.setProperty('visibility', 'hidden', 'important');
+          if (r.height < innerHeight * .6 && (s.position === 'fixed' || (s.position === 'sticky' && r.top <= 24 && r.height < innerHeight * .25))) { e.style.setProperty('visibility', 'hidden', 'important'); e.setAttribute('data-shot-hid', ''); }
         }
       });
       const from = await page.evaluate(async (y, shift, flow) => {
@@ -322,6 +346,17 @@ export async function shoot(address, send) {
       if (p.bare && picture.length < WIDE * high * less * less * .03) continue;   // an empty screen
       send({ y, wide: WIDE, high, scale: less }, picture);
       y += high;
+    }
+    // the loading screen was still there when the cover was taken: take it again, with the bars that stay in place
+    if (Date.now() < end) {
+      await page.evaluate(() => {
+        document.body.style.translate = '';
+        for (const e of document.querySelectorAll('[data-shot-hid]')) e.style.removeProperty('visibility');
+        for (const a of document.getAnimations()) if (a.shot) { a.play(); a.shot = false; }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+      await sleep(300);
+      if (await shown(true)) { await sharp(SHARP); await settle(0, 700); await front(); }
     }
     return { cut };
   } catch (e) {

@@ -127,8 +127,9 @@ export default async function handler(req, res) {
         if (!res.headersSent) res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'no-store, no-transform', 'x-content-type-options': 'nosniff', 'x-accel-buffering': 'no' });
         res.write(`${JSON.stringify({ ...about, size: bytes?.length || 0 })}\n`);
         if (bytes) res.write(bytes);
+        return !res.destroyed;   // false: the dashboard has closed the request
       };
-      try { part({ done: true, ...await shoot((await json(req)).url, part) }); } catch (e) {
+      try { const { url, cover } = await json(req); part({ done: true, ...await shoot(url, part, { cover: cover === true }) }); } catch (e) {
         if (!res.headersSent) throw e;
         console.error('shot:', e.message);
         part({ done: true, cut: true });   // what was sent already is still of use

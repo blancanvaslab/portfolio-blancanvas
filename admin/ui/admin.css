@@ -257,7 +257,7 @@ input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid
 .cover-row > div:last-child { display: grid; justify-items: start; gap: .5rem; }
 .cover-row .art { flex: none; width: 84px; }
 .shots { display: grid; gap: .5rem; margin-bottom: 1.1rem; }
-.shots .btn { gap: .5rem; }
+.shots .btn, .again { gap: .5rem; }
 .shot-note:empty { display: none; }
 .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.2rem; }
 .slot { display: grid; gap: .4rem; align-content: start; }
@@ -277,6 +277,17 @@ input[type="color"] { width: 100%; height: 44px; padding: 3px; border: 1px solid
 dialog { color: var(--ink); }
 .ask { width: min(27rem, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: 14px; background: var(--paper); }
 .which { color: var(--cobalt); overflow-wrap: anywhere; }
+/* the cover of a Web project: the frame, the moments of the website to pick from, and the zoom */
+.crop { width: min(46rem, calc(100vw - 2rem)); }
+.crop:focus { outline: 0; }   /* the window itself, right after it opens */
+.crop > canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; background: var(--wash); cursor: grab; touch-action: none; }
+.crop > canvas:active { cursor: grabbing; }
+.moments { display: flex; gap: .6rem; padding: 4px; overflow-x: auto; }
+.moments button { flex: none; width: 104px; padding: 0; border: 0; border-radius: 6px; background: none; overflow: hidden; cursor: pointer; }
+.moments button[aria-pressed="true"] { outline: 3px solid var(--cobalt); }
+.moments canvas { display: block; width: 100%; }
+.zoom { display: flex; align-items: center; gap: .9rem; }
+.zoom input { flex: 1; min-width: 0; height: 2rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .ask > * + * { margin-top: 1rem; }
 /* the texts of one picture: the picture on the left, its fields on the right; only the fields scroll */
 html:has(.own[open]) { overflow: hidden; }
