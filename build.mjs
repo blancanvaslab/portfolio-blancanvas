@@ -6,6 +6,7 @@ import { Script, runInNewContext } from 'node:vm';
 import { pageDates, searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
 import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
+import { all as smallCopies, script as smallScript } from './small-copies.mjs';
 import { SITE_FILE, allPictures, checkSite, parseSite } from './admin/server/site.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -104,6 +105,10 @@ const fresh = Object.entries(covers.window.BLAN_FEED_COVERS).filter(([master, { 
 const sheets = Object.entries(covers.window.BLAN_FEED_SHEETS || {}).filter(([, { file, posts }]) => statSync(join(root, file), { throwIfNoEntry: false })?.isFile()
   && posts.every(([post, bytes]) => statSync(join(root, decodeURI(post)), { throwIfNoEntry: false })?.size === bytes));
 await writeFile(join(output, 'js/feed-covers.js'), `window.BLAN_FEED_COVERS = ${JSON.stringify(Object.fromEntries(fresh))};\nwindow.BLAN_FEED_SHEETS = ${JSON.stringify(Object.fromEntries(sheets))};\n`);
+// Small copies of the project pictures, for phones (small-copies.mjs)
+await mkdir(join(output, 'small'));
+const small = await smallCopies(root, (name, bytes) => writeFile(join(output, 'small', name), bytes));
+await writeFile(join(output, 'js/small-copies.js'), smallScript(small));
 // Which commit this site was built from: the dashboard reads it to know when a published change is really live.
 await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null })}\n`);
 // The home page tells who made the site; the search pages are drawn on request (api/search.mjs), here only to see that every one can be.
@@ -114,4 +119,4 @@ const dates = await pageDates();
 for (const [path, at] of Object.entries(dates)) if (Number.isNaN(Date.parse(at)) || Date.parse(at) > Date.now() + 864e5) throw new Error(`content/updated.json: ${path} has no real date`);
 searchSitemap(pages, dates);
 await writeFile(join(output, 'robots.txt'), searchRobots);
-console.log(`Blancanvas built successfully. Checked ${references.size} HTML references.`);
+console.log(`Blancanvas built successfully. Checked ${references.size} HTML references, made small copies of ${Object.keys(small).length} pictures.`);

@@ -16,6 +16,7 @@
 
   const pin = $('#wcPin'), stack = $('#wcStack');
   const preview = $('#wcPreview'), view = $('#wcView'), frame = $('#wcFrame'), shot = $('#wcShot'), shotImg = $('#wcShotImg');
+  const WHOLE = '(max-width: 760px) min(92vw, 300px), 92vw';   // a whole page in the preview: how wide it is on the screen (BLAN.fit)
   const address = $('#wcAddress'), load = $('#wcLoad'), openLive = $('#wcOpen'), reload = $('#wcReload');
   const back = $('#wcBack'), next = $('#wcNext');
   const html = document.documentElement;
@@ -114,7 +115,7 @@
     const { p, wview } = s;
     if (s.mode === 'shot' || (!isLocal(p.url) && (p.thumb || p.shot))) {
       s.mode = 'shot';
-      s.img = el('img', { src: p.shot || p.thumb || '', alt: '', loading: 'lazy', draggable: false });
+      s.img = BLAN.fit(el('img', { alt: '', loading: 'lazy', draggable: false }), p.shot || p.thumb || '', '(max-width: 760px) min(92vw, 300px), 50vw');
       wview.append(s.img);
     } else if (isLocal(p.url)) {
       // a page from this site can be shown for real, scaled down, with its own scroll driven from here
@@ -456,11 +457,11 @@
     progressBar();
     shot.scrollTop = 0;
     clearTimeout(frameTimer);
-    if (shotMode) { frame.src = 'about:blank'; shotImg.src = p.shot || p.thumb || ''; }
+    if (shotMode) { frame.src = 'about:blank'; BLAN.fit(shotImg, p.shot || p.thumb || '', WHOLE); }
     else frameTimer = setTimeout(() => {
       const show = (off) => {
         if (!previewing || data[current] !== p) return;
-        if (off) { view.dataset.mode = 'shot'; frame.src = 'about:blank'; shotImg.src = p.shot || p.thumb; load.classList.add('go'); } else frame.src = p.url;   // a website that is off shows its picture
+        if (off) { view.dataset.mode = 'shot'; frame.src = 'about:blank'; BLAN.fit(shotImg, p.shot || p.thumb, WHOLE); load.classList.add('go'); } else frame.src = p.url;   // a website that is off shows its picture
       };
       if (isLocal(p.url) || !(p.shot || p.thumb)) show(false); else window.BLAN.siteOff(p.url, show);
     }, calm.matches ? 0 : 350);

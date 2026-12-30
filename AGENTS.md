@@ -25,6 +25,7 @@ Blancanvas is an interactive graphic design portfolio guided by Blan. It uses pl
 | `js/loader.js`, `js/adventure.js`, `js/pricing.js` (its icons: `js/brief-icons.js`, also read by `admin/kit.mjs`), `js/about.js`, `js/contact.js` | Loading, story, order slip, profile texts, and contact interactions |
 | `css/`, `assets/` | Scene styles and public images, fonts, and animation assets |
 | `tools/serve.mjs` | Local static server at `http://localhost:4173` |
+| `small-copies.mjs`, `js/small-copies.js` | Small copies of every picture in `assets/projects/` and `assets/chapters/`, so a phone never downloads the originals. The build makes them (into `dist/small/`, with `sharp`), the local server draws them on request; nothing to do after adding a picture. Show a project picture with `BLAN.fit(img, asset, sizes)` (`js/core.js`), never with a bare `src` |
 | `build.mjs`, `vercel.json` | Deployment validation, public output, and Vercel settings |
 | `art-source/`, `Karakter/`, `tools/` | Artwork sources and development tools |
 

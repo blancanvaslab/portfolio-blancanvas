@@ -133,7 +133,7 @@
   function swapArt(s) {
     clearInterval(spin); clearTimeout(swapTimer);
     const build = async () => {
-      const cards = s.imgs.map((src) => el('img', { src, alt: '' }));
+      const cards = s.imgs.map((src) => el('img', { loading: 'lazy', src, alt: '' }));
       if (s.look === 'mix') {   // every card takes the format of its picture, so the pictures are measured first
         await Promise.all(cards.map((c) => c.decode().catch(() => {})));
         if (s !== P.services[service]) return;   // another service was picked meanwhile
@@ -212,7 +212,7 @@
         el('span', { class: 'qty' }, stepper(l, i, -1, 'One less', '−'), el('output', { text: String(l.qty) }), stepper(l, i, 1, 'One more', '+'), gone),
         note);
     }));
-    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { src: 'https://img.adhityaalba.com/blancanvas/assets-mascot-think.webp', alt: '' }), el('p', { text: 'Your brief is blank. Add a service to get started!' })));
+    if (!order.length) lines.append(el('li', { class: 'empty' }, el('img', { loading: 'lazy', src: 'https://img.adhityaalba.com/blancanvas/assets-mascot-think.webp', alt: '' }), el('p', { text: 'Your brief is blank. Add a service to get started!' })));
     $$('.line-note', lines).forEach(fit);
     count.textContent = String(order.length);
     sendBtn.disabled = copyBtn.disabled = !order.length;

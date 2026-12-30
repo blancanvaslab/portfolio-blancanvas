@@ -1,7 +1,7 @@
 {
   "name": "blancanvas",
   "private": true,
-  "description": "The public site needs no packages. These are used only by the dashboard's server code (admin/server/, api/admin.mjs).",
+  "description": "The public site needs no packages in the browser. These are used by the dashboard's server code (admin/server/, api/admin.mjs); sharp only by the build (small-copies.mjs).",
   "engines": {
     "node": ">=22.13"
   },
@@ -17,6 +17,7 @@
     "iron-session": "9.1.1",
     "otpauth": "9.6.0",
     "puppeteer-core": "26.3.0",
-    "qrcode": "1.5.4"
+    "qrcode": "1.5.4",
+    "sharp": "0.35.6"
   }
 }
