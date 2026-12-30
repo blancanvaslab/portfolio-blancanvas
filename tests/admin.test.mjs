@@ -491,6 +491,7 @@ test('screenshots: only public web addresses, only from the dashboard itself', a
   for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '224.0.0.1', '::1', '::', 'fc00::1', 'fe80::1', '::ffff:127.0.0.1', '64:ff9b::7f00:1', '2002:7f00:1::', 'x', '']) assert.equal(isPublic(ip), false, ip);
   for (const ip of ['8.8.8.8', '172.15.0.1', '2606:4700::1111']) assert.equal(isPublic(ip), true, ip);
   for (const url of ['', 'bukan link', 'file:///etc/passwd', 'ftp://8.8.8.8', 'javascript:alert(1)', 'http://127.0.0.1', 'http://2130706433', 'http://localhost', 'http://[::1]', 'http://169.254.169.254/latest', 'https://a:b@8.8.8.8', 'https://8.8.8.8:8080']) assert.equal((await call('shot', { url })).status, 400, url);
+  assert.equal((await call('shot', { url: 'http://127.0.0.1', cover: true })).status, 400);   // taking only the cover again follows the same rules
   assert.equal((await call('shot', { url: 'https://8.8.8.8' }, { headers: { origin: 'https://evil.example' } })).status, 403);
 });
 

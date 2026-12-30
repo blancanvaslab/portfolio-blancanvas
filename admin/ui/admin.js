@@ -17,12 +17,12 @@
   let me = null, data = null, dirty = false, leaveEditor = null;
 
   /* ---------- talking to the server ---------- */
-  async function api(act, body, { raw = false, quiet = false, at = 'admin', whole = false } = {}) {   // whole: the answer is a file
-    const res = await fetch(`/api/${at}?do=${act}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'x-admin': '1', 'content-type': raw ? 'application/octet-stream' : 'application/json' }, body: raw ? body : JSON.stringify(body) })
+  async function api(act, body, { raw = false, quiet = false, at = 'admin', whole = false, signal } = {}) {   // whole: the answer is a file
+    const res = await fetch(`/api/${at}?do=${act}`, body === undefined ? { cache: 'no-store' } : { method: 'POST', signal, headers: { 'x-admin': '1', 'content-type': raw ? 'application/octet-stream' : 'application/json' }, body: raw ? body : JSON.stringify(body) })
       .catch(() => { throw new Error('Tidak bisa terhubung ke server. Periksa koneksi internet.'); });
     if (res.ok && whole) return res;
     const out = await res.json().catch(() => ({}));
-    if (res.status === 401 && me && !quiet) { await signInAgain(); return api(act, body, { raw, at, whole }); }   // the session ended: what is on screen stays
+    if (res.status === 401 && me && !quiet) { await signInAgain(); return api(act, body, { raw, at, whole, signal }); }   // the session ended: what is on screen stays
     if (!res.ok) throw Object.assign(new Error(out.error || 'Terjadi kesalahan'), { status: res.status });
     return out;
   }
@@ -625,14 +625,15 @@
         }, 'Upload cover terpisah'))));
     }
     /* Screenshots made by the server from the address above; they go in as if they were uploaded, and can be saved on the computer in a folder of their own */
+    let shooting = false;
+    const address = () => { const url = (entry.live || '').trim(); if (!url) { toast('Isi dulu Alamat website di atas.', true); basics.querySelector('input[type=url]').focus(); } return url; };
     async function shootSite() {
-      const url = (entry.live || '').trim(), field = basics.querySelector('input[type=url]');
-      if (!url) { toast('Isi dulu Alamat website di atas.', true); field.focus(); return; }
+      const url = address(); if (!url) return;
       if (entry.files.length && !await ask('Ganti gambar yang sekarang?', 'Homepage dan Full page diganti dengan screenshot baru dari website.', 'Ganti')) return;
       const note = () => gallery.querySelector('.shot-note');
       const from = Date.now(); let count = 0, cut = false;
       const tell = () => { note().textContent = `Mengambil screenshot… ${Math.round((Date.now() - from) / 1000)} detik${count ? ` · ${count} bagian` : ''}`; }, clock = setInterval(tell, 1000);
-      busy++; tell();
+      busy++; shooting = true; drawWeb(); tell();
       try {
         const screens = [], picture = async (id, list, by, most) => setPicture(id, new File([await joined(list, by, most)], `${id}.webp`, { type: 'image/webp' }));
         let first;
@@ -640,14 +641,14 @@
           if (about.done) { cut = about.cut; break; }
           const piece = { ...about, art: await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' })) };
           if (!about.cover) { screens.push(piece); count = screens.length; tell(); }
-          else { first = picture('homepage', [piece], piece.art.width / piece.wide, me.limits.picture).then(() => { drawWeb(); gallery.querySelector('.shots .btn').disabled = true; tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken
+          else { first = Promise.resolve(first).then(() => picture('homepage', [piece], piece.art.width / piece.wide, me.limits.picture)).then(() => { drawWeb(); tell(); }); first.catch(() => {}); }   // the Homepage is there while the rest is still being taken; it comes again at the end when a loading screen was on it
         }
         await first;
         if (!count) throw new Error(first ? 'Website ini terlalu berat, jadi baru Homepage yang jadi. Coba lagi, atau upload Full page manual.' : 'Screenshot terputus. Coba lagi.');
         await picture('full-page', screens, screens[0].scale, me.limits.page);
         for (const x of screens) x.art.close();
         toast(cut ? 'Screenshot jadi, tapi bagian paling bawah tidak ikut karena halamannya sangat panjang atau berat.' : 'Screenshot jadi. Cek hasilnya, lalu Save Draft.');
-      } finally { clearInterval(clock); busy--; drawWeb(); }
+      } finally { clearInterval(clock); busy--; shooting = false; drawWeb(); }
     }
     const folderName = () => `${entry.slug || slugOf(entry.title || '') || 'website'}-screenshot`;
     async function saveShots() {
@@ -667,11 +668,12 @@
         return el('div', { class: 'slot' }, el('div', { class: 'art web' }, at ? el('img', { src: view(name) || `/${at.asset}`, alt: '' }) : el('span', { text: 'Belum ada gambar' })), el('strong', { text: title }), el('small', { text: at ? `${at.width} × ${at.height}` : hint }),
           el('div', { class: 'row' }, picker(false, async ([file]) => {
             if (!file) return;
-            try { await setPicture(id, file); drawWeb(); } catch (e) { toast(e.message, true); }
-          }, at ? 'Ganti' : 'Upload'), at && id !== 'homepage' && btn('Hapus', () => { entry.files = entry.files.filter((x) => x.id !== id); touch(); drawWeb(); }, 'quiet')));
+            const put = async (f) => { await setPicture(id, f); drawWeb(); };
+            try { if (id === 'homepage' && !moving(await file.arrayBuffer())) await coverBox({ file }, put); else await put(file); } catch (e) { toast(e.message, true); }
+          }, at ? 'Ganti' : 'Upload'), at && id === 'homepage' && btn([icon('camera'), 'Ambil ulang'], async () => { const url = address(); if (url) await coverBox({ url }, async (f) => { await setPicture(id, f); drawWeb(); }); }, 'again', { disabled: shooting, title: 'Ambil cover saja dari website. Full page tidak berubah.' }), at && id !== 'homepage' && btn('Hapus', () => { entry.files = entry.files.filter((x) => x.id !== id); touch(); drawWeb(); }, 'quiet')));
       };
       const mine = entry.files.length > 0 && entry.files.every((f) => view(base(f.asset)).startsWith('/api/'));   // uploaded here and not published yet: the files can be saved
-      gallery.replaceChildren(el('div', { class: 'shots' }, el('div', { class: 'row' }, btn([icon('camera'), 'Ambil screenshot'], shootSite), mine && btn([icon('down'), 'Download'], saveShots, '', { title: 'Simpan kedua gambar di komputer' })), el('p', { class: 'soft shot-note' })), el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
+      gallery.replaceChildren(el('div', { class: 'shots' }, el('div', { class: 'row' }, btn([icon('camera'), 'Ambil screenshot'], shootSite, '', { disabled: shooting }), mine && btn([icon('down'), 'Download'], saveShots, '', { title: 'Simpan kedua gambar di komputer' })), el('p', { class: 'soft shot-note' })), el('div', { class: 'slots' }, slot('homepage', 'Homepage (cover)', 'Wajib. Bagian atas halaman, misalnya 1280 × 800.'), slot('full-page', 'Full page', 'Opsional. Seluruh halaman, dipakai di HP dan Web Chapters.')));
     }
 
     /* ---- the texts: a list (all pictures together, then every picture), and a popup with the picture beside its fields ---- */
@@ -797,11 +799,15 @@
 
   /* ---------- uploading a picture ---------- */
   const tidy = (name) => { const dot = name.lastIndexOf('.'), stem = (dot > 0 ? name.slice(0, dot) : name).replace(/(\s*\(\d+\))+$/, '').normalize('NFKD').replace(/[^A-Za-z0-9 _.-]+/g, ' ').replace(/\.{2,}/g, '.').replace(/\s+/g, ' ').replace(/^[^A-Za-z0-9]+|[ .]+$/g, '').slice(0, 100); return [stem || 'gambar', dot > 0 ? name.slice(dot + 1).toLowerCase() : '']; };
+  /* an animation: it would lose its movement when it is drawn again */
+  function moving(bytes) {
+    const head = new Uint8Array(bytes, 0, Math.min(4096, bytes.byteLength)), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
+    return says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && (head[20] & 2) > 0);
+  }
   /* The size limit of the portfolio (1 MB a picture, 2 MB a full page screenshot; set on the server). A bigger picture is saved again here: the same number of pixels, at the best quality that fits. */
   async function fitted(file, bytes, most) {
     if (file.size <= most) return bytes;
-    const head = new Uint8Array(bytes, 0, Math.min(4096, bytes.byteLength)), says = (from, t) => [...t].every((c, i) => head[from + i] === c.charCodeAt(0));
-    if (says(0, 'GIF') || (says(8, 'WEBP') && says(12, 'VP8X') && head[20] & 2)) {   // an animation would lose its movement
+    if (moving(bytes)) {
       if (file.size > me.limits.file) throw new Error(`${file.name}: animasi maksimal 4 MB, dan tidak bisa dikompres otomatis tanpa menghilangkan gerakannya.`);
       return bytes;
     }
@@ -861,6 +867,87 @@
   function joined(screens, by, most) {
     const last = screens.at(-1), wide = last.wide * by, high = (last.y + last.high) * by;
     return squeeze(Math.round(wide), Math.round(high), (pen, c, scale) => { for (const x of screens) pen.drawImage(x.art, 0, Math.round(x.y * by * scale), c.width, Math.round((x.y + x.high) * by * scale) - Math.round(x.y * by * scale)); }, most, 'Screenshot', [.86, .8, .74]);
+  }
+  /* The cover of a Web project before it is put in place: move and zoom the picture inside the 16:10 frame of the site. With `file` that is one picture; with `url` the
+     server opens the website and sends its first screen at several moments, so a loading screen can be passed over. `use` gets the finished file; until then nothing changes. */
+  function coverBox({ file, url }, use) {
+    const W = 2560, H = 1600, MOST = 4, quit = new AbortController(), from = Date.now(), moments = [];
+    let now = null, x = 0, y = 0, zoom = 1, chosen = false, clock;
+    const c = el('canvas', { width: W / 2, height: H / 2, tabindex: '0', role: 'img', 'aria-label': 'Bagian gambar yang jadi cover. Geser dengan tombol panah.' }), pen = c.getContext('2d');
+    const size = el('input', { type: 'range', min: '1', max: String(MOST), step: '0.01', value: '1', disabled: true, oninput: () => { chosen = true; scale(+size.value); } });
+    const strip = el('div', { class: 'moments', role: 'group', 'aria-label': 'Pilihan gambar', hidden: true }), note = el('p', { class: 'soft', role: 'status' }), ready = btn('Pakai gambar ini', finish, 'main', { disabled: true });
+    const part = () => { const k = Math.min(now.art.width / W, now.art.height / H) / zoom; return [W * k, H * k]; };   // how much of the picture is in the frame
+    const draw = () => {
+      if (!now) return;
+      const [w, h] = part(); x = Math.max(0, Math.min(now.art.width - w, x)); y = Math.max(0, Math.min(now.art.height - h, y));
+      pen.imageSmoothingQuality = 'high'; pen.clearRect(0, 0, c.width, c.height); pen.drawImage(now.art, x, y, w, h, 0, 0, c.width, c.height);
+    };
+    const move = (dx, dy) => { if (!now) return; const [w, h] = part(), b = c.getBoundingClientRect(); x -= dx * w / b.width; y -= dy * h / b.height; chosen = true; draw(); };
+    const scale = (to, ax = .5, ay = .5) => { if (!now) return; const [w, h] = part(); x += w * ax; y += h * ay; zoom = Math.max(1, Math.min(MOST, to)); const [w2, h2] = part(); x -= w2 * ax; y -= h2 * ay; size.value = String(zoom); draw(); };
+    const show = (m, keep) => {
+      now = m; if (!keep) { zoom = 1; size.value = '1'; x = (m.art.width - part()[0]) / 2; y = 0; }
+      size.disabled = false; ready.disabled = false; draw();
+      for (const one of moments) one.button?.setAttribute('aria-pressed', String(one === m));
+    };
+    const fingers = new Map(), spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); });
+    c.addEventListener('pointermove', (e) => {
+      const was = fingers.get(e.pointerId); if (!was) return;
+      const before = fingers.size === 2 && spread(); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      move((e.clientX - was[0]) / fingers.size, (e.clientY - was[1]) / fingers.size);
+      if (before) scale(zoom * spread() / before);
+    });
+    for (const end of ['pointerup', 'pointercancel']) c.addEventListener(end, (e) => fingers.delete(e.pointerId));
+    c.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [24, 0], ArrowRight: [-24, 0], ArrowUp: [0, 24], ArrowDown: [0, -24] }[e.key];
+      if (step) { e.preventDefault(); move(...step); } else if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); chosen = true; scale(zoom + (e.key === '-' ? -.1 : .1)); }
+    });
+    async function finish() {
+      const [w, h] = part(), { art } = now;
+      quit.abort(); clearInterval(clock); note.textContent = 'Menyimpan…';
+      try {
+        // the whole picture as it was chosen stays the file it is
+        const whole = file && w > art.width - 1 && h > art.height - 1, wide = Math.min(W, Math.round(w));
+        await use(whole ? file : new File([await squeeze(wide, Math.round(wide * H / W), (p, to) => p.drawImage(art, x, y, w, h, 0, 0, to.width, to.height), me.limits.picture, file?.name || 'Cover')], 'homepage.webp'));
+        d.close();
+      } catch (e) { note.textContent = e.message; }
+    }
+    /* a moment that looks like the one before it takes its place, so what is left to choose from is really different */
+    const add = (art) => {
+      const s = el('canvas', { width: 32, height: 20 }), p = s.getContext('2d', { willReadFrequently: true }); p.imageSmoothingQuality = 'high'; p.drawImage(art, 0, 0, 32, 20);
+      const look = p.getImageData(0, 0, 32, 20).data, last = moments.at(-1);
+      let sum = 0, far = 0; if (last) look.forEach((v, i) => { const off = Math.abs(v - last.look[i]); sum += off; far = Math.max(far, off); });
+      if (last && sum / look.length < 1.5 && far < 40) { last.art.close(); Object.assign(last, { art, look }); if (now === last) show(last, true); last.paint(); return; }
+      const small = el('canvas', { width: 256, height: 160 }), m = { art, look, paint: () => { const q = small.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(m.art, 0, 0, 256, 160); } };
+      m.button = el('button', { type: 'button', 'aria-label': `Pilihan ${moments.length + 1}`, 'aria-pressed': 'false', onclick: () => { chosen = true; show(m); } }, small);
+      moments.push(m); m.paint(); strip.append(m.button); strip.hidden = moments.length < 2;
+      if (!chosen) { show(m); strip.scrollLeft = strip.scrollWidth; }   // the newest one, until the owner picks
+    };
+    const d = el('dialog', { class: 'ask crop', tabindex: '-1', 'aria-label': url ? 'Ambil ulang cover' : 'Atur cover' }, el('h2', { text: url ? 'Ambil ulang cover' : 'Atur cover' }), c, strip,
+      el('label', { class: 'zoom' }, 'Perbesar', size), note, el('div', { class: 'row end' }, el('button', { type: 'button', class: 'btn', text: 'Batal', onclick: () => d.close() }), ready));
+    const HELP = 'Geser gambar untuk mengatur posisinya.';
+    async function fill() {
+      if (file) { show({ art: await createImageBitmap(file).catch(() => { throw new Error(`${file.name}: gambar ini tidak bisa dibaca browser. Pakai JPG, PNG, atau WebP.`); }) }); note.textContent = HELP; return; }
+      const tell = () => { note.textContent = `${moments.length ? 'Masih mengambil gambar berikutnya' : 'Membuka website'}… ${Math.round((Date.now() - from) / 1000)} detik`; };
+      tell(); clock = setInterval(tell, 1000);
+      try {
+        for await (const [about, bytes] of incoming(await api('shot', { url, cover: true }, { at: 'shot', whole: true, signal: quit.signal }))) {
+          if (about.done || quit.signal.aborted) break;
+          const art = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+          if (quit.signal.aborted) { art.close(); break; }
+          add(art);
+        }
+      } finally { clearInterval(clock); }
+      if (quit.signal.aborted) return;
+      if (!moments.length) throw new Error('Screenshot terputus. Coba lagi.');
+      note.textContent = moments.length > 1 ? `Pilih gambar yang pas. ${HELP}` : HELP;
+    }
+    return new Promise((done, failed) => {
+      let problem;
+      d.addEventListener('close', () => { quit.abort(); clearInterval(clock); for (const m of moments.length ? moments : [now]) m?.art.close(); d.remove(); if (problem) failed(problem); else done(); });
+      document.body.append(d); d.showModal(); d.focus();
+      fill().catch((e) => { if (quit.signal.aborted) return; problem = e; d.close(); });
+    });
   }
   /* a ZIP of a few files, stored as they are (pictures do not get smaller) */
   function zipOf(files) {
