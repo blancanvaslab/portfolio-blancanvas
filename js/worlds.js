@@ -124,15 +124,17 @@
     // a small collection goes round more than once, always in whole rounds, so the order never breaks at the seam
     const list = Array.from({ length: Math.ceil(LEAST / shots.length) }, () => shots).flat(), N = list.length;
     const cards = list.map(({ src }) => {
-      const dark = el('i', { class: 'st-dark' });
-      return { dark, node: el('div', { class: 'st-card' }, el('img', { src, alt: '', width: 1125, height: 2000, decoding: 'async', draggable: false }), dark) };
+      const img = el('img', { alt: '', width: 1125, height: 2000, decoding: 'async', draggable: false }), dark = el('i', { class: 'st-dark' });
+      return { src, img, dark, node: el('div', { class: 'st-card' }, img, dark) };
     });
     show.append(...cards.map((c) => c.node));
     const title = el('strong'), project = el('span'), words = el('p', {}, title, project), fill = el('b');
     now.append(words, el('i', { class: 'st-line' }, fill));
 
     const at = (steps, far) => { const i = Math.min(Math.floor(far), steps.length - 2); return steps[i] + (steps[i + 1] - steps[i]) * (far - i); };
-    let X = null, reach = 2, time = 0, before = 0, frame = 0, seen = false, drawn = null, told = -1;
+    let X = null, reach = 2, time = 0, before = 0, frame = 0, seen = false, near = false, drawn = null, told = -1;
+    // a story gets its picture when it is one place away from being seen, and none does before the visitor is near this section
+    const load = (c) => { if (c.src) BLAN.fit(c.img, c.src, '(max-width: 760px) min(56vw, 215px), (pointer: coarse) 35vw, 24vw'); c.src = ''; };
 
     // where the places are on this screen. Desktop: one tight, straight row, each card tucked OVER of its own width behind the one before it.
     // Phones and tablets: three cards side by side, the outer two turned a little, with one even gap, as wide as the window allows
@@ -154,6 +156,7 @@
         drawn = pos;
         cards.forEach((c, i) => {
           const u = (((i - pos) % N) + N * 1.5) % N - N / 2, far = Math.abs(u), off = far >= reach + 0.999;
+          if (near && u > -reach - 1 && u < reach + 2) load(c);
           c.node.style.visibility = off ? 'hidden' : '';
           if (off) return;
           const way = Math.sign(u);
@@ -182,6 +185,8 @@
       if (seen) { before = performance.now(); frame = requestAnimationFrame(tick); }
     }
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(show);
+    const coming = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near = true; coming.disconnect(); drawn = null; draw(); }, { rootMargin: '1200px 0px' });
+    coming.observe(show);
     new ResizeObserver(measure).observe(show);
     BLAN.compact.addEventListener('change', measure);
     calm.addEventListener('change', run);

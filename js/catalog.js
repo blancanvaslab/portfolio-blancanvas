@@ -89,7 +89,9 @@
      the project's own page. */
   function peek(project, host = root) {
     const close = el('button', { type: 'button', class: 'peek-close' }, 'Close ', el('i', { 'aria-hidden': 'true', text: '✕' }));
-    const picture = (f) => el('img', { class: 'peek-page', src: f.asset, alt: f.alt || project.title, width: f.width, height: f.height, decoding: 'async', draggable: false });
+    const picture = (f) => BLAN.fit(el('img', { class: 'peek-page', alt: f.alt || project.title, width: f.width, height: f.height, decoding: 'async', draggable: false }), f.asset, '(max-width: 760px) min(92vw, 300px), 1100px');
+    // the whole page is a big picture: until it is there its place shows the cover, which the card has loaded already
+    const whole = (f) => { const img = picture(f), cover = [...root.querySelectorAll('.tile')].find((a) => a.getAttribute('href') === projectPath(project))?.querySelector('img')?.currentSrc; if (cover) img.style.background = `url("${cover}") top / 100% auto no-repeat`; return img; };
     const web = project.category === 'web';
     const full = web && (project.files.find((f) => f.id === 'full-page') || project.files[1] || project.files[0]);
     // the live site runs in the same sandbox as the previews in Web Chapters
@@ -98,7 +100,7 @@
     // the same picture takes the place of a website that is off (or refuses to be shown in a frame) at this moment
     const live = web && project.live && !(window.BLAN?.compact?.matches);
     const pictures = () => el('div', { class: 'peek-stage peek-scroll', tabindex: '0', 'data-lenis-prevent': '', ...(web && project.bg ? { style: `background:${project.bg}` } : {}) },
-        ...(web ? [picture(full)] : project.files.map(picture)),
+        ...(web ? [whole(full)] : project.files.map(picture)),
         project.notes ? el('dl', { class: 'peek-notes' }, ...project.notes.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])) : '');
     const frame = live && el('iframe', { class: 'peek-frame', title: `${project.title} website`, sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer' });
     const stage = live ? el('div', { class: 'peek-stage' }, el('span', { class: 'peek-wait', 'aria-hidden': 'true', text: 'Loading' }), frame) : pictures();
@@ -169,6 +171,17 @@
     const box = el('dialog', { class: 'fs fsc', 'aria-labelledby': `${uid}-t` },
       el('div', { class: 'fs-shell' }, el('header', { class: 'fs-head' }, label, count, close), el('div', { class: 'fs-body' }, story, zoomView), foot));
 
+    // on the artboard a picture is as large as it is shown there; the large one is only fetched for the enlarged view, over the one that is there already
+    const ART = '(max-width: 760px) 230px, 600px';
+    let shown = null;
+    function enlarge(f) {
+      shown = f; big.alt = f.alt || project.title;
+      if (zoomView.hidden) return;
+      const there = [art, ...strip.children].find((i) => i.dataset.of === f.asset)?.currentSrc, large = BLAN.compact.matches ? BLAN.fit(new Image(), f.asset, 'min(140vw, 533px)') : Object.assign(new Image(), { src: f.asset });   // a computer gets the original
+      big.src = there || f.asset;
+      large.onload = () => { if (shown === f) big.src = large.currentSrc; };
+    }
+    const draw = (img, f) => { img.dataset.of = f.asset; return BLAN.fit(img, f.asset, ART); };
     function setZoom(z) {
       zoom = Math.min(2, Math.max(1, z));   // 200% at most: twice the size it has when it fits
       big.style.setProperty('--z', String(zoom));
@@ -180,7 +193,7 @@
     function mark(n) {
       const d = designs[pos], f = d[n];
       at = n;
-      big.src = f.asset; big.alt = f.alt || project.title;
+      enlarge(f);
       tag.textContent = `Slide ${n + 1} of ${d.length}`;   // read out only; the dots show it
       sprev.disabled = n === 0; snext.disabled = n === d.length - 1;
       [...sdots.children].forEach((dot, k) => dot.classList.toggle('on', k === n));
@@ -203,12 +216,15 @@
       const d = designs[pos], f = d[0], many = d.length > 1;
       proof.classList.toggle('is-carousel', many);
       proof.style.setProperty('--ar', String((f.width || 4) / (f.height || 5)));
-      art.src = many ? 'data:,' : f.asset; art.alt = f.alt || project.title;
-      strip.replaceChildren(...(many ? d.map((g) => el('img', { src: g.asset, alt: g.alt || project.title, width: g.width, height: g.height, decoding: 'async', draggable: false })) : []));
+      if (many) { art.removeAttribute('srcset'); art.removeAttribute('data-of'); art.src = 'data:,'; } else draw(art, f);
+      art.alt = f.alt || project.title;
+      strip.replaceChildren(...(many ? d.map((g, n) => draw(el('img', { loading: Math.abs(n - slide) < 2 ? 'eager' : 'lazy', alt: g.alt || project.title, width: g.width, height: g.height, decoding: 'async', draggable: false }), g)) : []));
       strip.setAttribute('aria-label', `Carousel, ${d.length} slides`);
       sdots.replaceChildren(...(many ? d.map(() => el('i')) : []));
       tag.hidden = !many;
-      if (many) slideTo(slide, true); else { at = 0; big.src = f.asset; big.alt = art.alt; }
+      if (many) slideTo(slide, true); else { at = 0; enlarge(f); }
+      const after = designs[(pos + 1) % designs.length][0];   // the next design is fetched ahead, once this one is there
+      if (after !== f) { const now = many ? strip.children[slide] : art, ahead = () => { if (box.open && designs[pos] === d) draw(new Image(), after); }; now.decode().then(ahead, () => {}); }
       // a design may have its own words; whatever it leaves out is the project's (its description only when the design tells nothing itself)
       notes.replaceChildren(...B.detail.notes({ industry: f.sector || project.sector, carousel: many ? d.length : 0, fallbackKind: project.category === 'story' ? 'Instastory Design' : 'Feed Design',
         title: f.headline || project.title, titleId: `${uid}-t`, description: f.description || (f.notes?.length ? '' : project.description), stamp: project.stamp, live: f.live, client: project.live,
@@ -219,7 +235,7 @@
       dots.replaceChildren(...designs.map((g, n) => el('li', {}, el('button', { type: 'button', 'aria-label': `${nameOf(g)}, ${pad(n + 1)} of ${pad(designs.length)}`, 'aria-current': String(n === pos), onclick: () => show(n) }))));
     }
     label.textContent = project.category === 'story' ? 'Inside the stories' : 'Inside the feed';
-    larger.addEventListener('click', () => { setZoom(1); story.hidden = true; zoomView.hidden = false; pan.focus({ preventScroll: true }); });
+    larger.addEventListener('click', () => { setZoom(1); story.hidden = true; zoomView.hidden = false; enlarge(shown); pan.focus({ preventScroll: true }); });
     pan.addEventListener('click', () => setZoom(zoom === 1 ? 2 : 1));
     prev.addEventListener('click', () => show(pos - 1));
     next.addEventListener('click', () => show(pos + 1));
@@ -258,11 +274,13 @@
 
   // one card: the cover picture with the project's name under it
   function tile(project, ctx, i) {
-    const cover = project.files.find((f) => f.id === project.cover) || project.files[0];
+    const cover = project.files.find((f) => f.id === project.cover) || project.files[0], web = project.category === 'web', first = web && BLAN.compact.matches ? 2 : 6;
+    const set = BLAN.copies(cover.asset), rest = '(max-width: 980px) 46vw, 32vw';
     // the browser picks by screen: the small copy, or the full picture where the card needs more pixels (large and retina screens)
     const a = el('a', { class: `tile tile-${project.category}`, href: projectPath(project) },
-      el('span', { class: 'tile-shot', style: `--ar: ${cover.width || 4} / ${cover.height || 3}${cover.bg ? `; --pad: ${cover.bg}` : ''}` }, el('img', { srcset: `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`,
-        sizes: `(max-width: 600px) ${project.category === 'web' ? 92 : 46}vw, (max-width: 980px) 46vw, 32vw`, src: cover.asset, alt: '', width: cover.width, height: cover.height, loading: i < 6 ? 'eager' : 'lazy', decoding: 'async', draggable: false }),
+      el('span', { class: 'tile-shot', style: `--ar: ${cover.width || 4} / ${cover.height || 3}${cover.bg ? `; --pad: ${cover.bg}` : ''}` }, el('img', { loading: i < first ? 'eager' : 'lazy', fetchPriority: i < first ? 'high' : 'auto',
+        sizes: set ? `(max-width: 600px) ${web ? 'min(92vw, 360px)' : 'min(46vw, 210px)'}, ${rest}` : `(max-width: 600px) ${web ? 92 : 46}vw, ${rest}`,
+        srcset: set || `${cover.thumb} ${cover.tw || 560}w, ${cover.asset} ${cover.width || 1280}w`, src: cover.asset, alt: '', width: cover.width, height: cover.height, decoding: 'async', draggable: false }),
         project.files.some((f) => f.slides) ? el('span', { class: 'tile-carousel' }, el('span', { text: 'Carousel' })) : ''),
       el('strong', { class: 'tile-name', title: project.title, text: project.title }));
     a.setAttribute('aria-haspopup', 'dialog');

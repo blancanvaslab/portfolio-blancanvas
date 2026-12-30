@@ -63,7 +63,7 @@
     const small = window.BLAN_FEED_COVERS?.[encodeURI(p.card)] || window.BLAN_FEED_COVERS?.[p.card];
     const img = el('img', { class: 'ff-img', alt: `${p.title}, ${p.sector || 'Feed Design'}`, width: 1080, height: 1350, decoding: 'async', draggable: false });
     img.dataset.src = p.card;
-    return el('picture', {}, small ? el('source', { media: PHONE, sizes: '(max-width: 600px) 50vw, 220px', 'data-set': small.srcset }) : '', img);
+    return el('picture', {}, small || BLAN.copies(p.card) ? el('source', { media: PHONE, sizes: '(max-width: 600px) 50vw, 220px', 'data-set': small?.srcset || BLAN.copies(p.card) }) : '', img);
   };
   const faves = picks.map((p, i) => ({ i, box: el('figure', { class: 'ff-fave' }, picture(p)), loop: null }));
   const roll = el('div', { class: 'ff-roll', 'aria-hidden': 'true' }), wall = el('div', { class: 'ff-wall' }, roll, ...faves.map((f) => f.box));

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /** Tiny local static server: `node tools/serve.mjs`, then open http://localhost:4173 */
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { renderHome, searchRobots } from '../search-pages.mjs';
+import { draw, pictures, plan, script } from '../small-copies.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
@@ -23,6 +24,26 @@ try {
 } catch { /* not set up: the site works as usual, only the dashboard asks for its settings (node tools/admin-env.mjs) */ }
 const api = async (name, req, res) => (await import(`../api/${name}.mjs`)).default(req, res);
 
+// the small copies of the project pictures: the build makes them for the site, here each one is drawn the first time a page asks for it
+const known = new Map(), drawn = new Map();
+async function smallList() {
+  const map = {};
+  await Promise.all((await pictures(root)).map(async (asset) => {
+    const { mtimeMs } = await stat(join(root, asset)), had = known.get(asset);
+    if (had?.mtimeMs !== mtimeMs) known.set(asset, { mtimeMs, p: await plan(root, asset).then((p) => p && { name: p.name, width: p.width, widths: p.widths }) });
+    const { p } = known.get(asset);
+    if (p) map[asset] = [p.name, p.width, ...p.widths];
+  }));
+  return map;
+}
+async function smallCopy(name, width) {
+  const asset = [...known].find(([, { p }]) => p?.name === name && p.widths.includes(width))?.[0];
+  if (!asset) throw new Error('no such copy');
+  const key = `${name}-${width}`;
+  if (!drawn.has(key)) drawn.set(key, plan(root, asset).then((p) => draw(p, width)));
+  return drawn.get(key);
+}
+
 createServer(async (req, res) => {
   try {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -36,6 +57,12 @@ createServer(async (req, res) => {
     }
     if (/^\/work(\/|$)/.test(path)) { res.writeHead(308, { location: '/all-works' }); res.end(); return; }
     if (/^(\/id)?\/(id|feed-works|story-works|web-works|all-works)\/(.*\/)?$/.test(path) && path.endsWith('/')) { res.writeHead(308, { location: encodeURI(path.replace(/\/+$/, '')) }); res.end(); return; }   // "trailingSlash": false in vercel.json
+    if (path === '/js/small-copies.js') {
+      const list = await smallList().catch(() => ({}));   // without the packages (npm install) the pages show the originals
+      res.writeHead(200, { 'content-type': types['.js'], 'cache-control': 'no-store' }); res.end(script(list)); return;
+    }
+    const copy = path.match(/^\/small\/([0-9a-f]{12})-(\d+)\.webp$/);
+    if (copy) { const body = await smallCopy(copy[1], +copy[2]); res.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'public, max-age=31536000, immutable' }); res.end(body); return; }
     if (path === '/robots.txt') {
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }); res.end(searchRobots); return;
     }

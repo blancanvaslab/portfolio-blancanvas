@@ -154,7 +154,9 @@ export function renderSearchPage(source, record) {
   // Real links and headings are present in the initial response. The existing router replaces
   // this content with its interactive view when JavaScript starts.
   const fallback = `<div class="cat-view"><header class="cf-head"><h1 class="display cf-title">${meta(record.heading || record.title)}</h1><p class="cf-desc">${meta(record.lead || record.description)}</p></header><div class="cat-sent">${record.facts ? `<p>${meta(record.facts)}</p>` : ''}${(record.texts || []).map(([name, ...told]) => `<section><h2>${meta(name)}</h2>${told.map((t) => `<p>${meta(t)}</p>`).join('')}</section>`).join('')}<ul>${record.links.map(([url, title]) => `<li><a href="${meta(url)}">${meta(title)}</a></li>`).join('')}</ul></div></div>`;
-  return withHead(record.graph ? withData(html, record.graph) : html, record)
+  // the pictures of the home page are hidden here: they wait until somebody goes there, so the projects come first
+  const light = html.replace(/\s*<link rel="preload" as="image"[^>]*>/g, '').replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" ');
+  return withHead(record.graph ? withData(light, record.graph) : light, record)
     .replace(/<html lang="(en|id)">/, '<html lang="$1" class="is-catalog is-web">')
     .replace('<div class="catalog" id="catalog" tabindex="-1"></div>',
       () => `<div class="catalog" id="catalog" tabindex="-1">${fallback}</div>`);

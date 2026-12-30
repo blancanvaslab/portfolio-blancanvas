@@ -17,7 +17,20 @@
   /* "compact" = the phone experience, on phones and tablets (any orientation, with or without a trackpad). Keep it identical to the
      media query in the CSS files and in js/loader.js. A computer with a mouse stays on the desktop layout unless its window is phone-narrow. */
   window.BLAN.compact = matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1500px)');
-  /* Is a website of the portfolio off right now? The answer (api/sites.mjs) is fetched once the page is there, so it is ready before a preview is opened.
+  /* A project picture at the size it is shown: the small copies made by the build (small-copies.mjs), with the original for screens that need more.
+     `sizes` is how wide the picture is on the page. Without copies (a draft in the dashboard's preview) it is simply the original. */
+  window.BLAN.copies = (asset) => {
+    let key = asset.replace(/^\//, ''); try { key = decodeURI(key); } catch { /* a name with a bare % */ }
+    const [name, width, ...widths] = window.BLAN_SMALL?.[key] || [];
+    return name ? [...widths.map((w) => `small/${name}-${w}.webp ${w}w`), ...(width > widths.at(-1) ? [`${encodeURI(key)} ${width}w`] : [])].join(', ') : '';
+  };
+  window.BLAN.fit = (img, asset, sizes) => {
+    const set = window.BLAN.copies(asset);
+    if (set) { img.sizes = sizes; img.srcset = set; } else { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }
+    img.src = asset;
+    return img;
+  };
+  /* Is a website of the portfolio off right now? The answer (api/sites.mjs) is fetched early, so it is ready before a preview is opened.
      tell(off) is called once the answer is known. Without one after 3 seconds the website is taken to be online; if it then turns out to be off, tell(true) follows. */
   let sites = null;
   const askSites = () => (sites ||= fetch('/api/sites').then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => new Set(x.off)).catch(() => { sites = null; return new Set(); }));
@@ -26,7 +39,8 @@
     const wait = setTimeout(() => { told = true; tell(false); }, 3000);
     askSites().then((off) => { clearTimeout(wait); if (off.has(url)) tell(true); else if (!told) tell(false); });
   };
-  if (!window.BLAN.compact.matches) addEventListener('load', () => setTimeout(askSites, 1200), { once: true });   // phones and tablets always show the picture
+  // phones and tablets always show the picture. On the pages with website projects the question goes out before the pictures do: on a slow connection the answer would come after them
+  if (!window.BLAN.compact.matches) { if (/^\/(id\/)?(web-works|all-works)(\/|$)/.test(location.pathname)) askSites(); else addEventListener('load', () => setTimeout(askSites, 1200), { once: true }); }
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
