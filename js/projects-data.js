@@ -1314,6 +1314,78 @@ window.BLAN_PORTFOLIO = {
       "id": "web-cubecast"
     },
     {
+      "category": "web",
+      "slug": "fluxrail",
+      "title": "Fluxrail",
+      "live": "https://fluxrail.pro/",
+      "description": "I wanted to make trading feel more tangible by turning price fluctuations into a track that rises and falls as you scroll, and visualizing funding fees through an hourglass that flips every hour.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-fluxrail/homepage.webp",
+          "thumb": "assets/projects/web-fluxrail/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Fluxrail homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-fluxrail/full-page.webp",
+          "thumb": "assets/projects/web-fluxrail/full-page.webp",
+          "tw": 2560,
+          "alt": "The whole Fluxrail from top to bottom",
+          "width": 2560,
+          "height": 9600,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {
+        "Fluxrail": "Fluxrail",
+        "I wanted to make trading feel more tangible by turning price fluctuations into a track that rises and falls as you scroll, and visualizing funding fees through an hourglass that flips every hour.": "Konsep website trading ini ingin dibuat agar terasa lebih nyata. Dengan visualisasi pergerakan harga yang fluktuatif, dan penggabungan dengan experience lintasan naik turun saat discroll, dan funding fee lewat jam pasir yang berbalik setiap jam."
+      },
+      "id": "web-fluxrail"
+    },
+    {
+      "category": "web",
+      "slug": "marimoniaa",
+      "title": "Marimoniaa",
+      "live": "https://marimonia.xyz/",
+      "description": "The concept behind this website started with an absurd story about a quantum robot who could solve the mysteries of the universe but still struggled to find love. I brought her love story to life through silly date illustrations and playful interactions that let visitors join her search for a husband.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-marimoniaa/homepage.webp",
+          "thumb": "assets/projects/web-marimoniaa/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Marimoniaa homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-marimoniaa/full-page.webp",
+          "thumb": "assets/projects/web-marimoniaa/full-page.webp",
+          "tw": 1600,
+          "alt": "The whole Marimoniaa from top to bottom",
+          "width": 1600,
+          "height": 16000,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {
+        "Marimoniaa": "Marimoniaa",
+        "The concept behind this website started with an absurd story about a quantum robot who could solve the mysteries of the universe but still struggled to find love. I brought her love story to life through silly date illustrations and playful interactions that let visitors join her search for a husband.": "Konsep website ini berangkat dari cerita absurd tentang robot kuantum yang bisa memecahkan misteri alam semesta, tapi masih kesulitan mencari jodoh. Aku mengemas perjalanan cintanya lewat ilustrasi kencan yang konyol dan interaksi yang membuat pengunjung ikut terlibat dalam pencarian calon suaminya."
+      },
+      "id": "web-marimoniaa"
+    },
+    {
       "id": "story-kedai-rakyat-stories",
       "category": "story",
       "slug": "kedai-rakyat-stories",
