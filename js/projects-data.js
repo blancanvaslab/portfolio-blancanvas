@@ -1386,6 +1386,54 @@ window.BLAN_PORTFOLIO = {
       "id": "web-marimoniaa"
     },
     {
+      "category": "web",
+      "slug": "zaa-creative-portfolio",
+      "title": "Zaa Creative Portfolio",
+      "live": "https://zaamedia.id/",
+      "description": "I went for a modern, experimental approach with a black and red palette and dynamic animations. I designed the video catalog to resemble an editing timeline, giving visitors the feeling of editing a video as they explore each project.",
+      "files": [
+        {
+          "id": "homepage",
+          "title": "Homepage (cover)",
+          "asset": "assets/projects/web-zaa-creative-portfolio/homepage.webp",
+          "thumb": "assets/projects/web-zaa-creative-portfolio/homepage.webp",
+          "tw": 2560,
+          "alt": "The top of the Zaa Creative Portfolio homepage",
+          "width": 2560,
+          "height": 1600,
+          "format": "Website · desktop"
+        },
+        {
+          "id": "full-page",
+          "title": "Full page",
+          "asset": "assets/projects/web-zaa-creative-portfolio/full-page.webp",
+          "thumb": "assets/projects/web-zaa-creative-portfolio/full-page.webp",
+          "tw": 2000,
+          "alt": "The whole Zaa Creative Portfolio from top to bottom",
+          "width": 2000,
+          "height": 6783,
+          "format": "Website · full page"
+        }
+      ],
+      "tr": {
+        "Zaa Creative Portfolio": "Zaa Creative Portfolio",
+        "I went for a modern, experimental approach with a black and red palette and dynamic animations. I designed the video catalog to resemble an editing timeline, giving visitors the feeling of editing a video as they explore each project.": "Aku mengusung konsep modern eksperimental dengan perpaduan warna hitam dan merah serta animasi yang dinamis. Katalog videonya aku rancang menyerupai timeline pada software editing, sehingga pengunjung bisa menjelajahi setiap karya dengan sensasi seperti sedang mengedit video."
+      },
+      "id": "web-zaa-creative-portfolio",
+      "chapter": {
+        "kind": "Website",
+        "deco": "",
+        "bg": "#170504",
+        "accent": "#f20c08",
+        "ink": "#f5f2ec",
+        "desc": "I went for a modern, experimental approach with a black and red palette and dynamic animations. I designed the video catalog to resemble an editing timeline, giving visitors the feeling of editing a video as they explore each project.",
+        "url": "https://zaamedia.id/",
+        "mode": "live",
+        "thumb": "assets/projects/web-zaa-creative-portfolio/full-page.webp",
+        "shot": "assets/projects/web-zaa-creative-portfolio/full-page.webp"
+      }
+    },
+    {
       "id": "story-kedai-rakyat-stories",
       "category": "story",
       "slug": "kedai-rakyat-stories",
