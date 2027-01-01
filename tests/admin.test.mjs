@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto';
 import { deflateSync, crc32 } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 import { TOTP, Secret } from 'otpauth';
-import { isPublic } from '../admin/server/shot.mjs';
+import { isPublic, stills } from '../admin/server/shot.mjs';
 import { fakeGitHub } from './helpers/fake-github.mjs';
 import { SITE_FILE, checkSite, parseSite, serializeSite } from '../admin/server/site.mjs';
 import { checkEntry, DATA_FILE, checkPortfolio, parse, parseArchive, serialize, serializeArchive } from '../admin/server/portfolio.mjs';
@@ -487,6 +487,15 @@ test('a link of one picture: https only, only for a picture of the gallery, kept
   for (const links of [{ 'b.png': 'http://www.instagram.com/p/abc/' }, { 'b.png': 'javascript:alert(1)' }, { 'c.png': 'https://www.instagram.com/p/abc/' }, []]) assert.throws(() => checkEntry({ ...entry, links }), /link|data tidak valid/);
 });
 
+test('screenshots: of a page drawn on one canvas, each scene is kept once, when it stands still', () => {
+  const scene = (...at) => Array.from({ length: 96 }, (_, i) => at[Math.floor(i / 24)]), blank = scene(90, 90, 90, 90);
+  const a = scene(0, 200, 0, 200), ab = scene(60, 140, 120, 90), b = scene(200, 0, 200, 0), bc = scene(220, 90, 20, 60), c = scene(20, 20, 250, 250);
+  const list = [a, a, ab, b, b, b, bc, c, c, blank, blank].map((look, i) => ({ y: i * 200, look }));
+  const kept = stills(list, 800, 20);
+  assert.deepEqual(kept.map((x) => x.look), [a, b, c]);
+  assert.equal(stills(list, 800, 2).length, 2);
+  assert.equal(stills([list[0]], 800, 20).length, 1);
+});
 test('screenshots: only public web addresses, only from the dashboard itself', async () => {
   for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '224.0.0.1', '::1', '::', 'fc00::1', 'fe80::1', '::ffff:127.0.0.1', '64:ff9b::7f00:1', '2002:7f00:1::', 'x', '']) assert.equal(isPublic(ip), false, ip);
   for (const ip of ['8.8.8.8', '172.15.0.1', '2606:4700::1111']) assert.equal(isPublic(ip), true, ip);

@@ -74,6 +74,27 @@ async function start(port) {
   return puppeteer.launch({ executablePath, headless: 'shell', args: [...args, ...flags], env: { PATH, LD_LIBRARY_PATH, FONTCONFIG_PATH, HOME: tmpdir() } });   // none of the server's secrets
 }
 
+/* Runs in the page: is it a film? Then everything is drawn on one canvas that fills the screen and stays there, and the page behind it is (nearly) empty room to scroll. */
+function isFilm() {
+  const H = innerHeight, W = innerWidth, tall = document.documentElement.scrollHeight;
+  const film = [...document.querySelectorAll('canvas')].find((e) => {
+    const b = e.getBoundingClientRect(); let stays = false;
+    for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.opacity < .05 || s.visibility === 'hidden') return false; if (s.position === 'fixed') stays = true; }
+    return stays && b.width >= W * .95 && b.height >= H * .95;
+  });
+  if (!film || tall < H * 2.5) return false;
+  // with its texts in layers that stay on the screen, scenes() can see by those texts where to stop
+  const words = (e) => e.innerText?.trim().length || 0, big = [...document.querySelectorAll('body *')].filter((e) => { const b = e.getBoundingClientRect(); return b.width >= W * .9 && b.height >= H * .6 && words(e); });
+  if (big.some((e) => getComputedStyle(e).position === 'sticky' || e.parentElement.classList.contains('pin-spacer'))) return false;
+  if (big.filter((e) => getComputedStyle(e).position === 'fixed').reduce((sum, e) => sum + words(e), 0) > words(document.body) * .7) return false;
+  const filled = new Set(), flows = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x); if (s.position === 'fixed' || s.visibility === 'hidden') return false; } return true; };
+  for (const e of document.querySelectorAll('body *')) {
+    if (!/^(img|video|canvas|svg)$/i.test(e.tagName) && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+    const b = e.getBoundingClientRect(), top = b.top + scrollY; if (b.width < 20 || b.height < 8 || !flows(e)) continue;
+    for (let y = Math.max(0, Math.floor(top / H)); y * H < top + b.height; y++) filled.add(y);
+  }
+  return filled.size < tall / H * .4;
+}
 /* Runs in the page, at the top of it: how the page is built, from top to bottom. A run is a part where something fills the screen and stays there while its contents
    change (position: sticky, or a pin of GSAP); the rest is cut where one section ends and the next begins. All numbers are pixels from the top of the page. */
 function plan() {
@@ -199,14 +220,35 @@ async function scenes({ from, to }, time) {
   return picks.sort((a, b) => a - b).map((i) => at[i]);
 }
 
+/* Runs in the page: a picture made small, 64 x 40 pixels (red, green, blue, ...), to compare it with others. */
+async function small(data) {
+  const art = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }));
+  const pen = Object.assign(document.createElement('canvas'), { width: 64, height: 40 }).getContext('2d');
+  pen.imageSmoothingQuality = 'high'; pen.drawImage(art, 0, 0, 64, 40); art.close();
+  return [...pen.getImageData(0, 0, 64, 40).data].filter((_, i) => i % 4 !== 3);
+}
+const apart = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;   // how different two small pictures are, 0 to 255
+const flat = (a) => { const mid = [0, 1, 2].map((k) => a.reduce((sum, v, i) => sum + (i % 3 === k ? v : 0), 0) / (a.length / 3)); return a.reduce((sum, v, i) => sum + Math.abs(v - mid[i % 3]), 0) / a.length < 4; };
+/* Which pictures of a film to keep, from [{ y, look }] in the order of the page. A scene stands (nearly) still for a while, between two scenes everything moves; so the stillest
+   moments come first, each has to look different from the ones chosen already, and a screen of one colour is never one. The first screen is always in. */
+export function stills(list, high, most) {
+  const move = list.map((x, i) => Math.max(...[list[i - 1], list[i + 1]].filter(Boolean).map((o) => apart(x.look, o.look) / Math.max(1, Math.abs(o.y - x.y)) * high)));
+  // on a slow server the pictures are too far apart to see where a scene begins and ends: then the livelier part is left out
+  const far = list.length < 2 || (list.at(-1).y - list[0].y) / (list.length - 1) > high * .5, usual = [...move].sort((a, b) => a - b)[Math.floor(move.length * .65)];
+  const picks = [0], rest = (i) => far ? move[i] <= usual : move[i] <= (move[i - 1] ?? Infinity) && move[i] <= (move[i + 1] ?? Infinity);   // stiller than what comes before and after it
+  const order = list.map((_, i) => i).filter((i) => i && rest(i) && !flat(list[i].look)).sort((a, b) => move[a] - move[b]);
+  for (const i of order) if (picks.length < most && picks.every((p) => apart(list[i].look, list[p].look) > 9)) picks.push(i);
+  return picks.sort((a, b) => a - b).map((i) => list[i]);
+}
+
 /* Runs in the page before anything else. Without a graphics card a 3D background can take a second for every frame, and nothing else gets a turn. When the frames are
-   that slow, 3D is only drawn now and then, and once more right before a picture is taken (__shot3d); the rest of the page goes on as usual. */
+   that slow, 3D is only drawn now and then (not at all while __shotHold is set, so an opening animation is over sooner), and once more right before a picture is taken (__shot3d); the rest of the page goes on as usual. */
 function spare() {
   let draw = true, drew = false, slow = false, last = 0, next = 0, force = false, late = 0;
   const tick = (now) => {
     const took = now - last; last = now;
     if (drew) { late = took > 90 ? late + 1 : 0; if (late > 2) slow = true; if (slow) next = now + Math.min(4000, took * 5); }
-    drew = false; draw = !slow || force || now >= next; force = false;
+    drew = false; draw = !slow || force || (!window.__shotHold && now >= next); force = false;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -224,9 +266,9 @@ export async function shoot(address, send, { cover = false } = {}) {
   const url = await checkAddress(address);
   if (busy) fail('Masih mengambil screenshot lain. Coba lagi sebentar.', 429);
   busy = true;
-  const end = Date.now() + (cover ? 32000 : 48000), gate = await proxy();
+  const end = Date.now() + (cover ? 50000 : 150000), gate = await proxy();
   let browser;
-  const stop = setTimeout(() => browser?.close().catch(() => {}), 54000);   // the server itself stops at 60 seconds, without a word: what is there by now is what there is
+  const stop = setTimeout(() => browser?.close().catch(() => {}), 160000);   // the server itself stops at 180 seconds, without a word: what is there by now is what there is
   try {
     browser = await start(gate.port);
     const page = await browser.newPage();
@@ -243,16 +285,24 @@ export async function shoot(address, send, { cover = false } = {}) {
     // a loading screen: press its Skip button if there is one, then wait until nothing covers the page any more; a page that keeps moving is not waited for
     await sleep(600);
     await page.evaluate(() => { [...document.querySelectorAll('button, a')].find((x) => /\bskip\b/i.test(x.textContent) && !/content|main|nav|menu/i.test(x.textContent) && x.textContent.trim().length < 30)?.click(); }).catch(() => {});
-    const uncovered = async (most) => { let words = '', changed = Date.now(); for (const from = Date.now(); Date.now() - from < most;) {
+    // many sites lock the scrolling until their opening animation is over, also when that animation is drawn on the page itself and covers nothing
+    const locked = () => page.evaluate(() => {
+      const [root, body] = [document.documentElement, document.body].map((e) => /hidden|clip/.test(getComputedStyle(e).overflowY) ? 'locked' : getComputedStyle(e).overflowY);
+      const is = document.documentElement.scrollHeight > innerHeight + 2 && (root === 'locked' || (root === 'visible' && body === 'locked'));
+      window.__shotHold = is;
+      return is && { drawn: [...document.querySelectorAll('canvas')].some((e) => { const b = e.getBoundingClientRect(); return b.width >= innerWidth * .95 && b.height >= innerHeight * .95; }) };
+    }).catch(() => false);
+    const uncovered = async (most) => { let words = '', changed = Date.now(), lock = false; for (const from = Date.now(); Date.now() - from < (lock ? most * 2.5 : most);) {
       await sleep(300);
       const now = await page.evaluate(() => document.body.innerText.slice(0, 5000)).catch(() => '');
       if (now !== words) { words = now; changed = Date.now(); }   // a loading screen that counts is still busy, also when no animation is running
-      const covered = await page.evaluate(() => {
+      lock = await locked();
+      const covered = lock || await page.evaluate(() => {
         for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).position === 'fixed' && b.width >= innerWidth * .95 && b.height >= innerHeight * .95) return true; }
         return document.documentElement.scrollHeight <= innerHeight + 2;   // a page that cannot be scrolled yet
       }).catch(() => true);
       if (!covered && Date.now() - from > 1000) return true;
-      if (covered && Date.now() - from > 3000 && Date.now() - changed > 1500 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) return false;   // that is simply how the page is
+      if (covered && Date.now() - from > (lock?.drawn ? 12000 : 3000) && Date.now() - changed > 1500 && await page.evaluate(() => document.readyState === 'complete' && !document.getAnimations().some((a) => a.playState === 'running')).catch(() => false)) return false;   // that is simply how the page is
     } return false; };
     // an opening screen that stays until its one button is pressed ("Enter", "Start"); a question about cookies, age or terms is never answered
     const enter = () => page.evaluate(() => {
@@ -265,15 +315,18 @@ export async function shoot(address, send, { cover = false } = {}) {
     if (cover) {
       await sharp(SHARP);
       let open = false, pressed = false;
-      for (let n = 0, calm = 0; n < 12 && calm < 4 && Date.now() < end; n++) {   // while the loading screen is there, and a few moments after it has gone
+      for (let n = 0, calm = 0; n < 18 && calm < 4 && Date.now() < end; n++) {   // while the loading screen is there, and a few moments after it has gone
         if (send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95)) === false) break;   // nobody is waiting for it any more
         if (open) { calm++; await sleep(1500); } else { open = await uncovered(2200); if (!open && n >= 2 && !pressed) pressed = await enter(); }
       }
       return { cut: false };
     }
     if (!await uncovered(10000) && await enter()) await uncovered(5000);
+    const hold = (on) => page.evaluate((on) => { window.__shotHold = on; }, on).catch(() => {});
+    await hold(false);
+    const filmed = await page.evaluate(isFilm).catch(() => false);
     // once down the page in quick steps, so lazy pictures start loading and parts that appear on scroll begin to appear
-    await page.evaluate(async (high, most) => {
+    if (!filmed) await page.evaluate(async (high, most) => {
       for (let y = 0; y < Math.min(most, document.documentElement.scrollHeight); y += high) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 70)); }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }, HIGH, 30 * HIGH);
@@ -302,6 +355,30 @@ export async function shoot(address, send, { cover = false } = {}) {
     const front = async () => send({ cover: true, y: 0, wide: WIDE, high: HIGH, scale: SHARP }, await take(95));
     await shown(false);
     await front();
+    // bars and buttons that stay in place are shown once; something fixed that fills the screen is part of the design
+    const bars = () => page.evaluate(() => {
+      for (const e of document.querySelectorAll('body *')) {
+        const s = getComputedStyle(e), r = e.getBoundingClientRect();
+        if (r.height < innerHeight * .6 && (s.position === 'fixed' || (s.position === 'sticky' && r.top <= 24 && r.height < innerHeight * .25))) { e.style.setProperty('visibility', 'hidden', 'important'); e.setAttribute('data-shot-hid', ''); }
+      }
+    });
+    if (filmed) {   // once down the page in small steps, a picture at each; then the best ones are sent. Drawing takes most of the time, so no place is visited twice
+      const list = [], start = Date.now(), to = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight), scale = LONGEST / SCREENS / HIGH;
+      await sharp(scale); await hold(true);
+      for (let y = 0; ;) {
+        await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), Math.round(y));
+        if (y) await bars();
+        await sleep(250);
+        const picture = await take(90);
+        list.push({ y: Math.round(y), picture, look: await page.evaluate(small, picture.toString('base64')) });
+        const spent = Date.now() - start, left = Math.floor((end - Date.now()) / (spent / list.length));   // how many more there is time for
+        if (y >= to || left < 1) break;
+        y = Math.min(to, y + Math.max(HIGH * .3, (to - y) / left));
+      }
+      const best = stills(list, HIGH, SCREENS);
+      best.forEach(({ picture }, i) => send({ y: i * HIGH, wide: WIDE, high: HIGH, scale }, picture));
+      return { cut: list.at(-1).y < to };
+    }
     await sharp(1);
     const parts = await page.evaluate(plan), long = parts.reduce((sum, p) => sum + (p.run ? p.run.to - p.run.from : 0), 0);
     const pieces = [];   // where to stand, and which strip of the screen to take there
@@ -326,13 +403,7 @@ export async function shoot(address, send, { cover = false } = {}) {
     for (const [i, p] of kept.entries()) {
       if (i && Date.now() > end) { cut = true; break; }
       await settle(p.at, i ? 400 : 600);
-      // bars and buttons that stay in place are shown once; something fixed that fills the screen is part of the design
-      if (i) await page.evaluate(() => {
-        for (const e of document.querySelectorAll('body *')) {
-          const s = getComputedStyle(e), r = e.getBoundingClientRect();
-          if (r.height < innerHeight * .6 && (s.position === 'fixed' || (s.position === 'sticky' && r.top <= 24 && r.height < innerHeight * .25))) { e.style.setProperty('visibility', 'hidden', 'important'); e.setAttribute('data-shot-hid', ''); }
-        }
-      });
+      if (i) await bars();
       const from = await page.evaluate(async (y, shift, flow) => {
         const body = document.body.style, by = shift ? Math.round(y - scrollY) : 0;
         body.translate = by ? `0 ${-by}px` : '';
