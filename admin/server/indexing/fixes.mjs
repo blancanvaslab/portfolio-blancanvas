@@ -13,4 +13,6 @@ const FIXES = [
   [/GOOGLE_SERVICE_ACCOUNT|menolak kuncinya|izin Full|tidak ditemukan di Search Console/, 'Sambungan ke Google perlu diatur ulang. Langkahnya ada di admin/README.md.'],
   [/dialihkan|noindex|Alamat utamanya|robots\.txt|Diblokir untuk|versi lain|Kunci IndexNow/, CODE]
 ];
-export const fixOf = (engine, text = '') => FIXES.find(([reason]) => reason.test(text))?.[1] ?? (engine === 'google' ? 'Klik "Buka di GSC" untuk melihat alasan lengkapnya dari Google.' : CODE);
+/* `fine`: the dashboard has just opened the page itself, and there it is all right. Then Google goes by an older visit, and only has to come again. */
+const OLD = `Halamannya sekarang normal, Google masih memakai bacaan lamanya. ${REQUEST[0].toUpperCase()}${REQUEST.slice(1)}. Setelah Google membacanya lagi, ${AGAIN}.`;
+export const fixOf = (engine, text = '', fine = false) => fine && engine === 'google' && /dialihkan|noindex|robots\.txt|Website error saat|tidak menemukan halaman/.test(text) ? OLD : FIXES.find(([reason]) => reason.test(text))?.[1] ?? (engine === 'google' ? 'Klik "Buka di GSC" untuk melihat alasan lengkapnya dari Google.' : CODE);
