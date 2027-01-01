@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
@@ -25,14 +26,25 @@ const maker = ({ about, contact } = {}) => [
 const work = (project, label, path) => ({ '@type': 'CreativeWork', '@id': `${site + path}#work`, name: project.title, url: site + path, genre: label, creator: PERSON });
 const LD = /<script type="application\/ld\+json">[\s\S]*?<\/script>/;
 const withData = (html, graph) => html.replace(LD, () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`);
+const SCRIPTS = ['js/feed-files.js', 'js/projects-data.js', 'js/site-data.js', 'js/content.js', 'js/lang.js'];
 // the same scripts, in the same order, as the page itself
 async function content() {
   const context = {};
   context.window = context;
-  for (const file of ['js/feed-files.js', 'js/projects-data.js', 'js/site-data.js', 'js/content.js', 'js/lang.js']) {
+  for (const file of SCRIPTS) {
     runInNewContext(await readFile(new URL(`./${file}`, import.meta.url), 'utf8'), context, { filename: file });
   }
   return context;
+}
+
+/* The last step before a page is sent: the scripts with the content get a new address (?v=…) whenever they change. Google keeps old copies of scripts for a long time, and with an
+   old list of projects the router (js/catalog.js) does not know a new project and moves on to the list: Search Console then reports "Page with redirect". */
+export async function versioned(html) {
+  for (const file of SCRIPTS) {
+    const print = createHash('sha256').update(await readFile(new URL(`./${file}`, import.meta.url))).digest('hex').slice(0, 10);
+    html = html.replace(`<script src="${file}">`, `<script src="${file}?v=${print}">`);
+  }
+  return html;
 }
 
 /* THE TWO LANGUAGES: English at /…, Indonesian at /id/… (js/lang.js). Each page names both, so a search engine shows the one that fits. */

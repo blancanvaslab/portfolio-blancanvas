@@ -99,7 +99,7 @@ export async function advance() {
 }
 
 /* what the browser gets; a failure comes with what to do about it, each advice once a page */
-const fixes = (p) => [...new Set(['google', 'aeo', 'geo', 'bing'].filter((k) => p[k]?.state === 'failed').map((k) => fixOf(k, p[k].text)).filter(Boolean))];
+const fixes = (p) => [...new Set(['google', 'aeo', 'geo', 'bing'].filter((k) => p[k]?.state === 'failed').map((k) => fixOf(k, p[k].text, ![p.aeo, p.geo].some((x) => !x || x.state === 'failed'))).filter(Boolean))];
 export const view = (s) => ({ connected: google.connected(), sitemap: s?.sitemap || null, waiting: s?.queue?.length || 0,
   run: s?.run ? { ...s.run, doors: undefined, only: undefined, lease: undefined, busy: s.run.lease?.until > Date.now() } : null,
   pages: Object.entries(s?.pages || {}).map(([url, p]) => ({ url, title: p.title || url, google: p.google, aeo: p.aeo, geo: p.geo, bing: p.bing || null, at: p.at, fixes: fixes(p) })) });

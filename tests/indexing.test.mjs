@@ -128,7 +128,9 @@ test('every failure comes with what to do about it', async () => {
   for (const t of texts) assert.ok(fixOf('google', t) !== fixOf('google', none), `no advice for: ${t}`);
   assert.match(own, /developer/);
   assert.match(fixOf('aeo', 'Halaman tidak bisa dibuka (HTTP 404)'), /Projects/); assert.match(fixOf('aeo', 'Halaman tidak bisa dibuka (HTTP 503)'), /beberapa menit/);
-  assert.match(fixOf('google', 'Google tidak menemukan halaman ini (404)'), /Request indexing/); assert.match(fixOf('geo', 'Diblokir untuk GPTBot'), /kode website/);
+  assert.match(fixOf('google', 'Google tidak menemukan halaman ini (404)'), /Request indexing/);
+  assert.match(fixOf('google', 'Halaman ini dialihkan ke alamat lain', true), /bacaan lamanya.*Request indexing/); assert.match(fixOf('google', 'Halaman ini dialihkan ke alamat lain'), /developer/);
+  assert.match(fixOf('geo', 'Diblokir untuk GPTBot'), /kode website/);
 });
 
 test('dates: only the changed pages move, and a page that is gone loses its date', async () => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots, site } from '../search-pages.mjs';
+import { searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots, site, versioned } from '../search-pages.mjs';
 import handler from '../api/search.mjs';
 
 test('canonical routes are unique and sitemap excludes aliases', async () => {
@@ -32,6 +32,12 @@ test('metadata escapes content and preserves home restoration', async () => {
   assert.ok(page.includes('https://www.blancanvas.id/web-works'));
   assert.ok(page.includes('BLANCANVAS_HOME_META'));
   assert.ok(!page.includes('<title><Test>'));
+});
+
+test('the scripts with the content are sent with the version of their content, so no old copy is used', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), pages = await searchPages(), path = [...pages.keys()].find((k) => /^\/web-works\/[^/]+$/.test(k));
+  const ask = (path) => new Promise((done) => handler({ method: 'GET', url: `/api/search?path=${path}` }, { writeHead() {}, end: done }));
+  for (const page of [await versioned(await renderHome(html)), await ask('/id'), await ask(path), await ask(`/id${path}`)]) for (const file of ['feed-files', 'projects-data', 'site-data', 'content', 'lang']) assert.match(page, new RegExp(`<script src="js/${file}\\.js\\?v=[0-9a-f]{10}">`));
 });
 
 test('every page has an English and an Indonesian address, each in one language and naming the other', async () => {

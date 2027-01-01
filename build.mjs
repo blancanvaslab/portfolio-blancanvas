@@ -3,7 +3,7 @@ import { statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script, runInNewContext } from 'node:vm';
-import { pageDates, searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots } from './search-pages.mjs';
+import { pageDates, searchPages, renderHome, renderSearchPage, searchSitemap, searchRobots, versioned } from './search-pages.mjs';
 import { writeFile } from 'node:fs/promises';
 import { ARCHIVE_FILE, DATA_FILE, checkPortfolio, parse, parseArchive, picturesOf } from './admin/server/portfolio.mjs';
 import { all as smallCopies, script as smallScript } from './small-copies.mjs';
@@ -112,7 +112,7 @@ await writeFile(join(output, 'js/small-copies.js'), smallScript(small));
 // Which commit this site was built from: the dashboard reads it to know when a published change is really live.
 await writeFile(join(output, 'version.json'), `${JSON.stringify({ commit: process.env.VERCEL_GIT_COMMIT_SHA || null })}\n`);
 // The home page tells who made the site; the search pages are drawn on request (api/search.mjs), here only to see that every one can be.
-await writeFile(join(output, 'index.html'), await renderHome(html));
+await writeFile(join(output, 'index.html'), await versioned(await renderHome(html)));
 const pages = await searchPages();
 for (const record of pages.values()) renderSearchPage(html, record);
 const dates = await pageDates();
